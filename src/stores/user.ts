@@ -10,32 +10,43 @@ export interface User {
 
 export const useUserStore = defineStore('user', () => {
   const token = ref<string | null>(localStorage.getItem('auth_token'))
+  const refreshToken = ref<string | null>(localStorage.getItem('refresh_token'))
   const user = ref<User | null>(null)
   const loading = ref(false)
   const error = ref<string | null>(null)
 
   const isLoggedIn = computed(() => !!token.value && !!user.value)
 
-  function setAuth(newToken: string, newUser: User) {
+  function setAuth(newToken: string, newUser: User, newRefreshToken?: string | null) {
     token.value = newToken
     user.value = newUser
     localStorage.setItem('auth_token', newToken)
+    if (newRefreshToken) {
+      refreshToken.value = newRefreshToken
+      localStorage.setItem('refresh_token', newRefreshToken)
+    }
     localStorage.setItem('user', JSON.stringify(newUser))
   }
 
   function clearAuth() {
     token.value = null
+    refreshToken.value = null
     user.value = null
     localStorage.removeItem('auth_token')
+    localStorage.removeItem('refresh_token')
     localStorage.removeItem('user')
   }
 
   function loadUserFromStorage() {
     const savedToken = localStorage.getItem('auth_token')
+    const savedRefreshToken = localStorage.getItem('refresh_token')
     const savedUser = localStorage.getItem('user')
     if (savedToken && savedUser) {
       try {
         token.value = savedToken
+        if (savedRefreshToken) {
+          refreshToken.value = savedRefreshToken
+        }
         user.value = JSON.parse(savedUser)
       } catch {
         clearAuth()
@@ -80,7 +91,7 @@ export const useUserStore = defineStore('user', () => {
         error.value = data.error || 'Login failed'
         return false
       }
-      setAuth(data.token, data.user)
+      setAuth(data.token, data.user, data.refresh_token)
       return true
     } catch (e) {
       error.value = 'Network error'
@@ -99,6 +110,7 @@ export const useUserStore = defineStore('user', () => {
 
   return {
     token,
+    refreshToken,
     user,
     loading,
     error,

@@ -63,6 +63,20 @@
         </v-btn>
       </v-form>
 
+      <div class="text-center my-4">
+        <div class="text-caption text-medium-emphasis mb-2">Or continue with</div>
+        <div class="d-flex justify-center gap-2">
+          <v-btn color="black" variant="outlined" @click="startOAuth('github')">
+            <v-icon start>mdi-github</v-icon>
+            GitHub
+          </v-btn>
+          <v-btn color="black" variant="outlined" @click="startOAuth('google')">
+            <v-icon start>mdi-google</v-icon>
+            Google
+          </v-btn>
+        </div>
+      </div>
+
       <div class="text-center mb-2">
         <router-link to="/forgot-password" class="text-primary text-body-2">
           {{ $t('auth.login.forgotPassword') }}
@@ -140,5 +154,11 @@ async function handleLogin() {
     turnstileRef.value?.reset()
     turnstileToken.value = ''
   }
+}
+
+function startOAuth(provider: 'github' | 'google') {
+  const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/auth/client'
+  const url = `/api/auth/oauth/${provider}?redirect=${encodeURIComponent(redirect)}`
+  window.location.href = url
 }
 </script>

@@ -5,7 +5,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "run-p dev:site dev:blog",
+    "dev:site": "vite --port 5179 --strictPort",
+    "dev:blog": "npm --prefix ./blog run server -- --port 5181",
     "build": "run-s build:blog type-check build-only",
     "preview": "vite preview",
     "build-only": "vite build",

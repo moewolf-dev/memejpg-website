@@ -280,14 +280,7 @@ onMounted(async () => {
                         <div class="text-h6 font-weight-bold">.{{ download.format.toUpperCase() }}</div>
                       </div>
                     </div>
-                    <v-btn
-                      :color="download.arch === 'arm64' ? 'black' : 'primary'"
-                      :variant="download.arch === 'arm64' ? 'flat' : 'outlined'"
-                      block
-                      size="large"
-                      rounded="lg"
-                      prepend-icon="mdi-download"
-                    >
+                    <v-btn color="primary" block size="large" rounded="lg" prepend-icon="mdi-download">
                       {{ $t(`download.button.${download.format}`) }}
                     </v-btn>
                   </v-card>

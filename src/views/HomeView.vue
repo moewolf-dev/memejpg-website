@@ -9,7 +9,7 @@
                 <v-icon icon="mdi-star" color="amber" size="small" class="mr-2"></v-icon>
                 <span class="text-caption font-weight-bold text-high-emphasis">{{ $t('hero.newApp') }}</span>
              </div>
-            
+
             <h1 class="text-h3 text-md-h2 font-weight-black text-high-emphasis mb-4 font-modern lh-tight">
               {{ $t('home.heroTitle') }}
               <div class="text-gradient">{{ $t('home.heroTitleHighlight') }}</div>
@@ -30,7 +30,7 @@
               >
                 {{ $t('home.freeOnlineTools') }}
               </v-btn>
-              
+
               <v-btn
                 to="/download"
                 variant="outlined"
@@ -38,13 +38,15 @@
                 class="bg-white text-grey-darken-3 px-8 border-opacity-100 hero-cta-btn"
                 rounded="xl"
                 height="54"
-                prepend-icon="mdi-apple"
                 style="border-color: #e5e7eb;"
               >
+                <v-icon size="18" class="mr-2" color="blue">mdi-microsoft-windows</v-icon>
+                <v-icon size="18" class="mr-2" color="grey-darken-3">mdi-apple</v-icon>
+                <v-icon size="18" class="mr-2" color="orange">mdi-linux</v-icon>
                 {{ $t('home.downloadForMac') }}
               </v-btn>
             </div>
-            
+
             <!-- Hero Visual Abstract -->
             <div class="mt-8 d-none d-md-block opacity-50">
                <!-- Abstract placeholder or small visual could go here, keeping it clean for now -->
@@ -71,15 +73,15 @@
                     <v-icon size="28">{{ tool.icon }}</v-icon>
                   </div>
                 </div>
-                
+
                 <h3 class="text-h6 font-weight-bold text-high-emphasis mb-2 font-modern">
                     {{ $t(tool.nameKey) }}
                 </h3>
-  
+
                 <p class="text-body-2 text-medium-emphasis mb-4 line-clamp-2">
                   {{ $t(tool.descriptionKey) }}
                 </p>
-                
+
                 <div class="d-flex align-center text-primary text-caption font-weight-bold">
                    <span class="mr-1">{{ tool.available ? $t('tools.launchTool') : $t('tools.comingSoon') }}</span>
                    <v-icon size="small" icon="mdi-arrow-right"></v-icon>

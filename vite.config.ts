@@ -18,7 +18,14 @@ export default defineConfig({
     },
   },
   server: {
+    port: 5179,
+    strictPort: true,
     proxy: {
+      '/blog': {
+        target: 'http://localhost:5181',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/blog/, ''),
+      },
       // Proxy auth API requests to the worker API in development
       '/api/auth': {
         target: 'http://localhost:8787',

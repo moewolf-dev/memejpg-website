@@ -25,7 +25,7 @@
             :key="link.name"
             :to="link.external ? undefined : link.path"
             :href="link.external ? link.path : undefined"
-            :target="link.external ? '_blank' : undefined"
+            :target="link.external ? (link.target || '_blank') : undefined"
             variant="text"
             rounded="xl"
             class="mx-1 text-grey-darken-2 font-weight-medium text-capitalize"
@@ -50,18 +50,7 @@
             @click="toggleTheme"
           >
              <v-icon>{{ themeIcon }}</v-icon>
-             <v-tooltip activator="parent" location="bottom" content-class="bg-surface-variant text-high-emphasis">{{ $t(themeLabel) }}</v-tooltip>
-          </v-btn>
-
-          <v-btn
-            to="/download"
-            color="primary"
-            variant="flat"
-             class="hidden-sm-and-down ml-2 btn-gradient-primary"
-            rounded="xl"
-            prepend-icon="mdi-apple"
-          >
-            Mac App
+             <v-tooltip activator="parent" location="bottom" content-class="theme-tooltip">{{ $t(themeLabel) }}</v-tooltip>
           </v-btn>
 
           <!-- User Auth Section -->
@@ -163,7 +152,7 @@
           <v-col cols="6" md="2">
              <h4 class="text-subtitle-2 font-weight-bold mb-4 text-high-emphasis">Resources</h4>
             <div class="d-flex flex-column gap-2">
-              <a href="https://blog.memejpg.com" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">Blog</a>
+              <a :href="blogPath" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">Blog</a>
               <router-link to="/about" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">About Us</router-link>
               <router-link to="/privacy" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">Privacy Policy</router-link>
               <router-link to="/terms" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">Terms of Service</router-link>
@@ -205,6 +194,16 @@
           </div>
           <div class="d-flex align-center">
              <LanguageSwitcher />
+             <v-btn
+               icon
+               variant="text"
+               color="medium-emphasis"
+               class="ml-2"
+               @click="toggleTheme"
+             >
+               <v-icon>{{ themeIcon }}</v-icon>
+               <v-tooltip activator="parent" location="top" content-class="theme-tooltip">{{ $t(themeLabel) }}</v-tooltip>
+             </v-btn>
           </div>
         </div>
       </v-container>
@@ -284,13 +283,15 @@ onMounted(() => {
     applyTheme()
 })
 
+const blogPath = typeof window !== 'undefined' ? `${window.location.origin}/blog` : '/blog'
+
 const navigation = [
   { name: 'nav.home', path: '/' },
   { name: 'OnlineTools', path: '/tools' },
+  { name: 'nav.download', path: '/download' },
   { name: 'Pricing', path: '/pricing' },
   { name: 'nav.about', path: '/about' },
-  { name: 'nav.download', path: '/download' },
-  { name: 'nav.blog', path: 'https://blog.memejpg.com', external: true },
+  { name: 'nav.blog', path: blogPath, external: true, target: '_self' },
 ]
 
 const socialIcons = [
@@ -298,3 +299,11 @@ const socialIcons = [
   { name: 'Twitter', icon: 'mdi-twitter', url: 'https://x.com/moewolf_design' },
 ]
 </script>
+
+<style>
+.theme-tooltip {
+  background-color: rgb(var(--v-theme-surface)) !important;
+  color: rgb(var(--v-theme-on-surface)) !important;
+  border: 1px solid rgb(var(--v-theme-outline)) !important;
+}
+</style>
