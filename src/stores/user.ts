@@ -115,6 +115,8 @@ export const useUserStore = defineStore('user', () => {
     loading,
     error,
     isLoggedIn,
+    setAuth,
+    clearAuth,
     register,
     login,
     logout,
