@@ -91,12 +91,13 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { useI18n } from 'vue-i18n'
 import TurnstileWidget from '@/components/TurnstileWidget.vue'
 
 const router = useRouter()
+const route = useRoute()
 const userStore = useUserStore()
 const { t } = useI18n()
 
@@ -148,11 +149,20 @@ async function handleRegister() {
     return
   }
 
-  const success = await userStore.register(email.value, password.value, turnstileToken.value)
+  const appId = typeof route.query.app_id === 'string' ? route.query.app_id : undefined
+  const success = await userStore.register(email.value, password.value, turnstileToken.value, appId)
   if (success) {
     registerSuccess.value = true
     setTimeout(() => {
-      router.push('/login')
+      router.push({
+        path: '/login',
+        query: {
+          ...(typeof route.query.app_id === 'string' ? { app_id: route.query.app_id } : {}),
+          ...(typeof route.query.callback_scheme === 'string' ? { callback_scheme: route.query.callback_scheme } : {}),
+          ...(typeof route.query.callback_url === 'string' ? { callback_url: route.query.callback_url } : {}),
+          ...(typeof route.query.redirect === 'string' ? { redirect: route.query.redirect } : {})
+        }
+      })
     }, 2000)
   } else {
     // Reset turnstile on failed registration

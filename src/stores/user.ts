@@ -54,14 +54,14 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
-  async function register(email: string, password: string, turnstileToken?: string): Promise<boolean> {
+  async function register(email: string, password: string, turnstileToken?: string, appId?: string): Promise<boolean> {
     loading.value = true
     error.value = null
     try {
       const res = await fetch('/api/auth/web/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, turnstile_token: turnstileToken }),
+        body: JSON.stringify({ email, password, turnstile_token: turnstileToken, app_id: appId }),
       })
       const data = await res.json()
       if (!res.ok) {
@@ -77,14 +77,14 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
-  async function login(email: string, password: string, turnstileToken?: string): Promise<boolean> {
+  async function login(email: string, password: string, turnstileToken?: string, appId?: string): Promise<boolean> {
     loading.value = true
     error.value = null
     try {
       const res = await fetch('/api/auth/web/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, turnstile_token: turnstileToken }),
+        body: JSON.stringify({ email, password, turnstile_token: turnstileToken, app_id: appId }),
       })
       const data = await res.json()
       if (!res.ok) {

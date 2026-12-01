@@ -145,7 +145,8 @@ async function handleLogin() {
     return
   }
 
-  const success = await userStore.login(email.value, password.value, turnstileToken.value)
+  const appId = typeof route.query.app_id === 'string' ? route.query.app_id : undefined
+  const success = await userStore.login(email.value, password.value, turnstileToken.value, appId)
   if (success) {
     const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
     router.push(redirect || '/profile')
@@ -157,7 +158,20 @@ async function handleLogin() {
 }
 
 function startOAuth(provider: 'github' | 'google') {
-  const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/auth/client'
+  const appId = typeof route.query.app_id === 'string' ? route.query.app_id : ''
+  const callbackScheme = typeof route.query.callback_scheme === 'string' ? route.query.callback_scheme : ''
+  const callbackUrl = typeof route.query.callback_url === 'string' ? route.query.callback_url : ''
+  let redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
+
+  if (!redirect) {
+    const params = new URLSearchParams()
+    if (appId) params.set('app_id', appId)
+    if (callbackScheme) params.set('callback_scheme', callbackScheme)
+    if (callbackUrl) params.set('callback_url', callbackUrl)
+    const query = params.toString()
+    redirect = query ? `/auth/client?${query}` : '/auth/client'
+  }
+
   const url = `/api/auth/oauth/${provider}?redirect=${encodeURIComponent(redirect)}`
   window.location.href = url
 }
