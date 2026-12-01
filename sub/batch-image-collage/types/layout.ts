@@ -34,8 +34,10 @@ export interface LayoutContext {
   random: RandomSource
   /** Gap between neighbouring slots, in pixels. */
   gap: number
-  /** Safe-area padding around the canvas, in pixels. */
+  /** Outer margin of the canvas, in pixels. */
   padding: number
+  /** Extra per-side inset on top of `padding`, in pixels (E-01). */
+  safeArea?: { top: number; right: number; bottom: number; left: number }
 }
 
 export interface LayoutDefinition {
@@ -85,14 +87,22 @@ export function booleanParam(
   return typeof raw === 'boolean' ? raw : fallback
 }
 
-/** Safe area inside the canvas; never returns a negative size. */
+/** Usable area inside the canvas; never returns a negative size. */
 export function contentBox(context: LayoutContext): ContentBox {
-  const padding = Math.max(0, Math.min(context.padding, Math.floor(Math.min(context.width, context.height) / 2) - 1))
+  const limit = Math.floor(Math.min(context.width, context.height) / 2) - 1
+  const padding = Math.max(0, Math.min(context.padding, limit))
+  const safe = context.safeArea ?? { top: 0, right: 0, bottom: 0, left: 0 }
+
+  const left = padding + Math.max(0, safe.left)
+  const right = padding + Math.max(0, safe.right)
+  const top = padding + Math.max(0, safe.top)
+  const bottom = padding + Math.max(0, safe.bottom)
+
   return {
-    x: padding,
-    y: padding,
-    width: Math.max(1, context.width - padding * 2),
-    height: Math.max(1, context.height - padding * 2),
+    x: left,
+    y: top,
+    width: Math.max(1, context.width - left - right),
+    height: Math.max(1, context.height - top - bottom),
   }
 }
 

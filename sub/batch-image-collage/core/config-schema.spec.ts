@@ -110,3 +110,55 @@ describe('isHexColor', () => {
     expect(isHexColor(12)).toBe(false)
   })
 })
+
+describe('schema v2 migration', () => {
+  it('fills spacing units and safe area for a v1 payload', () => {
+    // A v1 config had no gapUnit/paddingUnit/safeArea fields at all.
+    const v1 = {
+      version: 1,
+      layoutId: 'heart',
+      output: { width: 1440, height: 2560 },
+      style: { gap: 12, padding: 40, radius: 8, borderWidth: 2, borderColor: '#112233', shadow: true },
+      seed: 42,
+      count: 3,
+      allowDuplicate: false,
+      fit: 'cover',
+    }
+    const { config, warnings } = normalizeConfig(v1)
+
+    expect(config.version).toBe(CONFIG_SCHEMA_VERSION)
+    expect(config.style.gapUnit).toBe('px')
+    expect(config.style.paddingUnit).toBe('px')
+    expect(config.safeArea).toEqual({ top: 0, right: 0, bottom: 0, left: 0 })
+    // Values that existed in v1 must survive untouched.
+    expect(config.style.gap).toBe(12)
+    expect(config.style.padding).toBe(40)
+    expect(config.layoutId).toBe('heart')
+    expect(warnings.some((warning) => warning.field === 'version')).toBe(false)
+  })
+
+  it('keeps percentage units only when valid', () => {
+    expect(normalizeConfig({ style: { gap: 5, gapUnit: '%' } }).config.style.gapUnit).toBe('%')
+    expect(normalizeConfig({ style: { gap: 5, gapUnit: 'em' } }).config.style.gapUnit).toBe('px')
+    expect(normalizeConfig({ style: { padding: 5, paddingUnit: 'rem' } }).config.style.paddingUnit).toBe('px')
+  })
+
+  it('normalises and clamps the safe area', () => {
+    const { config } = normalizeConfig({ safeArea: { top: 10.4, right: -5, bottom: 1e9, left: 'x' } })
+    expect(config.safeArea).toEqual({ top: 10, right: 0, bottom: Math.floor(4096 / 2), left: 0 })
+  })
+
+  it('reports a non-object safe area', () => {
+    const { config, warnings } = normalizeConfig({ safeArea: 'nope' })
+    expect(config.safeArea).toEqual({ top: 0, right: 0, bottom: 0, left: 0 })
+    expect(warnings.some((warning) => warning.field === 'safeArea')).toBe(true)
+  })
+
+  it('rejects a safe area that consumes the canvas', () => {
+    const config = createDefaultConfig({
+      output: { width: 200, height: 200 },
+      safeArea: { top: 0, right: 150, bottom: 0, left: 60 },
+    })
+    expect(validateConfig(config).ok).toBe(false)
+  })
+})

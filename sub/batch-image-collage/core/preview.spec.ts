@@ -34,12 +34,12 @@ describe('previewScale', () => {
 
 describe('scaleStyle', () => {
   it('scales every pixel value by the factor', () => {
-    const style = { gap: 8, padding: 24, radius: 12, borderWidth: 4, borderColor: '#000000', shadow: true }
+    const style = { gap: 8, gapUnit: 'px' as const, padding: 24, paddingUnit: 'px' as const, radius: 12, borderWidth: 4, borderColor: '#000000', shadow: true }
     expect(scaleStyle(style, 0.25)).toMatchObject({ gap: 2, padding: 6, radius: 3, borderWidth: 1 })
   })
 
   it('keeps colours and flags untouched', () => {
-    const style = { gap: 8, padding: 24, radius: 12, borderWidth: 0, borderColor: '#abcdef', shadow: false }
+    const style = { gap: 8, gapUnit: 'px' as const, padding: 24, paddingUnit: 'px' as const, radius: 12, borderWidth: 0, borderColor: '#abcdef', shadow: false }
     const scaled = scaleStyle(style, 0.1)
     expect(scaled.borderColor).toBe('#abcdef')
     expect(scaled.shadow).toBe(false)
@@ -47,7 +47,7 @@ describe('scaleStyle', () => {
 
   it('never returns negative values', () => {
     const scaled = scaleStyle(
-      { gap: -5, padding: -1, radius: -3, borderWidth: -2, borderColor: '#000', shadow: false },
+      { gap: -5, gapUnit: 'px', padding: -1, paddingUnit: 'px', radius: -3, borderWidth: -2, borderColor: '#000', shadow: false },
       0.5,
     )
     expect(scaled).toMatchObject({ gap: 0, padding: 0, radius: 0, borderWidth: 0 })
@@ -126,7 +126,7 @@ describe('preview composition invariance', () => {
         layoutId: layout.id,
         output: canvas,
         seed: 1234,
-        style: { gap: 16, padding: 32, radius: 12, borderWidth: 4, borderColor: '#000000', shadow: false },
+        style: { gap: 16, gapUnit: 'px', padding: 32, paddingUnit: 'px', radius: 12, borderWidth: 4, borderColor: '#000000', shadow: false },
       })
       const preview = previewConfig(full, 480)
       const factor = preview.output.width / full.output.width

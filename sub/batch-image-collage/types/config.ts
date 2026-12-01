@@ -9,7 +9,8 @@
  * - nothing here may reference local file names, paths or binary data.
  */
 
-export const CONFIG_SCHEMA_VERSION = 1
+/** Bumped in v2: spacing units + safe area (E-01). */
+export const CONFIG_SCHEMA_VERSION = 2
 
 export type LayoutId = string
 
@@ -78,16 +79,28 @@ export interface OutputSpec {
   presetId?: string
 }
 
+export type SpacingUnit = 'px' | '%'
+
 export interface StyleSpec {
-  /** Gap between slots, in output pixels. */
+  /** Gap between slots; interpreted according to `gapUnit`. */
   gap: number
-  /** Safe-area padding around the whole collage, in output pixels. */
+  gapUnit: SpacingUnit
+  /** Outer margin of the collage; interpreted according to `paddingUnit`. */
   padding: number
-  /** Slot corner radius, in output pixels. */
+  paddingUnit: SpacingUnit
+  /** Slot corner radius, always in output pixels. */
   radius: number
   borderWidth: number
   borderColor: string
   shadow: boolean
+}
+
+/** Extra per-side inset on top of `padding`, always in output pixels. */
+export interface SafeArea {
+  top: number
+  right: number
+  bottom: number
+  left: number
 }
 
 export type LayoutParamValue = number | boolean | string
@@ -99,6 +112,7 @@ export interface CollageConfig {
   output: OutputSpec
   background: BackgroundSpec
   style: StyleSpec
+  safeArea: SafeArea
   fit: FitMode
   /** uint32; see core/random.ts for the determinism promises. */
   seed: number
@@ -109,12 +123,16 @@ export interface CollageConfig {
 
 export const DEFAULT_STYLE: StyleSpec = {
   gap: 8,
+  gapUnit: 'px',
   padding: 24,
+  paddingUnit: 'px',
   radius: 12,
   borderWidth: 0,
   borderColor: '#000000',
   shadow: false,
 }
+
+export const DEFAULT_SAFE_AREA: SafeArea = { top: 0, right: 0, bottom: 0, left: 0 }
 
 export const DEFAULT_BACKGROUND: BackgroundSpec = {
   kind: 'solid',
@@ -131,6 +149,7 @@ export function createDefaultConfig(overrides: Partial<CollageConfig> = {}): Col
     output: { ...DEFAULT_OUTPUT },
     background: { ...DEFAULT_BACKGROUND },
     style: { ...DEFAULT_STYLE },
+    safeArea: { ...DEFAULT_SAFE_AREA },
     fit: 'cover',
     seed: 1,
     count: 1,

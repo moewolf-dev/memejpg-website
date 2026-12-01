@@ -36,6 +36,9 @@ export const SHARE_KEYS = [
   'b',
   'bc',
   'sh',
+  'gu',
+  'mu',
+  'sa',
   'bg',
   'lp',
 ] as const
@@ -157,11 +160,18 @@ export function encodeConfig(config: CollageConfig): string {
   if (config.fit !== DEFAULT.fit) push('f', config.fit)
 
   if (config.style.gap !== DEFAULT_STYLE.gap) push('g', config.style.gap)
+  if (config.style.gapUnit !== DEFAULT_STYLE.gapUnit) push('gu', config.style.gapUnit)
   if (config.style.padding !== DEFAULT_STYLE.padding) push('m', config.style.padding)
+  if (config.style.paddingUnit !== DEFAULT_STYLE.paddingUnit) push('mu', config.style.paddingUnit)
   if (config.style.radius !== DEFAULT_STYLE.radius) push('r', config.style.radius)
   if (config.style.borderWidth !== DEFAULT_STYLE.borderWidth) push('b', config.style.borderWidth)
   if (config.style.borderColor.toLowerCase() !== DEFAULT_STYLE.borderColor) push('bc', config.style.borderColor)
   if (config.style.shadow !== DEFAULT_STYLE.shadow) push('sh', 1)
+
+  const safe = config.safeArea
+  if (safe && (safe.top || safe.right || safe.bottom || safe.left)) {
+    push('sa', `${safe.top},${safe.right},${safe.bottom},${safe.left}`)
+  }
 
   push('bg', encodeBackground(config.background))
 
@@ -236,10 +246,25 @@ export function decodeConfig(query: string | URLSearchParams): DecodeResult {
   if (radius !== undefined) style.radius = radius
   const borderWidth = readNumber('b')
   if (borderWidth !== undefined) style.borderWidth = borderWidth
+  const gapUnit = params.get('gu')
+  if (gapUnit) style.gapUnit = gapUnit
+  const paddingUnit = params.get('mu')
+  if (paddingUnit) style.paddingUnit = paddingUnit
   const borderColor = params.get('bc')
   if (borderColor) style.borderColor = borderColor
   if (params.get('sh') === '1') style.shadow = true
   if (Object.keys(style).length > 0) partial.style = style
+
+  // Safe area: "top,right,bottom,left" in pixels, omitted when all zero.
+  const safeAreaRaw = params.get('sa')
+  if (safeAreaRaw) {
+    const parts = safeAreaRaw.split(',').map((value) => Number(value))
+    if (parts.length === 4 && parts.every((value) => Number.isFinite(value) && value >= 0)) {
+      partial.safeArea = { top: parts[0], right: parts[1], bottom: parts[2], left: parts[3] }
+    } else {
+      warnings.push({ field: 'sa', reason: 'malformed-safe-area' })
+    }
+  }
 
   const background = decodeBackground(params.get('bg'), warnings)
   if (background) partial.background = background

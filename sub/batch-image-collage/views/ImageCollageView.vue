@@ -136,9 +136,47 @@
             />
           </div>
 
-          <v-slider v-model="config.style.gap" :label="$t('collage.output.gap')" :min="0" :max="64" thumb-label />
-          <v-slider v-model="config.style.padding" :label="$t('collage.output.padding')" :min="0" :max="128" thumb-label />
+          <div class="d-flex align-center ga-2">
+            <v-slider v-model="config.style.gap" :label="$t('collage.output.gap')" :min="0" :max="gapMax" thumb-label />
+            <v-btn-toggle v-model="config.style.gapUnit" density="compact" variant="outlined" divided mandatory>
+              <v-btn value="px" size="small" data-testid="collage-gap-unit-px">px</v-btn>
+              <v-btn value="%" size="small" data-testid="collage-gap-unit-percent">%</v-btn>
+            </v-btn-toggle>
+          </div>
+
+          <div class="d-flex align-center ga-2">
+            <v-slider
+              v-model="config.style.padding"
+              :label="$t('collage.output.padding')"
+              :min="0"
+              :max="paddingMax"
+              thumb-label
+            />
+            <v-btn-toggle v-model="config.style.paddingUnit" density="compact" variant="outlined" divided mandatory>
+              <v-btn value="px" size="small">px</v-btn>
+              <v-btn value="%" size="small">%</v-btn>
+            </v-btn-toggle>
+          </div>
+
           <v-slider v-model="config.style.radius" :label="$t('collage.output.radius')" :min="0" :max="64" thumb-label />
+
+          <div class="mb-3">
+            <div class="text-body-2 mb-1">{{ $t('collage.output.safeArea') }}</div>
+            <div class="d-flex ga-2">
+              <v-text-field
+                v-for="side in safeAreaSides"
+                :key="side"
+                v-model.number="config.safeArea[side]"
+                :label="side"
+                type="number"
+                min="0"
+                density="compact"
+                variant="outlined"
+                hide-details
+                :data-testid="`collage-safe-${side}`"
+              />
+            </div>
+          </div>
 
           <div class="d-flex align-center ga-4 mb-3">
             <v-select
@@ -373,6 +411,11 @@ const heightModel = computed({
   get: () => config.output.height,
   set: (value: number) => workbench.setCustomSize(config.output.width, Number(value) || 1),
 })
+// Percentage spacing is capped at 100% of the shorter side; pixels at 128.
+const gapMax = computed(() => (config.style.gapUnit === '%' ? 100 : 64))
+const paddingMax = computed(() => (config.style.paddingUnit === '%' ? 50 : 128))
+const safeAreaSides = ['top', 'right', 'bottom', 'left'] as const
+
 const isTransparent = computed({
   get: () => config.background.kind === 'transparent',
   set: (value: boolean) => {

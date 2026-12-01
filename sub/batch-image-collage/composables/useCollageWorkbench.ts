@@ -17,6 +17,7 @@ import { normalizeConfig, type ConfigWarning } from '../core/config-schema'
 import { RandomSource } from '../core/random'
 import { DEFAULT_PREVIEW_EDGE, previewConfig } from '../core/preview'
 import { planInputs } from '../core/input-plan'
+import { resolveSpacing } from '../core/spacing'
 import { getLayout } from '../core/layouts'
 import { createDefaultConfig, type CollageConfig } from '../types/config'
 import type { LogEntry } from '../tasks/diagnostics'
@@ -315,14 +316,16 @@ export function useCollageWorkbench() {
       const layout = getLayout(scaled.layoutId)
       if (!layout) return
 
+      const spacing = resolveSpacing(scaled.style, scaled.output, scaled.safeArea)
       const slots = layout.compute({
         width: scaled.output.width,
         height: scaled.output.height,
         count: Math.max(1, Math.min(candidates.value.length, layout.maxCount)),
         params: scaled.layoutParams,
         random: new RandomSource(scaled.seed),
-        gap: scaled.style.gap,
-        padding: scaled.style.padding,
+        gap: spacing.gap,
+        padding: spacing.padding,
+        safeArea: spacing.safeArea,
       })
       if (slots.length === 0) return
 

@@ -12,6 +12,7 @@ import {
   CONFIG_SCHEMA_VERSION,
   DEFAULT_BACKGROUND,
   DEFAULT_OUTPUT,
+  DEFAULT_SAFE_AREA,
   DEFAULT_STYLE,
   createDefaultConfig,
   type BackgroundSpec,
@@ -19,6 +20,8 @@ import {
   type FitMode,
   type LayoutParamValue,
   type OutputSpec,
+  type SafeArea,
+  type SpacingUnit,
   type StyleSpec,
 } from '../types/config'
 import { MAX_EDGE, checkSize, pixelsOf } from './limits'
@@ -54,9 +57,14 @@ function clampNumber(value: unknown, fallback: number, min: number, max: number)
 
 function normalizeStyle(input: unknown, warnings: ConfigWarning[]): StyleSpec {
   if (!isPlainObject(input)) return { ...DEFAULT_STYLE }
+  const unit = (value: unknown, fallback: SpacingUnit): SpacingUnit =>
+    value === '%' || value === 'px' ? value : fallback
+
   const style: StyleSpec = {
     gap: clampNumber(input.gap, DEFAULT_STYLE.gap, 0, MAX_EDGE / 2),
+    gapUnit: unit(input.gapUnit, DEFAULT_STYLE.gapUnit),
     padding: clampNumber(input.padding, DEFAULT_STYLE.padding, 0, MAX_EDGE / 2),
+    paddingUnit: unit(input.paddingUnit, DEFAULT_STYLE.paddingUnit),
     radius: clampNumber(input.radius, DEFAULT_STYLE.radius, 0, MAX_EDGE / 2),
     borderWidth: clampNumber(input.borderWidth, DEFAULT_STYLE.borderWidth, 0, 256),
     borderColor: isHexColor(input.borderColor) ? input.borderColor : DEFAULT_STYLE.borderColor,
@@ -156,6 +164,24 @@ function normalizeLayoutParams(input: unknown, warnings: ConfigWarning[]): Recor
   return params
 }
 
+function normalizeSafeAreaInput(input: unknown, warnings: ConfigWarning[]): SafeArea {
+  if (input === undefined) return { ...DEFAULT_SAFE_AREA }
+  if (!isPlainObject(input)) {
+    warnings.push({ field: 'safeArea', reason: 'not-an-object' })
+    return { ...DEFAULT_SAFE_AREA }
+  }
+  const read = (key: keyof SafeArea): number => {
+    const raw = input[key]
+    if (raw === undefined) return 0
+    const value = clampNumber(raw, 0, 0, MAX_EDGE / 2)
+    if (typeof raw !== 'number' || !Number.isFinite(raw)) {
+      warnings.push({ field: `safeArea.${key}`, reason: 'clamped' })
+    }
+    return value
+  }
+  return { top: read('top'), right: read('right'), bottom: read('bottom'), left: read('left') }
+}
+
 export function normalizeConfig(input: unknown): NormalizeResult {
   const warnings: ConfigWarning[] = []
   if (!isPlainObject(input)) {
@@ -184,6 +210,7 @@ export function normalizeConfig(input: unknown): NormalizeResult {
     output: normalizeOutput(input.output, warnings),
     background: normalizeBackground(input.background, warnings),
     style: normalizeStyle(input.style, warnings),
+    safeArea: normalizeSafeAreaInput(input.safeArea, warnings),
     fit,
     seed: normalizeSeed(typeof input.seed === 'number' || typeof input.seed === 'string' ? input.seed : 1),
     count: clampNumber(input.count, 1, 1, 30),
@@ -211,5 +238,9 @@ export function validateConfig(config: CollageConfig): ConfigValidation {
     problems.push('seed: must be a uint32')
   }
   if (config.layoutId.trim() === '') problems.push('layoutId: required')
+
+  const safe = config.safeArea ?? DEFAULT_SAFE_AREA
+  if (safe.left + safe.right >= config.output.width) problems.push('safeArea: consumes the full width')
+  if (safe.top + safe.bottom >= config.output.height) problems.push('safeArea: consumes the full height')
   return { ok: problems.length === 0, problems }
 }

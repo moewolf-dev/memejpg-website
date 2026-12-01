@@ -19,6 +19,7 @@
 | Seed | Seed | 种子 | シード | 시드 | Semilla | Graine | Startwert | Seed |
 | Frame (first) | First frame | 首帧 | 先頭フレーム | 첫 프레임 | Primer fotograma | Première image | Erstes Einzelbild | Eerste frame |
 | Transparent | Transparent | 透明 | 透明 | 투명 | Transparente | Transparent | Transparent | Transparant |
+| Safe area | Safe area | 安全区 | セーフエリア | 안전 영역 | Área segura | Zone de sécurité | Sicherheitsbereich | Veilige zone |
 
 ## 布局名称（15 个 P0 布局）
 

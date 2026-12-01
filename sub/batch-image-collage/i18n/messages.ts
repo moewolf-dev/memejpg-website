@@ -73,6 +73,7 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         allowDuplicate: 'Allow the same image more than once',
         format: 'Format',
         count: 'Number of images',
+      safeArea: 'Safe area',
       },
       action: {
         generate: 'Generate',
@@ -162,6 +163,7 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         allowDuplicate: '允许同一张图片重复出现',
         format: '格式',
         count: '生成数量',
+      safeArea: '安全区',
       },
       action: {
         generate: '开始生成',
@@ -241,6 +243,7 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         allowDuplicate: '同じ画像の重複を許可',
         format: '形式',
         count: '画像数',
+      safeArea: 'セーフエリア',
       },
       action: {
         generate: '生成',
@@ -330,6 +333,7 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         allowDuplicate: 'Permitir la misma imagen varias veces',
         format: 'Formato',
         count: 'Número de imágenes',
+      safeArea: 'Área segura',
       },
       action: {
         generate: 'Generar',
@@ -419,6 +423,7 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         allowDuplicate: 'Dezelfde afbeelding meerdere keren toestaan',
         format: 'Formaat',
         count: 'Aantal afbeeldingen',
+      safeArea: 'Veilige zone',
       },
       action: {
         generate: 'Genereren',
@@ -508,6 +513,7 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         allowDuplicate: '같은 이미지 중복 허용',
         format: '형식',
         count: '이미지 수',
+      safeArea: '안전 영역',
       },
       action: {
         generate: '생성',
@@ -597,6 +603,7 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         allowDuplicate: 'Autoriser la même image plusieurs fois',
         format: 'Format',
         count: 'Nombre d’images',
+      safeArea: 'Zone de sécurité',
       },
       action: {
         generate: 'Générer',
@@ -686,6 +693,7 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         allowDuplicate: 'Dasselbe Bild mehrfach zulassen',
         format: 'Format',
         count: 'Anzahl der Bilder',
+      safeArea: 'Sicherheitsbereich',
       },
       action: {
         generate: 'Erzeugen',

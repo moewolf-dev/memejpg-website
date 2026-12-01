@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { createDefaultConfig, type CollageConfig } from '../types/config'
+import { CONFIG_SCHEMA_VERSION, createDefaultConfig, type CollageConfig } from '../types/config'
 import { normalizeConfig } from './config-schema'
 import {
   SHARE_KEYS,
@@ -17,7 +17,7 @@ function customisedConfig(): CollageConfig {
     layoutId: 'heart',
     output: { width: 1440, height: 2560, presetId: 'ig-story' },
     background: { kind: 'linear-gradient', from: '#ff0000', to: '#0000ff', angle: 45 },
-    style: { gap: 12, padding: 40, radius: 8, borderWidth: 4, borderColor: '#112233', shadow: true },
+    style: { gap: 12, gapUnit: 'px', padding: 40, paddingUnit: 'px', radius: 8, borderWidth: 4, borderColor: '#112233', shadow: true },
     fit: 'contain',
     seed: 0xa3f9c21b,
     count: 12,
@@ -28,7 +28,7 @@ function customisedConfig(): CollageConfig {
 
 describe('encodeConfig', () => {
   it('always emits the schema version and omits defaults', () => {
-    expect(encodeConfig(createDefaultConfig())).toBe('v=1')
+    expect(encodeConfig(createDefaultConfig())).toBe(`v=${CONFIG_SCHEMA_VERSION}`)
   })
 
   it('uses short whitelisted keys only', () => {
@@ -85,7 +85,9 @@ describe('decodeConfig', () => {
         fit: source.next() > 0.5 ? 'cover' : 'contain',
         style: {
           gap: source.nextInt(64),
+          gapUnit: source.next() > 0.5 ? 'px' : '%',
           padding: source.nextInt(128),
+          paddingUnit: source.next() > 0.5 ? 'px' : '%',
           radius: source.nextInt(32),
           borderWidth: source.nextInt(8),
           borderColor: '#0a0b0c',

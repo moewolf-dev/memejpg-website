@@ -47,15 +47,20 @@ export function previewScale(
   }
 }
 
-/** Scales pixel values, keeping them non-negative integers. */
+/**
+ * Scales pixel values, keeping them non-negative integers.
+ * Percentage spacing is unitless, so it is left untouched — that is exactly what
+ * makes `50%` mean the same thing at preview and export size.
+ */
 export function scaleStyle(style: StyleSpec, factor: number): StyleSpec {
-  const scale = (value: number) => Math.max(0, Math.round(value * factor))
+  const scale = (value: number, unit: 'px' | '%' | undefined) =>
+    unit === '%' ? Math.max(0, Math.round(value)) : Math.max(0, Math.round(value * factor))
   return {
     ...style,
-    gap: scale(style.gap),
-    padding: scale(style.padding),
-    radius: scale(style.radius),
-    borderWidth: scale(style.borderWidth),
+    gap: scale(style.gap, style.gapUnit),
+    padding: scale(style.padding, style.paddingUnit),
+    radius: Math.max(0, Math.round(style.radius * factor)),
+    borderWidth: Math.max(0, Math.round(style.borderWidth * factor)),
   }
 }
 
@@ -72,6 +77,12 @@ export function previewConfig(config: CollageConfig, maxEdge: number = DEFAULT_P
       presetId: config.output.presetId,
     },
     style: scaleStyle(config.style, scale.factor),
+    safeArea: {
+      top: Math.round(config.safeArea.top * scale.factor),
+      right: Math.round(config.safeArea.right * scale.factor),
+      bottom: Math.round(config.safeArea.bottom * scale.factor),
+      left: Math.round(config.safeArea.left * scale.factor),
+    },
   }
 }
 

@@ -19,6 +19,7 @@ import { normalizeConfig, validateConfig } from '../core/config-schema'
 import { getLayout } from '../core/layouts'
 import { RandomSource } from '../core/random'
 import { planInputs, type InputCandidate, type PlanResult } from '../core/input-plan'
+import { resolveSpacing } from '../core/spacing'
 import type { RenderImage } from '../core/render/collage'
 import type { CollageConfig } from '../types/config'
 import type { Slot } from '../types/layout'
@@ -228,14 +229,16 @@ export async function executeJob(
     machine.transition('preparing')
     report('preparing')
 
+    const spacing = resolveSpacing(config.style, config.output, config.safeArea)
     const slots = layout.compute({
       width: config.output.width,
       height: config.output.height,
       count: Math.max(1, Math.min(input.candidates.length, layout.maxCount)),
       params: config.layoutParams,
       random: new RandomSource(config.seed),
-      gap: config.style.gap,
-      padding: config.style.padding,
+      gap: spacing.gap,
+      padding: spacing.padding,
+      safeArea: spacing.safeArea,
     })
 
     if (slots.length === 0) return bail('COL-5001', 'layout produced no slots')
