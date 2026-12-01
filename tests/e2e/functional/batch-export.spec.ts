@@ -193,3 +193,26 @@ test.describe('image management and config restore', () => {
     await expect(page.getByTestId('collage-layout-select')).toContainText('Heart')
   })
 })
+
+test.describe('share link', () => {
+  test('copies a link that reproduces the configuration', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.goto('/tools/batch-image-collage')
+
+    await page.getByTestId('collage-layout-select').click()
+    await page.getByRole('option', { name: 'Heart' }).click()
+    await page.getByTestId('collage-share').click()
+
+    const link = await page.evaluate(() => navigator.clipboard.readText())
+    expect(link).toContain('l=shape-heart')
+    expect(link).toContain('v=2')
+    // A share link must never carry file names or image data.
+    expect(link).not.toContain('solid-')
+    expect(link).not.toContain('data:')
+
+    // Opening the link restores the configuration even with no images.
+    await page.goto(link)
+    await expect(page.getByTestId('collage-layout-select')).toContainText('Heart')
+    await expect(page.getByTestId('collage-empty-state')).toContainText('from a link')
+  })
+})

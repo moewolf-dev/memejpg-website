@@ -7,7 +7,7 @@
  * Keys live under `collage.*`; `collage.layouts.*` holds the fifteen layout names.
  * `npm run i18n:check` enforces key parity and placeholder consistency.
  *
- * Generated shape: keep this file data-only (no imports, no functions).
+ * Keep this file data-only (no imports, no functions).
  */
 
 export type CollageLocale = 'en' | 'zh' | 'ja' | 'es' | 'nl' | 'ko' | 'fr' | 'de'
@@ -54,7 +54,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "skipped": "{count} files skipped",
         "empty": "No images yet — drag a folder or pick files above.",
         "firstFrame": "Animated files use their first frame.",
-        "downgraded": "Large images are downscaled to the output size."
+        "downgraded": "Large images are downscaled to the output size.",
+        "fromLink": "Configuration loaded from a link — add images to render it."
       },
       "layout": {
         "title": "2. Layout",
@@ -81,7 +82,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "cancel": "Cancel",
         "download": "Download",
         "downloadAll": "Download ZIP",
-        "reset": "Reset"
+        "reset": "Reset",
+        "share": "Copy config link",
+        "shared": "Link copied"
       },
       "status": {
         "idle": "Ready",
@@ -162,7 +165,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "skipped": "已跳过 {count} 个文件",
         "empty": "还没有图片——拖入文件夹或在上方选择文件。",
         "firstFrame": "动图将使用第一帧。",
-        "downgraded": "过大的图片会按输出尺寸降采样。"
+        "downgraded": "过大的图片会按输出尺寸降采样。",
+        "fromLink": "配置来自链接——导入图片即可渲染。"
       },
       "layout": {
         "title": "2. 布局",
@@ -189,7 +193,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "cancel": "取消",
         "download": "下载",
         "downloadAll": "下载 ZIP",
-        "reset": "重置"
+        "reset": "重置",
+        "share": "复制配置链接",
+        "shared": "链接已复制"
       },
       "status": {
         "idle": "就绪",
@@ -260,7 +266,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "skipped": "{count} 件をスキップしました",
         "empty": "画像がありません。フォルダーをドロップするか、上から選択してください。",
         "firstFrame": "アニメーション画像は先頭フレームを使用します。",
-        "downgraded": "大きすぎる画像は出力サイズに縮小されます。"
+        "downgraded": "大きすぎる画像は出力サイズに縮小されます。",
+        "fromLink": "リンクから設定を読み込みました。画像を追加してください。"
       },
       "layout": {
         "title": "2. レイアウト",
@@ -287,7 +294,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "cancel": "キャンセル",
         "download": "ダウンロード",
         "downloadAll": "ZIP をダウンロード",
-        "reset": "リセット"
+        "reset": "リセット",
+        "share": "設定リンクをコピー",
+        "shared": "リンクをコピーしました"
       },
       "status": {
         "idle": "準備完了",
@@ -368,7 +377,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "skipped": "{count} archivos omitidos",
         "empty": "Aún no hay imágenes: arrastra una carpeta o elige archivos arriba.",
         "firstFrame": "Los archivos animados usan el primer fotograma.",
-        "downgraded": "Las imágenes grandes se reducen al tamaño de salida."
+        "downgraded": "Las imágenes grandes se reducen al tamaño de salida.",
+        "fromLink": "Configuración cargada desde un enlace: añade imágenes para generarla."
       },
       "layout": {
         "title": "2. Diseño",
@@ -395,7 +405,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "cancel": "Cancelar",
         "download": "Descargar",
         "downloadAll": "Descargar ZIP",
-        "reset": "Restablecer"
+        "reset": "Restablecer",
+        "share": "Copiar enlace de configuración",
+        "shared": "Enlace copiado"
       },
       "status": {
         "idle": "Listo",
@@ -476,7 +488,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "skipped": "{count} bestanden overgeslagen",
         "empty": "Nog geen afbeeldingen — sleep een map of kies hierboven bestanden.",
         "firstFrame": "Geanimeerde bestanden gebruiken het eerste frame.",
-        "downgraded": "Grote afbeeldingen worden verkleind naar de uitvoermaat."
+        "downgraded": "Grote afbeeldingen worden verkleind naar de uitvoermaat.",
+        "fromLink": "Configuratie geladen uit een link — voeg afbeeldingen toe."
       },
       "layout": {
         "title": "2. Indeling",
@@ -503,7 +516,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "cancel": "Annuleren",
         "download": "Downloaden",
         "downloadAll": "ZIP downloaden",
-        "reset": "Herstellen"
+        "reset": "Herstellen",
+        "share": "Configuratielink kopiëren",
+        "shared": "Link gekopieerd"
       },
       "status": {
         "idle": "Gereed",
@@ -584,7 +599,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "skipped": "{count}개 파일 건너뜀",
         "empty": "이미지가 없습니다. 폴더를 끌어오거나 위에서 파일을 선택하세요.",
         "firstFrame": "움직이는 파일은 첫 프레임을 사용합니다.",
-        "downgraded": "너무 큰 이미지는 출력 크기에 맞춰 축소됩니다."
+        "downgraded": "너무 큰 이미지는 출력 크기에 맞춰 축소됩니다.",
+        "fromLink": "링크에서 설정을 불러왔습니다. 이미지를 추가하세요."
       },
       "layout": {
         "title": "2. 배치",
@@ -611,7 +627,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "cancel": "취소",
         "download": "다운로드",
         "downloadAll": "ZIP 다운로드",
-        "reset": "초기화"
+        "reset": "초기화",
+        "share": "설정 링크 복사",
+        "shared": "링크가 복사되었습니다"
       },
       "status": {
         "idle": "준비됨",
@@ -692,7 +710,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "skipped": "{count} fichiers ignorés",
         "empty": "Aucune image pour le moment — déposez un dossier ou choisissez des fichiers.",
         "firstFrame": "Les fichiers animés utilisent la première image.",
-        "downgraded": "Les images trop grandes sont réduites à la taille de sortie."
+        "downgraded": "Les images trop grandes sont réduites à la taille de sortie.",
+        "fromLink": "Configuration chargée depuis un lien — ajoutez des images."
       },
       "layout": {
         "title": "2. Disposition",
@@ -719,7 +738,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "cancel": "Annuler",
         "download": "Télécharger",
         "downloadAll": "Télécharger le ZIP",
-        "reset": "Réinitialiser"
+        "reset": "Réinitialiser",
+        "share": "Copier le lien de configuration",
+        "shared": "Lien copié"
       },
       "status": {
         "idle": "Prêt",
@@ -800,7 +821,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "skipped": "{count} Dateien übersprungen",
         "empty": "Noch keine Bilder – Ordner hierher ziehen oder oben Dateien wählen.",
         "firstFrame": "Animierte Dateien verwenden das erste Einzelbild.",
-        "downgraded": "Zu große Bilder werden auf die Ausgabegröße verkleinert."
+        "downgraded": "Zu große Bilder werden auf die Ausgabegröße verkleinert.",
+        "fromLink": "Konfiguration aus einem Link geladen – Bilder hinzufügen."
       },
       "layout": {
         "title": "2. Layout",
@@ -827,7 +849,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "cancel": "Abbrechen",
         "download": "Herunterladen",
         "downloadAll": "ZIP herunterladen",
-        "reset": "Zurücksetzen"
+        "reset": "Zurücksetzen",
+        "share": "Konfigurationslink kopieren",
+        "shared": "Link kopiert"
       },
       "status": {
         "idle": "Bereit",

@@ -30,6 +30,7 @@ import type { LogEntry } from '../tasks/diagnostics'
 import { JobController, executeJob, type EncodedFile } from '../tasks/executor'
 import type { ProgressSnapshot } from '../tasks/progress'
 import { buildSources, inspectFiles, type RejectedFile } from '../browser/inspect'
+import { encodeConfig } from '../core/url-config'
 import { createDecoder } from '../browser/decode'
 import { createEncoder } from '../browser/encode'
 import {
@@ -60,6 +61,8 @@ export function useCollageWorkbench() {
   })
   const config = reactive<CollageConfig>(initial.config)
   const configSource = ref<ConfigSource>(initial.source)
+  const shareLink = ref('')
+  const shareCopied = ref(false)
   let persistTimer: ReturnType<typeof setTimeout> | undefined
   const files = ref<File[]>([])
   const candidates = ref<InputCandidate[]>([])
@@ -486,6 +489,29 @@ export function useCollageWorkbench() {
     })
   }
 
+  /** Absolute share link for the current configuration (D-30). */
+  function buildShareLink(): string {
+    const query = encodeConfig(config)
+    const base = typeof window === 'undefined' ? '' : `${window.location.origin}${window.location.pathname}`
+    return query === '' ? base : `${base}?${query}`
+  }
+
+  async function copyShareLink(): Promise<boolean> {
+    try {
+      const link = buildShareLink()
+      shareLink.value = link
+      await navigator.clipboard.writeText(link)
+      shareCopied.value = true
+      setTimeout(() => (shareCopied.value = false), 1500)
+      // A manual edit means the page is no longer "from a link".
+      if (configSource.value === 'url') configSource.value = 'recent'
+      return true
+    } catch {
+      shareCopied.value = false
+      return false
+    }
+  }
+
   /** Applies a partial, untrusted config (automation / share link). */
   function applyConfig(input: unknown): { config: CollageConfig; warnings: ConfigWarning[] } {
     const normalized = normalizeConfig(input)
@@ -562,6 +588,10 @@ export function useCollageWorkbench() {
     snapshot,
     removeCandidate,
     configSource,
+    shareLink,
+    shareCopied,
+    copyShareLink,
+    buildShareLink,
   }
 }
 

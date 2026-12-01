@@ -88,8 +88,11 @@
           <p v-if="rejected.length" class="text-caption text-warning mb-1">
             {{ $t('collage.input.skipped', { count: rejected.length }) }}
           </p>
-          <p v-if="!candidates.length" class="text-body-2 text-medium-emphasis">
-            {{ $t('collage.input.empty') }}
+          <p v-if="!candidates.length" class="text-body-2 text-medium-emphasis" data-testid="collage-empty-state">
+            {{ configSource === 'url' ? $t('collage.input.fromLink') : $t('collage.input.empty') }}
+          </p>
+          <p v-if="configSource === 'url'" class="text-caption text-primary" data-testid="collage-config-source">
+            {{ $t('collage.input.fromLink') }}
           </p>
         </v-card>
 
@@ -265,6 +268,14 @@
               {{ $t('collage.action.generate') }}
             </v-btn>
             <v-btn
+              variant="text"
+              data-testid="collage-share"
+              @click="workbench.copyShareLink()"
+            >
+              <v-icon start icon="mdi-link-variant" />
+              {{ shareCopied ? $t('collage.action.shared') : $t('collage.action.share') }}
+            </v-btn>
+            <v-btn
               v-if="status === 'running'"
               variant="tonal"
               data-testid="collage-cancel"
@@ -393,6 +404,8 @@ const {
   logs,
   supportsDirectory,
   outputDirectory,
+  shareCopied,
+  configSource,
   candidates,
   rejected,
   inspecting,
