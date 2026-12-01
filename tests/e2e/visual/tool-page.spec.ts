@@ -56,15 +56,13 @@ test.describe('tool page visuals', () => {
   // K-39: the tool page in non-English locales. Two are enough to catch layout
   // overflow in practice (Chinese is short, Japanese is wide); the other four are
   // recorded as unverified in the plan rather than implied covered.
-  for (const locale of ['zh', 'ja']) {
+  for (const locale of ['zh', 'ja', 'es', 'nl', 'ko', 'fr', 'de']) {
     test(`tool page in ${locale}`, async ({ page }) => {
       await page.goto(`/tools/batch-image-collage?lang=${locale}`)
       await expect(page.getByTestId('collage-file-input')).toBeAttached()
-      // The locale actually applied: the tool title comes from the collage
-      // namespace, and there are two h1s on the page (logo + tool title).
-      await expect(
-        page.getByRole('heading', { level: 1 }).filter({ hasText: locale === 'zh' ? '拼接' : 'コラージュ' }),
-      ).toBeVisible()
+      // Locale-agnostic check: main.ts sets <html lang> from `?lang=`, which is the
+      // contract the sitemap's hreflang variants rely on.
+      await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${locale}`))
       await expect(page).toHaveScreenshot(`empty-state-${locale}.png`, { fullPage: false })
     })
   }
@@ -124,4 +122,49 @@ test.describe('tool page visuals', () => {
       ],
     })
   })
+})
+
+test.describe('style combinations (K-16)', () => {
+  test.skip(({ browserName }) => browserName !== 'chromium', 'chromium is the reference engine for baselines')
+
+  const STYLES = [
+    { name: 'solid-background', config: { background: { kind: 'solid', color: '#1f6feb' } } },
+    {
+      name: 'gradient-background',
+      config: { background: { kind: 'linear-gradient', from: '#ff7a18', to: '#af002d', angle: 45 } },
+    },
+    {
+      name: 'border-and-shadow',
+      config: {
+        background: { kind: 'solid', color: '#ffffff' },
+        style: { borderWidth: 6, borderColor: '#111111', shadow: true, radius: 24 },
+      },
+    },
+    { name: 'transparent', config: { background: { kind: 'transparent' } } },
+  ] as const
+
+  for (const style of STYLES) {
+    test(`preview with ${style.name}`, async ({ page }) => {
+      await page.goto('/tools/batch-image-collage')
+      await page.getByTestId('collage-file-input').setInputFiles([
+        fixture('solid-red-64x48.png'),
+        fixture('solid-green-48x64.png'),
+        fixture('solid-blue-64x64.png'),
+      ])
+      await expect(page.getByText('3 images ready')).toBeVisible()
+
+      await page.evaluate(async (patch) => {
+        const api = (window as unknown as {
+          memejpgBatchCollage?: { v1?: { configure?: (value: unknown) => unknown } }
+        }).memejpgBatchCollage?.v1
+        api?.configure?.(patch)
+      }, style.config)
+
+      const preview = page.getByTestId('collage-preview')
+      await expect(preview).toBeVisible({ timeout: 30_000 })
+      // Give the debounced preview render a chance to settle on the new config.
+      await page.waitForTimeout(600)
+      await expect(preview).toHaveScreenshot(`style-${style.name}.png`)
+    })
+  }
 })

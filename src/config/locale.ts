@@ -39,3 +39,25 @@ export function resolveLocale(search: string, storage: LocaleStorage | null): Su
 
   return DEFAULT_LOCALE
 }
+
+/**
+ * BCP-47 tag for `<html lang>` and JSON-LD `inLanguage`.
+ *
+ * Chinese is the only locale that needs a region subtag for screen readers and
+ * search engines to pick the right voice/index; the rest map 1:1. Keeping this in
+ * one place stops the document from claiming `en` for Dutch content.
+ */
+const HTML_LANG: Record<SupportedLocale, string> = {
+  en: 'en',
+  zh: 'zh-CN',
+  ja: 'ja',
+  es: 'es',
+  nl: 'nl',
+  ko: 'ko',
+  fr: 'fr',
+  de: 'de',
+}
+
+export function htmlLangFor(locale: SupportedLocale): string {
+  return HTML_LANG[locale] ?? DEFAULT_LOCALE
+}

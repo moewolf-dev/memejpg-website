@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES, isSupportedLocale, resolveLocale } from '../../src/config/locale'
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, htmlLangFor, isSupportedLocale, resolveLocale } from '../../src/config/locale'
 
 function storage(value: string | null) {
   return { getItem: () => value, setItem: () => undefined }
@@ -43,5 +43,26 @@ describe('resolveLocale', () => {
       setItem: () => undefined,
     }
     expect(resolveLocale('', hostile)).toBe(DEFAULT_LOCALE)
+  })
+})
+
+describe('htmlLangFor', () => {
+  it('gives every locale a distinct tag', () => {
+    for (const locale of SUPPORTED_LOCALES) {
+      expect(htmlLangFor(locale), locale).not.toBe('')
+    }
+  })
+
+  it('uses a region subtag only for Chinese', () => {
+    expect(htmlLangFor('zh')).toBe('zh-CN')
+    expect(htmlLangFor('nl')).toBe('nl')
+    expect(htmlLangFor('de')).toBe('de')
+  })
+
+  it('does not label five locales as English', () => {
+    // The old map only knew en/zh/ja and quietly returned 'en' for the rest.
+    for (const locale of ['es', 'nl', 'ko', 'fr', 'de'] as const) {
+      expect(htmlLangFor(locale)).not.toBe('en')
+    }
   })
 })

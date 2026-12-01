@@ -3,6 +3,7 @@ import { watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { alternateLinks, canonicalUrl } from './seo-utils'
+import { htmlLangFor, isSupportedLocale } from '../config/locale'
 
 interface SEOData {
   title: string
@@ -146,14 +147,8 @@ export function useSEO() {
     return localeMap[locale] || 'en_US'
   }
 
-  const getHTMLLang = (locale: string) => {
-    const langMap: Record<string, string> = {
-      en: 'en',
-      zh: 'zh-CN',
-      ja: 'ja',
-    }
-    return langMap[locale] || 'en'
-  }
+  // Single source with main.ts: only Chinese needs a region subtag.
+  const getHTMLLang = (locale: string) => htmlLangFor(isSupportedLocale(locale) ? locale : 'en')
 
   const updateStructuredData = (
     data: SEOData,
