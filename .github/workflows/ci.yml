@@ -1,0 +1,44 @@
+name: CI
+
+# Quality gate only. Deployment is handled by the Cloudflare Pages Git
+# integration; this workflow must never publish anything (see RELEASE.md).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Type check
+        run: npm run type-check
+
+      - name: Lint
+        run: npx eslint . --max-warnings=0
+
+      - name: Unit tests
+        run: npx vitest run
+
+      # `build-only` skips the Hexo blog build: CI validates our code, the deploy
+      # pipeline validates the full build.
+      - name: Build
+        run: npm run build-only
+
+      - name: Verify build output
+        run: npm run verify:dist
+
+  # E2E is not wired into CI yet: it needs Playwright browsers plus a dev server,
+  # and the offline suite requires the production preview. Tracked by K-13.

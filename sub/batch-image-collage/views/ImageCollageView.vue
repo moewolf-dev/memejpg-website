@@ -248,7 +248,10 @@
             {{ copied ? $t('collage.automation.copied') : $t('collage.automation.copy') }}
           </v-btn>
         </v-card-title>
-        <v-card-subtitle class="pb-2">{{ $t('collage.automation.note') }}</v-card-subtitle>
+        <v-card-subtitle class="pb-2">
+          {{ $t('collage.automation.note') }}
+          <span class="text-caption d-block mt-1" data-testid="collage-build-id">build: {{ buildId }}</span>
+        </v-card-subtitle>
         <v-card-text>
           <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ $t('collage.automation.capabilities') }}</h3>
           <pre class="api-block" data-testid="collage-api-capabilities">{{ capabilitiesJson }}</pre>
@@ -313,6 +316,7 @@ const showApi = ref(false)
 const copied = ref(false)
 const methods = API_METHODS
 const playwrightExample = PLAYWRIGHT_EXAMPLE
+const buildId = typeof __BUILD_ID__ === 'string' ? __BUILD_ID__ : 'dev'
 const capabilitiesJson = computed(() => JSON.stringify(buildCapabilitiesPayload(workbench.capabilities), null, 2))
 
 // Expose the page API (J-01). The host closes over the workbench, so the API and

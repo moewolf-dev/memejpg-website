@@ -21,6 +21,7 @@ function host(overrides: Partial<AutomationHost> = {}): AutomationHost {
     capabilities: () => ({
       apiVersion: API_VERSION,
       tool: 'batch-image-collage',
+      build: 'test',
       input: { formats: [], maxFiles: 300, maxBytes: 300 * 1024 * 1024, maxEdge: 4096, maxPixels: 16_777_216 },
       output: { mimes: ['image/png'], maxEdge: 4096, maxPixels: 16_777_216, batchMax: 30 },
       layouts: [],

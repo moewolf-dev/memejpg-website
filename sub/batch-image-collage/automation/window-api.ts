@@ -17,6 +17,8 @@ import { API_NAMESPACE, API_VERSION, AUTOMATION_ERRORS } from './schema'
 export interface CapabilitiesPayload {
   apiVersion: string
   tool: 'batch-image-collage'
+  /** Build stamp; useful when an automated run fails against a stale deploy. */
+  build: string
   input: {
     formats: Array<{ format: string; level: string; transparent: boolean; animated: boolean; decodePath: string }>
     maxFiles: number

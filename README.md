@@ -24,12 +24,39 @@ The website showcases our powerful image editing tools:
 - **[ICO Converter](https://ico.memejpg.com/)** - Convert images to ICO format for favicon creation
 - **[Image Beautifier](https://beauty.memejpg.com/)** - Enhance and beautify multiple images with AI filters
 
+## 🚢 Build & Deploy
+
+Deployment runs through the **Cloudflare Pages Git integration** (push to `main`
+→ Pages builds and publishes). There is no GitHub Actions deploy workflow.
+
+```bash
+npm run build        # build:blog → type-check → vite build
+npm run verify:dist  # asserts _headers, _redirects, sw.js and the SW manifest
+```
+
+- Full release/rollback procedure: [RELEASE.md](./RELEASE.md)
+- CI (`.github/workflows/ci.yml`) only runs checks — it never deploys.
+- Files that must reach the browser live in `public/` (`_headers`, `_redirects`,
+  `sw.js`); the repository root is not published.
+
+### In-site tools
+
+Tools served from this site (rather than a subdomain) live under `sub/` and are
+routed at `/tools/<slug>`:
+
+- `/tools/batch-image-collage` → `sub/batch-image-collage`
+
+Each tool owns its registry, tests and documentation; see
+[sub/batch-image-collage/MCP.md](./sub/batch-image-collage/MCP.md) for the
+automation contract.
+
 ## 🏗️ Development Setup
 
 ### Prerequisites
 
-- Node.js (v20.11.1 or later)
-- npm or yarn
+- Node.js **24** (pinned: `package.json` `engines` + `.nvmrc`; the Pages project
+  sets `NODE_VERSION=24`)
+- npm
 
 ### Installation
 

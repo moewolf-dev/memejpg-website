@@ -28,7 +28,13 @@ function serviceWorkerManifest(): Plugin {
 }
 
 // https://vite.dev/config/
+// Stamped into the bundle so a production issue can be tied to a build (O-12).
+const BUILD_ID = `${new Date().toISOString().slice(0, 19)}Z-${process.env.GITHUB_SHA?.slice(0, 7) ?? 'local'}`
+
 export default defineConfig({
+  define: {
+    __BUILD_ID__: JSON.stringify(BUILD_ID),
+  },
   plugins: [
     vue(),
     vueDevTools(),

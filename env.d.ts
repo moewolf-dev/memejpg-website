@@ -22,3 +22,6 @@ declare global {
     turnstile: Turnstile
   }
 }
+
+// Injected by vite.config.ts (see `define`).
+declare const __BUILD_ID__: string

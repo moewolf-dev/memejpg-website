@@ -21,7 +21,8 @@
     "test:e2e": "playwright test",
     "check": "run-s type-check lint test:unit",
     "fixtures": "node scripts/make-test-images.mjs",
-    "test:e2e:install": "playwright install chromium firefox webkit"
+    "test:e2e:install": "playwright install chromium firefox webkit",
+    "verify:dist": "node scripts/verify-dist.mjs"
   },
   "dependencies": {
     "@mdi/font": "^7.4.47",

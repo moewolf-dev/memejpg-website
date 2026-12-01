@@ -1,0 +1,82 @@
+# 发布与回滚手册
+
+> 本仓库由 **Cloudflare Pages Git 集成** 自动构建发布。**没有 GitHub Actions 部署流水线**，历史上的 `cloudflare/pages-action@v1` 工作流已于 `f8e80ba` 删除，不要恢复——那会造成双流水线互相覆盖。
+
+## 1. 两个独立的 Pages 项目
+
+| 项目 | 仓库 | 构建命令 | 输出目录 | Node |
+| --- | --- | --- | --- | --- |
+| 官网 `memejpg.com` | `yyh0808/memejpg-website` | `npm run build` | `dist` | `NODE_VERSION=24` |
+| 博客 `blog.memejpg.com` | `yyh0808/memejpg` | `npm run build`（Hexo） | `public` | 待确认 |
+
+**两者配置不可互换。** 把 Hexo 的 `public` 套到官网会发布一个空目录；反之亦然。
+
+## 2. 构建会做什么
+
+```
+npm run build
+  = build:blog      # Hexo（blog/ 子工程，缺依赖时会 npm install）
+  → type-check      # vue-tsc --build，覆盖 src/ 与 sub/
+  → build-only      # vite build → dist/
+```
+
+由此得到三条硬约束：
+
+1. **类型错误会拦住发布**。`sub/**/*` 已在 `tsconfig.app.json` 中，任何一个类型错误都会让构建失败。
+2. **每次构建装两棵依赖树**（根 + `blog/`）。构建缓存目前关闭，所以是全量安装。
+3. **给浏览器的文件必须放 `public/`**。`_redirects`、`_headers`、`sw.js` 都在 `public/` 下，Vite 会把它们复制进 `dist/`；放仓库根目录不会被发布。
+
+## 3. 环境变量清单
+
+| 名称 | 用途 | 当前值 |
+| --- | --- | --- |
+| `NODE_VERSION` | 构建 Node 版本 | `24` |
+| 其他变量 | 存在若干文本/密钥变量（值加密） | 名称未导出，新增前请先在控制台核对，避免重名 |
+
+> 待补：把其余变量**名称**导出到本节（值不需要）。见计划 O-05。
+
+## 4. 发布检查清单
+
+发布前（本地一条命令）：
+
+```bash
+npm ci
+npm run type-check && npx eslint . --max-warnings=0 && npx vitest run
+npm run build-only && npm run verify:dist
+```
+
+`verify:dist` 会断言：`dist/_headers` 含 `/sw.js` 规则、`dist/_redirects` 含 SPA 回退、`dist/sw.js` 存在、`dist/sw-manifest.json` 列了 assets、`sw.js` 没有被标成可缓存。
+
+发布后（真浏览器抽检）：
+
+1. `https://memejpg.com/tools/batch-image-collage` 能打开、能生成
+2. `curl -I https://memejpg.com/about/` 应返回 **301**（`_redirects` 生效）
+3. `curl -I https://memejpg.com/sw.js` 应含 `no-store` 或 `no-cache`
+4. 控制台无未捕获错误；`window.memejpgBatchCollage.v1.capabilities()` 返回 `ok: true`，`build` 为本次构建戳
+
+**记录 deployment id**，回滚时要用。
+
+## 5. 回滚
+
+1. Cloudflare 控制台 → Pages → 官网项目 → **Deployments**
+2. 找到上一个已知良好部署 → **Rollback to this deployment**
+3. 浏览器复检第 4 节的两条 curl 与工具页
+
+> 回滚不是 "重新部署旧 commit"：Git 集成下重新部署会构建当前 HEAD。回滚只切流量到历史部署。
+
+## 6. Service Worker 注意事项
+
+- `sw.js` 必须保持 **不可缓存**（`public/_headers` 已声明），否则客户端永远跑旧 worker。
+- 修改 `sw.js` 的逻辑时**同时改 `VERSION`**（`memejpg-collage-vN`），`activate` 会清理旧缓存。
+- 新增构建产物目录时，确认 `sw-manifest.json` 的过滤规则仍然匹配，否则离线会缺资源。
+- 离线承诺仅限「访问过一次之后」；首次访问即断网不在承诺内。
+
+## 7. 已知坑
+
+| 坑 | 现象 | 处理 |
+| --- | --- | --- |
+| 全局 gitignore 忽略 `public` | 新文件加不进仓库 | 仓库 `.gitignore` 已有 `!public/` 例外 |
+| 预览服务器加 `Vary` | 离线时缓存命中失败 | SW 用 `ignoreVary: true` |
+| 字体 URL 带 `?v=` | 同上 | SW 用 `ignoreSearch: true` |
+| Pages 未知路径返回 200 HTML | SW 把 HTML 当 JS 缓存导致白屏 | 写缓存前校验 `content-type` |
+| Vite 先绑 IPv6 回环 | Playwright `webServer.url` 用 `127.0.0.1` 会超时 | 用 `localhost` |

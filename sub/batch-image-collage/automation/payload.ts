@@ -17,6 +17,7 @@ export function buildCapabilitiesPayload(browser: Capabilities): CapabilitiesPay
   return {
     apiVersion: API_VERSION,
     tool: 'batch-image-collage',
+    build: typeof __BUILD_ID__ === 'string' ? __BUILD_ID__ : 'dev',
     input: {
       formats: Object.values(FORMAT_CAPABILITIES).map((format) => ({
         format: format.format,
