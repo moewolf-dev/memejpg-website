@@ -29,8 +29,10 @@ export default defineConfig({
     ? [
         ['github'],
         ['html', { outputFolder: 'test-results/report', open: 'never' }],
+        // Live progress and a machine-readable summary (K-24 / K-26).
+        ['./tests/e2e/reporters/stage-reporter.ts'],
       ]
-    : [['list']],
+    : [['list'], ['./tests/e2e/reporters/stage-reporter.ts']],
   outputDir: 'test-results/artifacts',
   // Baselines are keyed by project: rasterisation differs per engine, so a shared
   // baseline would either fail everywhere or hide a real regression (D-15 L3).
