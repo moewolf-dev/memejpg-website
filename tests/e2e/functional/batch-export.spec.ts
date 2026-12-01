@@ -275,7 +275,11 @@ test.describe('opaque export', () => {
     // Transparent canvas + JPEG output is the combination that used to go black.
     await page.getByTestId('collage-transparent').click()
     await page.getByTestId('collage-format').click()
-    await page.getByRole('option', { name: 'JPEG' }).click()
+    // The menu animates; wait for the specific option instead of racing it.
+    const jpeg = page.getByRole('option', { name: 'JPEG' })
+    await expect(jpeg).toBeVisible()
+    await jpeg.click()
+    await expect(page.getByTestId('collage-format')).toContainText('JPEG')
 
     await page.getByTestId('collage-generate').click()
     await expect(page.getByTestId('collage-download')).toBeVisible({ timeout: 60_000 })

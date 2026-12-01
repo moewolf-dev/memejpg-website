@@ -69,6 +69,25 @@ test.describe('tool page visuals', () => {
     })
   }
 
+  // K-16: the two dimensions that change layout the most — dark mode and a narrow
+  // phone viewport. Both are screenshotted on the same page config so a diff points
+  // at the theme/viewport rather than at content.
+  test('dark mode', async ({ page }) => {
+    await page.addInitScript(() => window.localStorage.setItem('theme-mode', 'dark'))
+    await page.goto('/tools/batch-image-collage')
+    await expect(page.getByTestId('collage-file-input')).toBeAttached()
+    // Vuetify puts the theme class on the application root, not on <html>.
+    await expect(page.locator('.v-application')).toHaveClass(/v-theme--dark/)
+    await expect(page).toHaveScreenshot('empty-state-dark.png', { fullPage: false })
+  })
+
+  test('mobile viewport', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto('/tools/batch-image-collage')
+    await expect(page.getByTestId('collage-file-input')).toBeAttached()
+    await expect(page).toHaveScreenshot('empty-state-mobile.png', { fullPage: false })
+  })
+
   test('failed job shows the error, recovery action and no retry', async ({ page }) => {
     await page.goto('/tools/batch-image-collage')
     await page.getByTestId('collage-file-input').setInputFiles([

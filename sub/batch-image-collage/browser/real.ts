@@ -121,22 +121,44 @@ export function createRealDecodeAdapters(env: CanvasEnvironment): DecodeAdapters
 
 /** Draws a canvas onto an opaque colour and returns the new canvas. */
 function flattenOnto(canvas: CanvasLike, color: string): CanvasLike {
-  const width = canvas.width ?? 0
-  const height = canvas.height ?? 0
-  const target =
-    typeof OffscreenCanvas !== 'undefined'
-      ? new OffscreenCanvas(Math.max(1, width), Math.max(1, height))
-      : Object.assign(document.createElement('canvas'), { width: Math.max(1, width), height: Math.max(1, height) })
+  const width = Math.max(1, canvas.width ?? 0)
+  const height = Math.max(1, canvas.height ?? 0)
 
-  const context = target.getContext('2d') as
-    | { fillStyle: string; fillRect: (x: number, y: number, w: number, h: number) => void; drawImage: (...args: unknown[]) => void }
-    | null
-  if (!context) return canvas
+  const createTarget = (): CanvasLike | null => {
+    if (typeof OffscreenCanvas !== 'undefined') {
+      try {
+        return new OffscreenCanvas(width, height) as unknown as CanvasLike
+      } catch {
+        // Fall through to a DOM canvas.
+      }
+    }
+    if (typeof document === 'undefined') return null
+    return Object.assign(document.createElement('canvas'), { width, height }) as unknown as CanvasLike
+  }
+
+  const contextFor = (target: CanvasLike | null) =>
+    (target?.getContext('2d') ?? null) as
+      | { fillStyle: string; fillRect: (x: number, y: number, w: number, h: number) => void; drawImage: (...args: unknown[]) => void }
+      | null
+
+  let target = createTarget()
+  let context = contextFor(target)
+
+  // A missing OffscreenCanvas context must not fall back to the transparent source:
+  // that would silently encode a black background, the exact bug this function fixes.
+  if (!context && target && typeof document !== 'undefined') {
+    target = Object.assign(document.createElement('canvas'), { width, height }) as unknown as CanvasLike
+    context = contextFor(target)
+  }
+
+  if (!context || !target) {
+    throw new Error('cannot flatten: no 2d context available')
+  }
 
   context.fillStyle = color
-  context.fillRect(0, 0, Math.max(1, width), Math.max(1, height))
+  context.fillRect(0, 0, width, height)
   context.drawImage(canvas, 0, 0)
-  return target as unknown as CanvasLike
+  return target
 }
 
 /** `convertToBlob` / `toBlob` behind one promise. */
