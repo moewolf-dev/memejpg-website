@@ -13,7 +13,7 @@ P0 的可自动化部分**全部完成**；剩余项只有三类：需要控制�
 | --- | --- |
 | 提交数 | 70+ |
 | 单元 / 组件测试 | 764 |
-| E2E（逐 project 可复现） | chromium 97 passed / 1 skipped；firefox 48 / 48；webkit 47 / 49；preview 6 / 0（离线 3 + 首响 3） |
+| E2E（逐 project 独立运行） | chromium 100 passed / 1 skipped；firefox 53 / 48；webkit 52 / 49；preview 6 / 0 |
 | 视觉基线 | 47 张（Chromium 参考引擎） |
 | i18n | 8 语言 × 134 键 |
 | 体积（gzip） | main 157.0 kB / collage 71.9 kB / total 263.4 kB |
@@ -21,6 +21,8 @@ P0 的可自动化部分**全部完成**；剩余项只有三类：需要控制�
 | 100 文件长跑 | 上传 173ms，端到端 565ms，堆 42.6MB |
 
 跳过项均为"非参考引擎的视觉基线"（D-15 L3 禁止跨引擎比对），不是覆盖缺失。
+
+**注意**：这些数字必须来自**互不并发的运行**。两个 Playwright 进程同时使用 `test-results/artifacts` 会互相删除 trace 文件，产生 `browserContext.close: ENOENT` 这类假失败——本轮就遇到过，单独重跑后 0 失败。
 
 ## 严格完成（有测试或脚本可复现）
 

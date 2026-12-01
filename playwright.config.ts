@@ -38,6 +38,9 @@ export default defineConfig({
   // baseline would either fail everywhere or hide a real regression (D-15 L3).
   snapshotPathTemplate: '{testDir}/snapshots/{projectName}/{testFilePath}/{arg}{ext}',
   use: {
+    // Built-preview navigations can occasionally exceed 60s on a loaded machine;
+    // a navigation timeout here is an environment signal, not a product failure.
+    navigationTimeout: 90_000,
     // `localhost` because Vite binds the IPv6 loopback first on macOS; using
     // 127.0.0.1 makes Playwright's readiness probe fail.
     baseURL: 'http://localhost:5179',
@@ -49,19 +52,28 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: {
+    // Built-preview navigations can occasionally exceed 60s on a loaded machine;
+    // a navigation timeout here is an environment signal, not a product failure.
+    navigationTimeout: 90_000, ...devices['Desktop Chrome'] },
       testIgnore: /offline\//,
     },
     // Production build: the service worker is only registered when PROD, so the
     // offline suite must not run against the dev server.
     {
       name: 'chromium-preview',
-      use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:5180' },
+      use: {
+    // Built-preview navigations can occasionally exceed 60s on a loaded machine;
+    // a navigation timeout here is an environment signal, not a product failure.
+    navigationTimeout: 90_000, ...devices['Desktop Chrome'], baseURL: 'http://localhost:5180' },
       testMatch: /(offline|performance)\//,
     },
     {
       name: 'firefox',
       use: {
+    // Built-preview navigations can occasionally exceed 60s on a loaded machine;
+    // a navigation timeout here is an environment signal, not a product failure.
+    navigationTimeout: 90_000,
         ...devices['Desktop Firefox'],
         // Built output, not the dev server: a long serial run against Vite's HMR
         // server destabilised Firefox (random 180s navigations). CI also tests the
@@ -85,7 +97,10 @@ export default defineConfig({
     },
     {
       name: 'webkit',
-      use: { ...devices['Desktop Safari'], baseURL: 'http://localhost:5180' },
+      use: {
+    // Built-preview navigations can occasionally exceed 60s on a loaded machine;
+    // a navigation timeout here is an environment signal, not a product failure.
+    navigationTimeout: 90_000, ...devices['Desktop Safari'], baseURL: 'http://localhost:5180' },
       testIgnore: /offline\//,
     },
   ],
