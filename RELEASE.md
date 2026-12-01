@@ -46,6 +46,18 @@ npm run build
 
 > 待补：把其余变量**名称**导出到本节（值不需要）。见计划 O-05。
 
+## 构建监视路径（O-07）
+
+Cloudflare Pages 当前的监视路径是 `*`：任何改动都会触发重建（包括 `docs/`、测试素材、`.md`）。
+
+建议（需要控制台操作，本地无法验证生效）：收窄到
+
+```text
+src/*, sub/*, public/*, index.html, vite.config.ts, package.json, package-lock.json
+```
+
+注意：`blog/` 与 `functions/` 的改动仍需触发构建，所以收窄时必须把它们显式列出，否则会出现"改了代码没部署"的静默故障。
+
 ## 视觉基线（K-39）
 
 视觉快照按**浏览器 project** 存放，禁止跨引擎比较（D-15 L3）：

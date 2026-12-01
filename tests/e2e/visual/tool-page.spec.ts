@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url'
 
 import { expect, test } from '@playwright/test'
 
+import { CORRUPT_PNG } from '../../fixtures/formats'
+
 /**
  * K-39 visual baselines.
  *
@@ -48,6 +50,19 @@ test.describe('tool page visuals', () => {
         page.getByTestId('collage-task-progress'),
         page.getByText(/Elapsed/).locator('..'),
       ],
+    })
+  })
+
+  test('failed job shows the error, recovery action and no retry', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage')
+    await page.getByTestId('collage-file-input').setInputFiles([
+      { name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from(CORRUPT_PNG) },
+    ])
+    await page.getByTestId('collage-generate').click()
+    await expect(page.getByTestId('collage-task-stage')).toContainText('Failed', { timeout: 60_000 })
+
+    await expect(page.getByTestId('collage-task-panel')).toHaveScreenshot('task-panel-failed.png', {
+      mask: [page.getByTestId('collage-task-job'), page.getByText(/Elapsed/).locator('..')],
     })
   })
 
