@@ -293,3 +293,20 @@ test.describe('opaque export', () => {
     expect(colour[2]).toBeGreaterThan(240)
   })
 })
+
+test.describe('refresh restore (F-14)', () => {
+  test('restores settings but never pretends the images survived', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage')
+    await page.getByTestId('collage-layout-select').click()
+    await page.getByRole('option', { name: 'Spiral' }).click()
+    await page.waitForTimeout(900)
+
+    await page.reload()
+
+    await expect(page.getByTestId('collage-config-restored')).toBeVisible()
+    await expect(page.getByTestId('collage-config-restored')).toContainText('not kept')
+    // No images, and generate must stay disabled.
+    await expect(page.getByTestId('collage-empty-state')).toBeVisible()
+    await expect(page.getByTestId('collage-generate')).toBeDisabled()
+  })
+})

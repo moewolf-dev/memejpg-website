@@ -105,3 +105,14 @@ describe('faq and preset provenance', () => {
     expect(wrapper.find('[data-testid="collage-preset-source"]').exists()).toBe(false)
   })
 })
+
+describe('restored configuration hint (F-14)', () => {
+  it('does not claim images are restored', () => {
+    const wrapper = mountView()
+    // Fresh mount: neither a link nor a restored config, so no hint at all.
+    expect(wrapper.find('[data-testid="collage-config-restored"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="collage-config-source"]').exists()).toBe(false)
+    // The empty state must still ask for images.
+    expect(wrapper.text()).toContain('No images yet')
+  })
+})

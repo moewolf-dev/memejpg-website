@@ -63,7 +63,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "natural": "Natural",
           "modified": "Date modified",
           "random": "Shuffle"
-        }
+        },
+        "restored": "Last settings restored. Your images are not kept between visits — add them again."
       },
       "layout": {
         "title": "2. Layout",
@@ -226,7 +227,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "natural": "自然排序",
           "modified": "按修改时间",
           "random": "随机"
-        }
+        },
+        "restored": "已恢复上次的设置。图片不会跨访问保存——请重新添加。"
       },
       "layout": {
         "title": "2. 布局",
@@ -379,7 +381,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "natural": "自然順",
           "modified": "更新日時",
           "random": "ランダム"
-        }
+        },
+        "restored": "前回の設定を復元しました。画像は保存されません。もう一度追加してください。"
       },
       "layout": {
         "title": "2. レイアウト",
@@ -542,7 +545,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "natural": "Natural",
           "modified": "Fecha de modificación",
           "random": "Aleatorio"
-        }
+        },
+        "restored": "Se restauró la última configuración. Las imágenes no se conservan entre visitas: vuelve a añadirlas."
       },
       "layout": {
         "title": "2. Diseño",
@@ -705,7 +709,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "natural": "Natuurlijk",
           "modified": "Wijzigingsdatum",
           "random": "Willekeurig"
-        }
+        },
+        "restored": "Laatste instellingen hersteld. Afbeeldingen worden niet bewaard — voeg ze opnieuw toe."
       },
       "layout": {
         "title": "2. Indeling",
@@ -868,7 +873,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "natural": "자연 정렬",
           "modified": "수정한 날짜",
           "random": "무작위"
-        }
+        },
+        "restored": "지난 설정을 복원했습니다. 이미지는 저장되지 않으니 다시 추가하세요."
       },
       "layout": {
         "title": "2. 배치",
@@ -1031,7 +1037,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "natural": "Naturel",
           "modified": "Date de modification",
           "random": "Aléatoire"
-        }
+        },
+        "restored": "Derniers réglages restaurés. Les images ne sont pas conservées : ajoutez-les à nouveau."
       },
       "layout": {
         "title": "2. Disposition",
@@ -1194,7 +1201,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "natural": "Natürlich",
           "modified": "Änderungsdatum",
           "random": "Zufällig"
-        }
+        },
+        "restored": "Letzte Einstellungen wiederhergestellt. Bilder werden nicht gespeichert – bitte erneut hinzufügen."
       },
       "layout": {
         "title": "2. Layout",

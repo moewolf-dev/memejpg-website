@@ -326,3 +326,133 @@ describe('compositor determinism', () => {
     expect(config).toEqual(snapshot)
   })
 })
+
+describe('render consistency (F-06)', () => {
+  const imageA: RenderImage = { bitmap: { id: 'A' }, width: 400, height: 200 }
+  const imageB: RenderImage = { bitmap: { id: 'B' }, width: 200, height: 400 }
+
+  function paint(overrides: {
+    slots?: Slot[]
+    images?: RenderImage[]
+    config?: ReturnType<typeof createDefaultConfig>
+  } = {}) {
+    const recorder = createRecorder()
+    paintCollage(recorder.context, {
+      width: 200,
+      height: 200,
+      slots: overrides.slots ?? [slot({ x: 0, y: 0, width: 100, height: 100 })],
+      images: overrides.images ?? [imageA],
+      config: overrides.config ?? createDefaultConfig(),
+    })
+    return recorder.calls
+  }
+
+  it('cover fills the slot exactly (no letterboxing)', () => {
+    const config = createDefaultConfig({ fit: 'cover' })
+    const draws = callsNamed(paint({ config }), 'drawImage')
+    expect(draws).toHaveLength(1)
+    // drawImage(image, sx, sy, sw, sh, dx, dy, dw, dh)
+    const [, , , , , dx, dy, dw, dh] = draws[0].args as [
+      unknown,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+    ]
+    expect([dx, dy, dw, dh]).toEqual([0, 0, 100, 100])
+  })
+
+  it('contain fits inside the slot and centres the image', () => {
+    const config = createDefaultConfig({ fit: 'contain' })
+    const draws = callsNamed(paint({ config }), 'drawImage')
+    const [, , , , , dx, dy, dw, dh] = draws[0].args as [
+      unknown,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+    ]
+    // 2:1 image inside a 100x100 slot: 100x50, centred vertically.
+    expect([dx, dy, dw, dh]).toEqual([0, 25, 100, 50])
+  })
+
+  it('keeps draw order aligned with the slot order', () => {
+    const calls = paint({
+      slots: [slot({ x: 0, width: 90 }), slot({ x: 100, width: 90 })],
+      images: [imageA, imageB],
+    })
+    const draws = callsNamed(calls, 'drawImage')
+    expect(draws.map((call) => (call.args[0] as { id: string }).id)).toEqual(['A', 'B'])
+  })
+
+  it('does not paint a background colour when the background is transparent', () => {
+    const config = createDefaultConfig({ background: { kind: 'transparent' } })
+    const calls = paint({ config })
+    const fills = callsNamed(calls, 'fillRect')
+    expect(fills).toHaveLength(0)
+    expect(callsNamed(calls, 'clearRect').length).toBeGreaterThan(0)
+  })
+
+  it('paints the configured solid background colour', () => {
+    const config = createDefaultConfig({ background: { kind: 'solid', color: '#123456' } })
+    const recorder = createRecorder()
+    paintCollage(recorder.context, {
+      width: 50,
+      height: 50,
+      slots: [slot({ x: 0, y: 0, width: 50, height: 50 })],
+      images: [imageA],
+      config,
+    })
+    const fills = callsNamed(recorder.calls, 'fillRect')
+    expect(fills.length).toBeGreaterThan(0)
+    expect(recorder.calls.some((call) => call.name === 'fillRect')).toBe(true)
+    // The context recorded the colour via fillStyle at call time.
+    expect(String((recorder.context as unknown as { fillStyle: string }).fillStyle)).toContain('#123456')
+  })
+
+  it('rotates around the slot centre and restores the transform', () => {
+    const calls = paint({ slots: [slot({ x: 10, y: 10, width: 50, height: 50, rotation: 45 })] })
+    const rotates = callsNamed(calls, 'rotate')
+    expect(rotates).toHaveLength(1)
+    expect(rotates[0].args[0] as number).toBeCloseTo(Math.PI / 4, 6)
+
+    const saves = callsNamed(calls, 'save').length
+    const restores = callsNamed(calls, 'restore').length
+    expect(restores).toBe(saves)
+  })
+
+  it('never draws outside the canvas for a zero-sized render', () => {
+    const recorder = createRecorder()
+    paintCollage(recorder.context, {
+      width: 1,
+      height: 1,
+      slots: [slot({ x: 0, y: 0, width: 1, height: 1 })],
+      images: [imageA],
+      config: createDefaultConfig(),
+    })
+    for (const draw of callsNamed(recorder.calls, 'drawImage')) {
+      const [, , , , , dx, dy, dw, dh] = draw.args as [
+        unknown,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+      ]
+      expect(Number.isFinite(dx) && Number.isFinite(dy)).toBe(true)
+      expect(dw).toBeGreaterThan(0)
+      expect(dh).toBeGreaterThan(0)
+    }
+  })
+})

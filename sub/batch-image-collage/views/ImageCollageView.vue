@@ -128,6 +128,13 @@
           <p v-if="configSource === 'url'" class="text-caption text-primary" data-testid="collage-config-source">
             {{ $t('collage.input.fromLink') }}
           </p>
+          <p
+            v-else-if="configSource === 'recent' && !candidates.length"
+            class="text-caption text-medium-emphasis"
+            data-testid="collage-config-restored"
+          >
+            {{ $t('collage.input.restored') }}
+          </p>
         </v-card>
 
         <!-- 2. Layout -->
