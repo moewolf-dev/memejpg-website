@@ -41,7 +41,7 @@ P0 的可自动化部分**全部完成**；剩余项只有三类：需要控制�
 | 项 | 已做 | 缺什么 |
 | --- | --- | --- |
 | K-13 E2E 全流程 | 上传、生成、ZIP、断网、下载、重试分支 | 目录写入与"取消保留产物"需人工点击；30 布局属 P1 |
-| K-19/K-20/K-22/K-23/K-24/K-26 | 失败截图/trace、诊断面板、脱敏 | 测试报告的分类学（problem-class、severity、运行汇总、进度 reporter） |
+| K-19/K-20/K-22/K-23/K-24 | 失败截图/trace、诊断面板、脱敏、`summary.json`（按 project 汇总 + 最慢 5 条） | 按布局/尺寸/阶段的分类统计、problem-class 目录与 severity 声明 |
 | K-27 性能预算 | 体积预算（`check:bundle`）、生成耗时、内存采样 | 首屏 JS 字节数与预览首响的断言 |
 | K-28 无障碍 | 键盘可操作、可访问名称、live region | 对比度审查与 `prefers-reduced-motion` 覆盖 |
 | A-14 托管上限 | `_redirects`/`_headers` 位置与 SPA 回退已验证 | Pages 单文件体积/文件数上限的具体数值 |
