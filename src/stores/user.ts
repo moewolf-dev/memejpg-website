@@ -69,7 +69,7 @@ export const useUserStore = defineStore('user', () => {
         return false
       }
       return true
-    } catch (e) {
+    } catch {
       error.value = 'Network error'
       return false
     } finally {
@@ -93,7 +93,7 @@ export const useUserStore = defineStore('user', () => {
       }
       setAuth(data.token, data.user, data.refresh_token)
       return true
-    } catch (e) {
+    } catch {
       error.value = 'Network error'
       return false
     } finally {

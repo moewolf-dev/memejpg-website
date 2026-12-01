@@ -13,7 +13,13 @@
 
     <v-row>
       <v-col v-for="tool in tools" :key="tool.id" cols="12" sm="6" md="4" lg="3">
-        <a :href="tool.url" target="_blank" class="text-decoration-none">
+        <component
+          :is="tool.route ? 'router-link' : 'a'"
+          :to="tool.route"
+          :href="tool.route ? undefined : tool.url"
+          :target="tool.route ? undefined : '_blank'"
+          class="text-decoration-none"
+        >
           <v-card class="glass-card h-100 pa-4" variant="flat">
             <div class="d-flex align-center mb-4">
               <div class="rounded-lg pa-3 bg-surface-variant text-primary mr-4">
@@ -34,7 +40,7 @@
                <v-icon size="small" icon="mdi-arrow-right"></v-icon>
             </div>
           </v-card>
-        </a>
+        </component>
       </v-col>
     </v-row>
   </v-container>

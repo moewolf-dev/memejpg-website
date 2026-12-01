@@ -11,7 +11,6 @@ interface DownloadFile {
 }
 
 const latestVersion = ref<string | null>(null)
-const latestRelease = ref<any>(null)
 const loadingVersion = ref(true)
 const downloads = ref<DownloadFile[]>([])
 
@@ -30,7 +29,7 @@ const parseAsset = (file: { key: string; url?: string }): DownloadFile | null =>
   // 5-segment: Memejpg-1.0.44-windows-standalone-x64.exe
   const match5 = filename.match(/^(.+?)-(\d+\.\d+\.\d+)-(\w+)-(\w+)-(\w+)\.(.+)$/)
   if (match5) {
-    const [, , version, platform, type, arch, extension] = match5
+    const [, , version, platform, , arch, extension] = match5
     return {
       name: filename,
       url: file.url || `https://github.com/yyh0808/memejpg-app/releases/download/v${version}/${filename}`,
@@ -115,21 +114,6 @@ const linuxDownloads = computed(() =>
   downloads.value.filter(d => d.platform === 'linux')
 )
 
-// Get primary download for each platform
-const getPrimaryDownload = (platform: string) => {
-  const platformDownloads = downloads.value.filter(d => d.platform === platform)
-  if (platformDownloads.length === 0) return null
-
-  // Prioritize certain formats
-  if (platform === 'windows') {
-    return platformDownloads.find(d => d.format === 'exe') || platformDownloads[0]
-  } else if (platform === 'macos') {
-    return platformDownloads.find(d => d.format === 'dmg' && d.arch === 'arm64') || platformDownloads[0]
-  } else if (platform === 'linux') {
-    return platformDownloads.find(d => d.format === 'appimage') || platformDownloads[0]
-  }
-  return platformDownloads[0]
-}
 
 const getFormatIcon = (format: string) => {
   const icons: Record<string, string> = {
@@ -143,15 +127,6 @@ const getFormatIcon = (format: string) => {
   return icons[format.toLowerCase()] || 'mdi-download'
 }
 
-const getPlatformIcon = (platform: string) => {
-  const icons: Record<string, string> = {
-    'windows': 'mdi-microsoft-windows',
-    'macos': 'mdi-apple',
-    'linux': 'mdi-linux',
-  }
-  return icons[platform.toLowerCase()] || 'mdi-download'
-}
-
 onMounted(async () => {
   try {
     const res = await fetch('/api/versions')
@@ -159,12 +134,11 @@ onMounted(async () => {
       const data = await res.json()
       if (data.latest) {
         latestVersion.value = data.latest.version
-        latestRelease.value = data.latest
 
         // Parse all files from the latest release
         if (data.latest.files && Array.isArray(data.latest.files)) {
           downloads.value = data.latest.files
-            .map((file: any) => parseAsset({ key: file.key, url: file.url }))
+            .map((file: { key: string; url?: string }) => parseAsset({ key: file.key, url: file.url }))
             .filter((f: DownloadFile | null) => f !== null) as DownloadFile[]
         }
       }

@@ -159,4 +159,13 @@ export const tools = [
         url: 'https://redenvelope.memejpg.com',
         available: true,
     },
+    {
+        id: 21,
+        nameKey: 'collage.title',
+        descriptionKey: 'collage.subtitle',
+        icon: 'mdi-view-grid-plus',
+        // Served from this site (sub/batch-image-collage), not a subdomain.
+        route: '/tools/batch-image-collage',
+        available: true,
+    },
 ]

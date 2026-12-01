@@ -76,7 +76,7 @@ export async function onRequest(context) {
                         });
                         await cache.put(cacheKey, fresh.clone());
                     }
-                } catch (e) {
+                } catch {
                     // Silent background refresh failures.
                 }
             })());
@@ -100,7 +100,7 @@ export async function onRequest(context) {
 
         await cache.put(cacheKey, result.clone());
         return result;
-    } catch (e) {
+    } catch {
         const cached = await cache.match(cacheKey);
         if (cached) {
             return cached;

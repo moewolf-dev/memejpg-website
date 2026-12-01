@@ -19,6 +19,13 @@ export default defineConfig({
     exclude: ['**/node_modules/**', 'tests/e2e/**', 'tests/visual/**'],
     setupFiles: ['tests/helpers/setup.ts'],
     restoreMocks: true,
+    // Vuetify ships .css side-effect imports; let Vite transform them instead of
+    // Node's ESM loader (which rejects .css outright).
+    server: {
+      deps: {
+        inline: ['vuetify'],
+      },
+    },
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json-summary'],

@@ -172,16 +172,18 @@
           <v-col cols="12" md="3">
             <h4 class="text-subtitle-2 font-weight-bold mb-4 text-high-emphasis">Online Tools</h4>
             <div class="d-flex flex-wrap" style="gap: 12px; row-gap: 8px;">
-              <a
+              <component
+                :is="tool.route ? 'router-link' : 'a'"
                 v-for="tool in tools"
                 :key="tool.id"
-                :href="tool.url"
-                target="_blank"
+                :to="tool.route"
+                :href="tool.route ? undefined : tool.url"
+                :target="tool.route ? undefined : '_blank'"
                 class="text-caption text-medium-emphasis text-decoration-none hover:text-primary"
                 style="min-width: 140px;"
               >
                 {{ $t(tool.nameKey) }}
-              </a>
+              </component>
             </div>
           </v-col>
         </v-row>

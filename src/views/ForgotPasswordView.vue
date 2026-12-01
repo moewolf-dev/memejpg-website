@@ -130,7 +130,7 @@ async function handleSubmit() {
     }
 
     success.value = true
-  } catch (e) {
+  } catch {
     error.value = t('auth.forgotPassword.error')
     turnstileRef.value?.reset()
     turnstileToken.value = ''

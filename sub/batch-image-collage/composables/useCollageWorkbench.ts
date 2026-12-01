@@ -1,0 +1,246 @@
+/**
+ * Collage workbench state (F-01 / F-03 / F-13).
+ *
+ * Ties the pure core together for the page: file intake, configuration, a
+ * cancellable generation run, progress and result preview. No layout maths or
+ * drawing lives here — the composable only orchestrates.
+ */
+
+import { computed, reactive, ref } from 'vue'
+
+import { MAX_EDGE, MAX_PIXELS } from '../core/limits'
+import { listLayouts } from '../core/layouts'
+import { paintCollage, type CollageContext } from '../core/render/collage'
+import { readJpegOrientation } from '../core/exif'
+import { listPresets, presetSize } from '../data/platform-presets'
+import { createDefaultConfig, type CollageConfig } from '../types/config'
+import type { LogEntry } from '../tasks/diagnostics'
+import { JobController, executeJob, type EncodedFile } from '../tasks/executor'
+import type { ProgressSnapshot } from '../tasks/progress'
+import { buildSources, inspectFiles, type RejectedFile } from '../browser/inspect'
+import { createDecoder } from '../browser/decode'
+import { createEncoder } from '../browser/encode'
+import {
+  createCanvasEnvironment,
+  createDownloadAdapter,
+  createRealDecodeAdapters,
+  createRealEncodeAdapters,
+  probeCapabilities,
+} from '../browser/real'
+import { contentHash } from '../browser/hash'
+import type { InputCandidate } from '../core/input-plan'
+
+export type OutputMime = 'image/png' | 'image/jpeg' | 'image/webp'
+export type RunStatus = 'idle' | 'running' | 'succeeded' | 'failed' | 'cancelled'
+
+export function useCollageWorkbench() {
+  const capabilities = probeCapabilities()
+  const canvasEnvironment = createCanvasEnvironment()
+  const download = createDownloadAdapter()
+
+  const config = reactive<CollageConfig>(createDefaultConfig())
+  const files = ref<File[]>([])
+  const candidates = ref<InputCandidate[]>([])
+  const rejected = ref<RejectedFile[]>([])
+  const headers = ref(new Map<string, Uint8Array>())
+  const inspecting = ref(false)
+
+  const status = ref<RunStatus>('idle')
+  const progress = ref<ProgressSnapshot | null>(null)
+  const error = ref<{ code: string; message: string } | null>(null)
+  const results = ref<EncodedFile[]>([])
+  const previewUrl = ref<string>('')
+  const logs = ref<LogEntry[]>([])
+  const outputMime = ref<OutputMime>('image/png')
+  const quality = ref(0.92)
+
+  let controller: JobController | null = null
+
+  const layouts = computed(() =>
+    listLayouts().map((layout) => ({
+      value: layout.id,
+      titleKey: layout.nameKey,
+      recommendedCount: layout.recommendedCount,
+    })),
+  )
+  const presets = computed(() => listPresets({ p0Only: true }))
+  const limits = { maxEdge: MAX_EDGE, maxPixels: MAX_PIXELS }
+  const canGenerate = computed(
+    () => candidates.value.length > 0 && status.value !== 'running' && !inspecting.value,
+  )
+  const canDownload = computed(() => results.value.length > 0)
+
+  async function addFiles(list: File[] | FileList): Promise<void> {
+    const incoming = Array.from(list)
+    if (incoming.length === 0) return
+
+    inspecting.value = true
+    error.value = null
+    try {
+      const merged = [...files.value, ...incoming]
+      const inspected = await inspectFiles(merged)
+      files.value = merged
+      candidates.value = inspected.candidates
+      rejected.value = inspected.rejected
+      headers.value = inspected.headers
+    } finally {
+      inspecting.value = false
+    }
+  }
+
+  function reset(): void {
+    releasePreview()
+    files.value = []
+    candidates.value = []
+    rejected.value = []
+    headers.value = new Map()
+    results.value = []
+    logs.value = []
+    error.value = null
+    status.value = 'idle'
+    progress.value = null
+  }
+
+  function applyPreset(id: string): void {
+    const size = presetSize(id)
+    if (!size) return
+    config.output = { ...size, presetId: id }
+  }
+
+  function setCustomSize(width: number, height: number): void {
+    config.output = {
+      width: Math.max(1, Math.min(MAX_EDGE, Math.round(width))),
+      height: Math.max(1, Math.min(MAX_EDGE, Math.round(height))),
+    }
+  }
+
+  async function generate(): Promise<void> {
+    if (!canGenerate.value) return
+
+    releasePreview()
+    results.value = []
+    logs.value = []
+    error.value = null
+    status.value = 'running'
+    controller = new JobController()
+
+    const sources = buildSources(files.value, candidates.value, headers.value)
+    const decodeAdapter = createDecoder(sources, {
+      ...createRealDecodeAdapters(canvasEnvironment),
+      orientation: (bytes) => (bytes ? readJpegOrientation(bytes) : null),
+    })
+    const encode = createEncoder(createRealEncodeAdapters(capabilities), {
+      layoutId: config.layoutId,
+      presetId: config.output.presetId,
+    })
+
+    try {
+      const result = await executeJob(
+        {
+          jobId: `job-${Date.now().toString(36)}`,
+          config: { ...config, count: 1 },
+          candidates: candidates.value,
+          output: { mime: outputMime.value, quality: quality.value },
+          allowDuplicate: config.allowDuplicate,
+          tier: capabilities.summary.tier === 'modern' ? 'high' : capabilities.summary.tier === 'limited' ? 'medium' : 'low',
+        },
+        {
+          decode: decodeAdapter,
+          render: async (request) => {
+            const canvas = canvasEnvironment.createCanvas(request.width, request.height)
+            const context = canvas.getContext('2d') as CollageContext | null
+            if (!context) throw new Error('2d context unavailable')
+            paintCollage(context, {
+              width: request.width,
+              height: request.height,
+              slots: request.slots,
+              images: request.images,
+              config: request.config,
+              backgroundSample: request.images[0]
+                ? {
+                    image: request.images[0].bitmap,
+                    width: request.images[0].width,
+                    height: request.images[0].height,
+                  }
+                : undefined,
+            })
+            return canvas
+          },
+          encode,
+          // Delivery is explicit: the result is previewed and downloaded by the
+          // user, so the "writing" stage only stages the file.
+          write: async () => undefined,
+          onProgress: (snapshot) => {
+            progress.value = snapshot
+          },
+          onLog: (entry) => {
+            logs.value.push(entry)
+          },
+        },
+        controller,
+      )
+
+      status.value = result.status
+      results.value = result.files
+      if (result.error) error.value = { code: result.error.code, message: result.error.message }
+      const file = result.files[0]
+      if (file) previewUrl.value = createBlobUrl(file)
+    } finally {
+      controller = null
+    }
+  }
+
+  function cancel(): void {
+    controller?.cancel('user')
+  }
+
+  async function downloadResult(file: EncodedFile = results.value[0]): Promise<void> {
+    if (!file) return
+    await download(file)
+  }
+
+  /** Content hash for a single file, exposed for the automation API later. */
+  async function hashFile(file: File): Promise<string> {
+    return `${file.size}:${await contentHash(new Uint8Array(await file.arrayBuffer()))}`
+  }
+
+  function releasePreview(): void {
+    if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+    previewUrl.value = ''
+  }
+
+  return {
+    capabilities,
+    config,
+    files,
+    candidates,
+    rejected,
+    inspecting,
+    status,
+    progress,
+    error,
+    results,
+    previewUrl,
+    logs,
+    outputMime,
+    quality,
+    layouts,
+    presets,
+    limits,
+    canGenerate,
+    canDownload,
+    addFiles,
+    reset,
+    applyPreset,
+    setCustomSize,
+    generate,
+    cancel,
+    downloadResult,
+    hashFile,
+  }
+}
+
+function createBlobUrl(file: EncodedFile): string {
+  const blob = new Blob([file.bytes as unknown as BlobPart], { type: file.mime })
+  return URL.createObjectURL(blob)
+}

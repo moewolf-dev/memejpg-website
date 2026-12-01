@@ -1,0 +1,313 @@
+<template>
+  <v-container class="py-10 collage-page">
+    <v-row class="mb-6">
+      <v-col cols="12">
+        <h1 class="text-h4 font-weight-bold text-high-emphasis font-modern mb-2">
+          {{ $t('collage.title') }}
+        </h1>
+        <p class="text-body-1 text-medium-emphasis">{{ $t('collage.subtitle') }}</p>
+        <p class="text-caption text-medium-emphasis mt-2">
+          {{ $t('collage.limits.note', { pixels: (limits.maxPixels / 1_000_000).toFixed(1) }) }}
+        </p>
+      </v-col>
+    </v-row>
+
+    <v-row>
+      <v-col cols="12" md="7">
+        <!-- 1. Input -->
+        <v-card variant="flat" class="glass-card pa-4 mb-4">
+          <h2 class="text-h6 font-weight-bold mb-3">{{ $t('collage.input.title') }}</h2>
+
+          <div class="d-flex flex-wrap ga-2 mb-3">
+            <v-btn color="primary" :loading="inspecting" @click="fileInput?.click()">
+              <v-icon start icon="mdi-image-plus" />
+              {{ $t('collage.input.pickFiles') }}
+            </v-btn>
+            <v-btn variant="tonal" :loading="inspecting" @click="folderInput?.click()">
+              <v-icon start icon="mdi-folder-image" />
+              {{ $t('collage.input.pickFolder') }}
+            </v-btn>
+            <v-btn variant="text" :disabled="status === 'running'" @click="workbench.reset()">
+              {{ $t('collage.action.reset') }}
+            </v-btn>
+          </div>
+
+          <input
+            ref="fileInput"
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif,image/apng,image/svg+xml,image/avif,image/bmp"
+            multiple
+            hidden
+            data-testid="collage-file-input"
+            @change="onPick"
+          />
+          <input
+            ref="folderInput"
+            type="file"
+            webkitdirectory
+            multiple
+            hidden
+            data-testid="collage-folder-input"
+            @change="onPick"
+          />
+
+          <p v-if="candidates.length" class="text-body-2 text-medium-emphasis mb-1">
+            {{ $t('collage.input.accepted', { count: candidates.length }) }}
+          </p>
+          <p v-if="rejected.length" class="text-caption text-warning mb-1">
+            {{ $t('collage.input.skipped', { count: rejected.length }) }}
+          </p>
+          <p v-if="!candidates.length" class="text-body-2 text-medium-emphasis">
+            {{ $t('collage.input.empty') }}
+          </p>
+        </v-card>
+
+        <!-- 2. Layout -->
+        <v-card variant="flat" class="glass-card pa-4 mb-4">
+          <h2 class="text-h6 font-weight-bold mb-3">{{ $t('collage.layout.title') }}</h2>
+          <v-select
+            v-model="config.layoutId"
+            :items="layoutItems"
+            item-title="title"
+            item-value="value"
+            density="comfortable"
+            variant="outlined"
+            hide-details
+            data-testid="collage-layout-select"
+          />
+          <p class="text-caption text-medium-emphasis mt-2">
+            {{ $t('collage.layout.count', { count: candidates.length }) }}
+          </p>
+        </v-card>
+
+        <!-- 3. Output -->
+        <v-card variant="flat" class="glass-card pa-4">
+          <h2 class="text-h6 font-weight-bold mb-3">{{ $t('collage.output.title') }}</h2>
+
+          <v-select
+            v-model="presetId"
+            :items="presetItems"
+            item-title="title"
+            item-value="value"
+            :label="$t('collage.output.preset')"
+            density="comfortable"
+            variant="outlined"
+            class="mb-3"
+            data-testid="collage-preset-select"
+          />
+
+          <div class="d-flex ga-3 mb-3">
+            <v-text-field
+              v-model.number="widthModel"
+              :label="$t('collage.output.width')"
+              type="number"
+              density="compact"
+              variant="outlined"
+              hide-details
+            />
+            <v-text-field
+              v-model.number="heightModel"
+              :label="$t('collage.output.height')"
+              type="number"
+              density="compact"
+              variant="outlined"
+              hide-details
+            />
+          </div>
+
+          <div class="d-flex align-center ga-3 mb-3">
+            <label class="text-body-2">{{ $t('collage.output.background') }}</label>
+            <input v-model="backgroundColorModel" type="color" :disabled="isTransparent" />
+            <v-checkbox
+              v-model="isTransparent"
+              :label="$t('collage.output.none')"
+              density="compact"
+              hide-details
+            />
+          </div>
+
+          <v-slider v-model="config.style.gap" :label="$t('collage.output.gap')" :min="0" :max="64" thumb-label />
+          <v-slider v-model="config.style.padding" :label="$t('collage.output.padding')" :min="0" :max="128" thumb-label />
+          <v-slider v-model="config.style.radius" :label="$t('collage.output.radius')" :min="0" :max="64" thumb-label />
+
+          <div class="d-flex align-center ga-4 mb-3">
+            <v-select
+              v-model="outputMime"
+              :items="mimeItems"
+              item-title="title"
+              item-value="value"
+              :label="$t('collage.output.format')"
+              density="compact"
+              variant="outlined"
+              hide-details
+              style="max-width: 180px"
+            />
+            <v-checkbox
+              v-model="config.allowDuplicate"
+              :label="$t('collage.output.allowDuplicate')"
+              density="compact"
+              hide-details
+            />
+          </div>
+
+          <div class="d-flex flex-wrap ga-2 mt-2">
+            <v-btn
+              color="primary"
+              :disabled="!canGenerate"
+              :loading="status === 'running'"
+              data-testid="collage-generate"
+              @click="workbench.generate()"
+            >
+              {{ $t('collage.action.generate') }}
+            </v-btn>
+            <v-btn v-if="status === 'running'" variant="tonal" @click="workbench.cancel()">
+              {{ $t('collage.action.cancel') }}
+            </v-btn>
+            <v-btn
+              v-if="canDownload"
+              variant="tonal"
+              color="success"
+              data-testid="collage-download"
+              @click="workbench.downloadResult()"
+            >
+              <v-icon start icon="mdi-download" />
+              {{ $t('collage.action.download') }}
+            </v-btn>
+          </div>
+        </v-card>
+      </v-col>
+
+      <!-- Preview -->
+      <v-col cols="12" md="5">
+        <v-card variant="flat" class="glass-card pa-4">
+          <div class="d-flex align-center justify-space-between mb-2">
+            <span class="text-body-2 text-medium-emphasis">{{ $t(`collage.status.${status}`) }}</span>
+            <span v-if="progress?.percent !== null && progress?.percent !== undefined" class="text-caption">
+              {{ progress.percent }}%
+            </span>
+          </div>
+          <v-progress-linear
+            :model-value="progress?.percent ?? 0"
+            :indeterminate="status === 'running' && progress?.percent === null"
+            color="primary"
+            height="6"
+            rounded
+            class="mb-4"
+          />
+
+          <v-alert v-if="error" type="error" variant="tonal" density="compact" class="mb-3">
+            <div class="font-weight-bold">{{ $t('collage.error.title') }}</div>
+            <div class="text-caption">{{ $t('collage.error.code') }}: {{ error.code }}</div>
+            <div class="text-caption">{{ error.message }}</div>
+          </v-alert>
+
+          <div v-if="previewUrl" class="preview-frame">
+            <img :src="previewUrl" :alt="$t('collage.title')" data-testid="collage-preview" />
+          </div>
+          <p v-else class="text-body-2 text-medium-emphasis">
+            {{ $t('collage.input.empty') }}
+          </p>
+        </v-card>
+      </v-col>
+    </v-row>
+  </v-container>
+</template>
+
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import '../i18n'
+import { useCollageWorkbench } from '../composables/useCollageWorkbench'
+
+const { t } = useI18n()
+const workbench = useCollageWorkbench()
+const {
+  config,
+  candidates,
+  rejected,
+  inspecting,
+  status,
+  progress,
+  error,
+  previewUrl,
+  outputMime,
+  limits,
+  canGenerate,
+  canDownload,
+} = workbench
+
+const fileInput = ref<HTMLInputElement | null>(null)
+const folderInput = ref<HTMLInputElement | null>(null)
+const presetId = ref<string | undefined>(config.output.presetId)
+
+const layoutItems = computed(() =>
+  workbench.layouts.value.map((layout) => ({ value: layout.value, title: t(layout.titleKey) })),
+)
+const presetItems = computed(() =>
+  workbench.presets.value.map((preset) => ({
+    value: preset.id,
+    title: `${preset.platform} · ${preset.purpose} · ${preset.width}×${preset.height ?? '—'}`,
+  })),
+)
+const mimeItems = computed(() => [
+  { value: 'image/png', title: 'PNG' },
+  { value: 'image/jpeg', title: 'JPEG' },
+  { value: 'image/webp', title: 'WebP' },
+])
+
+const widthModel = computed({
+  get: () => config.output.width,
+  set: (value: number) => workbench.setCustomSize(Number(value) || 1, config.output.height),
+})
+const heightModel = computed({
+  get: () => config.output.height,
+  set: (value: number) => workbench.setCustomSize(config.output.width, Number(value) || 1),
+})
+const isTransparent = computed({
+  get: () => config.background.kind === 'transparent',
+  set: (value: boolean) => {
+    config.background = value ? { kind: 'transparent' } : { kind: 'solid', color: '#ffffff' }
+  },
+})
+const backgroundColorModel = computed({
+  get: () => (config.background.kind === 'solid' ? config.background.color : '#ffffff'),
+  set: (value: string) => {
+    config.background = { kind: 'solid', color: value }
+  },
+})
+
+watch(presetId, (id) => {
+  if (id) workbench.applyPreset(id)
+})
+
+async function onPick(event: Event): Promise<void> {
+  const input = event.target as HTMLInputElement
+  if (input.files) await workbench.addFiles(input.files)
+  input.value = ''
+}
+
+onBeforeUnmount(() => workbench.reset())
+</script>
+
+<style scoped>
+.glass-card {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.preview-frame {
+  display: flex;
+  justify-content: center;
+  border-radius: 12px;
+  overflow: hidden;
+  background: repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 50% / 16px 16px;
+}
+
+.preview-frame img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+</style>

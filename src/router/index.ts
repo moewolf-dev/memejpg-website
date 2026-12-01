@@ -73,6 +73,13 @@ const router = createRouter({
       component: () => import('../views/ClientAuthView.vue'),
     },
     {
+      // In-site tool (source: sub/batch-image-collage). Lazy-loaded so the
+      // marketing pages never pay for the collage bundle.
+      path: '/tools/batch-image-collage',
+      name: 'batch-image-collage',
+      component: () => import('../../sub/batch-image-collage/views/ImageCollageView.vue'),
+    },
+    {
       // Catch all route for 404 pages
       path: '/:pathMatch(.*)*',
       name: 'NotFound',
