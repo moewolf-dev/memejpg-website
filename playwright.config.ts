@@ -8,7 +8,16 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: './tests/e2e',
   timeout: 60_000,
-  expect: { timeout: 10_000 },
+  expect: {
+    timeout: 10_000,
+    toHaveScreenshot: {
+      // Fonts and anti-aliasing differ slightly with GPU state; 1% of pixels is
+      // enough to catch a layout change without flaking on a rendering wobble.
+      maxDiffPixelRatio: 0.01,
+      animations: 'disabled',
+      caret: 'hide',
+    },
+  },
   // Serial on purpose: the dev server transforms ~100 modules per cold page and
   // five parallel Chromium contexts thrash it, which makes elements never settle
   // long enough for the actionability check. CI uses the built preview instead.
@@ -23,6 +32,9 @@ export default defineConfig({
       ]
     : [['list']],
   outputDir: 'test-results/artifacts',
+  // Baselines are keyed by project: rasterisation differs per engine, so a shared
+  // baseline would either fail everywhere or hide a real regression (D-15 L3).
+  snapshotPathTemplate: '{testDir}/snapshots/{projectName}/{testFilePath}/{arg}{ext}',
   use: {
     // `localhost` because Vite binds the IPv6 loopback first on macOS; using
     // 127.0.0.1 makes Playwright's readiness probe fail.

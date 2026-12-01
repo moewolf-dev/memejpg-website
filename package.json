@@ -24,7 +24,9 @@
     "test:e2e:install": "playwright install chromium firefox webkit",
     "verify:dist": "node scripts/verify-dist.mjs",
     "i18n:check": "node scripts/check-i18n.mjs",
-    "check:bundle": "node scripts/check-bundle.mjs"
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "test:visual": "playwright test tests/e2e/visual",
+    "test:visual:update": "playwright test tests/e2e/visual --update-snapshots"
   },
   "dependencies": {
     "@mdi/font": "^7.4.47",

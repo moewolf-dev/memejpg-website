@@ -46,6 +46,19 @@ npm run build
 
 > 待补：把其余变量**名称**导出到本节（值不需要）。见计划 O-05。
 
+## 视觉基线（K-39）
+
+视觉快照按**浏览器 project** 存放，禁止跨引擎比较（D-15 L3）：
+
+```
+tests/e2e/snapshots/<project>/visual/<spec>/<name>.png
+```
+
+- 更新基线：`npm run test:visual:update -- --project=chromium`
+- 只改了外观且确认无误时才更新；**不要**为了通过而调大 `maxDiffPixelRatio`
+- 新增一个引擎 = 用该 project 跑一次 `--update-snapshots`，然后提交它自己的目录
+- 动态区域（任务号、耗时、日期）已在用例里 mask，基线不会因为每次运行都不同
+
 ## 4. 发布检查清单
 
 发布前（本地一条命令）：
