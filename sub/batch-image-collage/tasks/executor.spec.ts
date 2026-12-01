@@ -419,3 +419,92 @@ describe('protocol stream (B-07)', () => {
     expect(validateStream(messages, 'job-proto-fail')).toEqual([])
   })
 })
+
+describe('pause semantics (F-17)', () => {
+  it('holds at an image boundary and resumes where it stopped', async () => {
+    const decoded: string[] = []
+    const controller = new JobController()
+    const { dependencies } = deps()
+
+    const input = {
+      jobId: 'job-pause',
+      config: config(),
+      candidates: [candidate('a'), candidate('b'), candidate('c')],
+      output: { mime: 'image/png' },
+    }
+
+    const run = executeJob(
+      input,
+      {
+        ...dependencies,
+        decode: async (request) => {
+          decoded.push(request.candidateId)
+          // Pause as soon as the first image is done.
+          if (decoded.length === 1) controller.pause()
+          return { bitmap: { id: 'bitmap' }, width: 10, height: 10 }
+        },
+      },
+      controller,
+    )
+
+    // Let the loop reach the pause point, then resume.
+    await new Promise((resolve) => setTimeout(resolve, 120))
+    expect(decoded.length).toBe(1)
+    expect(controller.paused).toBe(true)
+
+    controller.resume()
+    const result = await run
+    expect(result.status).toBe('succeeded')
+    expect(decoded).toEqual(['a', 'b', 'c'])
+    expect(result.logs.some((entry) => entry.message.includes('paused at an image boundary'))).toBe(true)
+    expect(result.logs.some((entry) => entry.message === 'resumed')).toBe(true)
+  })
+
+  it('cancelling while paused still aborts', async () => {
+    const controller = new JobController()
+    const { dependencies } = deps()
+    const input = {
+      jobId: 'job-pause-cancel',
+      config: config(),
+      candidates: [candidate('a'), candidate('b')],
+      output: { mime: 'image/png' },
+    }
+
+    const run = executeJob(
+      input,
+      {
+        ...dependencies,
+        decode: async () => {
+          controller.pause()
+          return { bitmap: { id: 'bitmap' }, width: 10, height: 10 }
+        },
+      },
+      controller,
+    )
+
+    await new Promise((resolve) => setTimeout(resolve, 120))
+    controller.cancel('user')
+    const result = await run
+    expect(result.status).toBe('cancelled')
+  })
+})
+
+describe('main-thread yielding (F-15)', () => {
+  it('decodes every image even when the loop yields repeatedly', async () => {
+    const { dependencies, decode } = deps()
+    const input = {
+      jobId: 'job-yield',
+      config: config(),
+      candidates: Array.from({ length: 12 }, (_, index) => candidate(`c${index}`)),
+      output: { mime: 'image/png' },
+    }
+
+    const result = await executeJob(input, dependencies)
+    expect(result.status).toBe('succeeded')
+    // The layout caps how many images it places, so assert against the plan.
+    const planned = result.plan?.entries.length ?? 0
+    expect(planned).toBeGreaterThan(0)
+    expect(decode).toHaveBeenCalledTimes(planned)
+    expect(result.logs.some((entry) => entry.message === `decoded ${planned} images`)).toBe(true)
+  })
+})

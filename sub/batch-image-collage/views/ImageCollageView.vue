@@ -329,6 +329,14 @@
             <v-btn
               v-if="status === 'running'"
               variant="tonal"
+              data-testid="collage-pause"
+              @click="paused ? workbench.resume() : workbench.pause()"
+            >
+              {{ paused ? $t('collage.action.resume') : $t('collage.action.pause') }}
+            </v-btn>
+            <v-btn
+              v-if="status === 'running'"
+              variant="tonal"
               data-testid="collage-cancel"
               @click="workbench.cancel()"
             >
@@ -406,6 +414,7 @@
           :logs="logs"
           :stalled="stalled"
           :downgrade="downgrade"
+          :paused="paused"
           :retry="retryDecision"
           :retry-wait-ms="retryWaitMs"
           :retries-left="2 - attempts"
@@ -496,6 +505,7 @@ const {
   supportsDirectory,
   outputDirectory,
   stalled,
+  paused,
   downgrade,
   retryDecision,
   retryWaitMs,

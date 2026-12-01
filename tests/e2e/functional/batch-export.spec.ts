@@ -310,3 +310,4 @@ test.describe('refresh restore (F-14)', () => {
     await expect(page.getByTestId('collage-generate')).toBeDisabled()
   })
 })
+

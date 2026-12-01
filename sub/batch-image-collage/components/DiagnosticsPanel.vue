@@ -24,6 +24,17 @@
       {{ $t('collage.task.stalled') }}
     </v-alert>
 
+    <v-alert
+      v-if="paused"
+      type="info"
+      variant="tonal"
+      density="compact"
+      class="mb-2"
+      data-testid="collage-paused"
+    >
+      {{ $t('collage.task.paused') }}
+    </v-alert>
+
     <v-table density="compact" class="mb-2">
       <tbody>
         <tr>
@@ -110,6 +121,7 @@ const props = defineProps<{
   progress: ProgressSnapshot | null
   error: { code: string; message: string } | null
   stalled?: boolean
+  paused?: boolean
   /** Suggested smaller size for the current failure (C-15). */
   downgrade?: { edge: number } | null
   /** Retry policy state (K-25). */

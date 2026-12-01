@@ -103,7 +103,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "shared": "Link copied",
         "shareResult": "Share",
         "sharedResult": "Shared",
-        "shareFailed": "Sharing failed"
+        "shareFailed": "Sharing failed",
+        "pause": "Pause",
+        "resume": "Resume"
       },
       "status": {
         "idle": "Ready",
@@ -140,7 +142,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downgrade": "Reduce to {edge}px",
         "retry": "Retry ({left} left)",
         "retrying": "Waiting {seconds}s before retry",
-        "exhausted": "Retries used up"
+        "exhausted": "Retries used up",
+        "paused": "Paused — finishing the current image"
       },
       "directory": {
         "pick": "Choose output folder",
@@ -267,7 +270,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "shared": "链接已复制",
         "shareResult": "分享",
         "sharedResult": "已分享",
-        "shareFailed": "分享失败"
+        "shareFailed": "分享失败",
+        "pause": "暂停",
+        "resume": "继续"
       },
       "status": {
         "idle": "就绪",
@@ -304,7 +309,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downgrade": "降到 {edge}px",
         "retry": "重试（剩 {left} 次）",
         "retrying": "{seconds} 秒后重试",
-        "exhausted": "重试次数已用完"
+        "exhausted": "重试次数已用完",
+        "paused": "已暂停——正在收尾当前图片"
       },
       "directory": {
         "pick": "选择输出目录",
@@ -421,7 +427,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "shared": "リンクをコピーしました",
         "shareResult": "共有",
         "sharedResult": "共有しました",
-        "shareFailed": "共有できませんでした"
+        "shareFailed": "共有できませんでした",
+        "pause": "一時停止",
+        "resume": "再開"
       },
       "status": {
         "idle": "準備完了",
@@ -468,7 +476,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downgrade": "{edge}px に縮小",
         "retry": "再試行（残り {left} 回）",
         "retrying": "{seconds} 秒後に再試行",
-        "exhausted": "再試行の上限に達しました"
+        "exhausted": "再試行の上限に達しました",
+        "paused": "一時停止中——現在の画像を完了します"
       },
       "directory": {
         "pick": "出力フォルダーを選択",
@@ -585,7 +594,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "shared": "Enlace copiado",
         "shareResult": "Compartir",
         "sharedResult": "Compartido",
-        "shareFailed": "No se pudo compartir"
+        "shareFailed": "No se pudo compartir",
+        "pause": "Pausar",
+        "resume": "Reanudar"
       },
       "status": {
         "idle": "Listo",
@@ -632,7 +643,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downgrade": "Reducir a {edge}px",
         "retry": "Reintentar ({left} restantes)",
         "retrying": "Reintento en {seconds}s",
-        "exhausted": "Sin reintentos disponibles"
+        "exhausted": "Sin reintentos disponibles",
+        "paused": "En pausa: terminando la imagen actual"
       },
       "directory": {
         "pick": "Elegir carpeta de salida",
@@ -749,7 +761,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "shared": "Link gekopieerd",
         "shareResult": "Delen",
         "sharedResult": "Gedeeld",
-        "shareFailed": "Delen mislukt"
+        "shareFailed": "Delen mislukt",
+        "pause": "Pauzeren",
+        "resume": "Hervatten"
       },
       "status": {
         "idle": "Gereed",
@@ -796,7 +810,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downgrade": "Verkleinen naar {edge}px",
         "retry": "Opnieuw ({left} over)",
         "retrying": "Opnieuw over {seconds}s",
-        "exhausted": "Geen pogingen meer"
+        "exhausted": "Geen pogingen meer",
+        "paused": "Gepauzeerd — huidige afbeelding wordt afgerond"
       },
       "directory": {
         "pick": "Uitvoermap kiezen",
@@ -913,7 +928,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "shared": "링크가 복사되었습니다",
         "shareResult": "공유",
         "sharedResult": "공유됨",
-        "shareFailed": "공유 실패"
+        "shareFailed": "공유 실패",
+        "pause": "일시정지",
+        "resume": "계속"
       },
       "status": {
         "idle": "준비됨",
@@ -960,7 +977,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downgrade": "{edge}px로 줄이기",
         "retry": "다시 시도 ({left}회 남음)",
         "retrying": "{seconds}초 후 재시도",
-        "exhausted": "재시도 횟수 소진"
+        "exhausted": "재시도 횟수 소진",
+        "paused": "일시정지됨 — 현재 이미지 마무리 중"
       },
       "directory": {
         "pick": "출력 폴더 선택",
@@ -1077,7 +1095,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "shared": "Lien copié",
         "shareResult": "Partager",
         "sharedResult": "Partagé",
-        "shareFailed": "Échec du partage"
+        "shareFailed": "Échec du partage",
+        "pause": "Mettre en pause",
+        "resume": "Reprendre"
       },
       "status": {
         "idle": "Prêt",
@@ -1124,7 +1144,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downgrade": "Réduire à {edge}px",
         "retry": "Réessayer ({left} restants)",
         "retrying": "Nouvel essai dans {seconds}s",
-        "exhausted": "Plus de tentatives"
+        "exhausted": "Plus de tentatives",
+        "paused": "En pause — fin de l’image en cours"
       },
       "directory": {
         "pick": "Choisir le dossier de sortie",
@@ -1241,7 +1262,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "shared": "Link kopiert",
         "shareResult": "Teilen",
         "sharedResult": "Geteilt",
-        "shareFailed": "Teilen fehlgeschlagen"
+        "shareFailed": "Teilen fehlgeschlagen",
+        "pause": "Pausieren",
+        "resume": "Fortsetzen"
       },
       "status": {
         "idle": "Bereit",
@@ -1288,7 +1311,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downgrade": "Auf {edge}px verkleinern",
         "retry": "Erneut ({left} übrig)",
         "retrying": "Neuer Versuch in {seconds}s",
-        "exhausted": "Keine Versuche mehr"
+        "exhausted": "Keine Versuche mehr",
+        "paused": "Pausiert – aktuelles Bild wird abgeschlossen"
       },
       "directory": {
         "pick": "Ausgabeordner wählen",

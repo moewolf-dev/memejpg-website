@@ -15,6 +15,8 @@
 
 import { categoryOf, isErrorCode, type ErrorCode } from '../data/error-codes'
 import { MAX_PIXELS, checkBatchCount, checkSize, tierProfile, type DeviceTier } from '../core/limits'
+import { createYielder } from '../core/scheduling'
+import { sampleMemorySync, formatBytes } from '../core/memory'
 import { normalizeConfig, validateConfig } from '../core/config-schema'
 import { getLayout } from '../core/layouts'
 import { RandomSource } from '../core/random'
@@ -120,11 +122,29 @@ export interface JobResult {
 /** Shared cancel flag; the UI holds it, the executor polls it. */
 export class JobController {
   private _cancelled = false
+  private _paused = false
   private _reason = 'user'
 
   cancel(reason = 'user'): void {
     this._cancelled = true
+    this._paused = false
     this._reason = reason
+  }
+
+  /**
+   * F-17: pausing only takes effect at an atomic boundary (between images or
+   * before encoding). In-flight decode/encode calls are never interrupted.
+   */
+  pause(): void {
+    if (!this._cancelled) this._paused = true
+  }
+
+  resume(): void {
+    this._paused = false
+  }
+
+  get paused(): boolean {
+    return this._paused
   }
 
   get cancelled(): boolean {
@@ -324,7 +344,24 @@ export async function executeJob(
     machine.transition('rendering')
     const images: RenderImage[] = []
     const total = plan.entries.length
+    const yielder = createYielder()
+    let reportedPause = false
+
     for (const [index, entry] of plan.entries.entries()) {
+      // F-17: the boundary between two images is the only place pause is honoured.
+      while (controller.paused) {
+        if (!reportedPause) {
+          log('preparing', 'paused at an image boundary')
+          reportedPause = true
+        }
+        ensureLive()
+        await new Promise((resolve) => setTimeout(resolve, 50))
+      }
+      if (reportedPause) {
+        log('preparing', 'resumed')
+        reportedPause = false
+      }
+
       ensureLive()
       report('rendering', index, total)
       images.push(
@@ -335,7 +372,10 @@ export async function executeJob(
         }),
       )
       report('rendering', index + 1, total)
+      // F-15: hand control back to the browser so the page keeps painting.
+      await yielder.maybeYield()
     }
+    log('rendering', `decoded ${total} images`, undefined, { yields: yielder.yields })
     ensureLive()
 
     let rendered: unknown
@@ -372,6 +412,9 @@ export async function executeJob(
       ...(flatten ? { flattenColor: flatten } : {}),
     })
     report('encoding', 1, 1)
+    // F-16: record an estimate before the bitmaps are released.
+    const memory = sampleMemorySync(images.reduce((sum, image) => sum + image.width * image.height, 0))
+    log('encoding', `memory ${memory.kind}: ${formatBytes(memory.bytes)}`)
     releaseImages(images)
     ensureLive()
 

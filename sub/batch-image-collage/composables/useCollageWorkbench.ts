@@ -86,6 +86,7 @@ export function useCollageWorkbench() {
   const sortMode = ref<SortMode>('manual')
   const shareState = ref<'idle' | ShareOutcome>('idle')
   const attempts = ref(0)
+  const paused = ref(false)
   const retryWaitMs = ref(0)
   const notices = ref<InputNotice[]>([])
   const thumbnails = ref(new Map<string, string>())
@@ -438,6 +439,7 @@ export function useCollageWorkbench() {
       }
     } finally {
       controller = null
+      paused.value = false
       if (stallTimer) clearInterval(stallTimer)
       stallTimer = undefined
       stalled.value = false
@@ -525,6 +527,19 @@ export function useCollageWorkbench() {
     await new Promise((resolve) => setTimeout(resolve, decision.delayMs))
     retryWaitMs.value = 0
     await generate()
+  }
+
+  /** F-17: pauses at the next image boundary; never mid-decode. */
+  function pause(): void {
+    if (status.value !== 'running' || !controller) return
+    controller.pause()
+    paused.value = true
+  }
+
+  function resume(): void {
+    if (!controller) return
+    controller.resume()
+    paused.value = false
   }
 
   function cancel(): void {
@@ -748,6 +763,9 @@ export function useCollageWorkbench() {
     limits,
     canGenerate,
     canDownload,
+    paused,
+    pause,
+    resume,
     addFiles,
     reset,
     applyPreset,
