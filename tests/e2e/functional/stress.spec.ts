@@ -29,7 +29,10 @@ test.describe('100-file long run', () => {
   test('uploads, generates and reports memory', async ({ page, browserName }) => {
     test.setTimeout(180_000)
 
-    await page.goto('/tools/batch-image-collage')
+    // `load` waits for every asset including fonts/analytics; under a full-suite
+    // run on Firefox that can hang for minutes. DOM readiness is enough here.
+    await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByTestId('collage-file-input')).toBeAttached({ timeout: 60_000 })
     const started = Date.now()
     await page.getByTestId('collage-file-input').setInputFiles(hundredFiles())
     await expect(page.getByText('100 images ready')).toBeVisible({ timeout: 90_000 })
