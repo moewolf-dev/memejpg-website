@@ -65,3 +65,15 @@ a:hover {
   font-weight: 600 !important;
   letter-spacing: 0.5px;
 }
+/* K-28: honour the OS "reduce motion" setting. Users who ask for less motion get
+   colour and opacity changes without movement or long transitions. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
