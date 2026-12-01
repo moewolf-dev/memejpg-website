@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
 
 import { captureClipboard, clipboardWrites } from '../helpers/clipboard'
+import { chooseOption } from '../helpers/menu'
+import { waitForPersistedConfig } from '../helpers/persisted'
 import { unzipSync } from 'fflate'
 
 /**
@@ -99,8 +101,7 @@ test.describe('live preview', () => {
     const first = await preview.getAttribute('src')
 
     // Change the layout only; no generate click.
-    await page.getByTestId('collage-layout-select').click()
-    await page.getByRole('option', { name: 'Nine grid' }).click()
+    await chooseOption(page, 'collage-layout-select', 'Nine grid')
 
     await expect
       .poll(async () => preview.getAttribute('src'), { timeout: 30_000 })
@@ -176,12 +177,11 @@ test.describe('image management and config restore', () => {
     await page.goto('/tools/batch-image-collage')
 
     // Change something that is easy to assert after a reload.
-    await page.getByTestId('collage-layout-select').click()
-    await page.getByRole('option', { name: 'Spiral' }).click()
+    await chooseOption(page, 'collage-layout-select', 'Spiral')
     await expect(page.getByTestId('collage-layout-select')).toContainText('Spiral')
 
-    // Debounced persistence (500ms) must finish before we reload.
-    await page.waitForTimeout(900)
+    // Wait for the debounced write to land, not for a guessed delay.
+    await waitForPersistedConfig(page)
     await page.reload()
 
     await expect(page.getByTestId('collage-layout-select')).toContainText('Spiral')
@@ -189,9 +189,8 @@ test.describe('image management and config restore', () => {
 
   test('a share link wins over the stored configuration', async ({ page }) => {
     await page.goto('/tools/batch-image-collage')
-    await page.getByTestId('collage-layout-select').click()
-    await page.getByRole('option', { name: 'Spiral' }).click()
-    await page.waitForTimeout(900)
+    await chooseOption(page, 'collage-layout-select', 'Spiral')
+    await waitForPersistedConfig(page)
 
     await page.goto('/tools/batch-image-collage?v=2&l=shape-heart')
     await expect(page.getByTestId('collage-layout-select')).toContainText('Heart')
@@ -203,8 +202,7 @@ test.describe('share link', () => {
     await captureClipboard(page)
     await page.goto('/tools/batch-image-collage')
 
-    await page.getByTestId('collage-layout-select').click()
-    await page.getByRole('option', { name: 'Heart' }).click()
+    await chooseOption(page, 'collage-layout-select', 'Heart')
     await page.getByTestId('collage-share').click()
 
     const writes = await clipboardWrites(page)
@@ -237,8 +235,7 @@ test.describe('input ordering and notices', () => {
     await expect(list.locator('img[data-testid^="collage-thumb-"]').first()).toBeVisible()
     const before = await list.innerText()
 
-    await page.getByTestId('collage-sort').click()
-    await page.getByRole('option', { name: 'Name' }).click()
+    await chooseOption(page, 'collage-sort', 'Name')
 
     await expect
       .poll(async () => list.innerText(), { timeout: 10_000 })
@@ -274,15 +271,17 @@ test.describe('opaque export', () => {
 
     // Transparent canvas + JPEG output is the combination that used to go black.
     await page.getByTestId('collage-transparent').click()
-    await page.getByTestId('collage-format').click()
-    // The menu animates; wait for the specific option instead of racing it.
-    const jpeg = page.getByRole('option', { name: 'JPEG' })
-    await expect(jpeg).toBeVisible()
-    await jpeg.click()
-    await expect(page.getByTestId('collage-format')).toContainText('JPEG')
+    await chooseOption(page, 'collage-format', 'JPEG')
+
+    // The live preview shows the previous (PNG) render until the job finishes, so
+    // capture its source and wait for the new one instead of sampling a stale blob.
+    const before = await page.getByTestId('collage-preview').getAttribute('src')
 
     await page.getByTestId('collage-generate').click()
     await expect(page.getByTestId('collage-download')).toBeVisible({ timeout: 60_000 })
+    await expect
+      .poll(async () => page.getByTestId('collage-preview').getAttribute('src'), { timeout: 60_000 })
+      .not.toBe(before)
 
     const colour = await page.evaluate(async () => {
       const image = document.querySelector('[data-testid="collage-preview"]') as HTMLImageElement
@@ -307,9 +306,8 @@ test.describe('opaque export', () => {
 test.describe('refresh restore (F-14)', () => {
   test('restores settings but never pretends the images survived', async ({ page }) => {
     await page.goto('/tools/batch-image-collage')
-    await page.getByTestId('collage-layout-select').click()
-    await page.getByRole('option', { name: 'Spiral' }).click()
-    await page.waitForTimeout(900)
+    await chooseOption(page, 'collage-layout-select', 'Spiral')
+    await waitForPersistedConfig(page)
 
     await page.reload()
 

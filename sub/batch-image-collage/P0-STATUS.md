@@ -19,15 +19,15 @@ P0 的可自动化部分**全部完成**；剩余项只有三类：需要控制�
 | F | 实时预览（同代码路径）、状态机、取消/暂停、心跳与卡住告警、诊断、刷新恢复、分享链接 | `core/preview.spec.ts`、`tasks/executor.spec.ts`、`batch-export.spec.ts` |
 | G | ZIP、目录写入与回退、Web Share、离线（SW + 缓存上限）、零外传 | `tests/e2e/offline/*`、`privacy.spec.ts`、`browser/share.spec.ts` |
 | J1/J3 | `window.memejpgBatchCollage.v1`、`MCP.md`、稳定 testid | `automation/*`、`perf.spec.ts`（真实调用） |
-| K | 单元 749、E2E 跨三端、L2 字节一致性、视觉基线（Chromium）、i18n 8 语言、体积预算 | `npm run check`、`test:visual`、`determinism.spec.ts` |
+| K | 单元 755、E2E 跨三端、L2 字节一致性、38 张视觉基线（Chromium）、i18n 8 语言、体积预算 | `npm run check`、`test:visual`、`determinism.spec.ts` |
 
 ## 部分完成（明确缺口）
 
 | 项 | 已做 | 缺什么 |
 | --- | --- | --- |
 | K-13 E2E 全流程 | 上传、生成、ZIP、断网、下载、重试分支 | 目录写入与"取消保留产物"需人工点击；30 布局属 P1 |
-| K-39 视觉基线 | Chromium 英文 5 组（含失败态） | Firefox/WebKit 基线、8 语言基线 |
-| K-15/K-16 | 失败态与完成态基线 | 每个布局各 2 组比例、深浅色/移动端组合 |
+| K-39 视觉基线 | Chromium en/zh/ja（6 组工具页 + 30 组布局） | Firefox/WebKit 基线、其余 5 种语言 |
+| K-16 | 桌面/移动端、浅色/深色、en/zh/ja、成功/失败态、透明导出 | 背景类型与边框/阴影的组合未逐一建基线 |
 | A-14 托管上限 | `_redirects`/`_headers` 位置与 SPA 回退已验证 | Pages 单文件体积/文件数上限的具体数值 |
 
 ## 需人工或控制台（无法在本地自动化）
@@ -48,6 +48,19 @@ P0 的可自动化部分**全部完成**；剩余项只有三类：需要控制�
 - GIF/APNG/WebP 动画输出
 - `PlaywrightAdapter` TypeScript 包与浏览器 MCP 适配层
 - 分块渲染（D-31 已决策：实测 4096² 仅 464ms，分块引入接缝风险）
+
+## 数字摘要（2026-12-01）
+
+| 指标 | 数值 |
+| --- | --- |
+| 提交数（本工具相关） | 62 |
+| 单元 / 组件测试 | 755 |
+| E2E 用例 | 264（chromium 85 / firefox 86 / webkit 86 / preview 3，含 80 条非参考引擎的基线跳过） |
+| 视觉基线 | 38 张（Chromium） |
+| i18n | 8 语言 × 134 键 |
+| 体积（gzip） | main 157.0 kB / collage 71.9 kB / total 263.4 kB |
+| 4096² 端到端耗时 | Chromium 464ms / Firefox 265ms / WebKit 435ms |
+| 100 文件长跑 | 上传 173ms，端到端 565ms，堆 42.6MB |
 
 ## 复现全部证据
 

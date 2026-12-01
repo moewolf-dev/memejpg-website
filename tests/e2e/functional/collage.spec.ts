@@ -81,7 +81,8 @@ test.describe('collage tool', () => {
     await page.getByRole('option', { name: /Instagram · Story/ }).click()
 
     await page.getByTestId('collage-generate').click()
-    await expect(page.getByTestId('collage-preview')).toBeVisible({ timeout: 45_000 })
+    // 60s: the full-suite run keeps one worker busy with ~85 specs per engine.
+    await expect(page.getByTestId('collage-preview')).toBeVisible({ timeout: 60_000 })
 
     const downloadPromise = page.waitForEvent('download', { timeout: 30_000 })
     await page.getByTestId('collage-download').click()
@@ -107,7 +108,8 @@ test.describe('collage tool', () => {
 
     // The valid image still produces a collage.
     await page.getByTestId('collage-generate').click()
-    await expect(page.getByTestId('collage-preview')).toBeVisible({ timeout: 45_000 })
+    // 60s: the full-suite run keeps one worker busy with ~85 specs per engine.
+    await expect(page.getByTestId('collage-preview')).toBeVisible({ timeout: 60_000 })
   })
 
   test('cannot generate without images', async ({ page }) => {
