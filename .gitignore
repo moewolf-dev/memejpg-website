@@ -166,3 +166,6 @@ DEPLOY_CF.md
 test-results
 playwright-report
 blob-report
+
+# Local Playwright browsers (installed with PLAYWRIGHT_BROWSERS_PATH)
+.playwright-browsers

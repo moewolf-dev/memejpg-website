@@ -19,7 +19,9 @@
     "test:unit:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "check": "run-s type-check lint test:unit"
+    "check": "run-s type-check lint test:unit",
+    "fixtures": "node scripts/make-test-images.mjs",
+    "test:e2e:install": "playwright install chromium firefox webkit"
   },
   "dependencies": {
     "@mdi/font": "^7.4.47",

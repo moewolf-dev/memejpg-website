@@ -9,7 +9,11 @@ export default defineConfig({
   testDir: './tests/e2e',
   timeout: 60_000,
   expect: { timeout: 10_000 },
-  fullyParallel: true,
+  // Serial on purpose: the dev server transforms ~100 modules per cold page and
+  // five parallel Chromium contexts thrash it, which makes elements never settle
+  // long enough for the actionability check. CI uses the built preview instead.
+  fullyParallel: false,
+  workers: 1,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI
@@ -20,7 +24,9 @@ export default defineConfig({
     : [['list']],
   outputDir: 'test-results/artifacts',
   use: {
-    baseURL: 'http://127.0.0.1:5179',
+    // `localhost` because Vite binds the IPv6 loopback first on macOS; using
+    // 127.0.0.1 makes Playwright's readiness probe fail.
+    baseURL: 'http://localhost:5179',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'off',
@@ -33,7 +39,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm run dev:site',
-    url: 'http://127.0.0.1:5179',
+    url: 'http://localhost:5179',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
