@@ -17,3 +17,14 @@ app.use(vuetify)
 app.use(i18n)
 
 app.mount('#app')
+
+// Offline support for the in-site tools (G-06).
+// Registered only in production: a service worker in dev would interleave with
+// Vite's HMR module graph and cache unbundled modules.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // Offline support is an enhancement; never break the app over it.
+    })
+  })
+}

@@ -33,14 +33,33 @@ export default defineConfig({
     acceptDownloads: true,
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+      testIgnore: /offline\//,
+    },
+    // Production build: the service worker is only registered when PROD, so the
+    // offline suite must not run against the dev server.
+    {
+      name: 'chromium-preview',
+      use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:5180' },
+      testMatch: /offline\//,
+    },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testIgnore: /offline\// },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: /offline\// },
   ],
-  webServer: {
-    command: 'npm run dev:site',
-    url: 'http://localhost:5179',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: 'npm run dev:site',
+      url: 'http://localhost:5179',
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    {
+      command: 'npm run build-only && npx vite preview --port 5180 --strictPort',
+      url: 'http://localhost:5180',
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+    },
+  ],
 })

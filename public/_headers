@@ -1,0 +1,19 @@
+# Cloudflare Pages response headers
+# https://developers.cloudflare.com/pages/configuration/headers/
+#
+# `sw.js` must never be cached, or clients keep running an old worker forever.
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+  Service-Worker-Allowed: /
+
+# Hashed build output is immutable by construction.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Baseline hardening for everything else. CSP is intentionally absent here: it
+# ships separately as Content-Security-Policy-Report-Only (plan B-13) so it can
+# be validated against GA, Pages Functions and Vuetify inline styles first.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()

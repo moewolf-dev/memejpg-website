@@ -1,9 +1,31 @@
 import { fileURLToPath, URL } from 'node:url'
 
+import type { Plugin } from 'vite'
+
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import vuetify from 'vite-plugin-vuetify'
+
+/**
+ * Emits the list of hashed build assets so the service worker can precache them.
+ * Without it the worker would only learn chunk names on the second visit, and the
+ * promised "offline after one visit" would silently depend on timing.
+ */
+function serviceWorkerManifest(): Plugin {
+  return {
+    name: 'collage-sw-manifest',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const assets = Object.keys(bundle).filter((file) => /\.(?:js|css|woff2?|ico|svg)$/i.test(file))
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sw-manifest.json',
+        source: JSON.stringify({ version: 1, assets }, null, 2),
+      })
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -11,6 +33,7 @@ export default defineConfig({
     vue(),
     vueDevTools(),
     vuetify({ autoImport: true }),
+    serviceWorkerManifest(),
   ],
   resolve: {
     alias: {

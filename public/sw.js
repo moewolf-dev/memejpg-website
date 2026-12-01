@@ -1,0 +1,204 @@
+/* eslint-env serviceworker */
+/**
+ * Collage tool service worker.
+ *
+ * Scope note (deviation from D-20, recorded in the plan): the worker must sit at
+ * the origin root to cache the hashed `/assets/*` chunks the SPA actually needs.
+ * It still refuses to touch `/api/*`, so Pages Functions are unaffected.
+ *
+ * Safety rules that matter here:
+ * - only same-origin GET requests are handled;
+ * - a response is cached only when its `content-type` matches what the request
+ *   kind expects. Cloudflare Pages answers *unknown paths* with `index.html`
+ *   (status 200, `text/html`), so a naive cache would store HTML under a `.js`
+ *   URL and white-screen the app on the next load.
+ */
+
+const VERSION = 'v3'
+const CACHE = `memejpg-collage-${VERSION}`
+const TOOL_PATH = '/tools/batch-image-collage'
+
+self.addEventListener('install', (event) => {
+  // Take over as soon as possible; the app is safe to update in the background.
+  event.waitUntil(self.skipWaiting())
+})
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      const names = await caches.keys()
+      await Promise.all(names.filter((name) => name !== CACHE).map((name) => caches.delete(name)))
+      await self.clients.claim()
+      // The first navigation happened before this worker existed, so its document
+      // was never cached. Precache the shells we promise to serve offline.
+      await Promise.all([
+        ...DOCUMENT_SHELLS.map((path) => precacheDocument(path)),
+        ...STATIC_SHELLS.map((path) => precacheStatic(path)),
+        precacheManifest(),
+      ])
+    })(),
+  )
+})
+
+const DOCUMENT_SHELLS = ['/', TOOL_PATH]
+// Root-level static files the SPA needs to look right offline (not in the bundle).
+const STATIC_SHELLS = ['/logo.svg', '/logo-large.svg', '/favicon.svg', '/favicon.ico']
+const MANIFEST_URL = '/sw-manifest.json'
+
+/**
+ * Precaches the hashed build assets listed by the build-time manifest.
+ * Content-type validation applies here too: a Pages fallback would otherwise be
+ * cached as a script.
+ */
+async function precacheStatic(pathname) {
+  try {
+    const cache = await caches.open(CACHE)
+    const request = new Request(pathname)
+    if (await cache.match(request, { ignoreVary: true, ignoreSearch: true })) return
+    const response = await fetch(request, { cache: 'no-store' })
+    if (!response.ok) return
+    if (!contentTypeMatches(response, request, pathname)) return
+    await cache.put(request, response)
+  } catch {
+    // Optional asset; ignore failures.
+  }
+}
+
+async function precacheManifest() {
+  let manifest
+  try {
+    const response = await fetch(MANIFEST_URL, { cache: 'no-store' })
+    if (!response.ok) return
+    manifest = await response.json()
+  } catch {
+    return
+  }
+
+  const assets = Array.isArray(manifest?.assets) ? manifest.assets : []
+  const cache = await caches.open(CACHE)
+
+  await Promise.all(
+    assets.map(async (pathname) => {
+      try {
+        const request = new Request(`/${String(pathname).replace(/^\/+/, '')}`)
+        const existing = await cache.match(request, { ignoreVary: true, ignoreSearch: true })
+        if (existing) return
+        const response = await fetch(request, { cache: 'no-store' })
+        if (!response.ok) return
+        if (!contentTypeMatches(response, request, new URL(request.url).pathname)) return
+        await cache.put(request, response)
+      } catch {
+        // A single missing asset must not abort activation.
+      }
+    }),
+  )
+}
+
+async function precacheDocument(pathname) {
+  try {
+    const cache = await caches.open(CACHE)
+    const response = await fetch(pathname, { cache: 'no-store' })
+    const type = (response.headers.get('content-type') || '').toLowerCase()
+    if (!response.ok || !type.includes('text/html')) return
+    await cache.put(new Request(pathname), response.clone())
+  } catch {
+    // Offline during activation is fine: the next visit will fill the cache.
+  }
+}
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request
+  if (request.method !== 'GET') return
+
+  const url = new URL(request.url)
+  if (url.origin !== self.location.origin) return
+  // Never interfere with Pages Functions.
+  if (url.pathname.startsWith('/api/')) return
+
+  if (request.mode === 'navigate') {
+    event.respondWith(networkFirstDocument(request))
+    return
+  }
+
+  if (isStaticAsset(url.pathname)) {
+    event.respondWith(cacheFirstAsset(request))
+  }
+})
+
+function isStaticAsset(pathname) {
+  return (
+    pathname.startsWith('/assets/') ||
+    /\.(?:js|css|woff2?|ttf|svg|png|jpe?g|webp|ico)$/i.test(pathname)
+  )
+}
+
+/** Expected content type for a request kind; null means "do not check". */
+function expectedType(request, pathname) {
+  if (request.destination === 'script') return 'javascript'
+  if (request.destination === 'style') return 'text/css'
+  if (request.destination === 'image') return 'image/'
+  if (request.destination === 'font') return 'font'
+  if (/\.js$/i.test(pathname)) return 'javascript'
+  if (/\.css$/i.test(pathname)) return 'text/css'
+  if (/\.(?:png|jpe?g|webp|svg|ico)$/i.test(pathname)) return 'image/'
+  if (/\.(?:woff2?|ttf)$/i.test(pathname)) return 'font'
+  return null
+}
+
+function contentTypeMatches(response, request, pathname) {
+  const expected = expectedType(request, pathname)
+  if (expected === null) return true
+  const actual = (response.headers.get('content-type') || '').toLowerCase()
+  if (expected === 'font') return actual.includes('font') || actual.includes('application/octet-stream')
+  if (expected === 'image/') return actual.startsWith('image/')
+  return actual.includes(expected)
+}
+
+async function cacheFirstAsset(request) {
+  const cache = await caches.open(CACHE)
+  // ignoreVary: some hosts add `Vary`, which would make an otherwise identical
+  // cached asset miss and then fail offline.
+  const cached = await cache.match(request, { ignoreVary: true, ignoreSearch: true })
+  if (cached) return cached
+
+  const response = await fetch(request)
+  const url = new URL(request.url)
+  if (response.ok && contentTypeMatches(response, request, url.pathname)) {
+    // Clone before the body is consumed by the response.
+    cache.put(request, response.clone()).catch(() => undefined)
+  }
+  return response
+}
+
+/**
+ * Network-first for navigations, falling back to the last good document.
+ * The tool page and the site root are cached; other documents are left alone so
+ * the worker cannot pin a stale marketing page.
+ */
+async function networkFirstDocument(request) {
+  const cache = await caches.open(CACHE)
+  const url = new URL(request.url)
+
+  try {
+    const response = await fetch(request)
+    const isDocument =
+      response.ok && (response.headers.get('content-type') || '').toLowerCase().includes('text/html')
+    if (isDocument && isCacheableDocument(url.pathname)) {
+      cache.put(request, response.clone()).catch(() => undefined)
+    }
+    return response
+  } catch (error) {
+    const cached = await cache.match(request, { ignoreVary: true, ignoreSearch: true })
+    if (cached) return cached
+    // Last resort for the tool route: any cached copy of it.
+    if (url.pathname.startsWith(TOOL_PATH)) {
+      const fallback = await cache.match(TOOL_PATH, { ignoreVary: true, ignoreSearch: true })
+      if (fallback) return fallback
+    }
+    throw error
+  }
+}
+
+function isCacheableDocument(pathname) {
+  return pathname === '/' || pathname.startsWith(TOOL_PATH)
+}

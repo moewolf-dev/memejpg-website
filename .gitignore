@@ -169,3 +169,8 @@ blob-report
 
 # Local Playwright browsers (installed with PLAYWRIGHT_BROWSERS_PATH)
 .playwright-browsers
+
+# The global gitignore ignores any directory named "public"; re-include ours
+# explicitly, while keeping generated blog output ignored.
+!public/
+public/blog
