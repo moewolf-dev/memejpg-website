@@ -54,9 +54,9 @@ P0 的可自动化部分**全部完成**；剩余项只有三类：需要控制�
 | 指标 | 数值 |
 | --- | --- |
 | 提交数（本工具相关） | 62 |
-| 单元 / 组件测试 | 755 |
-| E2E 用例 | 264 条，全量回归 **184 passed / 80 skipped**（跳过项均为"非参考引擎的视觉基线"，按 D-15 L3 设计内跳过） |
-| 视觉基线 | 38 张（Chromium） |
+| 单元 / 组件测试 | 764 |
+| E2E 用例 | 291 条，逐 project 复现：chromium 95 passed / 1 skipped；firefox 48 / 48；webkit 47 / 49；preview 3 / 0（跳过均为"非参考引擎的视觉基线"，D-15 L3） |
+| 视觉基线 | 47 张（Chromium） |
 | i18n | 8 语言 × 134 键 |
 | 体积（gzip） | main 157.0 kB / collage 71.9 kB / total 263.4 kB |
 | 4096² 端到端耗时 | Chromium 464ms / Firefox 265ms / WebKit 435ms |
