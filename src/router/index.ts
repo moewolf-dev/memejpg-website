@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
+
+import { isCollageEnabled } from '../config/features'
 import HomeView from '../views/HomeView.vue'
 
 const router = createRouter({
@@ -72,13 +74,18 @@ const router = createRouter({
       name: 'client-auth',
       component: () => import('../views/ClientAuthView.vue'),
     },
-    {
-      // In-site tool (source: sub/batch-image-collage). Lazy-loaded so the
-      // marketing pages never pay for the collage bundle.
-      path: '/tools/batch-image-collage',
-      name: 'batch-image-collage',
-      component: () => import('../../sub/batch-image-collage/views/ImageCollageView.vue'),
-    },
+    // In-site tool (source: sub/batch-image-collage). Lazy-loaded so the marketing
+    // pages never pay for the collage bundle. Registered conditionally so
+    // VITE_COLLAGE_ENABLED=false is a real rollback switch (B-16).
+    ...(isCollageEnabled()
+      ? [
+          {
+            path: '/tools/batch-image-collage',
+            name: 'batch-image-collage',
+            component: () => import('../../sub/batch-image-collage/views/ImageCollageView.vue'),
+          },
+        ]
+      : []),
     {
       // Catch all route for 404 pages
       path: '/:pathMatch(.*)*',

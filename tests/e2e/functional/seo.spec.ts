@@ -88,3 +88,28 @@ test.describe('page promises', () => {
     await expect(source.locator('a')).toHaveAttribute('href', /facebook\.com\/business\/ads-guide/)
   })
 })
+
+test.describe('analytics hygiene', () => {
+  test('a share link is cleaned from the address bar before analytics can see it', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage?v=2&l=shape-heart&w=1440&h=2560&s=42')
+
+    // The configuration is still applied...
+    await expect(page.getByTestId('collage-layout-select')).toContainText('Heart')
+    await expect(page.getByTestId('collage-config-source')).toBeVisible()
+
+    // ...but the visible URL no longer carries any configuration parameter.
+    const url = new URL(page.url())
+    for (const key of ['v', 'l', 'w', 'h', 's']) {
+      expect(url.searchParams.has(key), key).toBe(false)
+    }
+    // Canonical stays clean as well.
+    expect(await page.getAttribute('link[rel="canonical"]', 'href')).toBe(
+      'https://memejpg.com/tools/batch-image-collage',
+    )
+  })
+
+  test('the tool works without the flag being set', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage')
+    await expect(page.getByTestId('collage-file-input')).toBeAttached()
+  })
+})

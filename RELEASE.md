@@ -2,6 +2,17 @@
 
 > 本仓库由 **Cloudflare Pages Git 集成** 自动构建发布。**没有 GitHub Actions 部署流水线**，历史上的 `cloudflare/pages-action@v1` 工作流已于 `f8e80ba` 删除，不要恢复——那会造成双流水线互相覆盖。
 
+## 发布开关（B-16）
+
+工具路由由构建期变量控制，默认开启：
+
+| 变量 | 值 | 效果 |
+| --- | --- | --- |
+| `VITE_COLLAGE_ENABLED` | 未设置 / `true` / `1` / `on` | 注册 `/tools/batch-image-collage` |
+| `VITE_COLLAGE_ENABLED` | `false` / `0` / `off` | 不注册该路由，访问落到 404 |
+
+这是**不改代码的回滚路径**：在 Cloudflare Pages 设置里改变量 → 重新部署。若发现是构建产物本身的问题，再用部署历史一键回滚。
+
 ## 1. 两个独立的 Pages 项目
 
 | 项目 | 仓库 | 构建命令 | 输出目录 | Node |

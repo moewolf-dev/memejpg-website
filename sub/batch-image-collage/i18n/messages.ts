@@ -99,7 +99,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downloadAll": "Download ZIP",
         "reset": "Reset",
         "share": "Copy config link",
-        "shared": "Link copied"
+        "shared": "Link copied",
+        "shareResult": "Share",
+        "sharedResult": "Shared",
+        "shareFailed": "Sharing failed"
       },
       "status": {
         "idle": "Ready",
@@ -253,7 +256,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downloadAll": "下载 ZIP",
         "reset": "重置",
         "share": "复制配置链接",
-        "shared": "链接已复制"
+        "shared": "链接已复制",
+        "shareResult": "分享",
+        "sharedResult": "已分享",
+        "shareFailed": "分享失败"
       },
       "status": {
         "idle": "就绪",
@@ -397,7 +403,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downloadAll": "ZIP をダウンロード",
         "reset": "リセット",
         "share": "設定リンクをコピー",
-        "shared": "リンクをコピーしました"
+        "shared": "リンクをコピーしました",
+        "shareResult": "共有",
+        "sharedResult": "共有しました",
+        "shareFailed": "共有できませんでした"
       },
       "status": {
         "idle": "準備完了",
@@ -551,7 +560,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downloadAll": "Descargar ZIP",
         "reset": "Restablecer",
         "share": "Copiar enlace de configuración",
-        "shared": "Enlace copiado"
+        "shared": "Enlace copiado",
+        "shareResult": "Compartir",
+        "sharedResult": "Compartido",
+        "shareFailed": "No se pudo compartir"
       },
       "status": {
         "idle": "Listo",
@@ -705,7 +717,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downloadAll": "ZIP downloaden",
         "reset": "Herstellen",
         "share": "Configuratielink kopiëren",
-        "shared": "Link gekopieerd"
+        "shared": "Link gekopieerd",
+        "shareResult": "Delen",
+        "sharedResult": "Gedeeld",
+        "shareFailed": "Delen mislukt"
       },
       "status": {
         "idle": "Gereed",
@@ -859,7 +874,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downloadAll": "ZIP 다운로드",
         "reset": "초기화",
         "share": "설정 링크 복사",
-        "shared": "링크가 복사되었습니다"
+        "shared": "링크가 복사되었습니다",
+        "shareResult": "공유",
+        "sharedResult": "공유됨",
+        "shareFailed": "공유 실패"
       },
       "status": {
         "idle": "준비됨",
@@ -1013,7 +1031,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downloadAll": "Télécharger le ZIP",
         "reset": "Réinitialiser",
         "share": "Copier le lien de configuration",
-        "shared": "Lien copié"
+        "shared": "Lien copié",
+        "shareResult": "Partager",
+        "sharedResult": "Partagé",
+        "shareFailed": "Échec du partage"
       },
       "status": {
         "idle": "Prêt",
@@ -1167,7 +1188,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downloadAll": "ZIP herunterladen",
         "reset": "Zurücksetzen",
         "share": "Konfigurationslink kopieren",
-        "shared": "Link kopiert"
+        "shared": "Link kopiert",
+        "shareResult": "Teilen",
+        "sharedResult": "Geteilt",
+        "shareFailed": "Teilen fehlgeschlagen"
       },
       "status": {
         "idle": "Bereit",

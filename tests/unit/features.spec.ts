@@ -1,0 +1,26 @@
+import { describe, expect, it } from 'vitest'
+
+import { isCollageEnabled } from '../../src/config/features'
+
+describe('isCollageEnabled', () => {
+  it('is enabled by default', () => {
+    expect(isCollageEnabled({})).toBe(true)
+    expect(isCollageEnabled({ VITE_COLLAGE_ENABLED: '' })).toBe(true)
+  })
+
+  it('accepts explicit on values', () => {
+    for (const value of ['true', '1', 'on', 'TRUE', ' yes ']) {
+      expect(isCollageEnabled({ VITE_COLLAGE_ENABLED: value }), value).toBe(true)
+    }
+  })
+
+  it('disables on explicit off values', () => {
+    for (const value of ['false', '0', 'off', 'FALSE']) {
+      expect(isCollageEnabled({ VITE_COLLAGE_ENABLED: value }), value).toBe(false)
+    }
+  })
+
+  it('keeps the tool on for unrecognised values', () => {
+    expect(isCollageEnabled({ VITE_COLLAGE_ENABLED: 'maybe' })).toBe(true)
+  })
+})

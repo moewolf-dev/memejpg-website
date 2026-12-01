@@ -326,6 +326,15 @@
               {{ $t('collage.action.cancel') }}
             </v-btn>
             <v-btn
+              v-if="canShareResult"
+              variant="tonal"
+              data-testid="collage-share-file"
+              @click="workbench.shareResult()"
+            >
+              <v-icon start icon="mdi-share-variant" />
+              {{ $t('collage.action.shareResult') }}
+            </v-btn>
+            <v-btn
               v-if="canDownload"
               variant="tonal"
               color="success"
@@ -370,6 +379,15 @@
             {{ $t('collage.input.empty') }}
           </p>
         </v-card>
+
+        <v-snackbar
+          :model-value="shareState === 'failed'"
+          color="error"
+          data-testid="collage-share-error"
+          @update:model-value="shareState = 'idle'"
+        >
+          {{ $t('collage.action.shareFailed') }}
+        </v-snackbar>
 
         <DiagnosticsPanel
           :job-id="jobId ?? ''"
@@ -464,6 +482,8 @@ const {
   supportsDirectory,
   outputDirectory,
   stalled,
+  canShareResult,
+  shareState,
   sortMode,
   notices,
   thumbnails,

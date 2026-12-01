@@ -45,6 +45,35 @@
     <meta name="theme-color" content="#1976D2" />
     <meta name="msapplication-TileColor" content="#1976D2" />
 
+    <!--
+      B-15: strip collage share parameters from the address bar *before* the
+      analytics snippet runs, so page_location never carries a configuration.
+      The original query is stashed so the tool can still restore it.
+    -->
+    <script>
+      ;(function () {
+        try {
+          var keys = [
+            'v', 'l', 'p', 'w', 'h', 's', 'n', 'd', 'f', 'g', 'm', 'r', 'b', 'bc', 'sh', 'gu', 'mu', 'sa', 'bg', 'lp'
+          ]
+          var params = new URLSearchParams(window.location.search)
+          var hasShare = keys.some(function (key) {
+            return params.has(key)
+          })
+          if (!hasShare) return
+          sessionStorage.setItem('collage.share.query', window.location.search)
+          var kept = new URLSearchParams()
+          params.forEach(function (value, key) {
+            if (keys.indexOf(key) === -1) kept.set(key, value)
+          })
+          var query = kept.toString()
+          history.replaceState(null, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash)
+        } catch (error) {
+          /* Private mode or a broken URL must never block the page. */
+        }
+      })()
+    </script>
+
     <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-XNLKQRTCTK"></script>
     <script>

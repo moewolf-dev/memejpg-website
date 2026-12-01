@@ -45,6 +45,7 @@ import {
 import { contentHash } from '../browser/hash'
 import { createZip, zipFileName } from '../browser/zip'
 import { batchDirectorySegments } from '../browser/filename'
+import { canShareThisFile, shareFile, type ShareOutcome } from '../browser/share'
 import { ensureWritePermission, writeFileToDirectory, type DirectoryHandleLike } from '../browser/write'
 import type { InputCandidate } from '../core/input-plan'
 
@@ -57,15 +58,32 @@ export function useCollageWorkbench() {
   const download = createDownloadAdapter()
 
   const storage = browserStorage()
+  // The address bar may have been cleaned before analytics ran (B-15); the
+  // original share query is stashed in sessionStorage.
+  const stashedQuery = (() => {
+    try {
+      return typeof sessionStorage === 'undefined' ? null : sessionStorage.getItem('collage.share.query')
+    } catch {
+      return null
+    }
+  })()
   const initial = resolveInitialConfig({
-    search: typeof window === 'undefined' ? '' : window.location.search,
+    search: stashedQuery ?? (typeof window === 'undefined' ? '' : window.location.search),
     storage,
   })
+  if (stashedQuery) {
+    try {
+      sessionStorage.removeItem('collage.share.query')
+    } catch {
+      /* ignore */
+    }
+  }
   const config = reactive<CollageConfig>(initial.config)
   const configSource = ref<ConfigSource>(initial.source)
   const shareLink = ref('')
   const shareCopied = ref(false)
   const sortMode = ref<SortMode>('manual')
+  const shareState = ref<'idle' | ShareOutcome>('idle')
   const notices = ref<InputNotice[]>([])
   const thumbnails = ref(new Map<string, string>())
   const thumbs = new Map<string, string>()
@@ -481,6 +499,17 @@ export function useCollageWorkbench() {
     controller?.cancel('user')
   }
 
+  /** G-15: offered only when the platform can share this exact file. */
+  const canShareResult = computed(() => results.value.length > 0 && canShareThisFile(results.value[0]))
+
+  async function shareResult(file: EncodedFile = results.value[0]): Promise<ShareOutcome> {
+    if (!file) return 'unsupported'
+    const outcome = await shareFile(file)
+    // A dismissed sheet is normal; only real failures deserve UI attention.
+    shareState.value = outcome === 'cancelled' ? 'idle' : outcome
+    return outcome
+  }
+
   async function downloadResult(file: EncodedFile = results.value[0]): Promise<void> {
     if (!file) return
     await download(file)
@@ -694,6 +723,9 @@ export function useCollageWorkbench() {
     generate,
     cancel,
     downloadResult,
+    canShareResult,
+    shareResult,
+    shareState,
     downloadAll,
     pickDirectory,
     clearDirectory,
