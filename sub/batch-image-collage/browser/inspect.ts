@@ -81,18 +81,26 @@ async function readWhole(file: Blob): Promise<Uint8Array> {
   return new Uint8Array(await file.arrayBuffer())
 }
 
-/** Builds the decoder source map. Kept separate so the UI can defer it. */
+/**
+ * Builds the decoder source map.
+ *
+ * Candidate ids are `f<index>` into the file list, so mapping by id is exact even
+ * when two files in different folders share a name. Name lookup remains as a
+ * fallback for ids from another source (e.g. automation).
+ */
 export function buildSources(
   files: File[],
   candidates: InputCandidate[],
   headers: Map<string, Uint8Array>,
 ): Map<string, { id: string; blob: Blob; bytes?: Uint8Array; format: InputFormat; name: string }> {
   const byName = new Map<string, File>()
-  for (const file of files) byName.set(file.name, file)
+  for (const file of files) if (!byName.has(file.name)) byName.set(file.name, file)
 
   const sources = new Map<string, { id: string; blob: Blob; bytes?: Uint8Array; format: InputFormat; name: string }>()
   for (const candidate of candidates) {
-    const file = byName.get(candidate.name)
+    const indexMatch = /^f(\d+)$/.exec(candidate.id)
+    const byIndex = indexMatch ? files[Number(indexMatch[1])] : undefined
+    const file = byIndex ?? byName.get(candidate.name)
     if (!file) continue
     sources.set(candidate.id, {
       id: candidate.id,

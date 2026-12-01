@@ -64,6 +64,27 @@
           <p v-if="candidates.length" class="text-body-2 text-medium-emphasis mb-1">
             {{ $t('collage.input.accepted', { count: candidates.length }) }}
           </p>
+
+          <div v-if="candidates.length" class="candidate-list mb-2" data-testid="collage-candidate-list">
+            <div
+              v-for="candidate in candidates"
+              :key="candidate.id"
+              class="candidate-row d-flex align-center"
+              :data-testid="`collage-candidate-${candidate.id}`"
+            >
+              <v-icon size="14" icon="mdi-image" class="mr-2" />
+              <span class="text-caption text-truncate">{{ candidate.name }}</span>
+              <v-spacer />
+              <v-btn
+                icon="mdi-close"
+                size="x-small"
+                variant="text"
+                :data-testid="`collage-remove-${candidate.id}`"
+                :aria-label="candidate.name"
+                @click="workbench.removeCandidate(candidate.id)"
+              />
+            </div>
+          </div>
           <p v-if="rejected.length" class="text-caption text-warning mb-1">
             {{ $t('collage.input.skipped', { count: rejected.length }) }}
           </p>
@@ -499,6 +520,18 @@ onBeforeUnmount(() => {
   border-radius: 12px;
   overflow: hidden;
   background: repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 50% / 16px 16px;
+}
+
+.candidate-list {
+  max-height: 160px;
+  overflow: auto;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.04);
+  padding: 4px 8px;
+}
+
+.candidate-row + .candidate-row {
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
 }
 
 .api-block {

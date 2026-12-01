@@ -135,12 +135,61 @@ test.describe('task panel and output folder', () => {
 
   test('exposes the folder picker only where the browser supports it', async ({ page }) => {
     await page.goto('/tools/batch-image-collage')
-    const supported = await page.evaluate(() => typeof (window as any).showDirectoryPicker === 'function')
+    const supported = await page.evaluate(
+      () => typeof (window as unknown as { showDirectoryPicker?: unknown }).showDirectoryPicker === 'function',
+    )
     if (supported) {
       await expect(page.getByTestId('collage-pick-directory')).toBeVisible()
     } else {
       await expect(page.getByTestId('collage-pick-directory')).toHaveCount(0)
       await expect(page.getByTestId('collage-task-panel')).toBeVisible()
     }
+  })
+})
+
+test.describe('image management and config restore', () => {
+  test('removes a single image without losing the rest', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage')
+    await page.getByTestId('collage-file-input').setInputFiles([
+      fixture('solid-red-64x48.png'),
+      fixture('solid-green-48x64.png'),
+      fixture('solid-blue-64x64.png'),
+    ])
+    await expect(page.getByText('3 images ready')).toBeVisible()
+
+    const list = page.getByTestId('collage-candidate-list')
+    await expect(list.locator('[data-testid^="collage-candidate-"]')).toHaveCount(3)
+
+    await page.getByTestId('collage-remove-f1').click()
+    await expect(page.getByText('2 images ready')).toBeVisible()
+    await expect(list.locator('[data-testid^="collage-candidate-"]')).toHaveCount(2)
+    // The removed name is gone, the others stay.
+    await expect(list).not.toContainText('solid-green-48x64.png')
+    await expect(list).toContainText('solid-red-64x48.png')
+  })
+
+  test('restores the last configuration on reload', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage')
+
+    // Change something that is easy to assert after a reload.
+    await page.getByTestId('collage-layout-select').click()
+    await page.getByRole('option', { name: 'Spiral' }).click()
+    await expect(page.getByTestId('collage-layout-select')).toContainText('Spiral')
+
+    // Debounced persistence (500ms) must finish before we reload.
+    await page.waitForTimeout(900)
+    await page.reload()
+
+    await expect(page.getByTestId('collage-layout-select')).toContainText('Spiral')
+  })
+
+  test('a share link wins over the stored configuration', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage')
+    await page.getByTestId('collage-layout-select').click()
+    await page.getByRole('option', { name: 'Spiral' }).click()
+    await page.waitForTimeout(900)
+
+    await page.goto('/tools/batch-image-collage?v=2&l=shape-heart')
+    await expect(page.getByTestId('collage-layout-select')).toContainText('Heart')
   })
 })

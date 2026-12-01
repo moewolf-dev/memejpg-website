@@ -6,7 +6,7 @@
  * drawing lives here — the composable only orchestrates.
  */
 
-import { computed, reactive, ref, shallowRef } from 'vue'
+import { computed, reactive, ref, shallowRef, watch } from 'vue'
 
 import { MAX_BATCH_COUNT, MAX_EDGE, MAX_PIXELS } from '../core/limits'
 import { listLayouts } from '../core/layouts'
@@ -19,7 +19,13 @@ import { DEFAULT_PREVIEW_EDGE, previewConfig } from '../core/preview'
 import { planInputs } from '../core/input-plan'
 import { resolveSpacing } from '../core/spacing'
 import { getLayout } from '../core/layouts'
-import { createDefaultConfig, type CollageConfig } from '../types/config'
+import type { CollageConfig } from '../types/config'
+import {
+  browserStorage,
+  resolveInitialConfig,
+  saveRecent,
+  type ConfigSource,
+} from '../core/recent-config'
 import type { LogEntry } from '../tasks/diagnostics'
 import { JobController, executeJob, type EncodedFile } from '../tasks/executor'
 import type { ProgressSnapshot } from '../tasks/progress'
@@ -47,7 +53,14 @@ export function useCollageWorkbench() {
   const canvasEnvironment = createCanvasEnvironment()
   const download = createDownloadAdapter()
 
-  const config = reactive<CollageConfig>(createDefaultConfig())
+  const storage = browserStorage()
+  const initial = resolveInitialConfig({
+    search: typeof window === 'undefined' ? '' : window.location.search,
+    storage,
+  })
+  const config = reactive<CollageConfig>(initial.config)
+  const configSource = ref<ConfigSource>(initial.source)
+  let persistTimer: ReturnType<typeof setTimeout> | undefined
   const files = ref<File[]>([])
   const candidates = ref<InputCandidate[]>([])
   const rejected = ref<RejectedFile[]>([])
@@ -73,6 +86,19 @@ export function useCollageWorkbench() {
 
   let controller: JobController | null = null
 
+  // Persist the last used configuration (E-08). Debounced so dragging a slider
+  // does not write to localStorage on every frame.
+  if (storage) {
+    watch(
+      config,
+      () => {
+        if (persistTimer) clearTimeout(persistTimer)
+        persistTimer = setTimeout(() => saveRecent(storage, config), 500)
+      },
+      { deep: true },
+    )
+  }
+
   const layouts = computed(() =>
     listLayouts().map((layout) => ({
       value: layout.id,
@@ -87,16 +113,12 @@ export function useCollageWorkbench() {
   )
   const canDownload = computed(() => results.value.length > 0)
 
-  async function addFiles(list: File[] | FileList): Promise<void> {
-    const incoming = Array.from(list)
-    if (incoming.length === 0) return
-
+  /** Re-inspects the current file list: ids are index-based, so they must be rebuilt. */
+  async function reinspect(): Promise<void> {
     inspecting.value = true
     error.value = null
     try {
-      const merged = [...files.value, ...incoming]
-      const inspected = await inspectFiles(merged)
-      files.value = merged
+      const inspected = await inspectFiles(files.value)
       candidates.value = inspected.candidates
       rejected.value = inspected.rejected
       headers.value = inspected.headers
@@ -121,6 +143,22 @@ export function useCollageWorkbench() {
     } finally {
       inspecting.value = false
     }
+  }
+
+  async function addFiles(list: File[] | FileList): Promise<void> {
+    const incoming = Array.from(list)
+    if (incoming.length === 0) return
+    files.value = [...files.value, ...incoming]
+    await reinspect()
+  }
+
+  /** Removes one image; returns false when the id is not part of the selection. */
+  function removeCandidate(id: string): boolean {
+    const index = Number(/^f(\d+)$/.exec(id)?.[1] ?? Number.NaN)
+    if (!Number.isFinite(index) || index < 0 || index >= files.value.length) return false
+    files.value = files.value.filter((_, position) => position !== index)
+    void reinspect()
+    return true
   }
 
   function reset(): void {
@@ -522,6 +560,8 @@ export function useCollageWorkbench() {
     hashFile,
     applyConfig,
     snapshot,
+    removeCandidate,
+    configSource,
   }
 }
 
