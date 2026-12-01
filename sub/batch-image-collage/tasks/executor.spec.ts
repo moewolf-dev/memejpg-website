@@ -11,6 +11,7 @@ import {
   type JobDependencies,
   type RenderRequest,
 } from './executor'
+import { validateStream, type JobMessage } from './protocol'
 
 const IMAGE = { bitmap: { id: 'bmp' }, width: 400, height: 300 }
 
@@ -371,5 +372,50 @@ describe('executeJob inputs', () => {
     expect(result.status).toBe('succeeded')
     // Five slots, two unique images: both get reused.
     expect(decode).toHaveBeenCalledTimes(5)
+  })
+})
+
+describe('protocol stream (B-07)', () => {
+  it('emits submit, monotonic progress and exactly one terminal message', async () => {
+    const messages: JobMessage[] = []
+    const input = {
+      jobId: 'job-proto',
+      config: config(),
+      candidates: [candidate('a'), candidate('b'), candidate('c'), candidate('d')],
+      output: { mime: 'image/png' },
+    }
+    const result = await executeJob(input, { ...deps().dependencies, onMessage: (message) => messages.push(message) })
+    expect(result.status).toBe('succeeded')
+
+    expect(messages[0].type).toBe('submit')
+    expect(validateStream(messages, 'job-proto')).toEqual([])
+
+    const terminals = messages.filter((message) => message.type === 'done' || message.type === 'error')
+    expect(terminals).toHaveLength(1)
+    expect(terminals[0].type).toBe('done')
+
+    // A heartbeat accompanies every progress message, so a stalled run is visible.
+    expect(messages.some((message) => message.type === 'heartbeat')).toBe(true)
+  })
+
+  it('emits an error terminal, and never a done, when the job fails', async () => {
+    const messages: JobMessage[] = []
+    const input = {
+      jobId: 'job-proto-fail',
+      config: config(),
+      candidates: [candidate('a'), candidate('b'), candidate('c'), candidate('d')],
+      output: { mime: 'image/png' },
+    }
+    const result = await executeJob(input, {
+      ...deps().dependencies,
+      decode: async () => Promise.reject(new Error('boom')),
+      onMessage: (message) => messages.push(message),
+    })
+    expect(result.status).toBe('failed')
+
+    const terminals = messages.filter((message) => message.type === 'done' || message.type === 'error')
+    expect(terminals).toHaveLength(1)
+    expect(terminals[0].type).toBe('error')
+    expect(validateStream(messages, 'job-proto-fail')).toEqual([])
   })
 })

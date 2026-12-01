@@ -14,12 +14,13 @@
  */
 
 import { categoryOf, isErrorCode, type ErrorCode } from '../data/error-codes'
-import { checkBatchCount, checkSize, tierProfile, type DeviceTier } from '../core/limits'
+import { MAX_PIXELS, checkBatchCount, checkSize, tierProfile, type DeviceTier } from '../core/limits'
 import { normalizeConfig, validateConfig } from '../core/config-schema'
 import { getLayout } from '../core/layouts'
 import { RandomSource } from '../core/random'
 import { planInputs, type InputCandidate, type PlanResult } from '../core/input-plan'
 import { resolveSpacing } from '../core/spacing'
+import { PROTOCOL_VERSION, doneMessage, type JobMessage, type JobStage as JobProgressStage } from './protocol'
 import { flattenColor, needsFlatten } from '../core/encode-plan'
 import type { RenderImage } from '../core/render/collage'
 import type { CollageConfig } from '../types/config'
@@ -84,6 +85,11 @@ export interface JobDependencies {
   now?: () => number
   onProgress?: (snapshot: ProgressSnapshot) => void
   onLog?: (entry: LogEntry) => void
+  /**
+   * Protocol transport (B-07). Main-thread callers can ignore it; a Worker
+   * transport forwards these messages unchanged.
+   */
+  onMessage?: (message: JobMessage) => void
 }
 
 export interface JobInput {
@@ -188,13 +194,40 @@ export async function executeJob(
   const report = (stage: ProgressSnapshot['stage'], current?: number, total?: number) => {
     lastProgress = computeProgress({ stage, current, total, startedAt, now: now() })
     deps.onProgress?.(lastProgress)
+    emit({
+      type: 'progress',
+      version: PROTOCOL_VERSION,
+      jobId: input.jobId,
+      at: now(),
+      stage: stage as JobProgressStage,
+      current: lastProgress.current ?? 0,
+      total: lastProgress.total ?? 0,
+    })
+    emit({ type: 'heartbeat', version: PROTOCOL_VERSION, jobId: input.jobId, at: now() })
   }
 
   const ensureLive = () => {
     if (controller.cancelled) throw new JobCancelledError()
   }
 
-  const finish = (status: JobStatus, files: EncodedFile[] = [], extra: Partial<JobResult> = {}): JobResult => ({
+  const emitTerminal = (status: JobStatus, files: EncodedFile[], extra: Partial<JobResult>) => {
+    if (status === 'succeeded') {
+      emit(doneMessage(input.jobId, files, now()))
+      return
+    }
+    emit({
+      type: 'error',
+      version: PROTOCOL_VERSION,
+      jobId: input.jobId,
+      at: now(),
+      code: extra.error?.code ?? 'COL-9001',
+      message: extra.error?.message ?? status,
+    })
+  }
+
+  const finish = (status: JobStatus, files: EncodedFile[] = [], extra: Partial<JobResult> = {}): JobResult => {
+    emitTerminal(status, files, extra)
+    return {
     jobId: input.jobId,
     status,
     files,
@@ -202,7 +235,8 @@ export async function executeJob(
     logs: logs.all() as LogEntry[],
     history: machine.history as TransitionRecord[],
     ...extra,
-  })
+    }
+  }
 
   const bail = (code: ErrorCode, message: string, extra: Partial<JobResult> = {}): JobResult => {
     log('validating', message, code)
@@ -210,7 +244,18 @@ export async function executeJob(
     return finish('failed', [], { error: { code, category: categoryOf(code), message }, ...extra })
   }
 
+  const emit = (message: JobMessage) => deps.onMessage?.(message)
+
   try {
+    emit({
+      type: 'submit',
+      version: PROTOCOL_VERSION,
+      jobId: input.jobId,
+      at: now(),
+      residentPixelBudget: MAX_PIXELS,
+      count: input.config.count,
+    })
+
     // ---------------------------------------------------------- validating
     machine.transition('queued')
     report('queued')
