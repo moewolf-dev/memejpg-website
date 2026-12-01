@@ -6,7 +6,7 @@
  * drawing lives here — the composable only orchestrates.
  */
 
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, shallowRef } from 'vue'
 
 import { MAX_BATCH_COUNT, MAX_EDGE, MAX_PIXELS } from '../core/limits'
 import { listLayouts } from '../core/layouts'
@@ -35,6 +35,8 @@ import {
 } from '../browser/real'
 import { contentHash } from '../browser/hash'
 import { createZip, zipFileName } from '../browser/zip'
+import { batchDirectorySegments } from '../browser/filename'
+import { ensureWritePermission, writeFileToDirectory, type DirectoryHandleLike } from '../browser/write'
 import type { InputCandidate } from '../core/input-plan'
 
 export type OutputMime = 'image/png' | 'image/jpeg' | 'image/webp'
@@ -65,6 +67,8 @@ export function useCollageWorkbench() {
   const logs = ref<LogEntry[]>([])
   const outputMime = ref<OutputMime>('image/png')
   const jobId = ref<string | null>(null)
+  const outputDirectory = shallowRef<DirectoryHandleLike | null>(null)
+  const supportsDirectory = typeof (globalThis as { showDirectoryPicker?: unknown }).showDirectoryPicker === 'function'
   const quality = ref(0.92)
 
   let controller: JobController | null = null
@@ -267,9 +271,46 @@ export function useCollageWorkbench() {
     }
   }
 
-  /** Downloads a single file, or a ZIP when the batch produced several. */
+  /** Opens the browser directory picker (requires a user gesture). */
+  async function pickDirectory(): Promise<boolean> {
+    const picker = (
+      globalThis as unknown as {
+        showDirectoryPicker?: (options?: { mode?: 'read' | 'readwrite' }) => Promise<DirectoryHandleLike>
+      }
+    ).showDirectoryPicker
+    if (!picker) return false
+
+    try {
+      const handle = await picker({ mode: 'readwrite' })
+      await ensureWritePermission(handle)
+      outputDirectory.value = handle
+      return true
+    } catch {
+      // User cancelled or denied; keep the previous choice.
+      return false
+    }
+  }
+
+  function clearDirectory(): void {
+    outputDirectory.value = null
+  }
+
+  /**
+   * Delivery: write into the chosen folder when the browser allows it, else
+   * download (single file) or download a ZIP for a batch.
+   */
   async function downloadAll(): Promise<void> {
     if (results.value.length === 0) return
+
+    const directory = outputDirectory.value
+    if (directory) {
+      const segments = batchDirectorySegments(jobId.value ?? 'job', new Date())
+      for (const file of results.value) {
+        await writeFileToDirectory(directory, segments, file)
+      }
+      return
+    }
+
     if (results.value.length === 1) {
       await download(results.value[0])
       return
@@ -474,6 +515,10 @@ export function useCollageWorkbench() {
     cancel,
     downloadResult,
     downloadAll,
+    pickDirectory,
+    clearDirectory,
+    outputDirectory,
+    supportsDirectory,
     hashFile,
     applyConfig,
     snapshot,

@@ -105,3 +105,42 @@ test.describe('live preview', () => {
       .not.toBe(first)
   })
 })
+
+test.describe('task panel and output folder', () => {
+  test('panel reports the job, stage and diagnostics are copyable', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.goto('/tools/batch-image-collage')
+    await page.getByTestId('collage-file-input').setInputFiles([fixture('solid-red-64x48.png')])
+    await expect(page.getByText('1 images ready')).toBeVisible()
+
+    const panel = page.getByTestId('collage-task-panel')
+    await expect(panel).toBeVisible()
+    await expect(page.getByTestId('collage-task-stage')).toContainText('Ready')
+
+    await page.getByTestId('collage-generate').click()
+    await expect(page.getByTestId('collage-preview')).toBeVisible({ timeout: 60_000 })
+
+    await expect(page.getByTestId('collage-task-job')).not.toHaveText('—')
+    await expect(page.getByTestId('collage-task-stage')).toContainText('Done')
+    await expect(page.getByTestId('collage-task-progress')).toContainText('100%')
+
+    await page.getByTestId('collage-diagnostics-copy').click()
+    const copied = await page.evaluate(() => navigator.clipboard.readText())
+    expect(copied).toContain('MemeJPG collage diagnostics')
+    expect(copied).toContain('COL-')
+    // Diagnostics must never leak absolute paths or user file names.
+    expect(copied).not.toContain('/Users/')
+    expect(copied).not.toContain('solid-red-64x48.png')
+  })
+
+  test('exposes the folder picker only where the browser supports it', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage')
+    const supported = await page.evaluate(() => typeof (window as any).showDirectoryPicker === 'function')
+    if (supported) {
+      await expect(page.getByTestId('collage-pick-directory')).toBeVisible()
+    } else {
+      await expect(page.getByTestId('collage-pick-directory')).toHaveCount(0)
+      await expect(page.getByTestId('collage-task-panel')).toBeVisible()
+    }
+  })
+})

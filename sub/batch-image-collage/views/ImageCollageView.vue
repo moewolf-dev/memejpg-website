@@ -211,6 +211,28 @@
             data-testid="collage-count"
           />
 
+          <div v-if="supportsDirectory" class="d-flex flex-wrap align-center ga-2 mt-2">
+            <v-btn variant="tonal" size="small" data-testid="collage-pick-directory" @click="workbench.pickDirectory()">
+              <v-icon start icon="mdi-folder-open" />
+              {{ $t('collage.directory.pick') }}
+            </v-btn>
+            <span v-if="outputDirectory" class="text-caption" data-testid="collage-directory-active">
+              {{ $t('collage.directory.active', { name: outputDirectory.name ?? '—' }) }}
+            </span>
+            <v-btn
+              v-if="outputDirectory"
+              variant="text"
+              size="small"
+              data-testid="collage-clear-directory"
+              @click="workbench.clearDirectory()"
+            >
+              {{ $t('collage.directory.clear') }}
+            </v-btn>
+          </div>
+          <p v-else class="text-caption text-medium-emphasis mt-2">
+            {{ $t('collage.directory.unsupported') }}
+          </p>
+
           <div class="d-flex flex-wrap ga-2 mt-2">
             <v-btn
               color="primary"
@@ -274,6 +296,16 @@
             {{ $t('collage.input.empty') }}
           </p>
         </v-card>
+
+        <DiagnosticsPanel
+          :job-id="jobId ?? ''"
+          :status="status"
+          :progress="progress"
+          :error="error"
+          :logs="logs"
+          :build-id="buildId"
+          @retry="workbench.generate()"
+        />
       </v-col>
     </v-row>
 
@@ -326,6 +358,7 @@ import { useI18n } from 'vue-i18n'
 
 import '../i18n'
 import { useCollageWorkbench } from '../composables/useCollageWorkbench'
+import DiagnosticsPanel from '../components/DiagnosticsPanel.vue'
 import { installWindowApi } from '../automation/window-api'
 import { buildCapabilitiesPayload } from '../automation/payload'
 import { API_METHODS, PLAYWRIGHT_EXAMPLE } from '../automation/schema'
@@ -335,6 +368,10 @@ const { t } = useI18n()
 const workbench = useCollageWorkbench()
 const {
   config,
+  jobId,
+  logs,
+  supportsDirectory,
+  outputDirectory,
   candidates,
   rejected,
   inspecting,

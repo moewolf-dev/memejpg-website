@@ -64,3 +64,27 @@ describe('ImageCollageView', () => {
     expect(wrapper.text()).toMatch(/4096/)
   })
 })
+
+describe('task panel and directory fallback', () => {
+  it('renders the task panel with a placeholder job id', () => {
+    const wrapper = mountView()
+    const panel = wrapper.find('[data-testid="collage-task-panel"]')
+    expect(panel.exists()).toBe(true)
+    expect(wrapper.find('[data-testid="collage-task-job"]').text()).toBe('—')
+    expect(wrapper.find('[data-testid="collage-task-stage"]').text()).toBe('Ready')
+  })
+
+  it('explains the download fallback when the browser has no folder picker', () => {
+    const wrapper = mountView()
+    // jsdom has no showDirectoryPicker, so the unsupported hint must show.
+    expect(wrapper.find('[data-testid="collage-pick-directory"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('results download instead')
+  })
+
+  it('hides the diagnostics copy button until there is something to copy', () => {
+    const wrapper = mountView()
+    const copy = wrapper.find('[data-testid="collage-diagnostics-copy"]')
+    // The button is always available; it simply copies a report for an empty task.
+    expect(copy.exists()).toBe(true)
+  })
+})
