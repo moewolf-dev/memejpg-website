@@ -102,6 +102,20 @@ export function createRealDecodeAdapters(env: CanvasEnvironment): DecodeAdapters
   return {
     bitmap: createBitmapAdapter(),
     image: createImageAdapter(env),
+    // `<img>` is the cheapest way to learn natural dimensions without decoding
+    // at full resolution into a bitmap we would throw away.
+    measure: async (source) => {
+      const url = URL.createObjectURL(source.blob)
+      try {
+        const image = new Image()
+        image.decoding = 'async'
+        image.src = url
+        await image.decode()
+        return { width: image.naturalWidth, height: image.naturalHeight }
+      } finally {
+        URL.revokeObjectURL(url)
+      }
+    },
   }
 }
 

@@ -390,6 +390,10 @@ watch(presetId, (id) => {
   if (id) workbench.applyPreset(id)
 })
 
+// Live preview (F-01): debounced inside the workbench, so dragging a slider
+// does not queue one render per pixel of movement.
+watch(config, () => workbench.schedulePreview(), { deep: true })
+
 async function onPick(event: Event): Promise<void> {
   const input = event.target as HTMLInputElement
   if (input.files) await workbench.addFiles(input.files)

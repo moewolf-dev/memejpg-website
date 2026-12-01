@@ -10,11 +10,14 @@ import { computed, reactive, ref } from 'vue'
 
 import { MAX_BATCH_COUNT, MAX_EDGE, MAX_PIXELS } from '../core/limits'
 import { listLayouts } from '../core/layouts'
-import { paintCollage, type CollageContext } from '../core/render/collage'
+import { paintCollage, type CollageContext, type RenderImage } from '../core/render/collage'
 import { readJpegOrientation } from '../core/exif'
 import { listPresets, presetSize } from '../data/platform-presets'
 import { normalizeConfig, type ConfigWarning } from '../core/config-schema'
 import { RandomSource } from '../core/random'
+import { DEFAULT_PREVIEW_EDGE, previewConfig } from '../core/preview'
+import { planInputs } from '../core/input-plan'
+import { getLayout } from '../core/layouts'
 import { createDefaultConfig, type CollageConfig } from '../types/config'
 import type { LogEntry } from '../tasks/diagnostics'
 import { JobController, executeJob, type EncodedFile } from '../tasks/executor'
@@ -53,6 +56,11 @@ export function useCollageWorkbench() {
   const error = ref<{ code: string; message: string } | null>(null)
   const results = ref<EncodedFile[]>([])
   const previewUrl = ref<string>('')
+  const measured = ref(new Map<string, { width: number; height: number }>())
+  const previewing = ref(false)
+  const decodedPreview = new Map<string, RenderImage>()
+  let previewTimer: ReturnType<typeof setTimeout> | undefined
+  let previewToken = 0
   const logs = ref<LogEntry[]>([])
   const outputMime = ref<OutputMime>('image/png')
   const jobId = ref<string | null>(null)
@@ -87,17 +95,40 @@ export function useCollageWorkbench() {
       candidates.value = inspected.candidates
       rejected.value = inspected.rejected
       headers.value = inspected.headers
+
+      // Natural sizes let the preview pick a non-distorting decode size.
+      const sources = buildSources(files.value, candidates.value, headers.value)
+      const adapters = createRealDecodeAdapters(canvasEnvironment)
+      const sizes = new Map<string, { width: number; height: number }>()
+      await Promise.all(
+        [...sources.values()].map(async (source) => {
+          if (!adapters.measure) return
+          try {
+            sizes.set(source.id, await adapters.measure(source))
+          } catch {
+            // Unmeasurable files surface later as decode errors.
+          }
+        }),
+      )
+      measured.value = sizes
+      decodedPreview.clear()
+      schedulePreview()
     } finally {
       inspecting.value = false
     }
   }
 
   function reset(): void {
+    if (previewTimer) clearTimeout(previewTimer)
+    previewToken += 1
+    decodedPreview.clear()
     releasePreview()
     files.value = []
     candidates.value = []
     rejected.value = []
     headers.value = new Map()
+    measured.value = new Map()
+    decodedPreview.clear()
     results.value = []
     logs.value = []
     error.value = null
@@ -261,6 +292,118 @@ export function useCollageWorkbench() {
     await download(file)
   }
 
+
+  /**
+   * Live preview (F-01): the same layout + compositor at a fraction of the pixel
+   * cost, debounced so dragging a slider does not queue work per frame.
+   */
+  function schedulePreview(): void {
+    if (previewTimer) clearTimeout(previewTimer)
+    if (status.value === 'running' || candidates.value.length === 0) return
+    previewTimer = setTimeout(() => {
+      void renderPreview()
+    }, 300)
+  }
+
+  async function renderPreview(): Promise<void> {
+    if (candidates.value.length === 0 || status.value === 'running') return
+
+    const token = ++previewToken
+    previewing.value = true
+    try {
+      const scaled = previewConfig(config, DEFAULT_PREVIEW_EDGE)
+      const layout = getLayout(scaled.layoutId)
+      if (!layout) return
+
+      const slots = layout.compute({
+        width: scaled.output.width,
+        height: scaled.output.height,
+        count: Math.max(1, Math.min(candidates.value.length, layout.maxCount)),
+        params: scaled.layoutParams,
+        random: new RandomSource(scaled.seed),
+        gap: scaled.style.gap,
+        padding: scaled.style.padding,
+      })
+      if (slots.length === 0) return
+
+      const measuredCandidates = candidates.value.map((candidate) => {
+        const size = measured.value.get(candidate.id)
+        return size ? { ...candidate, width: size.width, height: size.height } : candidate
+      })
+
+      const plan = planInputs(measuredCandidates, slots, {
+        // The preview always fills every slot; whether the batch allows reuse is
+        // an export-time rule, not a preview rule.
+        allowDuplicate: true,
+        residentPixelBudget: MAX_PIXELS,
+        fit: scaled.fit,
+      })
+
+      const sources = buildSources(files.value, candidates.value, headers.value)
+      const decode = createDecoder(sources, {
+        ...createRealDecodeAdapters(canvasEnvironment),
+        orientation: (bytes) => (bytes ? readJpegOrientation(bytes) : null),
+      })
+
+      const images: RenderImage[] = []
+      for (const entry of plan.entries) {
+        const key = `${entry.candidateId}:${entry.targetWidth}x${entry.targetHeight}`
+        const cached = decodedPreview.get(key)
+        if (cached) {
+          images.push(cached)
+          continue
+        }
+        const decoded = await decode({
+          candidateId: entry.candidateId,
+          targetWidth: entry.targetWidth,
+          targetHeight: entry.targetHeight,
+        })
+        const image = { bitmap: decoded.bitmap, width: decoded.width, height: decoded.height }
+        decodedPreview.set(key, image)
+        images.push(image)
+      }
+
+      if (token !== previewToken) return
+
+      const canvas = canvasEnvironment.createCanvas(scaled.output.width, scaled.output.height)
+      const context = canvas.getContext('2d') as CollageContext | null
+      if (!context) return
+      paintCollage(context, {
+        width: scaled.output.width,
+        height: scaled.output.height,
+        slots,
+        images,
+        config: scaled,
+        backgroundSample: images[0]
+          ? { image: images[0].bitmap, width: images[0].width, height: images[0].height }
+          : undefined,
+      })
+
+      const encoded = await encodeCanvas(canvas, 'image/png')
+      if (token !== previewToken) return
+
+      releasePreview()
+      previewUrl.value = URL.createObjectURL(encoded)
+    } catch {
+      // A failed preview must never block the page; the export path reports errors.
+    } finally {
+      if (token === previewToken) previewing.value = false
+    }
+  }
+
+  async function encodeCanvas(canvas: unknown, mime: string): Promise<Blob> {
+    const target = canvas as {
+      convertToBlob?: (options: { type: string }) => Promise<Blob>
+      toBlob?: (callback: (blob: Blob | null) => void, type: string) => void
+    }
+    if (target.convertToBlob) return target.convertToBlob({ type: mime })
+    const toBlob = target.toBlob?.bind(target)
+    if (!toBlob) throw new Error('canvas cannot encode')
+    return await new Promise<Blob>((resolve, reject) => {
+      toBlob((blob) => (blob ? resolve(blob) : reject(new Error('empty preview'))), mime)
+    })
+  }
+
   /** Applies a partial, untrusted config (automation / share link). */
   function applyConfig(input: unknown): { config: CollageConfig; warnings: ConfigWarning[] } {
     const normalized = normalizeConfig(input)
@@ -309,6 +452,8 @@ export function useCollageWorkbench() {
     error,
     results,
     previewUrl,
+    previewing,
+    schedulePreview,
     logs,
     outputMime,
     quality,

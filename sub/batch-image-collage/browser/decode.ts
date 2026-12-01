@@ -40,6 +40,8 @@ export interface DecodeAdapters {
   image?: (source: DecodeSource, target: { width: number; height: number }, orientation: Orientation | null) => Promise<DecodedBitmap>
   /** Reads EXIF orientation; omitted means "assume upright". */
   orientation?: (bytes?: Uint8Array) => Orientation | null
+  /** Natural dimensions, used to pick a non-distorting decode size. */
+  measure?: (source: DecodeSource) => Promise<{ width: number; height: number }>
 }
 
 export class DecodeError extends Error {

@@ -82,3 +82,26 @@ test.describe('batch export', () => {
     expect(download.suggestedFilename()).toMatch(/\.png$/)
   })
 })
+
+test.describe('live preview', () => {
+  test('updates without pressing generate', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage')
+    await page.getByTestId('collage-file-input').setInputFiles([
+      fixture('solid-red-64x48.png'),
+      fixture('solid-blue-64x64.png'),
+    ])
+    await expect(page.getByText('2 images ready')).toBeVisible()
+
+    const preview = page.getByTestId('collage-preview')
+    await expect(preview).toBeVisible({ timeout: 30_000 })
+    const first = await preview.getAttribute('src')
+
+    // Change the layout only; no generate click.
+    await page.getByTestId('collage-layout-select').click()
+    await page.getByRole('option', { name: 'Nine grid' }).click()
+
+    await expect
+      .poll(async () => preview.getAttribute('src'), { timeout: 30_000 })
+      .not.toBe(first)
+  })
+})
