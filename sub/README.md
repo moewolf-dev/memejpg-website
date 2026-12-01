@@ -1,0 +1,61 @@
+# `sub/` 子服务规范
+
+本目录存放**站内工具**（`/tools/<slug>`）。它与 `memejpg-sub-project` 那种"每个工具一个子域名、一个独立部署"的旧模式相反：所有子服务都住在主站工程里，共享依赖、路由、主题、语言与发布流程。
+
+## 强制约束
+
+| 约束 | 原因 |
+| --- | --- |
+| 只能有源码，不得出现 `package.json`、`vite.config.*`、`wrangler.*` | 任何独立构建都会变成第二套发布流程，与"一次构建、一次发布"冲突 |
+| 路由必须是 `/tools/<slug>`，懒加载 | 营销页不应为工具包付账；URL 前缀统一，便于内链与 SEO |
+| 源码目录名与 URL 无关 | `sub/batch-image-collage/` 对应 `/tools/batch-image-collage`，改名不需要改路由 |
+| 文案走独立命名空间 `<slug>.*` | 主站 `src/plugins/i18n.ts` 已约 180 KB，不能无限增长 |
+| 不得新增子域名或独立 Pages 项目 | 与原始需求"不再开新的 Page/Worker 项目"一致 |
+
+## 目录结构
+
+```text
+sub/<slug>/
+├── README.md          # 职责、命令、已知限制（必需）
+├── MCP.md             # 暴露自动化接口时必需
+├── core/              # 纯逻辑：布局、渲染、校验；不碰 DOM
+├── browser/           # 平台适配：解码、编码、写入；薄胶水
+├── tasks/             # 任务状态机、调度、进度、诊断
+├── composables/       # Vue 状态编排
+├── components/        # 局部组件
+├── views/             # 路由页面
+├── types/             # 类型模型
+├── data/              # 唯一运行时数据源（预设、错误码）
+├── automation/        # window API + schema
+└── i18n/              # messages.ts（纯数据）+ 合并入口 + GLOSSARY.md
+```
+
+分层原则：**core 可在 Node 里单测；browser 只做胶水；composables 只编排**。凡是能写成纯函数的一律放进 `core/`，因为那一层能被单元测试和 Playwright 同时覆盖。
+
+## 每新增一个子服务必须做到
+
+1. **类型与构建覆盖**：`tsconfig.app.json` 的 `include` 已含 `sub/**/*`，`@sub/*` 别名已就绪；不要新增第二套配置。
+2. **路由注册**：`src/router/index.ts` 加懒加载路由，命名与 slug 一致。
+3. **工具目录**：`src/data/tools.ts` 加带 `route` 的条目，`ToolsView` 与页脚会自动用 `router-link`。
+4. **SEO**：在 `useSEO` 里注册该路由的标题/描述/结构化数据；分享类参数必须从 canonical 中剔除。
+5. **i18n**：`i18n/messages.ts` 覆盖全部 8 种语言，`npm run i18n:check` 必须通过。
+6. **测试**：core 单测 + 至少一条真实浏览器 E2E；离线能力另测（`chromium-preview` project）。
+7. **文档**：`README.md` 写清"这个工具做什么、怎么跑、限制是什么"；暴露自动化接口时补 `MCP.md`。
+8. **隐私**：默认零上传。任何网络请求都要在 `README.md` 列明；新增第三方域名必须先过隐私用例。
+
+## 现存的子服务
+
+| 路径 | 路由 | 说明 |
+| --- | --- | --- |
+| `sub/batch-image-collage/` | `/tools/batch-image-collage` | 批量图片拼接器：15 种布局、20 个平台尺寸、PNG/JPEG/WebP、ZIP、离线、`window.memejpgBatchCollage.v1` |
+
+## 上线前检查
+
+```bash
+npm run type-check && npx eslint . --max-warnings=0
+npm run i18n:check && npx vitest run
+npm run build && npm run verify:dist
+npx playwright test --project=chromium --project=chromium-preview
+```
+
+发布与回滚流程见仓库根目录的 [RELEASE.md](../../RELEASE.md)。

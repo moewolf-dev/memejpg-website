@@ -35,6 +35,12 @@ requireFile(
 requireFile('sw.js', (text) => text.includes('memejpg-collage-'), 'dist/sw.js looks wrong')
 requireFile('sw-manifest.json', (text) => text.includes('assets/index-'), 'dist/sw-manifest.json has no assets')
 
+requireFile(
+  'sitemap.xml',
+  (text) => text.includes('/tools/batch-image-collage'),
+  'dist/sitemap.xml is missing the collage tool entry',
+)
+
 const index = path.join(dist, 'index.html')
 if (!existsSync(index)) problems.push('missing dist/index.html')
 

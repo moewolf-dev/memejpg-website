@@ -2,6 +2,8 @@ import { useI18n } from 'vue-i18n'
 import { watch } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { alternateLinks, canonicalUrl } from './seo-utils'
+
 interface SEOData {
   title: string
   description: string
@@ -15,7 +17,7 @@ interface SEOData {
 }
 
 export function useSEO() {
-  const { locale } = useI18n()
+  const { locale, t } = useI18n()
   const route = useRoute()
 
   const seoData = {
@@ -56,20 +58,22 @@ export function useSEO() {
     const canonical = document.createElement('link')
     canonical.setAttribute('rel', 'canonical')
     
-    // Get clean URL without unwanted parameters
-    const url = new URL(window.location.href)
+    // Canonical strips tracking and collage share parameters, keeping only `lang`.
     const baseUrl = 'https://memejpg.com'
-    const cleanPath = route.path === '/' ? '' : route.path
-    
-    // Keep only lang parameter, remove others like ref, q, etc.
-    let canonicalUrl = `${baseUrl}${cleanPath}`
-    if (url.searchParams.has('lang')) {
-      const lang = url.searchParams.get('lang')
-      canonicalUrl += `?lang=${lang}`
-    }
-    
-    canonical.setAttribute('href', canonicalUrl)
+    canonical.setAttribute('href', canonicalUrl({ baseUrl, pathname: route.path, search: window.location.search }))
     document.head.appendChild(canonical)
+
+    // Alternates for the languages the sitemap already publishes.
+    for (const existing of Array.from(document.querySelectorAll('link[rel="alternate"][hreflang]'))) {
+      existing.remove()
+    }
+    for (const alternate of alternateLinks(baseUrl, route.path)) {
+      const link = document.createElement('link')
+      link.setAttribute('rel', 'alternate')
+      link.setAttribute('hreflang', alternate.hreflang)
+      link.setAttribute('href', alternate.href)
+      document.head.appendChild(link)
+    }
   }
 
   const updateSEO = (customData?: Partial<SEOData>) => {
@@ -151,25 +155,43 @@ export function useSEO() {
     return langMap[locale] || 'en'
   }
 
-  const updateStructuredData = (data: SEOData, locale: string) => {
+  const updateStructuredData = (
+    data: SEOData,
+    locale: string,
+    options: { type?: 'WebSite' | 'SoftwareApplication'; name?: string; featureList?: string[] } = {},
+  ) => {
     // 移除现有的结构化数据
     const existingScript = document.querySelector('script[type="application/ld+json"]')
     if (existingScript) {
       existingScript.remove()
     }
 
+    const isApp = options.type === 'SoftwareApplication'
+
     const structuredData = {
       '@context': 'https://schema.org',
-      '@type': 'WebSite',
-      name: 'MemeJPG',
+      '@type': isApp ? 'SoftwareApplication' : 'WebSite',
+      name: isApp ? (options.name ?? 'MemeJPG') : 'MemeJPG',
+      ...(isApp
+        ? {
+            applicationCategory: 'MultimediaApplication',
+            operatingSystem: 'Any',
+            browserRequirements: 'Requires JavaScript and a modern browser',
+            ...(options.featureList ? { featureList: options.featureList } : {}),
+          }
+        : {}),
       description: data.description,
-      url: 'https://memejpg.com',
+      url: isApp ? 'https://memejpg.com/tools/batch-image-collage' : 'https://memejpg.com',
       inLanguage: getHTMLLang(locale),
-      potentialAction: {
-        '@type': 'SearchAction',
-        target: 'https://memejpg.com/?q={search_term_string}',
-        'query-input': 'required name=search_term_string',
-      },
+      ...(isApp
+        ? {}
+        : {
+            potentialAction: {
+              '@type': 'SearchAction',
+              target: 'https://memejpg.com/?q={search_term_string}',
+              'query-input': 'required name=search_term_string',
+            },
+          }),
       publisher: {
         '@type': 'Organization',
         name: 'MemeJPG',
@@ -196,7 +218,31 @@ export function useSEO() {
   // 监听路由和语言变化
   watch([() => route.fullPath, locale], () => {
     // 为404页面设置特殊的SEO处理
-    if (route.name === 'NotFound') {
+    if (route.name === 'batch-image-collage') {
+      // The tool page owns its metadata (B-11): title/description come from the
+      // tool's own 8-language namespace, and the structured data is an app, not a
+      // website with a search action.
+      const title = `${t('collage.title')} | MemeJPG`
+      const description = t('collage.subtitle')
+      updateSEO({
+        title,
+        description,
+        keywords: 'image collage maker, batch collage, photo grid, social media image sizes, 九宫格拼图, 批量拼图',
+        ogTitle: title,
+        ogDescription: description,
+        twitterTitle: title,
+        twitterDescription: description,
+      })
+      updateStructuredData(
+        { title, description, keywords: '' },
+        String(locale.value),
+        {
+          type: 'SoftwareApplication',
+          name: t('collage.title'),
+          featureList: ['15 layouts', '20 platform presets', 'PNG/JPEG/WebP export', 'offline capable'],
+        },
+      )
+    } else if (route.name === 'NotFound') {
       updateSEO({
         title: '404 - Page Not Found | MemeJPG',
         description: 'The page you are looking for could not be found. Please check the URL or return to our homepage for free image editing tools.',
