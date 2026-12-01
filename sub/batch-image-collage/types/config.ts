@@ -1,0 +1,140 @@
+/**
+ * Serialisable project configuration.
+ *
+ * Rules (see plan §B-05/B-06 and D-30):
+ * - the config must round-trip through JSON *and* through a share URL;
+ * - every field is optional in input, normalised on read, so an older or
+ *   hand-edited link can never crash the page;
+ * - `version` is part of the payload and migrations are explicit;
+ * - nothing here may reference local file names, paths or binary data.
+ */
+
+export const CONFIG_SCHEMA_VERSION = 1
+
+export type LayoutId = string
+
+export type FitMode = 'contain' | 'cover'
+
+export type BackgroundKind =
+  | 'solid'
+  | 'linear-gradient'
+  | 'radial-gradient'
+  | 'transparent'
+  | 'blur-sample'
+  | 'image'
+
+export interface SolidBackground {
+  kind: 'solid'
+  color: string
+}
+
+export interface LinearGradientBackground {
+  kind: 'linear-gradient'
+  from: string
+  to: string
+  /** Degrees, 0 = to top, clockwise. */
+  angle: number
+}
+
+export interface RadialGradientBackground {
+  kind: 'radial-gradient'
+  inner: string
+  outer: string
+}
+
+export interface TransparentBackground {
+  kind: 'transparent'
+}
+
+export interface BlurSampleBackground {
+  kind: 'blur-sample'
+  /** 0..100, mapped to blur radius at render time. */
+  amount: number
+}
+
+/**
+ * `assetId` is a session-local handle for a user-picked background image.
+ * It is deliberately NOT serialisable: share links must never carry user
+ * content, so an `image` background degrades to `solid` when restored.
+ */
+export interface ImageBackground {
+  kind: 'image'
+  assetId: string
+  opacity: number
+}
+
+export type BackgroundSpec =
+  | SolidBackground
+  | LinearGradientBackground
+  | RadialGradientBackground
+  | TransparentBackground
+  | BlurSampleBackground
+  | ImageBackground
+
+export interface OutputSpec {
+  width: number
+  height: number
+  /** Platform preset id when the size came from a preset (`ig-story`, ...). */
+  presetId?: string
+}
+
+export interface StyleSpec {
+  /** Gap between slots, in output pixels. */
+  gap: number
+  /** Safe-area padding around the whole collage, in output pixels. */
+  padding: number
+  /** Slot corner radius, in output pixels. */
+  radius: number
+  borderWidth: number
+  borderColor: string
+  shadow: boolean
+}
+
+export type LayoutParamValue = number | boolean | string
+
+export interface CollageConfig {
+  version: number
+  layoutId: LayoutId
+  layoutParams: Record<string, LayoutParamValue>
+  output: OutputSpec
+  background: BackgroundSpec
+  style: StyleSpec
+  fit: FitMode
+  /** uint32; see core/random.ts for the determinism promises. */
+  seed: number
+  /** Number of images to generate in this batch (1..MAX_BATCH_COUNT). */
+  count: number
+  allowDuplicate: boolean
+}
+
+export const DEFAULT_STYLE: StyleSpec = {
+  gap: 8,
+  padding: 24,
+  radius: 12,
+  borderWidth: 0,
+  borderColor: '#000000',
+  shadow: false,
+}
+
+export const DEFAULT_BACKGROUND: BackgroundSpec = {
+  kind: 'solid',
+  color: '#ffffff',
+}
+
+export const DEFAULT_OUTPUT: OutputSpec = { width: 1080, height: 1080 }
+
+export function createDefaultConfig(overrides: Partial<CollageConfig> = {}): CollageConfig {
+  return {
+    version: CONFIG_SCHEMA_VERSION,
+    layoutId: 'free-grid',
+    layoutParams: {},
+    output: { ...DEFAULT_OUTPUT },
+    background: { ...DEFAULT_BACKGROUND },
+    style: { ...DEFAULT_STYLE },
+    fit: 'cover',
+    seed: 1,
+    count: 1,
+    allowDuplicate: false,
+    ...overrides,
+  }
+}
