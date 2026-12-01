@@ -13,7 +13,7 @@
  * written.
  */
 
-import { categoryOf, type ErrorCode } from '../data/error-codes'
+import { categoryOf, isErrorCode, type ErrorCode } from '../data/error-codes'
 import { checkBatchCount, checkSize, tierProfile, type DeviceTier } from '../core/limits'
 import { normalizeConfig, validateConfig } from '../core/config-schema'
 import { getLayout } from '../core/layouts'
@@ -123,8 +123,16 @@ class JobCancelledError extends Error {
 
 /** Maps a thrown error onto a stable code so the UI always has something to show. */
 export function classifyError(error: unknown): { code: ErrorCode; message: string } {
-  const name = typeof error === 'object' && error && 'name' in error ? String((error as { name: unknown }).name) : ''
   const message = error instanceof Error ? error.message : String(error)
+
+  // Adapters (decode/encode/write) attach a stable code; honour it first so the
+  // UI keeps the precise reason instead of a generic COL-9001.
+  if (typeof error === 'object' && error && 'code' in error) {
+    const explicit = String((error as { code: unknown }).code)
+    if (isErrorCode(explicit)) return { code: explicit, message }
+  }
+
+  const name = typeof error === 'object' && error && 'name' in error ? String((error as { name: unknown }).name) : ''
 
   switch (name) {
     case 'NotAllowedError':
