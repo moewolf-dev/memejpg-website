@@ -597,11 +597,15 @@ const presetItems = computed(() =>
 const selectedPreset = computed(() =>
   workbench.presets.value.find((preset) => preset.id === config.output.presetId),
 )
-const mimeItems = computed(() => [
-  { value: 'image/png', title: 'PNG' },
-  { value: 'image/jpeg', title: 'JPEG' },
-  { value: 'image/webp', title: 'WebP' },
-])
+// Only offer what this browser can actually encode; the encoder would otherwise
+// reject the job after the user has already committed to it.
+const mimeItems = computed(() => {
+  const encodable = workbench.capabilities.encodable
+  const items = [{ value: 'image/png', title: 'PNG' }]
+  if (encodable['image/jpeg']) items.push({ value: 'image/jpeg', title: 'JPEG' })
+  if (encodable['image/webp']) items.push({ value: 'image/webp', title: 'WebP' })
+  return items
+})
 
 const widthModel = computed({
   get: () => config.output.width,
