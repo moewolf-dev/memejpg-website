@@ -22,10 +22,14 @@ export type InputNoticeCode =
   | 'zero-size'
   | 'over-pixels'
   | 'downsampled'
+  | 'need-export'
+  | 'heic'
 
 export interface InputNotice {
   name: string
   code: InputNoticeCode
+  /** Upper-case format label for `{format}` interpolation. */
+  format?: string
   /** i18n key under `collage.notice.*`. */
   messageKey: string
   /** Extra numbers for the message (size, limit). */
@@ -42,6 +46,31 @@ const MESSAGE_KEYS: Record<InputNoticeCode, string> = {
   'zero-size': 'collage.notice.zeroSize',
   'over-pixels': 'collage.notice.overPixels',
   downsampled: 'collage.notice.downsampled',
+  'need-export': 'collage.notice.needExport',
+  heic: 'collage.notice.heic',
+}
+
+/** Formats that browsers generally cannot decode in a canvas. */
+export const L2_FORMATS = ['heic', 'heif', 'tiff', 'tif', 'psd', 'raw', 'cr2', 'nef', 'arw', 'dng'] as const
+
+export type L2Format = (typeof L2_FORMATS)[number]
+
+/** Detects a "needs export first" format from the file name (C-18). */
+export function detectL2Format(name: string): L2Format | null {
+  const extension = name.toLowerCase().split('.').pop() ?? ''
+  if (extension === 'heic' || extension === 'heif') return 'heic'
+  return (L2_FORMATS as readonly string[]).includes(extension) ? (extension as L2Format) : null
+}
+
+/** Notice for a format the tool can explain but not decode (C-18). */
+export function l2Notice(name: string): InputNotice {
+  const format = detectL2Format(name)
+  return {
+    name,
+    code: format === 'heic' ? 'heic' : 'need-export',
+    messageKey: 'collage.notice.needExport',
+    format: format === 'heic' ? 'HEIC' : (format ?? 'raw').toUpperCase(),
+  }
 }
 
 export function notice(code: InputNoticeCode, name: string, detail?: Record<string, number>): InputNotice {
@@ -120,5 +149,8 @@ const REJECTION_TO_NOTICE: Record<RejectedFile['reason'], InputNoticeCode> = {
 
 /** Converts an inspect rejection into the shared notice vocabulary. */
 export function fromRejected(rejected: RejectedFile): InputNotice {
+  // A format we recognise but cannot decode deserves a specific "export it first"
+  // message instead of the generic "unsupported format".
+  if (detectL2Format(rejected.name)) return l2Notice(rejected.name)
   return notice(REJECTION_TO_NOTICE[rejected.reason] ?? 'noise', rejected.name)
 }

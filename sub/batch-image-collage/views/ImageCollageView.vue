@@ -88,7 +88,7 @@
               class="text-caption text-medium-emphasis"
               :data-testid="`collage-notice-${entry.code}`"
             >
-              • {{ entry.name }} — {{ $t(entry.messageKey) }}
+              • {{ entry.name }} — {{ $t(entry.messageKey, entry.detail ?? {}) }}
             </div>
           </div>
 
@@ -199,6 +199,7 @@
               :label="$t('collage.output.none')"
               density="compact"
               hide-details
+              data-testid="collage-transparent"
             />
           </div>
 
@@ -255,6 +256,7 @@
               variant="outlined"
               hide-details
               style="max-width: 180px"
+              data-testid="collage-format"
             />
             <v-checkbox
               v-model="config.allowDuplicate"

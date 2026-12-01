@@ -168,7 +168,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "overByteLimit": "Beyond the 300 MB limit",
         "zeroSize": "Image has no pixels",
         "overPixels": "Larger than 4096 px / 16.8 MP — downscaled",
-        "downsampled": "Downscaled to fit"
+        "downsampled": "Downscaled to fit",
+        "needExport": "{format} needs to be exported as JPG or PNG first.",
+        "heic": "HEIC / HEIF (iPhone photo)"
       }
     }
   },
@@ -325,7 +327,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "overByteLimit": "超过 300 MB 上限",
         "zeroSize": "图片没有像素",
         "overPixels": "超过 4096 px / 16.8 MP，已降采样",
-        "downsampled": "已按比例缩小"
+        "downsampled": "已按比例缩小",
+        "needExport": "{format} 需要先导出为 JPG 或 PNG。",
+        "heic": "HEIC / HEIF（iPhone 照片）"
       }
     }
   },
@@ -482,7 +486,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "overByteLimit": "300 MB の上限を超過",
         "zeroSize": "ピクセルがありません",
         "overPixels": "4096 px / 16.8 MP を超えるため縮小",
-        "downsampled": "縮小して収めました"
+        "downsampled": "縮小して収めました",
+        "needExport": "{format} は先に JPG か PNG に書き出してください。",
+        "heic": "HEIC / HEIF（iPhone の写真）"
       }
     }
   },
@@ -639,7 +645,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "overByteLimit": "Supera el límite de 300 MB",
         "zeroSize": "La imagen no tiene píxeles",
         "overPixels": "Más de 4096 px / 16,8 MP: reducida",
-        "downsampled": "Reducida para encajar"
+        "downsampled": "Reducida para encajar",
+        "needExport": "{format} debe exportarse primero como JPG o PNG.",
+        "heic": "HEIC / HEIF (foto de iPhone)"
       }
     }
   },
@@ -796,7 +804,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "overByteLimit": "Boven de limiet van 300 MB",
         "zeroSize": "Afbeelding heeft geen pixels",
         "overPixels": "Groter dan 4096 px / 16,8 MP — verkleind",
-        "downsampled": "Verkleind om te passen"
+        "downsampled": "Verkleind om te passen",
+        "needExport": "{format} moet eerst als JPG of PNG worden geëxporteerd.",
+        "heic": "HEIC / HEIF (iPhone-foto)"
       }
     }
   },
@@ -953,7 +963,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "overByteLimit": "300MB 한도 초과",
         "zeroSize": "픽셀이 없습니다",
         "overPixels": "4096 px / 16.8 MP 초과 — 축소됨",
-        "downsampled": "맞게 축소됨"
+        "downsampled": "맞게 축소됨",
+        "needExport": "{format}은(는) 먼저 JPG 또는 PNG로 내보내야 합니다.",
+        "heic": "HEIC / HEIF (iPhone 사진)"
       }
     }
   },
@@ -1110,7 +1122,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "overByteLimit": "Au-delà de la limite de 300 Mo",
         "zeroSize": "L’image n’a aucun pixel",
         "overPixels": "Plus de 4096 px / 16,8 MP — réduite",
-        "downsampled": "Réduite pour tenir"
+        "downsampled": "Réduite pour tenir",
+        "needExport": "{format} doit d’abord être exporté en JPG ou PNG.",
+        "heic": "HEIC / HEIF (photo iPhone)"
       }
     }
   },
@@ -1267,7 +1281,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "overByteLimit": "Über dem Limit von 300 MB",
         "zeroSize": "Bild hat keine Pixel",
         "overPixels": "Größer als 4096 px / 16,8 MP — verkleinert",
-        "downsampled": "Zum Einpassen verkleinert"
+        "downsampled": "Zum Einpassen verkleinert",
+        "needExport": "{format} muss zuerst als JPG oder PNG exportiert werden.",
+        "heic": "HEIC / HEIF (iPhone-Foto)"
       }
     }
   }

@@ -15,7 +15,7 @@ export interface EncodeAdapters {
   /** Probed once at startup, not per file. */
   supportsMime(mime: string): boolean
   /** Typically `canvas.convertToBlob({ type, quality })`. */
-  encode(handle: unknown, mime: string, quality?: number): Promise<Blob>
+  encode(handle: unknown, mime: string, quality?: number, flattenColor?: string): Promise<Blob>
 }
 
 export interface EncoderOptions {
@@ -61,7 +61,7 @@ export function createEncoder(
     }
 
     const quality = clampQuality(request.mime, request.quality)
-    const blob = await adapters.encode(handle, request.mime, quality)
+    const blob = await adapters.encode(handle, request.mime, quality, request.flattenColor)
 
     // A mismatched type means the browser silently substituted another format.
     if (blob.type && blob.type !== request.mime) {

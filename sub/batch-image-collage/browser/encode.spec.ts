@@ -51,10 +51,11 @@ describe('createEncoder', () => {
     const deps = adapters()
     const encode = createEncoder(deps, { layoutId: 'heart' })
     await encode({}, request({ mime: 'image/jpeg', quality: 0.5 }))
-    expect(deps.encode).toHaveBeenCalledWith({}, 'image/jpeg', 0.5)
+    // The 4th argument is the optional flatten colour (E-11); undefined when absent.
+    expect(deps.encode).toHaveBeenCalledWith({}, 'image/jpeg', 0.5, undefined)
 
     await encode({}, request({ mime: 'image/png', quality: 0.5 }))
-    expect(deps.encode).toHaveBeenLastCalledWith({}, 'image/png', undefined)
+    expect(deps.encode).toHaveBeenLastCalledWith({}, 'image/png', undefined, undefined)
   })
 
   it('rejects an unsupported MIME before encoding', async () => {

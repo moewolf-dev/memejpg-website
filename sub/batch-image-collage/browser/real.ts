@@ -119,6 +119,26 @@ export function createRealDecodeAdapters(env: CanvasEnvironment): DecodeAdapters
   }
 }
 
+/** Draws a canvas onto an opaque colour and returns the new canvas. */
+function flattenOnto(canvas: CanvasLike, color: string): CanvasLike {
+  const width = canvas.width ?? 0
+  const height = canvas.height ?? 0
+  const target =
+    typeof OffscreenCanvas !== 'undefined'
+      ? new OffscreenCanvas(Math.max(1, width), Math.max(1, height))
+      : Object.assign(document.createElement('canvas'), { width: Math.max(1, width), height: Math.max(1, height) })
+
+  const context = target.getContext('2d') as
+    | { fillStyle: string; fillRect: (x: number, y: number, w: number, h: number) => void; drawImage: (...args: unknown[]) => void }
+    | null
+  if (!context) return canvas
+
+  context.fillStyle = color
+  context.fillRect(0, 0, Math.max(1, width), Math.max(1, height))
+  context.drawImage(canvas, 0, 0)
+  return target as unknown as CanvasLike
+}
+
 /** `convertToBlob` / `toBlob` behind one promise. */
 export function createRealEncodeAdapters(capabilities: Capabilities): EncodeAdapters {
   return {
@@ -129,8 +149,11 @@ export function createRealEncodeAdapters(capabilities: Capabilities): EncodeAdap
         (mime === 'image/webp' && capabilities.encodable['image/webp'])
       )
     },
-    async encode(handle, mime, quality) {
-      const canvas = handle as CanvasLike
+    async encode(handle, mime, quality, flattenColor) {
+      const source = handle as CanvasLike
+      // JPEG has no alpha: composite onto an explicit colour so every browser
+      // produces the same result instead of black or white transparency.
+      const canvas = flattenColor ? flattenOnto(source, flattenColor) : source
       const options = quality === undefined ? { type: mime } : { type: mime, quality }
 
       if (canvas.convertToBlob) return canvas.convertToBlob(options)

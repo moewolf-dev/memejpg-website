@@ -20,6 +20,7 @@ import { getLayout } from '../core/layouts'
 import { RandomSource } from '../core/random'
 import { planInputs, type InputCandidate, type PlanResult } from '../core/input-plan'
 import { resolveSpacing } from '../core/spacing'
+import { flattenColor, needsFlatten } from '../core/encode-plan'
 import type { RenderImage } from '../core/render/collage'
 import type { CollageConfig } from '../types/config'
 import type { Slot } from '../types/layout'
@@ -33,11 +34,25 @@ export interface DecodeRequest {
   targetHeight: number
 }
 
+/** Closes decoded bitmaps (F-05); canvases need no cleanup. */
+export function releaseImages(images: RenderImage[]): void {
+  for (const image of images) {
+    const bitmap = image.bitmap as { close?: () => void }
+    bitmap.close?.()
+  }
+  images.length = 0
+}
+
 export interface EncodeRequest {
   mime: string
   quality?: number
   width: number
   height: number
+  /**
+   * Set when the render must be composited onto an opaque colour first (JPEG has
+   * no alpha). Encoding adapters apply it before touching the encoder.
+   */
+  flattenColor?: string
 }
 
 export interface EncodedFile {
@@ -278,26 +293,41 @@ export async function executeJob(
     }
     ensureLive()
 
-    const rendered = await deps.render({
-      width: config.output.width,
-      height: config.output.height,
-      slots,
-      images,
-      config,
-      seed: config.seed,
-    })
+    let rendered: unknown
+    try {
+      rendered = await deps.render({
+        width: config.output.width,
+        height: config.output.height,
+        slots,
+        images,
+        config,
+        seed: config.seed,
+      })
+    } finally {
+      // F-05: a cancelled or failed run must not keep decoded bitmaps alive.
+      if (machine.state !== 'rendering') releaseImages(images)
+    }
     ensureLive()
 
     // ------------------------------------------------------------ encoding
     machine.transition('encoding')
     report('encoding', 0, 1)
+    const flatten = needsFlatten(input.output.mime, config.background)
+      ? flattenColor(config.background)
+      : undefined
+    if (flatten) {
+      log('encoding', 'flattening transparency for an opaque format', 'COL-4001', { color: flatten })
+    }
+
     const file = await deps.encode(rendered, {
       mime: input.output.mime,
       quality: input.output.quality,
       width: config.output.width,
       height: config.output.height,
+      ...(flatten ? { flattenColor: flatten } : {}),
     })
     report('encoding', 1, 1)
+    releaseImages(images)
     ensureLive()
 
     // ------------------------------------------------------------- writing

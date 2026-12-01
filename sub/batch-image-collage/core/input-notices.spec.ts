@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { MAX_EDGE, MAX_FILES, MAX_INPUT_BYTES, MAX_PIXELS } from './limits'
-import { classifyCandidate, classifyMeasurement, fromRejected, notice } from './input-notices'
+import { classifyCandidate, classifyMeasurement, detectL2Format, fromRejected, l2Notice, notice } from './input-notices'
 
 describe('notice', () => {
   it('maps a code to its i18n key', () => {
@@ -69,5 +69,37 @@ describe('fromRejected', () => {
     expect(fromRejected({ name: 'x', reason: 'empty' }).code).toBe('empty')
     expect(fromRejected({ name: 'x', reason: 'over-file-limit' }).code).toBe('over-file-limit')
     expect(fromRejected({ name: 'x', reason: 'over-byte-limit' }).code).toBe('over-byte-limit')
+  })
+})
+
+describe('L2 formats (C-18)', () => {
+  it('detects iPhone and professional formats by extension', () => {
+    expect(detectL2Format('IMG_1234.HEIC')).toBe('heic')
+    expect(detectL2Format('scan.heif')).toBe('heic')
+    expect(detectL2Format('poster.tiff')).toBe('tiff')
+    expect(detectL2Format('design.psd')).toBe('psd')
+    expect(detectL2Format('shot.nef')).toBe('nef')
+    expect(detectL2Format('photo.jpg')).toBeNull()
+    expect(detectL2Format('no-extension')).toBeNull()
+  })
+
+  it('asks the user to export first, naming the format', () => {
+    const heic = l2Notice('IMG_1234.HEIC')
+    expect(heic.code).toBe('heic')
+    expect(heic.format).toBe('HEIC')
+    expect(heic.messageKey).toBe('collage.notice.needExport')
+
+    expect(l2Notice('design.psd').format).toBe('PSD')
+    expect(l2Notice('shot.nef').code).toBe('need-export')
+  })
+
+  it('takes precedence over the generic unsupported reason', () => {
+    const entry = fromRejected({ name: 'IMG_1234.HEIC', reason: 'unsupported' })
+    expect(entry.code).toBe('heic')
+    expect(entry.format).toBe('HEIC')
+  })
+
+  it('leaves ordinary unsupported files generic', () => {
+    expect(fromRejected({ name: 'weird.xyz', reason: 'unsupported' }).code).toBe('unsupported')
   })
 })

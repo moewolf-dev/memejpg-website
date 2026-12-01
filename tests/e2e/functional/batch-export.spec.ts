@@ -259,3 +259,37 @@ test.describe('input ordering and notices', () => {
     await expect(page.getByTestId('collage-notice-empty')).toContainText('empty.png')
   })
 })
+
+test.describe('opaque export', () => {
+  test('a transparent collage exported as JPEG gets a white background, not black', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage')
+    await page.getByTestId('collage-file-input').setInputFiles([fixture('solid-red-64x48.png')])
+    await expect(page.getByText('1 images ready')).toBeVisible()
+
+    // Transparent canvas + JPEG output is the combination that used to go black.
+    await page.getByTestId('collage-transparent').click()
+    await page.getByTestId('collage-format').click()
+    await page.getByRole('option', { name: 'JPEG' }).click()
+
+    await page.getByTestId('collage-generate').click()
+    await expect(page.getByTestId('collage-download')).toBeVisible({ timeout: 60_000 })
+
+    const colour = await page.evaluate(async () => {
+      const image = document.querySelector('[data-testid="collage-preview"]') as HTMLImageElement
+      await image.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = image.naturalWidth
+      canvas.height = image.naturalHeight
+      const context = canvas.getContext('2d')!
+      context.drawImage(image, 0, 0)
+      // Sample a corner, which is transparent background when not flattened.
+      const data = context.getImageData(1, 1, 1, 1).data
+      return [data[0], data[1], data[2]]
+    })
+
+    // White-ish, definitely not the black that unflattened JPEG produces.
+    expect(colour[0]).toBeGreaterThan(240)
+    expect(colour[1]).toBeGreaterThan(240)
+    expect(colour[2]).toBeGreaterThan(240)
+  })
+})
