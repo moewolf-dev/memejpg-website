@@ -61,6 +61,10 @@ export default defineConfig({
       name: 'firefox',
       use: {
         ...devices['Desktop Firefox'],
+        // Built output, not the dev server: a long serial run against Vite's HMR
+        // server destabilised Firefox (random 180s navigations). CI also tests the
+        // build, so this matches what ships.
+        baseURL: 'http://localhost:5180',
         // This machine's Firefox crashes at newPage with the content sandbox on;
         // disabling it keeps the browser matrix runnable locally. CI images with
         // the sandbox available should drop these prefs.
@@ -77,7 +81,11 @@ export default defineConfig({
       },
       testIgnore: /offline\//,
     },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: /offline\// },
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'], baseURL: 'http://localhost:5180' },
+      testIgnore: /offline\//,
+    },
   ],
   webServer: [
     {
