@@ -117,7 +117,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "writing": "Saving",
         "succeeded": "Done",
         "failed": "Failed",
-        "cancelled": "Cancelled"
+        "cancelled": "Cancelled",
+        "running": "Working"
       },
       "limits": {
         "note": "Limit: up to 4096 px per side and {pixels} megapixels per image."
@@ -284,7 +285,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "writing": "保存中",
         "succeeded": "完成",
         "failed": "失败",
-        "cancelled": "已取消"
+        "cancelled": "已取消",
+        "running": "处理中"
       },
       "limits": {
         "note": "上限：单边 4096 px，单张 {pixels} 百万像素。"
@@ -441,7 +443,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "writing": "保存中",
         "succeeded": "完了",
         "failed": "失敗",
-        "cancelled": "キャンセル済み"
+        "cancelled": "キャンセル済み",
+        "running": "処理中"
       },
       "limits": {
         "note": "上限：1辺 4096 px、1枚あたり {pixels} メガピクセル。"
@@ -608,7 +611,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "writing": "Guardando",
         "succeeded": "Hecho",
         "failed": "Error",
-        "cancelled": "Cancelado"
+        "cancelled": "Cancelado",
+        "running": "Procesando"
       },
       "limits": {
         "note": "Límite: hasta 4096 px por lado y {pixels} megapíxeles por imagen."
@@ -775,7 +779,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "writing": "Opslaan",
         "succeeded": "Klaar",
         "failed": "Mislukt",
-        "cancelled": "Geannuleerd"
+        "cancelled": "Geannuleerd",
+        "running": "Bezig"
       },
       "limits": {
         "note": "Limiet: maximaal 4096 px per zijde en {pixels} megapixels per afbeelding."
@@ -942,7 +947,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "writing": "저장 중",
         "succeeded": "완료",
         "failed": "실패",
-        "cancelled": "취소됨"
+        "cancelled": "취소됨",
+        "running": "처리 중"
       },
       "limits": {
         "note": "제한: 한 변 4096 px, 이미지당 {pixels} 메가픽셀."
@@ -1109,7 +1115,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "writing": "Enregistrement",
         "succeeded": "Terminé",
         "failed": "Échec",
-        "cancelled": "Annulé"
+        "cancelled": "Annulé",
+        "running": "En cours"
       },
       "limits": {
         "note": "Limite : 4096 px par côté et {pixels} mégapixels par image."
@@ -1276,7 +1283,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "writing": "Speichern",
         "succeeded": "Fertig",
         "failed": "Fehlgeschlagen",
-        "cancelled": "Abgebrochen"
+        "cancelled": "Abgebrochen",
+        "running": "Läuft"
       },
       "limits": {
         "note": "Grenze: 4096 px pro Seite und {pixels} Megapixel pro Bild."

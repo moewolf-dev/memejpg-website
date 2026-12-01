@@ -515,7 +515,9 @@ export function useCollageWorkbench() {
 
   /** K-25: retry decision for the current failure. */
   const retryDecision = computed(() =>
-    error.value ? canRetry(error.value.code, attempts.value + 1) : { allowed: false, delayMs: 0 },
+    error.value
+      ? canRetry(error.value.code, attempts.value + 1)
+      : { allowed: false, reason: 'not-retryable' as const, delayMs: 0 },
   )
 
   /** Retries with the policy's backoff, if the policy allows another attempt. */

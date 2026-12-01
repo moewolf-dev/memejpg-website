@@ -272,6 +272,7 @@
               :label="$t('collage.output.allowDuplicate')"
               density="compact"
               hide-details
+              data-testid="collage-allow-duplicate"
             />
           </div>
 

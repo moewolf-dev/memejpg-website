@@ -101,6 +101,8 @@ describe('locale coverage', () => {
       'succeeded',
       'failed',
       'cancelled',
+      // RunStatus also has a transient `running` state that the panel renders.
+      'running',
     ]) {
       expect(reference.has(`collage.status.${status}`), status).toBe(true)
     }

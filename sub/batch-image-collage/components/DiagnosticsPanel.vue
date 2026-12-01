@@ -96,7 +96,11 @@
       >
         {{ $t('collage.task.retry', { left: retriesLeft }) }}
       </v-btn>
-      <span v-else-if="error" class="text-caption text-medium-emphasis" data-testid="collage-retry-exhausted">
+      <span
+        v-else-if="error && retry.reason === 'exhausted'"
+        class="text-caption text-medium-emphasis"
+        data-testid="collage-retry-exhausted"
+      >
         {{ $t('collage.task.exhausted') }}
       </span>
       <span v-if="retryWaitMs > 0" class="text-caption" data-testid="collage-retrying">
@@ -131,7 +135,7 @@ const props = defineProps<{
   /** Suggested smaller size for the current failure (C-15). */
   downgrade?: { edge: number } | null
   /** Retry policy state (K-25). */
-  retry?: { allowed: boolean; delayMs: number }
+  retry?: { allowed: boolean; delayMs: number; reason?: 'exhausted' | 'not-retryable' }
   retryWaitMs?: number
   retriesLeft?: number
   logs: LogEntry[]
