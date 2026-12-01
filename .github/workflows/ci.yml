@@ -29,6 +29,9 @@ jobs:
       - name: Lint
         run: npx eslint . --max-warnings=0
 
+      - name: i18n parity
+        run: npm run i18n:check
+
       - name: Unit tests
         run: npx vitest run
 
