@@ -1,0 +1,141 @@
+import { describe, expect, it } from 'vitest'
+
+import { RandomSource } from '../random'
+import { P0_LAYOUTS, computeLayout, getLayout, hasLayout, listLayouts } from './index'
+import type { LayoutContext } from '../../types/layout'
+
+const CANVASES = [
+  { width: 1080, height: 1080 },
+  { width: 1920, height: 1080 },
+  { width: 1080, height: 1920 },
+  { width: 3000, height: 3000 },
+  { width: 640, height: 480 },
+]
+
+function contextFor(
+  canvas: { width: number; height: number },
+  count: number,
+  seed = 42,
+  params: LayoutContext['params'] = {},
+): LayoutContext {
+  return {
+    width: canvas.width,
+    height: canvas.height,
+    count,
+    params,
+    random: new RandomSource(seed),
+    gap: 8,
+    padding: 24,
+  }
+}
+
+describe('layout registry', () => {
+  it('registers the 10 P0 layouts with unique ids', () => {
+    expect(P0_LAYOUTS).toHaveLength(10)
+    const ids = listLayouts().map((layout) => layout.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        'free-grid',
+        'ladder-123',
+        'nine-grid',
+        'horizontal-strip',
+        'vertical-strip',
+        'masonry',
+        'center-focus',
+        'radial-rings',
+        'spiral',
+        'random-scatter',
+      ]),
+    )
+  })
+
+  it('exposes metadata the UI can rely on', () => {
+    for (const layout of listLayouts()) {
+      expect(layout.nameKey).toMatch(/^collage\.layouts\./)
+      expect(layout.minCount).toBeGreaterThanOrEqual(1)
+      expect(layout.maxCount).toBeGreaterThanOrEqual(layout.minCount)
+      expect(layout.recommendedCount).toBeGreaterThanOrEqual(layout.minCount)
+      expect(layout.recommendedCount).toBeLessThanOrEqual(layout.maxCount)
+      expect(['grid', 'radial', 'curve', 'random', 'shape']).toContain(layout.category)
+    }
+  })
+
+  it('looks up by id and reports unknown ids', () => {
+    expect(getLayout('nine-grid')?.id).toBe('nine-grid')
+    expect(getLayout('does-not-exist')).toBeUndefined()
+    expect(hasLayout('spiral')).toBe(true)
+    expect(hasLayout('heart')).toBe(false) // shapes arrive with D2-shape
+  })
+
+  it('throws for an unknown layout instead of returning empty slots', () => {
+    expect(() => computeLayout('nope', contextFor(CANVASES[0], 3))).toThrow(/unknown layout/)
+  })
+})
+
+describe.each(listLayouts())('$id invariants', (layout) => {
+  it.each(CANVASES)('stays inside $widthx$height', (canvas) => {
+    for (const count of [1, 2, 5, 9, Math.min(30, layout.maxCount)]) {
+      const slots = computeLayout(layout.id, contextFor(canvas, count))
+      expect(slots.length).toBeGreaterThan(0)
+      for (const slot of slots) {
+        expect(Number.isFinite(slot.x)).toBe(true)
+        expect(Number.isFinite(slot.y)).toBe(true)
+        expect(Number.isFinite(slot.width)).toBe(true)
+        expect(Number.isFinite(slot.height)).toBe(true)
+        expect(slot.width).toBeGreaterThan(0)
+        expect(slot.height).toBeGreaterThan(0)
+        expect(slot.x).toBeGreaterThanOrEqual(0)
+        expect(slot.y).toBeGreaterThanOrEqual(0)
+        expect(slot.x + slot.width).toBeLessThanOrEqual(canvas.width + 0.001)
+        expect(slot.y + slot.height).toBeLessThanOrEqual(canvas.height + 0.001)
+        expect(Number.isFinite(slot.rotation)).toBe(true)
+        expect(Number.isFinite(slot.depth)).toBe(true)
+      }
+    }
+  })
+
+  it('places one slot per requested image (capped by maxCount)', () => {
+    for (const count of [1, 3, 6, 9]) {
+      if (count > layout.maxCount) continue
+      const slots = computeLayout(layout.id, contextFor(CANVASES[0], count))
+      expect(slots.length).toBe(count)
+    }
+  })
+
+  it('is deterministic for the same seed', () => {
+    const a = computeLayout(layout.id, contextFor(CANVASES[1], 8, 1234))
+    const b = computeLayout(layout.id, contextFor(CANVASES[1], 8, 1234))
+    expect(a).toEqual(b)
+  })
+
+  it('survives extreme gap and padding without producing invalid slots', () => {
+    const context = contextFor(CANVASES[4], 6, 7)
+    context.gap = 999
+    context.padding = 999
+    for (const slot of computeLayout(layout.id, context)) {
+      expect(slot.width).toBeGreaterThan(0)
+      expect(slot.height).toBeGreaterThan(0)
+      expect(Number.isFinite(slot.x)).toBe(true)
+      expect(Number.isFinite(slot.y)).toBe(true)
+    }
+  })
+})
+
+describe('seed sensitivity', () => {
+  it('scatter changes with the seed but grid layouts do not', () => {
+    const scatterA = computeLayout('random-scatter', contextFor(CANVASES[0], 8, 1))
+    const scatterB = computeLayout('random-scatter', contextFor(CANVASES[0], 8, 2))
+    expect(scatterA).not.toEqual(scatterB)
+
+    const gridA = computeLayout('nine-grid', contextFor(CANVASES[0], 9, 1))
+    const gridB = computeLayout('nine-grid', contextFor(CANVASES[0], 9, 2))
+    expect(gridA).toEqual(gridB)
+  })
+
+  it('scatter does not stack every image on the same point', () => {
+    const slots = computeLayout('random-scatter', contextFor(CANVASES[0], 12, 99))
+    const centres = new Set(slots.map((slot) => `${Math.round(slot.x)}:${Math.round(slot.y)}`))
+    expect(centres.size).toBeGreaterThan(1)
+  })
+})
