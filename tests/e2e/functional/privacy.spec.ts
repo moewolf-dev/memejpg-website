@@ -87,8 +87,11 @@ test.describe('privacy', () => {
     expect(analyticsBodies, 'analytics requests with a body').toEqual([])
 
     // 4. No third-party host beyond the analytics allowlist.
+    // `data:` and `blob:` URLs have no hostname and never leave the page, so they
+    // are not third parties (WebKit reports them in the request log).
     const thirdParties = outbound
       .map((entry) => new URL(entry.url))
+      .filter((url) => url.protocol === 'http:' || url.protocol === 'https:')
       .filter((url) => url.hostname !== 'localhost')
       .map((url) => url.hostname)
       .filter((host) => !ALLOWED_THIRD_PARTIES.some((allowed) => host === allowed || host.endsWith(`.${allowed}`)))

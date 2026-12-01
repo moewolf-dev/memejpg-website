@@ -45,7 +45,26 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:5180' },
       testMatch: /offline\//,
     },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testIgnore: /offline\// },
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+        // This machine's Firefox crashes at newPage with the content sandbox on;
+        // disabling it keeps the browser matrix runnable locally. CI images with
+        // the sandbox available should drop these prefs.
+        launchOptions: {
+          // Belt and braces: this machine's Firefox crashes without both the env
+          // flags and the prefs. CI images with the sandbox available can drop them.
+          env: {
+            MOZ_DISABLE_CONTENT_SANDBOX: '1',
+            MOZ_DISABLE_GPU_SANDBOX: '1',
+            MOZ_DISABLE_SANDBOX: '1',
+          },
+          firefoxUserPrefs: { 'security.sandbox.content.level': 0, 'webgl.disabled': true },
+        },
+      },
+      testIgnore: /offline\//,
+    },
     { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: /offline\// },
   ],
   webServer: [

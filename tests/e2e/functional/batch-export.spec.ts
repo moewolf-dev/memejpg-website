@@ -4,6 +4,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { expect, test } from '@playwright/test'
+
+import { captureClipboard, clipboardWrites } from '../helpers/clipboard'
 import { unzipSync } from 'fflate'
 
 /**
@@ -107,8 +109,8 @@ test.describe('live preview', () => {
 })
 
 test.describe('task panel and output folder', () => {
-  test('panel reports the job, stage and diagnostics are copyable', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  test('panel reports the job, stage and diagnostics are copyable', async ({ page }) => {
+    await captureClipboard(page)
     await page.goto('/tools/batch-image-collage')
     await page.getByTestId('collage-file-input').setInputFiles([fixture('solid-red-64x48.png')])
     await expect(page.getByText('1 images ready')).toBeVisible()
@@ -125,7 +127,9 @@ test.describe('task panel and output folder', () => {
     await expect(page.getByTestId('collage-task-progress')).toContainText('100%')
 
     await page.getByTestId('collage-diagnostics-copy').click()
-    const copied = await page.evaluate(() => navigator.clipboard.readText())
+    const writes = await clipboardWrites(page)
+    expect(writes.length).toBeGreaterThan(0)
+    const copied = writes[writes.length - 1]
     expect(copied).toContain('MemeJPG collage diagnostics')
     expect(copied).toContain('COL-')
     // Diagnostics must never leak absolute paths or user file names.
@@ -195,15 +199,17 @@ test.describe('image management and config restore', () => {
 })
 
 test.describe('share link', () => {
-  test('copies a link that reproduces the configuration', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  test('copies a link that reproduces the configuration', async ({ page }) => {
+    await captureClipboard(page)
     await page.goto('/tools/batch-image-collage')
 
     await page.getByTestId('collage-layout-select').click()
     await page.getByRole('option', { name: 'Heart' }).click()
     await page.getByTestId('collage-share').click()
 
-    const link = await page.evaluate(() => navigator.clipboard.readText())
+    const writes = await clipboardWrites(page)
+    expect(writes.length).toBeGreaterThan(0)
+    const link = writes[writes.length - 1]
     expect(link).toContain('l=shape-heart')
     expect(link).toContain('v=2')
     // A share link must never carry file names or image data.

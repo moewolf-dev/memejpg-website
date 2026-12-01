@@ -20,6 +20,8 @@ export default defineConfigWithVueTs(
     '**/coverage/**',
     '**/test-results/**',
     '**/playwright-report/**',
+    // Playwright browser binaries contain their own JS; never ours to lint.
+    '**/.playwright-browsers/**',
     // Hexo theme sources and their generated output are third-party code.
     'blog/**',
     'public/blog/**',

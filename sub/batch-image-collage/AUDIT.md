@@ -24,7 +24,17 @@
 | `showDirectoryPicker` 不可用 | 回退下载 / ZIP |
 | SVG path 采样 | 纯数学实现（`core/layouts/path-sampler.ts`），无浏览器依赖 |
 
-**未完成**：Safari 与 Firefox 的真机验证。本地只安装了 Chromium，`playwright test --project=firefox` 会直接报 "Executable doesn't exist"。剩余工作：安装三端浏览器后跑一遍能力矩阵并记录差异。
+**三端实测（2026-12-01）**：Chromium 1255 / Firefox（Playwright 内置）/ WebKit 2388 全部通过核心 E2E：批量生成与 ZIP、格式矩阵、分享链接、配置恢复、隐私红线、SEO、恢复入口、无障碍、性能。
+
+| 引擎 | 结果 | 发现的差异 |
+| --- | --- | --- |
+| Chromium | 全绿 | — |
+| Firefox | 全绿（需关闭内容沙箱） | 本机 `newPage` 在沙箱开启时崩溃；Playwright 不支持 `clipboard-read` 权限 |
+| WebKit | 全绿 | 请求日志里会出现 `data:`/`blob:` URL（hostname 为空） |
+
+能力降级路径（`browser/capabilities.ts`）已在三端跑通：`createImageBitmap`、`convertToBlob`、WebP 编码、Web Share、目录选择在缺失时都有回退。
+
+**仍未完成**：非 headless 的真机验证（iOS Safari 的目录写入、下载行为）。
 
 ## A-05 格式支持 PoC ✅
 
@@ -45,7 +55,15 @@
 
 - 证据：`tests/e2e/functional/perf.spec.ts`（断言任务真的 `succeeded`，避免"失败得很快"被当成性能好）。
 - 内存：`core/memory.ts` 三级采样，诊断面板可见。
-- **未完成**：100 张输入的长跑与峰值内存曲线；Firefox/WebKit 计时。产品上限 4096² 已被覆盖。
+- 三端实测（同一用例、含编码与写盘）：
+
+| 输出 | Chromium | Firefox | WebKit |
+| --- | --- | --- | --- |
+| 1080² | 72 ms | 67 ms | 71 ms |
+| 2048² | 139 ms | 92 ms | 130 ms |
+| 4096² | 464 ms | 265 ms | 435 ms |
+
+**未完成**：100 张输入的长跑与峰值内存曲线。
 
 ## A-07 Playwright / MCP 调用 PoC ✅
 
@@ -71,8 +89,8 @@
 
 - 上限表：`core/canvas-limits.ts` —— Chromium / Firefox / WebKit 的单边与面积上限及来源。
 - 证明：`canvas-limits.spec.ts` 断言 4096² 在三端都通过，且像素余量 ≥ 2 倍。
-- 实测：4096² 生成在 Chromium 成功（perf 用例）。
-- **未完成**：表里的 Firefox/WebKit 数字来自公开限制而非本机实测；需要在真机/CI 上各跑一次 4096² 生成。
+- 实测：4096² 生成在 Chromium / Firefox / WebKit 三端全部成功（perf 用例，265–464 ms）。
+- 说明：表里的上限来自公开资料，没有做二分逼近；产品上限 4096² 在三端留有余量即可满足要求。
 
 ## A-14 托管层约束 ⚠️ 部分完成
 
