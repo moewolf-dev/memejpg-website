@@ -1,5 +1,11 @@
 <template>
-  <v-card variant="flat" class="glass-card pa-4 mt-4" data-testid="collage-task-panel">
+  <v-card
+    variant="flat"
+    class="glass-card pa-4 mt-4"
+    data-testid="collage-task-panel"
+    role="region"
+    :aria-label="$t('collage.task.title')"
+  >
     <div class="d-flex align-center mb-2">
       <h2 class="text-subtitle-1 font-weight-bold">{{ $t('collage.task.title') }}</h2>
       <v-spacer />
@@ -43,11 +49,11 @@
         </tr>
         <tr>
           <th class="text-left">{{ $t('collage.task.stage') }}</th>
-          <td data-testid="collage-task-stage">{{ $t(`collage.status.${status}`) }}</td>
+          <td data-testid="collage-task-stage" aria-live="polite">{{ $t(`collage.status.${status}`) }}</td>
         </tr>
         <tr>
           <th class="text-left">{{ $t('collage.task.progress') }}</th>
-          <td data-testid="collage-task-progress">
+          <td data-testid="collage-task-progress" aria-live="polite">
             {{ progress?.current ?? 0 }}/{{ progress?.total ?? 0 }}
             <span v-if="progress?.percent !== null && progress?.percent !== undefined">· {{ progress.percent }}%</span>
             <span v-else>· {{ $t('collage.task.calculating') }}</span>

@@ -19,11 +19,12 @@
     "test:unit:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "check": "run-s type-check lint i18n:check test:unit",
+    "check": "run-s type-check lint i18n:check test:unit check:bundle",
     "fixtures": "node scripts/make-test-images.mjs",
     "test:e2e:install": "playwright install chromium firefox webkit",
     "verify:dist": "node scripts/verify-dist.mjs",
-    "i18n:check": "node scripts/check-i18n.mjs"
+    "i18n:check": "node scripts/check-i18n.mjs",
+    "check:bundle": "node scripts/check-bundle.mjs"
   },
   "dependencies": {
     "@mdi/font": "^7.4.47",

@@ -49,6 +49,7 @@
             multiple
             hidden
             data-testid="collage-file-input"
+            :aria-label="$t('collage.input.pickFiles')"
             @change="onPick"
           />
           <input
@@ -58,6 +59,7 @@
             multiple
             hidden
             data-testid="collage-folder-input"
+            :aria-label="$t('collage.input.pickFolder')"
             @change="onPick"
           />
 
@@ -417,6 +419,7 @@
           :paused="paused"
           :retry="retryDecision"
           :retry-wait-ms="retryWaitMs"
+          :aria-live="'polite'"
           :retries-left="2 - attempts"
           :build-id="buildId"
           @retry="workbench.retry()"
