@@ -88,3 +88,20 @@ describe('task panel and directory fallback', () => {
     expect(copy.exists()).toBe(true)
   })
 })
+
+describe('faq and preset provenance', () => {
+  it('renders the FAQ with the promise list', () => {
+    const wrapper = mountView()
+    expect(wrapper.find('[data-testid="collage-faq"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain('Frequently asked')
+    // Six promise panels: formats, SVG output, animation, offline, privacy, price.
+    for (const index of [1, 2, 3, 4, 5, 6]) {
+      expect(wrapper.find(`[data-testid="collage-faq-${index}"]`).exists(), `faq ${index}`).toBe(true)
+    }
+  })
+
+  it('shows no preset source line until a preset is selected', () => {
+    const wrapper = mountView()
+    expect(wrapper.find('[data-testid="collage-preset-source"]').exists()).toBe(false)
+  })
+})

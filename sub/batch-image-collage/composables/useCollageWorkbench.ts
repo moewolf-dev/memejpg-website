@@ -6,7 +6,7 @@
  * drawing lives here — the composable only orchestrates.
  */
 
-import { computed, reactive, ref, shallowRef, watch } from 'vue'
+import { computed, onScopeDispose, reactive, ref, shallowRef, watch } from 'vue'
 
 import { MAX_BATCH_COUNT, MAX_EDGE, MAX_PIXELS } from '../core/limits'
 import { listLayouts } from '../core/layouts'
@@ -28,7 +28,7 @@ import {
 } from '../core/recent-config'
 import type { LogEntry } from '../tasks/diagnostics'
 import { JobController, executeJob, type EncodedFile } from '../tasks/executor'
-import type { ProgressSnapshot } from '../tasks/progress'
+import { HEARTBEAT_STALL_MS, type ProgressSnapshot } from '../tasks/progress'
 import { buildSources, inspectFiles, type RejectedFile } from '../browser/inspect'
 import { encodeConfig } from '../core/url-config'
 import { createDecoder } from '../browser/decode'
@@ -63,6 +63,9 @@ export function useCollageWorkbench() {
   const configSource = ref<ConfigSource>(initial.source)
   const shareLink = ref('')
   const shareCopied = ref(false)
+  const stalled = ref(false)
+  let stallTimer: ReturnType<typeof setInterval> | undefined
+  let lastProgressAt = 0
   let persistTimer: ReturnType<typeof setTimeout> | undefined
   const files = ref<File[]>([])
   const candidates = ref<InputCandidate[]>([])
@@ -166,6 +169,8 @@ export function useCollageWorkbench() {
 
   function reset(): void {
     if (previewTimer) clearTimeout(previewTimer)
+    if (stallTimer) clearInterval(stallTimer)
+    stalled.value = false
     previewToken += 1
     decodedPreview.clear()
     releasePreview()
@@ -203,6 +208,12 @@ export function useCollageWorkbench() {
     logs.value = []
     error.value = null
     status.value = 'running'
+    stalled.value = false
+    lastProgressAt = Date.now()
+    stallTimer = setInterval(() => {
+      // F-12: a silent worker must surface as a warning, not an endless spinner.
+      stalled.value = status.value === 'running' && Date.now() - lastProgressAt > HEARTBEAT_STALL_MS
+    }, 1000)
     const id = `job-${Date.now().toString(36)}`
     jobId.value = id
     controller = new JobController()
@@ -269,6 +280,8 @@ export function useCollageWorkbench() {
           // user, so the "writing" stage only stages the file.
           write: async () => undefined,
           onProgress: (snapshot) => {
+            lastProgressAt = Date.now()
+            stalled.value = false
             // Aggregate: completed outputs plus the current job's share.
             const share = snapshot.percent === null ? 0 : snapshot.percent / 100
             progress.value = {
@@ -309,6 +322,9 @@ export function useCollageWorkbench() {
       }
     } finally {
       controller = null
+      if (stallTimer) clearInterval(stallTimer)
+      stallTimer = undefined
+      stalled.value = false
     }
   }
 
@@ -548,6 +564,11 @@ export function useCollageWorkbench() {
     previewUrl.value = ''
   }
 
+  onScopeDispose(() => {
+    if (stallTimer) clearInterval(stallTimer)
+    if (previewTimer) clearTimeout(previewTimer)
+  })
+
   return {
     capabilities,
     config,
@@ -588,6 +609,7 @@ export function useCollageWorkbench() {
     snapshot,
     removeCandidate,
     configSource,
+    stalled,
     shareLink,
     shareCopied,
     copyShareLink,

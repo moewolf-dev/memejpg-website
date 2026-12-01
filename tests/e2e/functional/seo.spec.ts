@@ -56,3 +56,35 @@ test.describe('tool page SEO', () => {
     expect(jsonLd?.['@type']).toBe('WebSite')
   })
 })
+
+test.describe('page promises', () => {
+  test('the FAQ states the P0 boundaries', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage')
+    const faq = page.getByTestId('collage-faq')
+    await expect(faq).toBeVisible()
+    await faq.scrollIntoViewIfNeeded()
+
+    // Expand the four answers that state a limitation.
+    for (const index of [2, 3, 4, 5]) {
+      await page.getByTestId(`collage-faq-${index}`).click()
+    }
+
+    const text = await faq.textContent()
+    expect(text).toContain('SVG output')
+    expect(text).toContain('first frame')
+    expect(text).toContain('offline')
+    expect(text).toContain('nothing is sent to a server')
+  })
+
+  test('preset selection exposes its source and verification date', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage')
+    await page.getByTestId('collage-preset-select').click()
+    await page.getByRole('option', { name: /Instagram · Story/ }).click()
+
+    const source = page.getByTestId('collage-preset-source')
+    await expect(source).toBeVisible()
+    await expect(source).toContainText('Official guidance')
+    await expect(source).toContainText('verified')
+    await expect(source.locator('a')).toHaveAttribute('href', /facebook\.com\/business\/ads-guide/)
+  })
+})

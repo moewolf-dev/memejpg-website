@@ -13,6 +13,17 @@
       </v-btn>
     </div>
 
+    <v-alert
+      v-if="stalled"
+      type="warning"
+      variant="tonal"
+      density="compact"
+      class="mb-2"
+      data-testid="collage-stalled"
+    >
+      {{ $t('collage.task.stalled') }}
+    </v-alert>
+
     <v-table density="compact" class="mb-2">
       <tbody>
         <tr>
@@ -37,7 +48,12 @@
         </tr>
         <tr v-if="error">
           <th class="text-left text-error">{{ $t('collage.error.code') }}</th>
-          <td class="text-error" data-testid="collage-task-error">{{ error.code }} — {{ error.message }}</td>
+          <td class="text-error" data-testid="collage-task-error">
+            {{ error.code }} — {{ error.message }}
+            <div v-if="recoveryKey" class="text-caption" data-testid="collage-error-action">
+              {{ $t(recoveryKey) }}
+            </div>
+          </td>
         </tr>
       </tbody>
     </v-table>
@@ -69,13 +85,14 @@ import type { LogEntry } from '../tasks/diagnostics'
 import type { ProgressSnapshot } from '../tasks/progress'
 import { formatDuration } from '../tasks/progress'
 import type { RunStatus } from '../composables/useCollageWorkbench'
-import type { ErrorCode } from '../data/error-codes'
+import { getError, isErrorCode, type ErrorCode } from '../data/error-codes'
 
 const props = defineProps<{
   jobId: string
   status: RunStatus
   progress: ProgressSnapshot | null
   error: { code: string; message: string } | null
+  stalled?: boolean
   logs: LogEntry[]
   buildId?: string
 }>()
@@ -86,6 +103,17 @@ const showLogs = ref(false)
 const copied = ref(false)
 
 const elapsed = computed(() => formatDuration(props.progress?.elapsedMs ?? 0))
+
+/** Recommended next action, straight from the error-code registry (F-07). */
+const recoveryKey = computed(() => {
+  const code = props.error?.code
+  if (!code || !isErrorCode(code)) return ''
+  try {
+    return getError(code).actionKey
+  } catch {
+    return ''
+  }
+})
 const eta = computed(() =>
   props.progress?.eta.kind === 'estimate' ? formatDuration(props.progress.eta.remainingMs) : '',
 )

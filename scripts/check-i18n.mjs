@@ -35,6 +35,7 @@ const COGNATE_ALLOWLIST = new Set([
   'de:collage.layout.title', // Layout
   'de:collage.output.none', // Transparent
   'de:collage.output.format', // Format
+  'fr:collage.output.spec.source', // Source
 ])
 
 const PLACEHOLDER = /\{(\w+)\}/g

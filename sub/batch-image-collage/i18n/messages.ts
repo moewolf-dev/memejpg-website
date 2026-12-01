@@ -75,7 +75,14 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "allowDuplicate": "Allow the same image more than once",
         "format": "Format",
         "count": "Number of images",
-        "safeArea": "Safe area"
+        "safeArea": "Safe area",
+        "spec": {
+          "official": "Official spec",
+          "recommended": "Official guidance",
+          "compatibility": "Compatibility preset",
+          "verified": "verified {date}",
+          "source": "Source"
+        }
       },
       "action": {
         "generate": "Generate",
@@ -116,13 +123,29 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "calculating": "calculating",
         "logs": "Logs",
         "copy": "Copy diagnostics",
-        "copied": "Copied"
+        "copied": "Copied",
+        "stalled": "No response from the browser for 10 seconds — the task may be stuck."
       },
       "directory": {
         "pick": "Choose output folder",
         "clear": "Use downloads",
         "active": "Writing to {name}",
         "unsupported": "This browser cannot write folders; results download instead."
+      },
+      "faq": {
+        "title": "Frequently asked",
+        "q1": "Which formats can I use?",
+        "a1": "Input: PNG, JPEG, WebP, GIF, APNG, SVG, AVIF, BMP. Output: PNG, JPEG, WebP.",
+        "q2": "Why is SVG output not supported?",
+        "a2": "A collage is a bitmap; vector output would only add risk. SVG as input is fully supported.",
+        "q3": "What happens to animated images?",
+        "a3": "Only the first frame is used. Animated output is planned for a later version.",
+        "q4": "Does it work offline?",
+        "a4": "Yes, after one visit with a successful generation. The very first visit needs a network.",
+        "q5": "Are my images uploaded?",
+        "a5": "No. Everything runs in your browser; nothing is sent to a server.",
+        "q6": "Is it really free?",
+        "a6": "Yes: no account, no quotas, no watermark."
       }
     }
   },
@@ -186,7 +209,14 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "allowDuplicate": "允许同一张图片重复出现",
         "format": "格式",
         "count": "生成数量",
-        "safeArea": "安全区"
+        "safeArea": "安全区",
+        "spec": {
+          "official": "官方规格",
+          "recommended": "官方建议",
+          "compatibility": "兼容预设",
+          "verified": "核验于 {date}",
+          "source": "来源"
+        }
       },
       "action": {
         "generate": "开始生成",
@@ -227,13 +257,29 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "calculating": "正在计算",
         "logs": "日志",
         "copy": "复制诊断",
-        "copied": "已复制"
+        "copied": "已复制",
+        "stalled": "浏览器已 10 秒没有响应，任务可能已卡住。"
       },
       "directory": {
         "pick": "选择输出目录",
         "clear": "改用下载",
         "active": "正在写入 {name}",
         "unsupported": "当前浏览器不支持写目录，结果将改为下载。"
+      },
+      "faq": {
+        "title": "常见问题",
+        "q1": "支持哪些格式？",
+        "a1": "输入：PNG、JPEG、WebP、GIF、APNG、SVG、AVIF、BMP；输出：PNG、JPEG、WebP。",
+        "q2": "为什么不支持导出 SVG？",
+        "a2": "拼图结果是位图，矢量输出只会增加风险。SVG 作为输入是完整支持的。",
+        "q3": "动图会怎么处理？",
+        "a3": "只使用第一帧；动画输出计划在后续版本提供。",
+        "q4": "可以离线使用吗？",
+        "a4": "可以：访问过一次并成功生成之后即可离线，首次访问需要联网。",
+        "q5": "图片会被上传吗？",
+        "a5": "不会。全部在浏览器本地完成，不发送到任何服务器。",
+        "q6": "真的免费吗？",
+        "a6": "免费：无需注册、无额度、无水印。"
       }
     }
   },
@@ -287,7 +333,14 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "allowDuplicate": "同じ画像の重複を許可",
         "format": "形式",
         "count": "画像数",
-        "safeArea": "セーフエリア"
+        "safeArea": "セーフエリア",
+        "spec": {
+          "official": "公式仕様",
+          "recommended": "公式推奨",
+          "compatibility": "互換プリセット",
+          "verified": "{date} に確認",
+          "source": "出典"
+        }
       },
       "action": {
         "generate": "生成",
@@ -338,13 +391,29 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "calculating": "計算中",
         "logs": "ログ",
         "copy": "診断をコピー",
-        "copied": "コピーしました"
+        "copied": "コピーしました",
+        "stalled": "ブラウザから 10 秒応答がありません。タスクが停止している可能性があります。"
       },
       "directory": {
         "pick": "出力フォルダーを選択",
         "clear": "ダウンロードを使用",
         "active": "{name} に書き込み中",
         "unsupported": "このブラウザーはフォルダーに書き込めません。結果はダウンロードされます。"
+      },
+      "faq": {
+        "title": "よくある質問",
+        "q1": "どの形式に対応していますか？",
+        "a1": "入力：PNG、JPEG、WebP、GIF、APNG、SVG、AVIF、BMP。出力：PNG、JPEG、WebP。",
+        "q2": "SVG 出力に対応しないのはなぜですか？",
+        "a2": "コラージュはビットマップです。ベクター出力はリスクを増やすだけです。SVG の入力は完全に対応しています。",
+        "q3": "アニメーション画像はどうなりますか？",
+        "a3": "先頭フレームのみを使用します。アニメーション出力は今後のバージョンで予定しています。",
+        "q4": "オフラインで使えますか？",
+        "a4": "一度アクセスして生成に成功した後は使えます。最初のアクセスにはネットワークが必要です。",
+        "q5": "画像はアップロードされますか？",
+        "a5": "いいえ。すべてブラウザ内で処理され、サーバーには送信されません。",
+        "q6": "本当に無料ですか？",
+        "a6": "はい。アカウント不要、回数制限なし、透かしなしです。"
       }
     }
   },
@@ -398,7 +467,14 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "allowDuplicate": "Permitir la misma imagen varias veces",
         "format": "Formato",
         "count": "Número de imágenes",
-        "safeArea": "Área segura"
+        "safeArea": "Área segura",
+        "spec": {
+          "official": "Especificación oficial",
+          "recommended": "Recomendación oficial",
+          "compatibility": "Preajuste compatible",
+          "verified": "verificado {date}",
+          "source": "Fuente"
+        }
       },
       "action": {
         "generate": "Generar",
@@ -449,13 +525,29 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "calculating": "calculando",
         "logs": "Registro",
         "copy": "Copiar diagnóstico",
-        "copied": "Copiado"
+        "copied": "Copiado",
+        "stalled": "El navegador no responde desde hace 10 segundos; la tarea puede estar bloqueada."
       },
       "directory": {
         "pick": "Elegir carpeta de salida",
         "clear": "Usar descargas",
         "active": "Escribiendo en {name}",
         "unsupported": "Este navegador no puede escribir carpetas; los resultados se descargan."
+      },
+      "faq": {
+        "title": "Preguntas frecuentes",
+        "q1": "¿Qué formatos puedo usar?",
+        "a1": "Entrada: PNG, JPEG, WebP, GIF, APNG, SVG, AVIF, BMP. Salida: PNG, JPEG, WebP.",
+        "q2": "¿Por qué no se puede exportar SVG?",
+        "a2": "Un collage es un mapa de bits; la salida vectorial solo añadiría riesgo. La entrada SVG sí está soportada.",
+        "q3": "¿Qué pasa con las imágenes animadas?",
+        "a3": "Solo se usa el primer fotograma. La salida animada llegará en una versión posterior.",
+        "q4": "¿Funciona sin conexión?",
+        "a4": "Sí, tras una visita con una generación correcta. La primera visita necesita red.",
+        "q5": "¿Se suben mis imágenes?",
+        "a5": "No. Todo se ejecuta en tu navegador; no se envía nada a un servidor.",
+        "q6": "¿Es realmente gratis?",
+        "a6": "Sí: sin cuenta, sin cuotas y sin marca de agua."
       }
     }
   },
@@ -509,7 +601,14 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "allowDuplicate": "Dezelfde afbeelding meerdere keren toestaan",
         "format": "Formaat",
         "count": "Aantal afbeeldingen",
-        "safeArea": "Veilige zone"
+        "safeArea": "Veilige zone",
+        "spec": {
+          "official": "Officiële specificatie",
+          "recommended": "Officieel advies",
+          "compatibility": "Compatibiliteitsvoorinstelling",
+          "verified": "geverifieerd {date}",
+          "source": "Bron"
+        }
       },
       "action": {
         "generate": "Genereren",
@@ -560,13 +659,29 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "calculating": "berekenen",
         "logs": "Logboek",
         "copy": "Diagnose kopiëren",
-        "copied": "Gekopieerd"
+        "copied": "Gekopieerd",
+        "stalled": "De browser reageert al 10 seconden niet — de taak loopt mogelijk vast."
       },
       "directory": {
         "pick": "Uitvoermap kiezen",
         "clear": "Downloads gebruiken",
         "active": "Schrijven naar {name}",
         "unsupported": "Deze browser kan niet in mappen schrijven; resultaten worden gedownload."
+      },
+      "faq": {
+        "title": "Veelgestelde vragen",
+        "q1": "Welke formaten kan ik gebruiken?",
+        "a1": "Invoer: PNG, JPEG, WebP, GIF, APNG, SVG, AVIF, BMP. Uitvoer: PNG, JPEG, WebP.",
+        "q2": "Waarom is SVG-uitvoer niet mogelijk?",
+        "a2": "Een collage is een bitmap; vectoruitvoer voegt alleen risico toe. SVG als invoer wordt volledig ondersteund.",
+        "q3": "Wat gebeurt er met geanimeerde afbeeldingen?",
+        "a3": "Alleen het eerste frame wordt gebruikt. Geanimeerde uitvoer volgt in een latere versie.",
+        "q4": "Werkt het offline?",
+        "a4": "Ja, na één bezoek met een geslaagde generatie. Het eerste bezoek heeft internet nodig.",
+        "q5": "Worden mijn afbeeldingen geüpload?",
+        "a5": "Nee. Alles gebeurt in je browser; er wordt niets naar een server gestuurd.",
+        "q6": "Is het echt gratis?",
+        "a6": "Ja: geen account, geen limieten, geen watermerk."
       }
     }
   },
@@ -620,7 +735,14 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "allowDuplicate": "같은 이미지 중복 허용",
         "format": "형식",
         "count": "이미지 수",
-        "safeArea": "안전 영역"
+        "safeArea": "안전 영역",
+        "spec": {
+          "official": "공식 규격",
+          "recommended": "공식 권장",
+          "compatibility": "호환 프리셋",
+          "verified": "{date} 확인",
+          "source": "출처"
+        }
       },
       "action": {
         "generate": "생성",
@@ -671,13 +793,29 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "calculating": "계산 중",
         "logs": "로그",
         "copy": "진단 복사",
-        "copied": "복사됨"
+        "copied": "복사됨",
+        "stalled": "브라우저가 10초 동안 응답하지 않습니다. 작업이 멈췄을 수 있습니다."
       },
       "directory": {
         "pick": "출력 폴더 선택",
         "clear": "다운로드 사용",
         "active": "{name}에 쓰는 중",
         "unsupported": "이 브라우저는 폴더에 쓸 수 없습니다. 결과는 다운로드됩니다."
+      },
+      "faq": {
+        "title": "자주 묻는 질문",
+        "q1": "어떤 형식을 지원하나요?",
+        "a1": "입력: PNG, JPEG, WebP, GIF, APNG, SVG, AVIF, BMP. 출력: PNG, JPEG, WebP.",
+        "q2": "SVG 출력은 왜 지원하지 않나요?",
+        "a2": "콜라주는 비트맵입니다. 벡터 출력은 위험만 늘립니다. SVG 입력은 완전히 지원합니다.",
+        "q3": "움직이는 이미지는 어떻게 되나요?",
+        "a3": "첫 프레임만 사용합니다. 애니메이션 출력은 이후 버전에서 제공됩니다.",
+        "q4": "오프라인에서도 되나요?",
+        "a4": "한 번 방문해 생성에 성공한 뒤에는 가능합니다. 첫 방문에는 네트워크가 필요합니다.",
+        "q5": "이미지가 업로드되나요?",
+        "a5": "아니요. 모든 처리는 브라우저에서 이루어지며 서버로 전송되지 않습니다.",
+        "q6": "정말 무료인가요?",
+        "a6": "네. 계정도, 할당량도, 워터마크도 없습니다."
       }
     }
   },
@@ -731,7 +869,14 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "allowDuplicate": "Autoriser la même image plusieurs fois",
         "format": "Format",
         "count": "Nombre d’images",
-        "safeArea": "Zone de sécurité"
+        "safeArea": "Zone de sécurité",
+        "spec": {
+          "official": "Spécification officielle",
+          "recommended": "Recommandation officielle",
+          "compatibility": "Préréglage compatible",
+          "verified": "vérifié le {date}",
+          "source": "Source"
+        }
       },
       "action": {
         "generate": "Générer",
@@ -782,13 +927,29 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "calculating": "calcul en cours",
         "logs": "Journal",
         "copy": "Copier le diagnostic",
-        "copied": "Copié"
+        "copied": "Copié",
+        "stalled": "Le navigateur ne répond pas depuis 10 secondes ; la tâche est peut-être bloquée."
       },
       "directory": {
         "pick": "Choisir le dossier de sortie",
         "clear": "Utiliser les téléchargements",
         "active": "Écriture dans {name}",
         "unsupported": "Ce navigateur ne peut pas écrire dans un dossier ; les résultats seront téléchargés."
+      },
+      "faq": {
+        "title": "Questions fréquentes",
+        "q1": "Quels formats puis-je utiliser ?",
+        "a1": "Entrée : PNG, JPEG, WebP, GIF, APNG, SVG, AVIF, BMP. Sortie : PNG, JPEG, WebP.",
+        "q2": "Pourquoi pas d’export SVG ?",
+        "a2": "Un collage est une image bitmap ; une sortie vectorielle n’ajouterait que des risques. L’entrée SVG est prise en charge.",
+        "q3": "Que deviennent les images animées ?",
+        "a3": "Seule la première image est utilisée. La sortie animée est prévue pour une version ultérieure.",
+        "q4": "Fonctionne-t-il hors ligne ?",
+        "a4": "Oui, après une visite avec une génération réussie. La première visite nécessite un réseau.",
+        "q5": "Mes images sont-elles envoyées ?",
+        "a5": "Non. Tout s’exécute dans votre navigateur ; rien n’est envoyé à un serveur.",
+        "q6": "Est-ce vraiment gratuit ?",
+        "a6": "Oui : sans compte, sans quota, sans filigrane."
       }
     }
   },
@@ -842,7 +1003,14 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "allowDuplicate": "Dasselbe Bild mehrfach zulassen",
         "format": "Format",
         "count": "Anzahl der Bilder",
-        "safeArea": "Sicherheitsbereich"
+        "safeArea": "Sicherheitsbereich",
+        "spec": {
+          "official": "Offizielle Spezifikation",
+          "recommended": "Offizielle Empfehlung",
+          "compatibility": "Kompatibilitäts-Voreinstellung",
+          "verified": "geprüft {date}",
+          "source": "Quelle"
+        }
       },
       "action": {
         "generate": "Erzeugen",
@@ -893,13 +1061,29 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "calculating": "wird berechnet",
         "logs": "Protokoll",
         "copy": "Diagnose kopieren",
-        "copied": "Kopiert"
+        "copied": "Kopiert",
+        "stalled": "Der Browser antwortet seit 10 Sekunden nicht – die Aufgabe hängt möglicherweise."
       },
       "directory": {
         "pick": "Ausgabeordner wählen",
         "clear": "Downloads verwenden",
         "active": "Schreibe nach {name}",
         "unsupported": "Dieser Browser kann nicht in Ordner schreiben; Ergebnisse werden heruntergeladen."
+      },
+      "faq": {
+        "title": "Häufige Fragen",
+        "q1": "Welche Formate werden unterstützt?",
+        "a1": "Eingabe: PNG, JPEG, WebP, GIF, APNG, SVG, AVIF, BMP. Ausgabe: PNG, JPEG, WebP.",
+        "q2": "Warum kein SVG-Export?",
+        "a2": "Eine Collage ist ein Bitmap; Vektorausgabe würde nur Risiken hinzufügen. SVG als Eingabe wird voll unterstützt.",
+        "q3": "Was passiert mit animierten Bildern?",
+        "a3": "Es wird nur das erste Einzelbild verwendet. Animierte Ausgabe ist für eine spätere Version geplant.",
+        "q4": "Funktioniert es offline?",
+        "a4": "Ja, nach einem Besuch mit erfolgreicher Generierung. Der erste Besuch benötigt Netz.",
+        "q5": "Werden meine Bilder hochgeladen?",
+        "a5": "Nein. Alles läuft im Browser; nichts wird an einen Server gesendet.",
+        "q6": "Ist es wirklich kostenlos?",
+        "a6": "Ja: kein Konto, keine Kontingente, kein Wasserzeichen."
       }
     }
   }

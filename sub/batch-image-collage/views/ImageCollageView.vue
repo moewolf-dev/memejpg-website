@@ -130,6 +130,14 @@
             data-testid="collage-preset-select"
           />
 
+          <p v-if="selectedPreset" class="text-caption text-medium-emphasis mb-3" data-testid="collage-preset-source">
+            {{ specLabel(selectedPreset.specification) }} ·
+            {{ $t('collage.output.spec.verified', { date: selectedPreset.verifiedAt }) }} ·
+            <a :href="selectedPreset.sourceUrl" target="_blank" rel="noopener noreferrer">
+              {{ $t('collage.output.spec.source') }}
+            </a>
+          </p>
+
           <div class="d-flex ga-3 mb-3">
             <v-text-field
               v-model.number="widthModel"
@@ -335,6 +343,7 @@
           :progress="progress"
           :error="error"
           :logs="logs"
+          :stalled="stalled"
           :build-id="buildId"
           @retry="workbench.generate()"
         />
@@ -381,6 +390,22 @@
         </v-card-text>
       </v-card>
     </v-dialog>
+
+    <v-row class="mt-6">
+      <v-col cols="12" md="8" class="mx-auto">
+        <h2 class="text-h6 font-weight-bold mb-3">{{ $t('collage.faq.title') }}</h2>
+        <v-expansion-panels variant="accordion" multiple data-testid="collage-faq">
+          <v-expansion-panel
+            v-for="index in faqIndexes"
+            :key="index"
+            :title="$t(`collage.faq.q${index}`)"
+            :data-testid="`collage-faq-${index}`"
+          >
+            <v-expansion-panel-text>{{ $t(`collage.faq.a${index}`) }}</v-expansion-panel-text>
+          </v-expansion-panel>
+        </v-expansion-panels>
+      </v-col>
+    </v-row>
   </v-container>
 </template>
 
@@ -404,6 +429,7 @@ const {
   logs,
   supportsDirectory,
   outputDirectory,
+  stalled,
   shareCopied,
   configSource,
   candidates,
@@ -422,6 +448,7 @@ const {
 
 const fileInput = ref<HTMLInputElement | null>(null)
 const showApi = ref(false)
+const faqIndexes = [1, 2, 3, 4, 5, 6]
 const copied = ref(false)
 const methods = API_METHODS
 const playwrightExample = PLAYWRIGHT_EXAMPLE
@@ -462,11 +489,19 @@ const presetId = ref<string | undefined>(config.output.presetId)
 const layoutItems = computed(() =>
   workbench.layouts.value.map((layout) => ({ value: layout.value, title: t(layout.titleKey) })),
 )
+const specLabel = (specification: 'official' | 'recommended' | 'compatibility') =>
+  t(`collage.output.spec.${specification}`)
+
 const presetItems = computed(() =>
   workbench.presets.value.map((preset) => ({
     value: preset.id,
-    title: `${preset.platform} · ${preset.purpose} · ${preset.width}×${preset.height ?? '—'}`,
+    title: `${specLabel(preset.specification)} · ${preset.platform} · ${preset.purpose} · ${preset.width}×${preset.height ?? '—'}`,
   })),
+)
+
+// Source + verification date for the selected preset (E-10).
+const selectedPreset = computed(() =>
+  workbench.presets.value.find((preset) => preset.id === config.output.presetId),
 )
 const mimeItems = computed(() => [
   { value: 'image/png', title: 'PNG' },
