@@ -17,6 +17,8 @@ import { normalizeConfig, type ConfigWarning } from '../core/config-schema'
 import { RandomSource } from '../core/random'
 import { DEFAULT_PREVIEW_EDGE, previewConfig } from '../core/preview'
 import { planInputs } from '../core/input-plan'
+import { classifyMeasurement, fromRejected, type InputNotice } from '../core/input-notices'
+import { orderFiles, type SortMode } from '../core/order'
 import { resolveSpacing } from '../core/spacing'
 import { getLayout } from '../core/layouts'
 import type { CollageConfig } from '../types/config'
@@ -63,6 +65,10 @@ export function useCollageWorkbench() {
   const configSource = ref<ConfigSource>(initial.source)
   const shareLink = ref('')
   const shareCopied = ref(false)
+  const sortMode = ref<SortMode>('manual')
+  const notices = ref<InputNotice[]>([])
+  const thumbnails = ref(new Map<string, string>())
+  const thumbs = new Map<string, string>()
   const stalled = ref(false)
   let stallTimer: ReturnType<typeof setInterval> | undefined
   let lastProgressAt = 0
@@ -119,6 +125,68 @@ export function useCollageWorkbench() {
   )
   const canDownload = computed(() => results.value.length > 0)
 
+  function disposePreviewBitmaps(): void {
+    for (const image of decodedPreview.values()) {
+      const bitmap = image.bitmap as { close?: () => void }
+      bitmap.close?.()
+    }
+    decodedPreview.clear()
+  }
+
+  function releaseThumbnails(): void {
+    for (const url of thumbs.values()) URL.revokeObjectURL(url)
+    thumbs.clear()
+    thumbnails.value = new Map()
+  }
+
+  /**
+   * Small previews for the candidate list (C-04). Kept at 96px so a long folder
+   * does not cost full decodes, and every object URL is revoked on refresh.
+   */
+  async function refreshThumbnails(
+    sources: Map<string, { id: string; blob: Blob; bytes?: Uint8Array; format: import('../core/formats').InputFormat; name: string }>,
+  ): Promise<void> {
+    releaseThumbnails()
+    const decode = createDecoder(sources, {
+      ...createRealDecodeAdapters(canvasEnvironment),
+      orientation: (bytes) => (bytes ? readJpegOrientation(bytes) : null),
+    })
+
+    const entries = [...sources.values()].slice(0, 60)
+    await Promise.all(
+      entries.map(async (source) => {
+        try {
+          const measuredSize = measured.value.get(source.id)
+          const target = measuredSize
+            ? fitWithinForThumb(measuredSize)
+            : { width: 96, height: 96 }
+          const decoded = await decode({
+            candidateId: source.id,
+            targetWidth: target.width,
+            targetHeight: target.height,
+          })
+          const canvas = canvasEnvironment.createCanvas(decoded.width, decoded.height)
+          const context = canvas.getContext('2d') as CollageContext | null
+          if (!context) return
+          context.drawImage(decoded.bitmap as never, 0, 0, decoded.width, decoded.height)
+          const blob = await encodeCanvas(canvas, 'image/png')
+          thumbs.set(source.id, URL.createObjectURL(blob))
+        } catch {
+          // A missing thumbnail is cosmetic; the decode error surfaces on generate.
+        }
+      }),
+    )
+    thumbnails.value = new Map(thumbs)
+  }
+
+  function fitWithinForThumb(size: { width: number; height: number }): { width: number; height: number } {
+    const scale = 96 / Math.max(1, Math.max(size.width, size.height))
+    return {
+      width: Math.max(1, Math.round(size.width * Math.min(1, scale))),
+      height: Math.max(1, Math.round(size.height * Math.min(1, scale))),
+    }
+  }
+
   /** Re-inspects the current file list: ids are index-based, so they must be rebuilt. */
   async function reinspect(): Promise<void> {
     inspecting.value = true
@@ -144,7 +212,18 @@ export function useCollageWorkbench() {
         }),
       )
       measured.value = sizes
-      decodedPreview.clear()
+
+      // C-03: one unified notice list (rejected files + oversized images).
+      const list: InputNotice[] = inspected.rejected.map(fromRejected)
+      for (const [id, size] of sizes) {
+        const candidate = inspected.candidates.find((entry) => entry.id === id)
+        const oversize = classifyMeasurement(candidate?.name ?? id, size)
+        if (oversize) list.push(oversize)
+      }
+      notices.value = list
+
+      disposePreviewBitmaps()
+      void refreshThumbnails(sources)
       schedulePreview()
     } finally {
       inspecting.value = false
@@ -156,6 +235,20 @@ export function useCollageWorkbench() {
     if (incoming.length === 0) return
     files.value = [...files.value, ...incoming]
     await reinspect()
+  }
+
+  function setSortMode(mode: SortMode): void {
+    sortMode.value = mode
+    files.value = orderFiles(
+      files.value.map((file) => ({
+        name: file.name,
+        lastModified: file.lastModified,
+        file,
+      })),
+      mode,
+      config.seed,
+    ).map((entry) => entry.file)
+    void reinspect()
   }
 
   /** Removes one image; returns false when the id is not part of the selection. */
@@ -179,7 +272,9 @@ export function useCollageWorkbench() {
     rejected.value = []
     headers.value = new Map()
     measured.value = new Map()
-    decodedPreview.clear()
+    releaseThumbnails()
+    notices.value = []
+    disposePreviewBitmaps()
     results.value = []
     logs.value = []
     error.value = null
@@ -610,6 +705,10 @@ export function useCollageWorkbench() {
     removeCandidate,
     configSource,
     stalled,
+    sortMode,
+    notices,
+    thumbnails,
+    setSortMode,
     shareLink,
     shareCopied,
     copyShareLink,

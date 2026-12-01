@@ -9,6 +9,7 @@
 
 import { classifyFile, type InputFormat, type SupportLevel } from '../core/formats'
 import { isNoiseFileName, type InputCandidate } from '../core/input-plan'
+import { classifyCandidate } from '../core/input-notices'
 import { contentHash } from './hash'
 
 export const HEAD_BYTES = 8192
@@ -16,7 +17,7 @@ const HASH_PREFIX_BYTES = 1024 * 1024
 
 export interface RejectedFile {
   name: string
-  reason: 'noise' | 'unsupported' | 'unreadable'
+  reason: 'noise' | 'unsupported' | 'unreadable' | 'empty' | 'over-file-limit' | 'over-byte-limit'
   format?: InputFormat
 }
 
@@ -41,6 +42,15 @@ export async function inspectFiles(files: File[]): Promise<InspectResult> {
     if (isNoiseFileName(file.name)) {
       rejected.push({ name: file.name, reason: 'noise' })
       continue
+    }
+
+    const preliminary = classifyCandidate({ name: file.name, size: file.size }, { acceptedCount: candidates.length })
+    if (!preliminary.ok && preliminary.notice) {
+      const code = preliminary.notice.code
+      if (code === 'empty' || code === 'over-file-limit' || code === 'over-byte-limit') {
+        rejected.push({ name: file.name, reason: code })
+        continue
+      }
     }
 
     let head: Uint8Array

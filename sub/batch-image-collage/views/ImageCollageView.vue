@@ -65,6 +65,33 @@
             {{ $t('collage.input.accepted', { count: candidates.length }) }}
           </p>
 
+          <div v-if="candidates.length" class="d-flex align-center ga-2 mb-2">
+            <v-select
+              :model-value="sortMode"
+              :items="sortItems"
+              item-title="title"
+              item-value="value"
+              :label="$t('collage.input.sort')"
+              density="compact"
+              variant="outlined"
+              hide-details
+              data-testid="collage-sort"
+              @update:model-value="workbench.setSortMode($event)"
+            />
+          </div>
+
+          <div v-if="notices.length" class="mb-2" data-testid="collage-notices">
+            <div class="text-caption font-weight-bold mb-1">{{ $t('collage.notice.title') }}</div>
+            <div
+              v-for="(entry, index) in notices.slice(0, 8)"
+              :key="`${entry.code}-${entry.name}-${index}`"
+              class="text-caption text-medium-emphasis"
+              :data-testid="`collage-notice-${entry.code}`"
+            >
+              • {{ entry.name }} — {{ $t(entry.messageKey) }}
+            </div>
+          </div>
+
           <div v-if="candidates.length" class="candidate-list mb-2" data-testid="collage-candidate-list">
             <div
               v-for="candidate in candidates"
@@ -72,7 +99,14 @@
               class="candidate-row d-flex align-center"
               :data-testid="`collage-candidate-${candidate.id}`"
             >
-              <v-icon size="14" icon="mdi-image" class="mr-2" />
+              <img
+                v-if="thumbnails.get(candidate.id)"
+                :src="thumbnails.get(candidate.id)"
+                :alt="candidate.name"
+                class="candidate-thumb mr-2"
+                :data-testid="`collage-thumb-${candidate.id}`"
+              />
+              <v-icon v-else size="14" icon="mdi-image" class="mr-2" />
               <span class="text-caption text-truncate">{{ candidate.name }}</span>
               <v-spacer />
               <v-btn
@@ -430,6 +464,9 @@ const {
   supportsDirectory,
   outputDirectory,
   stalled,
+  sortMode,
+  notices,
+  thumbnails,
   shareCopied,
   configSource,
   candidates,
@@ -449,6 +486,12 @@ const {
 const fileInput = ref<HTMLInputElement | null>(null)
 const showApi = ref(false)
 const faqIndexes = [1, 2, 3, 4, 5, 6]
+const sortItems = computed(() =>
+  (['manual', 'name', 'natural', 'modified', 'random'] as const).map((value) => ({
+    value,
+    title: t(`collage.input.sortModes.${value}`),
+  })),
+)
 const copied = ref(false)
 const methods = API_METHODS
 const playwrightExample = PLAYWRIGHT_EXAMPLE
@@ -576,6 +619,14 @@ onBeforeUnmount(() => {
   border-radius: 8px;
   background: rgba(0, 0, 0, 0.04);
   padding: 4px 8px;
+}
+
+.candidate-thumb {
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
 }
 
 .candidate-row + .candidate-row {

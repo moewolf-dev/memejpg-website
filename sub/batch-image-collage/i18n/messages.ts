@@ -55,7 +55,15 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "empty": "No images yet — drag a folder or pick files above.",
         "firstFrame": "Animated files use their first frame.",
         "downgraded": "Large images are downscaled to the output size.",
-        "fromLink": "Configuration loaded from a link — add images to render it."
+        "fromLink": "Configuration loaded from a link — add images to render it.",
+        "sort": "Order",
+        "sortModes": {
+          "manual": "As added",
+          "name": "Name",
+          "natural": "Natural",
+          "modified": "Date modified",
+          "random": "Shuffle"
+        }
       },
       "layout": {
         "title": "2. Layout",
@@ -146,6 +154,18 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "a5": "No. Everything runs in your browser; nothing is sent to a server.",
         "q6": "Is it really free?",
         "a6": "Yes: no account, no quotas, no watermark."
+      },
+      "notice": {
+        "title": "Skipped or adjusted",
+        "noise": "System file",
+        "unsupported": "Unsupported format",
+        "unreadable": "Could not read",
+        "empty": "Empty file",
+        "overFileLimit": "Beyond the 300 file limit",
+        "overByteLimit": "Beyond the 300 MB limit",
+        "zeroSize": "Image has no pixels",
+        "overPixels": "Larger than 4096 px / 16.8 MP — downscaled",
+        "downsampled": "Downscaled to fit"
       }
     }
   },
@@ -189,7 +209,15 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "empty": "还没有图片——拖入文件夹或在上方选择文件。",
         "firstFrame": "动图将使用第一帧。",
         "downgraded": "过大的图片会按输出尺寸降采样。",
-        "fromLink": "配置来自链接——导入图片即可渲染。"
+        "fromLink": "配置来自链接——导入图片即可渲染。",
+        "sort": "排序",
+        "sortModes": {
+          "manual": "按添加顺序",
+          "name": "按名称",
+          "natural": "自然排序",
+          "modified": "按修改时间",
+          "random": "随机"
+        }
       },
       "layout": {
         "title": "2. 布局",
@@ -280,6 +308,18 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "a5": "不会。全部在浏览器本地完成，不发送到任何服务器。",
         "q6": "真的免费吗？",
         "a6": "免费：无需注册、无额度、无水印。"
+      },
+      "notice": {
+        "title": "已跳过或已调整",
+        "noise": "系统文件",
+        "unsupported": "不支持的格式",
+        "unreadable": "无法读取",
+        "empty": "空文件",
+        "overFileLimit": "超过 300 个文件上限",
+        "overByteLimit": "超过 300 MB 上限",
+        "zeroSize": "图片没有像素",
+        "overPixels": "超过 4096 px / 16.8 MP，已降采样",
+        "downsampled": "已按比例缩小"
       }
     }
   },
@@ -313,7 +353,15 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "empty": "画像がありません。フォルダーをドロップするか、上から選択してください。",
         "firstFrame": "アニメーション画像は先頭フレームを使用します。",
         "downgraded": "大きすぎる画像は出力サイズに縮小されます。",
-        "fromLink": "リンクから設定を読み込みました。画像を追加してください。"
+        "fromLink": "リンクから設定を読み込みました。画像を追加してください。",
+        "sort": "並び順",
+        "sortModes": {
+          "manual": "追加順",
+          "name": "名前",
+          "natural": "自然順",
+          "modified": "更新日時",
+          "random": "ランダム"
+        }
       },
       "layout": {
         "title": "2. レイアウト",
@@ -414,6 +462,18 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "a5": "いいえ。すべてブラウザ内で処理され、サーバーには送信されません。",
         "q6": "本当に無料ですか？",
         "a6": "はい。アカウント不要、回数制限なし、透かしなしです。"
+      },
+      "notice": {
+        "title": "スキップ・調整",
+        "noise": "システムファイル",
+        "unsupported": "未対応の形式",
+        "unreadable": "読み取れません",
+        "empty": "空のファイル",
+        "overFileLimit": "300 ファイルの上限を超過",
+        "overByteLimit": "300 MB の上限を超過",
+        "zeroSize": "ピクセルがありません",
+        "overPixels": "4096 px / 16.8 MP を超えるため縮小",
+        "downsampled": "縮小して収めました"
       }
     }
   },
@@ -447,7 +507,15 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "empty": "Aún no hay imágenes: arrastra una carpeta o elige archivos arriba.",
         "firstFrame": "Los archivos animados usan el primer fotograma.",
         "downgraded": "Las imágenes grandes se reducen al tamaño de salida.",
-        "fromLink": "Configuración cargada desde un enlace: añade imágenes para generarla."
+        "fromLink": "Configuración cargada desde un enlace: añade imágenes para generarla.",
+        "sort": "Orden",
+        "sortModes": {
+          "manual": "Según se añadieron",
+          "name": "Nombre",
+          "natural": "Natural",
+          "modified": "Fecha de modificación",
+          "random": "Aleatorio"
+        }
       },
       "layout": {
         "title": "2. Diseño",
@@ -548,6 +616,18 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "a5": "No. Todo se ejecuta en tu navegador; no se envía nada a un servidor.",
         "q6": "¿Es realmente gratis?",
         "a6": "Sí: sin cuenta, sin cuotas y sin marca de agua."
+      },
+      "notice": {
+        "title": "Omitidos o ajustados",
+        "noise": "Archivo del sistema",
+        "unsupported": "Formato no compatible",
+        "unreadable": "No se pudo leer",
+        "empty": "Archivo vacío",
+        "overFileLimit": "Supera el límite de 300 archivos",
+        "overByteLimit": "Supera el límite de 300 MB",
+        "zeroSize": "La imagen no tiene píxeles",
+        "overPixels": "Más de 4096 px / 16,8 MP: reducida",
+        "downsampled": "Reducida para encajar"
       }
     }
   },
@@ -581,7 +661,15 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "empty": "Nog geen afbeeldingen — sleep een map of kies hierboven bestanden.",
         "firstFrame": "Geanimeerde bestanden gebruiken het eerste frame.",
         "downgraded": "Grote afbeeldingen worden verkleind naar de uitvoermaat.",
-        "fromLink": "Configuratie geladen uit een link — voeg afbeeldingen toe."
+        "fromLink": "Configuratie geladen uit een link — voeg afbeeldingen toe.",
+        "sort": "Volgorde",
+        "sortModes": {
+          "manual": "Zoals toegevoegd",
+          "name": "Naam",
+          "natural": "Natuurlijk",
+          "modified": "Wijzigingsdatum",
+          "random": "Willekeurig"
+        }
       },
       "layout": {
         "title": "2. Indeling",
@@ -682,6 +770,18 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "a5": "Nee. Alles gebeurt in je browser; er wordt niets naar een server gestuurd.",
         "q6": "Is het echt gratis?",
         "a6": "Ja: geen account, geen limieten, geen watermerk."
+      },
+      "notice": {
+        "title": "Overgeslagen of aangepast",
+        "noise": "Systeembestand",
+        "unsupported": "Niet-ondersteund formaat",
+        "unreadable": "Kon niet lezen",
+        "empty": "Leeg bestand",
+        "overFileLimit": "Boven de limiet van 300 bestanden",
+        "overByteLimit": "Boven de limiet van 300 MB",
+        "zeroSize": "Afbeelding heeft geen pixels",
+        "overPixels": "Groter dan 4096 px / 16,8 MP — verkleind",
+        "downsampled": "Verkleind om te passen"
       }
     }
   },
@@ -715,7 +815,15 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "empty": "이미지가 없습니다. 폴더를 끌어오거나 위에서 파일을 선택하세요.",
         "firstFrame": "움직이는 파일은 첫 프레임을 사용합니다.",
         "downgraded": "너무 큰 이미지는 출력 크기에 맞춰 축소됩니다.",
-        "fromLink": "링크에서 설정을 불러왔습니다. 이미지를 추가하세요."
+        "fromLink": "링크에서 설정을 불러왔습니다. 이미지를 추가하세요.",
+        "sort": "정렬",
+        "sortModes": {
+          "manual": "추가한 순서",
+          "name": "이름",
+          "natural": "자연 정렬",
+          "modified": "수정한 날짜",
+          "random": "무작위"
+        }
       },
       "layout": {
         "title": "2. 배치",
@@ -816,6 +924,18 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "a5": "아니요. 모든 처리는 브라우저에서 이루어지며 서버로 전송되지 않습니다.",
         "q6": "정말 무료인가요?",
         "a6": "네. 계정도, 할당량도, 워터마크도 없습니다."
+      },
+      "notice": {
+        "title": "건너뛰거나 조정됨",
+        "noise": "시스템 파일",
+        "unsupported": "지원하지 않는 형식",
+        "unreadable": "읽을 수 없음",
+        "empty": "빈 파일",
+        "overFileLimit": "파일 300개 한도 초과",
+        "overByteLimit": "300MB 한도 초과",
+        "zeroSize": "픽셀이 없습니다",
+        "overPixels": "4096 px / 16.8 MP 초과 — 축소됨",
+        "downsampled": "맞게 축소됨"
       }
     }
   },
@@ -849,7 +969,15 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "empty": "Aucune image pour le moment — déposez un dossier ou choisissez des fichiers.",
         "firstFrame": "Les fichiers animés utilisent la première image.",
         "downgraded": "Les images trop grandes sont réduites à la taille de sortie.",
-        "fromLink": "Configuration chargée depuis un lien — ajoutez des images."
+        "fromLink": "Configuration chargée depuis un lien — ajoutez des images.",
+        "sort": "Ordre",
+        "sortModes": {
+          "manual": "Ordre d’ajout",
+          "name": "Nom",
+          "natural": "Naturel",
+          "modified": "Date de modification",
+          "random": "Aléatoire"
+        }
       },
       "layout": {
         "title": "2. Disposition",
@@ -950,6 +1078,18 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "a5": "Non. Tout s’exécute dans votre navigateur ; rien n’est envoyé à un serveur.",
         "q6": "Est-ce vraiment gratuit ?",
         "a6": "Oui : sans compte, sans quota, sans filigrane."
+      },
+      "notice": {
+        "title": "Ignorés ou ajustés",
+        "noise": "Fichier système",
+        "unsupported": "Format non pris en charge",
+        "unreadable": "Lecture impossible",
+        "empty": "Fichier vide",
+        "overFileLimit": "Au-delà de la limite de 300 fichiers",
+        "overByteLimit": "Au-delà de la limite de 300 Mo",
+        "zeroSize": "L’image n’a aucun pixel",
+        "overPixels": "Plus de 4096 px / 16,8 MP — réduite",
+        "downsampled": "Réduite pour tenir"
       }
     }
   },
@@ -983,7 +1123,15 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "empty": "Noch keine Bilder – Ordner hierher ziehen oder oben Dateien wählen.",
         "firstFrame": "Animierte Dateien verwenden das erste Einzelbild.",
         "downgraded": "Zu große Bilder werden auf die Ausgabegröße verkleinert.",
-        "fromLink": "Konfiguration aus einem Link geladen – Bilder hinzufügen."
+        "fromLink": "Konfiguration aus einem Link geladen – Bilder hinzufügen.",
+        "sort": "Reihenfolge",
+        "sortModes": {
+          "manual": "Wie hinzugefügt",
+          "name": "Name",
+          "natural": "Natürlich",
+          "modified": "Änderungsdatum",
+          "random": "Zufällig"
+        }
       },
       "layout": {
         "title": "2. Layout",
@@ -1084,6 +1232,18 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "a5": "Nein. Alles läuft im Browser; nichts wird an einen Server gesendet.",
         "q6": "Ist es wirklich kostenlos?",
         "a6": "Ja: kein Konto, keine Kontingente, kein Wasserzeichen."
+      },
+      "notice": {
+        "title": "Übersprungen oder angepasst",
+        "noise": "Systemdatei",
+        "unsupported": "Nicht unterstütztes Format",
+        "unreadable": "Nicht lesbar",
+        "empty": "Leere Datei",
+        "overFileLimit": "Über dem Limit von 300 Dateien",
+        "overByteLimit": "Über dem Limit von 300 MB",
+        "zeroSize": "Bild hat keine Pixel",
+        "overPixels": "Größer als 4096 px / 16,8 MP — verkleinert",
+        "downsampled": "Zum Einpassen verkleinert"
       }
     }
   }

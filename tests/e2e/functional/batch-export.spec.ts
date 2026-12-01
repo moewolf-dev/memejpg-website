@@ -216,3 +216,46 @@ test.describe('share link', () => {
     await expect(page.getByTestId('collage-empty-state')).toContainText('from a link')
   })
 })
+
+test.describe('input ordering and notices', () => {
+  test('sorts the selection and shows thumbnails', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage')
+    await page.getByTestId('collage-file-input').setInputFiles([
+      fixture('solid-red-64x48.png'),
+      fixture('solid-blue-64x64.png'),
+      fixture('solid-green-48x64.png'),
+    ])
+    await expect(page.getByText('3 images ready')).toBeVisible()
+
+    const list = page.getByTestId('collage-candidate-list')
+    await expect(list.locator('img[data-testid^="collage-thumb-"]').first()).toBeVisible()
+    const before = await list.innerText()
+
+    await page.getByTestId('collage-sort').click()
+    await page.getByRole('option', { name: 'Name' }).click()
+
+    await expect
+      .poll(async () => list.innerText(), { timeout: 10_000 })
+      .not.toBe(before)
+
+    const text = await list.innerText()
+    // Alphabetical: blue < green < red.
+    expect(text.indexOf('solid-blue')).toBeLessThan(text.indexOf('solid-green'))
+    expect(text.indexOf('solid-green')).toBeLessThan(text.indexOf('solid-red'))
+  })
+
+  test('reports an empty file instead of silently ignoring it', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage')
+    // Playwright cannot mix file paths with in-memory buffers in one call, so the
+    // empty file is added first and the real image second.
+    await page.getByTestId('collage-file-input').setInputFiles([
+      { name: 'empty.png', mimeType: 'image/png', buffer: Buffer.alloc(0) },
+    ])
+    await page.getByTestId('collage-file-input').setInputFiles([fixture('solid-red-64x48.png')])
+
+    await expect(page.getByText('1 images ready')).toBeVisible()
+    const notices = page.getByTestId('collage-notices')
+    await expect(notices).toBeVisible()
+    await expect(page.getByTestId('collage-notice-empty')).toContainText('empty.png')
+  })
+})
