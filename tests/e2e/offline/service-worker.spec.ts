@@ -82,3 +82,32 @@ test.describe('offline', () => {
     expect(cachedHtmlAsScript, 'HTML must not be cached as a JS asset').toBe(false)
   })
 })
+
+test.describe('cache bounds', () => {
+  test('keeps the cache bounded and never evicts the offline shell', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage')
+    await page.waitForFunction(() => navigator.serviceWorker?.controller != null, undefined, { timeout: 20_000 })
+
+    const stats = await page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready
+      const worker = registration.active
+      if (!worker) return null
+      return await new Promise<{ entries: number; maxEntries: number; paths: string[] } | null>((resolve) => {
+        const channel = new MessageChannel()
+        const timer = setTimeout(() => resolve(null), 5000)
+        channel.port1.onmessage = (event) => {
+          clearTimeout(timer)
+          resolve(event.data)
+        }
+        worker.postMessage({ type: 'collage-sw-stats' }, [channel.port2])
+      })
+    })
+
+    expect(stats).not.toBeNull()
+    expect(stats!.entries).toBeGreaterThan(0)
+    expect(stats!.entries).toBeLessThanOrEqual(stats!.maxEntries)
+    // The document shell and static assets must survive pruning.
+    expect(stats!.paths).toContain('/tools/batch-image-collage')
+    expect(stats!.paths).toContain('/logo.svg')
+  })
+})

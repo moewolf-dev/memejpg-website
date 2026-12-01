@@ -14,7 +14,14 @@
  *   URL and white-screen the app on the next load.
  */
 
-const VERSION = 'v3'
+const VERSION = 'v4'
+/**
+ * Cache bounds (G-07). The cache is a convenience: it must not grow without
+ * limit, and stale entries must eventually go. Shells are exempt because losing
+ * them would break the offline promise.
+ */
+const MAX_CACHE_ENTRIES = 140
+const MAX_ENTRY_AGE_MS = 30 * 24 * 60 * 60 * 1000
 const CACHE = `memejpg-collage-${VERSION}`
 const TOOL_PATH = '/tools/batch-image-collage'
 
@@ -36,6 +43,7 @@ self.addEventListener('activate', (event) => {
         ...STATIC_SHELLS.map((path) => precacheStatic(path)),
         precacheManifest(),
       ])
+      await pruneCache()
     })(),
   )
 })
@@ -202,3 +210,69 @@ async function networkFirstDocument(request) {
 function isCacheableDocument(pathname) {
   return pathname === '/' || pathname.startsWith(TOOL_PATH)
 }
+
+/**
+ * Bounds the cache by entry count and age. Entries are ordered by the response
+ * `date` header; anything without one is treated as oldest. Shells (documents,
+ * logo, favicon) are never evicted.
+ */
+async function pruneCache() {
+  const cache = await caches.open(CACHE)
+  const requests = await cache.keys()
+  if (requests.length === 0) return
+
+  const protectedPaths = new Set([
+    ...DOCUMENT_SHELLS,
+    ...STATIC_SHELLS,
+    MANIFEST_URL,
+  ])
+  const now = Date.now()
+  const entries = []
+
+  for (const request of requests) {
+    const pathname = new URL(request.url).pathname
+    let timestamp = 0
+    try {
+      const response = await cache.match(request, { ignoreVary: true, ignoreSearch: true })
+      const header = response?.headers.get('date')
+      if (header) timestamp = Date.parse(header) || 0
+    } catch {
+      timestamp = 0
+    }
+    entries.push({ request, pathname, timestamp, protected: protectedPaths.has(pathname) })
+  }
+
+  entries.sort((a, b) => a.timestamp - b.timestamp)
+
+  for (const entry of entries) {
+    if (entry.protected) continue
+    const tooOld = entry.timestamp > 0 && now - entry.timestamp > MAX_ENTRY_AGE_MS
+    const tooMany = entries.length > MAX_CACHE_ENTRIES
+    if (tooOld || tooMany) {
+      await cache.delete(entry.request).catch(() => undefined)
+      entries.splice(entries.indexOf(entry), 1)
+    }
+  }
+}
+
+/** Diagnostics hook so tests and the page can inspect the worker's cache. */
+self.addEventListener('message', (event) => {
+  const data = event.data || {}
+  if (data.type !== 'collage-sw-stats') return
+
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE)
+      const keys = await cache.keys()
+      const payload = {
+        version: VERSION,
+        cacheName: CACHE,
+        entries: keys.length,
+        maxEntries: MAX_CACHE_ENTRIES,
+        paths: keys.map((request) => new URL(request.url).pathname),
+      }
+      if (event.ports && event.ports[0]) event.ports[0].postMessage(payload)
+      else if (event.source && event.source.postMessage) event.source.postMessage(payload)
+    })(),
+  )
+})
