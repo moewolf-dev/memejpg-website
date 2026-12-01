@@ -14,7 +14,10 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url))
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      // Sub-service sources live in ./sub but are served under /tools/<slug>.
+      // Keep this alias in sync with tsconfig.app.json and vitest.config.ts.
+      '@sub': fileURLToPath(new URL('./sub', import.meta.url)),
     },
   },
   server: {

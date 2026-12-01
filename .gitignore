@@ -162,3 +162,7 @@ EOF < /dev/null
 
 # CF files
 DEPLOY_CF.md
+# Sub-service test artifacts (Playwright / Vitest)
+test-results
+playwright-report
+blob-report

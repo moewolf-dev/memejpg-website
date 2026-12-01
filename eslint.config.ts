@@ -14,9 +14,27 @@ export default defineConfigWithVueTs(
     files: ['**/*.{ts,mts,tsx,vue}'],
   },
 
-  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**']),
+  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**', '**/test-results/**', '**/playwright-report/**']),
 
   pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,
+
+  // Web Worker modules run outside the window scope. Declare the worker globals
+  // explicitly so `sub/**/workers/**` does not produce no-undef noise.
+  {
+    name: 'app/worker-globals',
+    files: ['sub/**/workers/**/*.ts', 'sub/**/*.worker.ts'],
+    languageOptions: {
+      globals: {
+        self: 'readonly',
+        postMessage: 'readonly',
+        onmessage: 'writable',
+        importScripts: 'readonly',
+        addEventListener: 'readonly',
+        removeEventListener: 'readonly',
+      },
+    },
+  },
+
   skipFormatting,
 )
