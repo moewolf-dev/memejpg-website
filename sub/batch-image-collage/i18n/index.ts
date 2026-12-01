@@ -70,11 +70,13 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         radius: 'Corner radius',
         allowDuplicate: 'Allow the same image more than once',
         format: 'Format',
+        count: 'Number of images',
       },
       action: {
         generate: 'Generate',
         cancel: 'Cancel',
         download: 'Download',
+        downloadAll: 'Download ZIP',
         reset: 'Reset',
       },
       status: {
@@ -157,11 +159,13 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         radius: '圆角',
         allowDuplicate: '允许同一张图片重复出现',
         format: '格式',
+        count: '生成数量',
       },
       action: {
         generate: '开始生成',
         cancel: '取消',
         download: '下载',
+        downloadAll: '下载 ZIP',
         reset: '重置',
       },
       status: {

@@ -160,6 +160,19 @@
             />
           </div>
 
+          <v-text-field
+            v-model.number="config.count"
+            :label="$t('collage.output.count')"
+            type="number"
+            :min="1"
+            :max="limits.batchMax"
+            density="compact"
+            variant="outlined"
+            hide-details
+            class="mb-3"
+            data-testid="collage-count"
+          />
+
           <div class="d-flex flex-wrap ga-2 mt-2">
             <v-btn
               color="primary"
@@ -183,10 +196,10 @@
               variant="tonal"
               color="success"
               data-testid="collage-download"
-              @click="workbench.downloadResult()"
+              @click="workbench.downloadAll()"
             >
               <v-icon start icon="mdi-download" />
-              {{ $t('collage.action.download') }}
+              {{ results.length > 1 ? $t('collage.action.downloadAll') : $t('collage.action.download') }}
             </v-btn>
           </div>
         </v-card>
@@ -288,6 +301,7 @@ const {
   progress,
   error,
   previewUrl,
+  results,
   outputMime,
   limits,
   canGenerate,

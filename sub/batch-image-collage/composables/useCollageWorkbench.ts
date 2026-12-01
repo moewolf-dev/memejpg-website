@@ -8,12 +8,13 @@
 
 import { computed, reactive, ref } from 'vue'
 
-import { MAX_EDGE, MAX_PIXELS } from '../core/limits'
+import { MAX_BATCH_COUNT, MAX_EDGE, MAX_PIXELS } from '../core/limits'
 import { listLayouts } from '../core/layouts'
 import { paintCollage, type CollageContext } from '../core/render/collage'
 import { readJpegOrientation } from '../core/exif'
 import { listPresets, presetSize } from '../data/platform-presets'
 import { normalizeConfig, type ConfigWarning } from '../core/config-schema'
+import { RandomSource } from '../core/random'
 import { createDefaultConfig, type CollageConfig } from '../types/config'
 import type { LogEntry } from '../tasks/diagnostics'
 import { JobController, executeJob, type EncodedFile } from '../tasks/executor'
@@ -29,6 +30,7 @@ import {
   probeCapabilities,
 } from '../browser/real'
 import { contentHash } from '../browser/hash'
+import { createZip, zipFileName } from '../browser/zip'
 import type { InputCandidate } from '../core/input-plan'
 
 export type OutputMime = 'image/png' | 'image/jpeg' | 'image/webp'
@@ -66,7 +68,7 @@ export function useCollageWorkbench() {
     })),
   )
   const presets = computed(() => listPresets({ p0Only: true }))
-  const limits = { maxEdge: MAX_EDGE, maxPixels: MAX_PIXELS }
+  const limits = { maxEdge: MAX_EDGE, maxPixels: MAX_PIXELS, batchMax: MAX_BATCH_COUNT }
   const canGenerate = computed(
     () => candidates.value.length > 0 && status.value !== 'running' && !inspecting.value,
   )
@@ -138,12 +140,24 @@ export function useCollageWorkbench() {
       presetId: config.output.presetId,
     })
 
+    const total = Math.max(1, Math.min(config.count, 30))
+    const collected: EncodedFile[] = []
+
     try {
-      const result = await executeJob(
+      for (let index = 0; index < total; index += 1) {
+        if (controller.cancelled) break
+
+        // Each output gets its own deterministic seed so a batch looks varied but
+        // stays reproducible from the base seed (D-15).
+        const seed = (config.seed + index * 0x9e3779b1) >>> 0
+
+        const result = await executeJob(
         {
-          jobId: id,
-          config: { ...config, count: 1 },
-          candidates: candidates.value,
+          jobId: `${id}-${index + 1}`,
+          config: { ...config, count: 1, seed },
+          // Shuffle the pool per output: without this, deterministic layouts
+          // (grids) would produce byte-identical files in a batch.
+          candidates: new RandomSource(seed).shuffle(candidates.value),
           output: {
             mime: (overrides.mime ?? outputMime.value) as OutputMime,
             quality: overrides.quality ?? quality.value,
@@ -178,7 +192,12 @@ export function useCollageWorkbench() {
           // user, so the "writing" stage only stages the file.
           write: async () => undefined,
           onProgress: (snapshot) => {
-            progress.value = snapshot
+            // Aggregate: completed outputs plus the current job's share.
+            const share = snapshot.percent === null ? 0 : snapshot.percent / 100
+            progress.value = {
+              ...snapshot,
+              percent: Math.round(((index + share) / total) * 100),
+            }
           },
           onLog: (entry) => {
             logs.value.push(entry)
@@ -187,14 +206,50 @@ export function useCollageWorkbench() {
         controller,
       )
 
-      status.value = result.status
-      results.value = result.files
-      if (result.error) error.value = { code: result.error.code, message: result.error.message }
-      const file = result.files[0]
-      if (file) previewUrl.value = createBlobUrl(file)
+        if (result.status !== 'succeeded') {
+          status.value = result.status
+          if (result.error) error.value = { code: result.error.code, message: result.error.message }
+          break
+        }
+        collected.push(...result.files)
+        results.value = [...collected]
+        if (!previewUrl.value && collected[0]) previewUrl.value = createBlobUrl(collected[0])
+        status.value = 'succeeded'
+      }
+
+      progress.value = {
+        ...(progress.value ?? {
+          stage: 'writing',
+          current: total,
+          total,
+          percent: 100,
+          elapsedMs: 0,
+          eta: { kind: 'unknown' as const },
+          queuePosition: 0,
+          summary: '',
+        }),
+        percent: 100,
+      }
     } finally {
       controller = null
     }
+  }
+
+  /** Downloads a single file, or a ZIP when the batch produced several. */
+  async function downloadAll(): Promise<void> {
+    if (results.value.length === 0) return
+    if (results.value.length === 1) {
+      await download(results.value[0])
+      return
+    }
+    const bytes = await createZip(results.value)
+    await download({
+      name: zipFileName('memejpg-collage', new Date()),
+      mime: 'application/zip',
+      bytes,
+      width: 0,
+      height: 0,
+    })
   }
 
   function cancel(): void {
@@ -270,6 +325,7 @@ export function useCollageWorkbench() {
     generate,
     cancel,
     downloadResult,
+    downloadAll,
     hashFile,
     applyConfig,
     snapshot,
