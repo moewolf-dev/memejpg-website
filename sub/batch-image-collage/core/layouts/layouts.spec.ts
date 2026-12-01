@@ -30,8 +30,8 @@ function contextFor(
 }
 
 describe('layout registry', () => {
-  it('registers the 10 P0 layouts with unique ids', () => {
-    expect(P0_LAYOUTS).toHaveLength(10)
+  it('registers the 15 P0 layouts with unique ids', () => {
+    expect(P0_LAYOUTS).toHaveLength(15)
     const ids = listLayouts().map((layout) => layout.id)
     expect(new Set(ids).size).toBe(ids.length)
     expect(ids).toEqual(
@@ -46,6 +46,11 @@ describe('layout registry', () => {
         'radial-rings',
         'spiral',
         'random-scatter',
+        'shape-star',
+        'shape-heart',
+        'shape-circle',
+        'shape-square',
+        'shape-triangle',
       ]),
     )
   })
@@ -65,7 +70,8 @@ describe('layout registry', () => {
     expect(getLayout('nine-grid')?.id).toBe('nine-grid')
     expect(getLayout('does-not-exist')).toBeUndefined()
     expect(hasLayout('spiral')).toBe(true)
-    expect(hasLayout('heart')).toBe(false) // shapes arrive with D2-shape
+    expect(hasLayout('shape-heart')).toBe(true)
+    expect(hasLayout('heart')).toBe(false) // ids are namespaced, not aliased
   })
 
   it('throws for an unknown layout instead of returning empty slots', () => {
@@ -137,5 +143,76 @@ describe('seed sensitivity', () => {
     const slots = computeLayout('random-scatter', contextFor(CANVASES[0], 12, 99))
     const centres = new Set(slots.map((slot) => `${Math.round(slot.x)}:${Math.round(slot.y)}`))
     expect(centres.size).toBeGreaterThan(1)
+  })
+})
+
+describe('shape layouts', () => {
+  const SHAPES = ['shape-star', 'shape-heart', 'shape-circle', 'shape-square', 'shape-triangle']
+
+  it('registers all five P0 shapes as SVG path layouts', () => {
+    for (const id of SHAPES) {
+      const layout = getLayout(id)
+      expect(layout, id).toBeDefined()
+      expect(layout?.category).toBe('shape')
+      expect(layout?.usesSvgPath).toBe(true)
+    }
+  })
+
+  it.each(SHAPES)('%s places the exact requested count in outline mode', (id) => {
+    for (const count of [3, 8, 15, 30]) {
+      const slots = computeLayout(id, contextFor({ width: 1080, height: 1080 }, count))
+      expect(slots, `${id}@${count}`).toHaveLength(count)
+    }
+  })
+
+  it.each(SHAPES)('%s places images inside the shape silhouette', (id) => {
+    const canvas = { width: 1000, height: 1000 }
+    const slots = computeLayout(id, contextFor(canvas, 12))
+    // Slots must stay inside the safe area, not merely inside the canvas.
+    for (const slot of slots) {
+      expect(slot.x).toBeGreaterThanOrEqual(23)
+      expect(slot.y).toBeGreaterThanOrEqual(23)
+      expect(slot.x + slot.width).toBeLessThanOrEqual(977)
+      expect(slot.y + slot.height).toBeLessThanOrEqual(977)
+    }
+  })
+
+  it('follows the path tangent when rotation is enabled', () => {
+    const rotated = computeLayout('shape-star', contextFor({ width: 1080, height: 1080 }, 10, 5, { rotate: true }))
+    const upright = computeLayout('shape-star', contextFor({ width: 1080, height: 1080 }, 10, 5, { rotate: false }))
+    expect(rotated.some((slot) => Math.abs(slot.rotation) > 1)).toBe(true)
+    expect(upright.every((slot) => slot.rotation === 0)).toBe(true)
+  })
+
+  it('supports fill mode with the requested number of images', () => {
+    for (const count of [6, 12, 20]) {
+      const slots = computeLayout('shape-circle', contextFor({ width: 1080, height: 1080 }, count, 3, { mode: 'fill' }))
+      expect(slots).toHaveLength(count)
+    }
+  })
+
+  it('nested rings multiply usable positions without leaving the canvas', () => {
+    const flat = computeLayout('shape-circle', contextFor({ width: 1080, height: 1080 }, 16, 3, { nested: 0 }))
+    const nested = computeLayout('shape-circle', contextFor({ width: 1080, height: 1080 }, 16, 3, { nested: 2 }))
+    expect(flat).toHaveLength(16)
+    expect(nested).toHaveLength(16)
+    // Nested rings must actually occupy more than one radius band.
+    const radii = nested.map((slot) => Math.hypot(slot.x + slot.width / 2 - 540, slot.y + slot.height / 2 - 540))
+    const spread = Math.max(...radii) - Math.min(...radii)
+    expect(spread).toBeGreaterThan(10)
+  })
+
+  it('respects the slot size parameter', () => {
+    const small = computeLayout('shape-square', contextFor({ width: 1080, height: 1080 }, 8, 1, { size: 0.08 }))
+    const large = computeLayout('shape-square', contextFor({ width: 1080, height: 1080 }, 8, 1, { size: 0.3 }))
+    expect(large[0].width).toBeGreaterThan(small[0].width)
+  })
+
+  it('scales the silhouette with the canvas instead of using fixed pixels', () => {
+    const small = computeLayout('shape-circle', contextFor({ width: 400, height: 400 }, 8))
+    const large = computeLayout('shape-circle', contextFor({ width: 1600, height: 1600 }, 8))
+    const span = (slots: Array<{ x: number; width: number }>) =>
+      Math.max(...slots.map((slot) => slot.x + slot.width / 2)) - Math.min(...slots.map((slot) => slot.x + slot.width / 2))
+    expect(span(large)).toBeGreaterThan(span(small) * 2)
   })
 })

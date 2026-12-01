@@ -9,9 +9,15 @@
 import { CURVE_LAYOUTS } from './curve'
 import { GRID_LAYOUTS } from './grid'
 import { RADIAL_LAYOUTS } from './radial'
+import { SHAPE_LAYOUTS } from './shapes'
 import type { LayoutContext, LayoutDefinition, Slot } from '../../types/layout'
 
-export const P0_LAYOUTS: LayoutDefinition[] = [...GRID_LAYOUTS, ...RADIAL_LAYOUTS, ...CURVE_LAYOUTS]
+export const P0_LAYOUTS: LayoutDefinition[] = [
+  ...GRID_LAYOUTS,
+  ...RADIAL_LAYOUTS,
+  ...CURVE_LAYOUTS,
+  ...SHAPE_LAYOUTS,
+]
 
 const REGISTRY = new Map<string, LayoutDefinition>(P0_LAYOUTS.map((layout) => [layout.id, layout]))
 
