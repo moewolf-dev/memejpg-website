@@ -26,6 +26,9 @@ const BUDGETS = {
   main: 175,
   collage: 80,
   total: 340,
+  // K-27 first paint: the HTML shell plus everything the first paint needs.
+  html: 4,
+  initial: 200,
 }
 
 function gzipKb(file) {
@@ -55,14 +58,32 @@ if (collage && collage.kb > BUDGETS.collage) {
   problems.push(`collage chunk ${collage.kb.toFixed(1)} kB gzip exceeds ${BUDGETS.collage} kB`)
 }
 
+// The HTML shell is small but it blocks first paint, so it has its own budget.
+const htmlFile = path.join(DIST, '..', 'index.html')
+const htmlKb = statSync(htmlFile, { throwIfNoEntry: false }) ? gzipKb(htmlFile) : 0
+
+// "Initial" JS is what a first visit downloads before the tool chunk is fetched:
+// the entry plus any vendor chunk the entry imports eagerly.
+const initialKb = entries
+  .filter((entry) => /^(index|vendor|polyfills)-.*\.js$/.test(entry.name))
+  .reduce((sum, entry) => sum + entry.kb, 0)
+
 const total = entries.reduce((sum, entry) => sum + entry.kb, 0)
 if (total > BUDGETS.total) {
   problems.push(`all JS ${total.toFixed(1)} kB gzip exceeds ${BUDGETS.total} kB`)
+}
+if (htmlKb > BUDGETS.html) {
+  problems.push(`index.html ${htmlKb.toFixed(1)} kB gzip exceeds ${BUDGETS.html} kB`)
+}
+if (initialKb > BUDGETS.initial) {
+  problems.push(`initial JS ${initialKb.toFixed(1)} kB gzip exceeds ${BUDGETS.initial} kB`)
 }
 
 console.log(
   `bundle: main ${main ? main.kb.toFixed(1) : '?'} kB gzip (budget ${BUDGETS.main}), ` +
     `collage ${collage ? collage.kb.toFixed(1) : '?'} kB gzip (budget ${BUDGETS.collage}), ` +
+    `initial ${initialKb.toFixed(1)} kB (budget ${BUDGETS.initial}), ` +
+    `html ${htmlKb.toFixed(1)} kB (budget ${BUDGETS.html}), ` +
     `total ${total.toFixed(1)} kB (budget ${BUDGETS.total})`,
 )
 

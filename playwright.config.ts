@@ -57,7 +57,7 @@ export default defineConfig({
     {
       name: 'chromium-preview',
       use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:5180' },
-      testMatch: /offline\//,
+      testMatch: /(offline|performance)\//,
     },
     {
       name: 'firefox',
