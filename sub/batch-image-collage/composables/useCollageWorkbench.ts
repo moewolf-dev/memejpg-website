@@ -20,6 +20,7 @@ import { planInputs } from '../core/input-plan'
 import { classifyMeasurement, fromRejected, type InputNotice } from '../core/input-notices'
 import { orderFiles, type SortMode } from '../core/order'
 import { resolveSpacing } from '../core/spacing'
+import { canRetry, suggestDowngrade, type Downgrade } from '../core/recovery'
 import { getLayout } from '../core/layouts'
 import type { CollageConfig } from '../types/config'
 import {
@@ -84,6 +85,8 @@ export function useCollageWorkbench() {
   const shareCopied = ref(false)
   const sortMode = ref<SortMode>('manual')
   const shareState = ref<'idle' | ShareOutcome>('idle')
+  const attempts = ref(0)
+  const retryWaitMs = ref(0)
   const notices = ref<InputNotice[]>([])
   const thumbnails = ref(new Map<string, string>())
   const thumbs = new Map<string, string>()
@@ -495,6 +498,35 @@ export function useCollageWorkbench() {
     })
   }
 
+  /** C-15: a concrete smaller size the user can apply with one click. */
+  const downgrade = computed<Downgrade | null>(() => {
+    if (!error.value) return null
+    return suggestDowngrade(config, error.value.code)
+  })
+
+  function applyDowngrade(): void {
+    const suggestion = downgrade.value
+    if (!suggestion) return
+    config.output = { ...suggestion.patch.output }
+    schedulePreview()
+  }
+
+  /** K-25: retry decision for the current failure. */
+  const retryDecision = computed(() =>
+    error.value ? canRetry(error.value.code, attempts.value + 1) : { allowed: false, delayMs: 0 },
+  )
+
+  /** Retries with the policy's backoff, if the policy allows another attempt. */
+  async function retry(): Promise<void> {
+    const decision = retryDecision.value
+    if (!decision.allowed) return
+    attempts.value += 1
+    retryWaitMs.value = decision.delayMs
+    await new Promise((resolve) => setTimeout(resolve, decision.delayMs))
+    retryWaitMs.value = 0
+    await generate()
+  }
+
   function cancel(): void {
     controller?.cancel('user')
   }
@@ -735,6 +767,12 @@ export function useCollageWorkbench() {
     applyConfig,
     snapshot,
     removeCandidate,
+    attempts,
+    retryWaitMs,
+    retryDecision,
+    retry,
+    downgrade,
+    applyDowngrade,
     configSource,
     stalled,
     sortMode,

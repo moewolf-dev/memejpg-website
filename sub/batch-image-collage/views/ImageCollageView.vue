@@ -398,8 +398,13 @@
           :error="error"
           :logs="logs"
           :stalled="stalled"
+          :downgrade="downgrade"
+          :retry="retryDecision"
+          :retry-wait-ms="retryWaitMs"
+          :retries-left="2 - attempts"
           :build-id="buildId"
-          @retry="workbench.generate()"
+          @retry="workbench.retry()"
+          @downgrade="workbench.applyDowngrade()"
         />
       </v-col>
     </v-row>
@@ -484,6 +489,10 @@ const {
   supportsDirectory,
   outputDirectory,
   stalled,
+  downgrade,
+  retryDecision,
+  retryWaitMs,
+  attempts,
   canShareResult,
   shareState,
   sortMode,

@@ -135,7 +135,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "logs": "Logs",
         "copy": "Copy diagnostics",
         "copied": "Copied",
-        "stalled": "No response from the browser for 10 seconds — the task may be stuck."
+        "stalled": "No response from the browser for 10 seconds — the task may be stuck.",
+        "downgrade": "Reduce to {edge}px",
+        "retry": "Retry ({left} left)",
+        "retrying": "Waiting {seconds}s before retry",
+        "exhausted": "Retries used up"
       },
       "directory": {
         "pick": "Choose output folder",
@@ -294,7 +298,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "logs": "日志",
         "copy": "复制诊断",
         "copied": "已复制",
-        "stalled": "浏览器已 10 秒没有响应，任务可能已卡住。"
+        "stalled": "浏览器已 10 秒没有响应，任务可能已卡住。",
+        "downgrade": "降到 {edge}px",
+        "retry": "重试（剩 {left} 次）",
+        "retrying": "{seconds} 秒后重试",
+        "exhausted": "重试次数已用完"
       },
       "directory": {
         "pick": "选择输出目录",
@@ -453,7 +461,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "logs": "ログ",
         "copy": "診断をコピー",
         "copied": "コピーしました",
-        "stalled": "ブラウザから 10 秒応答がありません。タスクが停止している可能性があります。"
+        "stalled": "ブラウザから 10 秒応答がありません。タスクが停止している可能性があります。",
+        "downgrade": "{edge}px に縮小",
+        "retry": "再試行（残り {left} 回）",
+        "retrying": "{seconds} 秒後に再試行",
+        "exhausted": "再試行の上限に達しました"
       },
       "directory": {
         "pick": "出力フォルダーを選択",
@@ -612,7 +624,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "logs": "Registro",
         "copy": "Copiar diagnóstico",
         "copied": "Copiado",
-        "stalled": "El navegador no responde desde hace 10 segundos; la tarea puede estar bloqueada."
+        "stalled": "El navegador no responde desde hace 10 segundos; la tarea puede estar bloqueada.",
+        "downgrade": "Reducir a {edge}px",
+        "retry": "Reintentar ({left} restantes)",
+        "retrying": "Reintento en {seconds}s",
+        "exhausted": "Sin reintentos disponibles"
       },
       "directory": {
         "pick": "Elegir carpeta de salida",
@@ -771,7 +787,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "logs": "Logboek",
         "copy": "Diagnose kopiëren",
         "copied": "Gekopieerd",
-        "stalled": "De browser reageert al 10 seconden niet — de taak loopt mogelijk vast."
+        "stalled": "De browser reageert al 10 seconden niet — de taak loopt mogelijk vast.",
+        "downgrade": "Verkleinen naar {edge}px",
+        "retry": "Opnieuw ({left} over)",
+        "retrying": "Opnieuw over {seconds}s",
+        "exhausted": "Geen pogingen meer"
       },
       "directory": {
         "pick": "Uitvoermap kiezen",
@@ -930,7 +950,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "logs": "로그",
         "copy": "진단 복사",
         "copied": "복사됨",
-        "stalled": "브라우저가 10초 동안 응답하지 않습니다. 작업이 멈췄을 수 있습니다."
+        "stalled": "브라우저가 10초 동안 응답하지 않습니다. 작업이 멈췄을 수 있습니다.",
+        "downgrade": "{edge}px로 줄이기",
+        "retry": "다시 시도 ({left}회 남음)",
+        "retrying": "{seconds}초 후 재시도",
+        "exhausted": "재시도 횟수 소진"
       },
       "directory": {
         "pick": "출력 폴더 선택",
@@ -1089,7 +1113,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "logs": "Journal",
         "copy": "Copier le diagnostic",
         "copied": "Copié",
-        "stalled": "Le navigateur ne répond pas depuis 10 secondes ; la tâche est peut-être bloquée."
+        "stalled": "Le navigateur ne répond pas depuis 10 secondes ; la tâche est peut-être bloquée.",
+        "downgrade": "Réduire à {edge}px",
+        "retry": "Réessayer ({left} restants)",
+        "retrying": "Nouvel essai dans {seconds}s",
+        "exhausted": "Plus de tentatives"
       },
       "directory": {
         "pick": "Choisir le dossier de sortie",
@@ -1248,7 +1276,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "logs": "Protokoll",
         "copy": "Diagnose kopieren",
         "copied": "Kopiert",
-        "stalled": "Der Browser antwortet seit 10 Sekunden nicht – die Aufgabe hängt möglicherweise."
+        "stalled": "Der Browser antwortet seit 10 Sekunden nicht – die Aufgabe hängt möglicherweise.",
+        "downgrade": "Auf {edge}px verkleinern",
+        "retry": "Erneut ({left} übrig)",
+        "retrying": "Neuer Versuch in {seconds}s",
+        "exhausted": "Keine Versuche mehr"
       },
       "directory": {
         "pick": "Ausgabeordner wählen",

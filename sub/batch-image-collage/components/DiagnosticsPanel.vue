@@ -60,14 +60,31 @@
 
     <div class="d-flex ga-2 mb-2">
       <v-btn
-        v-if="error"
+        v-if="downgrade"
+        size="small"
+        variant="tonal"
+        color="primary"
+        data-testid="collage-downgrade"
+        @click="emit('downgrade')"
+      >
+        {{ $t('collage.task.downgrade', { edge: downgrade.edge }) }}
+      </v-btn>
+      <v-btn
+        v-if="error && retry.allowed"
         size="small"
         variant="tonal"
         data-testid="collage-retry"
+        :loading="retrying"
         @click="emit('retry')"
       >
-        {{ $t('collage.error.retry') }}
+        {{ $t('collage.task.retry', { left: retriesLeft }) }}
       </v-btn>
+      <span v-else-if="error" class="text-caption text-medium-emphasis" data-testid="collage-retry-exhausted">
+        {{ $t('collage.task.exhausted') }}
+      </span>
+      <span v-if="retryWaitMs > 0" class="text-caption" data-testid="collage-retrying">
+        {{ $t('collage.task.retrying', { seconds: Math.ceil(retryWaitMs / 1000) }) }}
+      </span>
       <v-btn size="small" variant="text" @click="showLogs = !showLogs">
         {{ $t('collage.task.logs') }} ({{ logs.length }})
       </v-btn>
@@ -93,13 +110,24 @@ const props = defineProps<{
   progress: ProgressSnapshot | null
   error: { code: string; message: string } | null
   stalled?: boolean
+  /** Suggested smaller size for the current failure (C-15). */
+  downgrade?: { edge: number } | null
+  /** Retry policy state (K-25). */
+  retry?: { allowed: boolean; delayMs: number }
+  retryWaitMs?: number
+  retriesLeft?: number
   logs: LogEntry[]
   buildId?: string
 }>()
 
-const emit = defineEmits<{ (event: 'retry'): void }>()
+const emit = defineEmits<{ (event: 'retry'): void; (event: 'downgrade'): void }>()
 
 const showLogs = ref(false)
+
+const retry = computed(() => props.retry ?? { allowed: false, delayMs: 0 })
+const retriesLeft = computed(() => props.retriesLeft ?? 0)
+const retryWaitMs = computed(() => props.retryWaitMs ?? 0)
+const retrying = computed(() => retryWaitMs.value > 0)
 const copied = ref(false)
 
 const elapsed = computed(() => formatDuration(props.progress?.elapsedMs ?? 0))
