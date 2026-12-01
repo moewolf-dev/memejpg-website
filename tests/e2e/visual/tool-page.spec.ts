@@ -53,6 +53,22 @@ test.describe('tool page visuals', () => {
     })
   })
 
+  // K-39: the tool page in non-English locales. Two are enough to catch layout
+  // overflow in practice (Chinese is short, Japanese is wide); the other four are
+  // recorded as unverified in the plan rather than implied covered.
+  for (const locale of ['zh', 'ja']) {
+    test(`tool page in ${locale}`, async ({ page }) => {
+      await page.goto(`/tools/batch-image-collage?lang=${locale}`)
+      await expect(page.getByTestId('collage-file-input')).toBeAttached()
+      // The locale actually applied: the tool title comes from the collage
+      // namespace, and there are two h1s on the page (logo + tool title).
+      await expect(
+        page.getByRole('heading', { level: 1 }).filter({ hasText: locale === 'zh' ? '拼接' : 'コラージュ' }),
+      ).toBeVisible()
+      await expect(page).toHaveScreenshot(`empty-state-${locale}.png`, { fullPage: false })
+    })
+  }
+
   test('failed job shows the error, recovery action and no retry', async ({ page }) => {
     await page.goto('/tools/batch-image-collage')
     await page.getByTestId('collage-file-input').setInputFiles([

@@ -8,6 +8,18 @@ import App from './App.vue'
 import router from './router'
 import vuetify from './plugins/vuetify'
 import i18n from './plugins/i18n'
+import { LOCALE_STORAGE_KEY, resolveLocale } from './config/locale'
+
+// `?lang=` wins over the stored preference, so the hreflang variants the sitemap
+// advertises actually render in that language (B-11).
+const initialLocale = resolveLocale(window.location.search, window.localStorage)
+i18n.global.locale.value = initialLocale
+document.documentElement.lang = initialLocale
+try {
+  window.localStorage.setItem(LOCALE_STORAGE_KEY, initialLocale)
+} catch {
+  // Storage can be blocked; the URL parameter still applied.
+}
 
 const app = createApp(App)
 
