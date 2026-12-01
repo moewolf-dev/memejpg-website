@@ -1,0 +1,122 @@
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { expect, test } from '@playwright/test'
+
+/**
+ * Automation surface (J-01 … J-07): the page must be drivable without touching
+ * the UI, and must refuse everything it is not allowed to do.
+ */
+
+const FIXTURES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../fixtures/images/standard')
+const fixture = (name: string) => path.join(FIXTURES, name)
+
+test.describe('page API', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/tools/batch-image-collage')
+  })
+
+  test('exposes versioned capabilities', async ({ page }) => {
+    const caps = await page.evaluate(() => window.memejpgBatchCollage!.v1.capabilities())
+
+    expect(caps.ok).toBe(true)
+    if (!caps.ok) return
+    expect(caps.value.apiVersion).toBe('1')
+    expect(caps.value.tool).toBe('batch-image-collage')
+    expect(caps.value.layouts).toHaveLength(15)
+    expect(caps.value.presets).toHaveLength(20)
+    expect(caps.value.output.maxEdge).toBe(4096)
+    expect(caps.value.input.maxPixels).toBe(16_777_216)
+    // The page must advertise what the browser can actually encode.
+    expect(caps.value.output.mimes).toContain('image/png')
+  })
+
+  test('runs a full generate cycle through the API', async ({ page }) => {
+    await page.getByTestId('collage-file-input').setInputFiles([
+      fixture('solid-red-64x48.png'),
+      fixture('solid-green-48x64.png'),
+      fixture('solid-blue-64x64.png'),
+    ])
+    await expect(page.getByText('3 images ready')).toBeVisible()
+
+    const configured = await page.evaluate(() =>
+      window.memejpgBatchCollage!.v1.configure({
+        layoutId: 'nine-grid',
+        output: { width: 512, height: 512 },
+        seed: 42,
+      }),
+    )
+    expect(configured.ok).toBe(true)
+    if (configured.ok) expect(configured.value.config.layoutId).toBe('nine-grid')
+
+    const started = await page.evaluate(() => window.memejpgBatchCollage!.v1.generate({ mime: 'image/png' }))
+    expect(started.ok).toBe(true)
+    if (!started.ok) return
+    const jobId = started.value.jobId
+    expect(jobId).not.toBe('')
+
+    await expect
+      .poll(async () => page.evaluate((id) => window.memejpgBatchCollage!.v1.getJob({ jobId: id }), jobId), {
+        timeout: 45_000,
+      })
+      .toMatchObject({ ok: true, value: { status: 'succeeded' } })
+
+    const job = await page.evaluate((id) => window.memejpgBatchCollage!.v1.getJob({ jobId: id }), jobId)
+    expect(job.ok).toBe(true)
+    if (!job.ok) return
+    expect(job.value.files[0]).toMatchObject({ mime: 'image/png', width: 512, height: 512 })
+  })
+
+  test('rejects bad payloads with COL-7001 instead of throwing', async ({ page }) => {
+    const sync = await page.evaluate(() => {
+      const v1 = window.memejpgBatchCollage!.v1
+      return {
+        configureNumber: v1.configure(42),
+        getJobMissing: v1.getJob({}),
+        cancelUnknown: v1.cancel({ jobId: 'nope' }),
+      }
+    })
+
+    expect(sync.configureNumber.ok).toBe(false)
+    expect(sync.getJobMissing.ok).toBe(false)
+    expect(sync.cancelUnknown.ok).toBe(false)
+    if (!sync.configureNumber.ok) expect(sync.configureNumber.error.code).toBe('COL-7001')
+    if (!sync.getJobMissing.ok) expect(sync.getJobMissing.error.code).toBe('COL-7001')
+    if (!sync.cancelUnknown.ok) expect(sync.cancelUnknown.error.code).toBe('COL-7001')
+
+    // Async methods must be returned from evaluate directly: Playwright awaits
+    // the top-level promise, but not promises nested inside a returned object.
+    const badMime = await page.evaluate(() => window.memejpgBatchCollage!.v1.generate({ mime: 'image/gif' }))
+    expect(badMime.ok).toBe(false)
+    if (!badMime.ok) expect(badMime.error.code).toBe('COL-7001')
+  })
+
+  test('refuses to generate without user-authorised files', async ({ page }) => {
+    const result = await page.evaluate(() => window.memejpgBatchCollage!.v1.generate())
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error.code).toBe('COL-7001')
+    expect(result.error.message).toContain('no images')
+  })
+
+  test('clamps hostile configuration instead of accepting it', async ({ page }) => {
+    const result = await page.evaluate(() =>
+      window.memejpgBatchCollage!.v1.configure({ output: { width: 99999, height: 99999 }, count: 999 }),
+    )
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.value.config.output.width).toBeLessThanOrEqual(4096)
+    expect(result.value.config.count).toBeLessThanOrEqual(30)
+  })
+
+  test('shows the same contract in the page panel', async ({ page }) => {
+    await page.getByTestId('collage-automation-open').click()
+    const panel = page.getByTestId('collage-automation-panel')
+    await expect(panel).toBeVisible()
+
+    const capabilities = await page.getByTestId('collage-api-capabilities').textContent()
+    expect(capabilities).toContain('"apiVersion": "1"')
+    await expect(page.getByTestId('collage-api-playwright')).toContainText('memejpgBatchCollage')
+  })
+})

@@ -16,6 +16,16 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
     collage: {
       title: 'Batch Image Collage Maker',
       subtitle: 'Combine many pictures into one social-media-ready image, entirely in your browser.',
+      automation: {
+        open: 'AI automation',
+        title: 'Page API',
+        note: 'Automation tools drive this page; they never bypass the file picker.',
+        capabilities: 'Capabilities',
+        methods: 'Methods',
+        playwright: 'Playwright example',
+        copy: 'Copy contract',
+        copied: 'Copied',
+      },
       layouts: {
         freeGrid: 'Free grid',
         ladder123: '1-2-3 ladder',
@@ -109,6 +119,16 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         shapeCircle: '圆形',
         shapeSquare: '方形',
         shapeTriangle: '三角形',
+      },
+      automation: {
+        open: 'AI 自动化',
+        title: '页面接口',
+        note: '自动化工具通过本页面接口操作，不会绕过文件选择器。',
+        capabilities: '能力清单',
+        methods: '方法列表',
+        playwright: 'Playwright 示例',
+        copy: '复制接口说明',
+        copied: '已复制',
       },
       input: {
         title: '1. 添加图片',

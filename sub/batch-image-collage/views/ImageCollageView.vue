@@ -9,6 +9,16 @@
         <p class="text-caption text-medium-emphasis mt-2">
           {{ $t('collage.limits.note', { pixels: (limits.maxPixels / 1_000_000).toFixed(1) }) }}
         </p>
+        <v-btn
+          variant="tonal"
+          size="small"
+          class="mt-3"
+          data-testid="collage-automation-open"
+          @click="showApi = true"
+        >
+          <v-icon start icon="mdi-robot-outline" />
+          {{ $t('collage.automation.open') }}
+        </v-btn>
       </v-col>
     </v-row>
 
@@ -160,7 +170,12 @@
             >
               {{ $t('collage.action.generate') }}
             </v-btn>
-            <v-btn v-if="status === 'running'" variant="tonal" @click="workbench.cancel()">
+            <v-btn
+              v-if="status === 'running'"
+              variant="tonal"
+              data-testid="collage-cancel"
+              @click="workbench.cancel()"
+            >
               {{ $t('collage.action.cancel') }}
             </v-btn>
             <v-btn
@@ -210,6 +225,44 @@
         </v-card>
       </v-col>
     </v-row>
+
+    <v-dialog v-model="showApi" max-width="880" scrollable>
+      <v-card data-testid="collage-automation-panel">
+        <v-card-title class="d-flex align-center">
+          <span>{{ $t('collage.automation.title') }}</span>
+          <v-spacer />
+          <v-btn variant="text" size="small" @click="copyContract()">
+            {{ copied ? $t('collage.automation.copied') : $t('collage.automation.copy') }}
+          </v-btn>
+        </v-card-title>
+        <v-card-subtitle class="pb-2">{{ $t('collage.automation.note') }}</v-card-subtitle>
+        <v-card-text>
+          <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ $t('collage.automation.capabilities') }}</h3>
+          <pre class="api-block" data-testid="collage-api-capabilities">{{ capabilitiesJson }}</pre>
+
+          <h3 class="text-subtitle-1 font-weight-bold mt-4 mb-2">{{ $t('collage.automation.methods') }}</h3>
+          <v-table density="compact">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Kind</th>
+                <th>Retryable</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="method in methods" :key="method.name">
+                <td><code>{{ method.name }}</code></td>
+                <td>{{ method.kind }}</td>
+                <td>{{ method.retryable ? 'yes' : 'no' }}</td>
+              </tr>
+            </tbody>
+          </v-table>
+
+          <h3 class="text-subtitle-1 font-weight-bold mt-4 mb-2">{{ $t('collage.automation.playwright') }}</h3>
+          <pre class="api-block" data-testid="collage-api-playwright">{{ playwrightExample }}</pre>
+        </v-card-text>
+      </v-card>
+    </v-dialog>
   </v-container>
 </template>
 
@@ -219,6 +272,10 @@ import { useI18n } from 'vue-i18n'
 
 import '../i18n'
 import { useCollageWorkbench } from '../composables/useCollageWorkbench'
+import { installWindowApi } from '../automation/window-api'
+import { buildCapabilitiesPayload } from '../automation/payload'
+import { API_METHODS, PLAYWRIGHT_EXAMPLE } from '../automation/schema'
+import { buildAutomationDoc } from '../automation/schema'
 
 const { t } = useI18n()
 const workbench = useCollageWorkbench()
@@ -238,6 +295,40 @@ const {
 } = workbench
 
 const fileInput = ref<HTMLInputElement | null>(null)
+const showApi = ref(false)
+const copied = ref(false)
+const methods = API_METHODS
+const playwrightExample = PLAYWRIGHT_EXAMPLE
+const capabilitiesJson = computed(() => JSON.stringify(buildCapabilitiesPayload(workbench.capabilities), null, 2))
+
+// Expose the page API (J-01). The host closes over the workbench, so the API and
+// the UI always operate on the same state.
+const installedApi = installWindowApi({
+  capabilities: () => buildCapabilitiesPayload(workbench.capabilities),
+  applyConfig: (input) => workbench.applyConfig(input),
+  getJob: (id) => workbench.snapshot(id),
+  startJob: async (options) => {
+    void workbench.generate(options)
+    return { jobId: workbench.jobId.value ?? '' }
+  },
+  cancelJob: (id) => {
+    if (id !== workbench.jobId.value) return false
+    workbench.cancel()
+    return true
+  },
+  lastError: () => workbench.error.value,
+  hasImages: () => workbench.candidates.value.length > 0,
+})
+
+async function copyContract(): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(buildAutomationDoc())
+    copied.value = true
+    setTimeout(() => (copied.value = false), 1500)
+  } catch {
+    copied.value = false
+  }
+}
 const folderInput = ref<HTMLInputElement | null>(null)
 const presetId = ref<string | undefined>(config.output.presetId)
 
@@ -287,7 +378,10 @@ async function onPick(event: Event): Promise<void> {
   input.value = ''
 }
 
-onBeforeUnmount(() => workbench.reset())
+onBeforeUnmount(() => {
+  installedApi.dispose()
+  workbench.reset()
+})
 </script>
 
 <style scoped>
@@ -303,6 +397,16 @@ onBeforeUnmount(() => workbench.reset())
   border-radius: 12px;
   overflow: hidden;
   background: repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 50% / 16px 16px;
+}
+
+.api-block {
+  max-height: 260px;
+  overflow: auto;
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.05);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .preview-frame img {

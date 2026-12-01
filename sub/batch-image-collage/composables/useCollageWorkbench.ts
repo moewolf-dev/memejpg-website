@@ -13,6 +13,7 @@ import { listLayouts } from '../core/layouts'
 import { paintCollage, type CollageContext } from '../core/render/collage'
 import { readJpegOrientation } from '../core/exif'
 import { listPresets, presetSize } from '../data/platform-presets'
+import { normalizeConfig, type ConfigWarning } from '../core/config-schema'
 import { createDefaultConfig, type CollageConfig } from '../types/config'
 import type { LogEntry } from '../tasks/diagnostics'
 import { JobController, executeJob, type EncodedFile } from '../tasks/executor'
@@ -52,6 +53,7 @@ export function useCollageWorkbench() {
   const previewUrl = ref<string>('')
   const logs = ref<LogEntry[]>([])
   const outputMime = ref<OutputMime>('image/png')
+  const jobId = ref<string | null>(null)
   const quality = ref(0.92)
 
   let controller: JobController | null = null
@@ -114,7 +116,7 @@ export function useCollageWorkbench() {
     }
   }
 
-  async function generate(): Promise<void> {
+  async function generate(overrides: { mime?: string; quality?: number } = {}): Promise<void> {
     if (!canGenerate.value) return
 
     releasePreview()
@@ -122,6 +124,8 @@ export function useCollageWorkbench() {
     logs.value = []
     error.value = null
     status.value = 'running'
+    const id = `job-${Date.now().toString(36)}`
+    jobId.value = id
     controller = new JobController()
 
     const sources = buildSources(files.value, candidates.value, headers.value)
@@ -137,10 +141,13 @@ export function useCollageWorkbench() {
     try {
       const result = await executeJob(
         {
-          jobId: `job-${Date.now().toString(36)}`,
+          jobId: id,
           config: { ...config, count: 1 },
           candidates: candidates.value,
-          output: { mime: outputMime.value, quality: quality.value },
+          output: {
+            mime: (overrides.mime ?? outputMime.value) as OutputMime,
+            quality: overrides.quality ?? quality.value,
+          },
           allowDuplicate: config.allowDuplicate,
           tier: capabilities.summary.tier === 'modern' ? 'high' : capabilities.summary.tier === 'limited' ? 'medium' : 'low',
         },
@@ -199,6 +206,32 @@ export function useCollageWorkbench() {
     await download(file)
   }
 
+  /** Applies a partial, untrusted config (automation / share link). */
+  function applyConfig(input: unknown): { config: CollageConfig; warnings: ConfigWarning[] } {
+    const normalized = normalizeConfig(input)
+    Object.assign(config, normalized.config)
+    return { config: normalized.config, warnings: normalized.warnings }
+  }
+
+  /** Snapshot for the automation API; undefined when the id does not match. */
+  function snapshot(id?: string) {
+    if (id !== undefined && id !== jobId.value) return undefined
+    return {
+      jobId: jobId.value ?? '',
+      status: status.value,
+      stage: progress.value?.stage ?? status.value,
+      percent: progress.value?.percent ?? null,
+      error: error.value,
+      files: results.value.map((file) => ({
+        name: file.name,
+        mime: file.mime,
+        width: file.width,
+        height: file.height,
+        bytes: file.bytes.byteLength,
+      })),
+    }
+  }
+
   /** Content hash for a single file, exposed for the automation API later. */
   async function hashFile(file: File): Promise<string> {
     return `${file.size}:${await contentHash(new Uint8Array(await file.arrayBuffer()))}`
@@ -224,6 +257,7 @@ export function useCollageWorkbench() {
     logs,
     outputMime,
     quality,
+    jobId,
     layouts,
     presets,
     limits,
@@ -237,6 +271,8 @@ export function useCollageWorkbench() {
     cancel,
     downloadResult,
     hashFile,
+    applyConfig,
+    snapshot,
   }
 }
 
