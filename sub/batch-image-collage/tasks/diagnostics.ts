@@ -25,7 +25,10 @@ export interface LogEntry {
 }
 
 const PATH_PATTERN = /(?:[A-Za-z]:\\|\/)[^\s"'<>()[\]]+/g
-const FILE_PATTERN = /\b[\w][\w.\- ]{0,120}\.(?:png|jpe?g|webp|gif|apng|svg|avif|bmp|heic|heif|tiff?|psd)\b/gi
+// Single token only. Allowing spaces made the pattern swallow whole sentences
+// ("produced collage.png" matched as one file name). Input names never reach the
+// logs anyway; this is a defence-in-depth net for messages we do not control.
+const FILE_PATTERN = /\b[\w][\w.\-]{0,120}\.(?:png|jpe?g|webp|gif|apng|svg|avif|bmp|heic|heif|tiff?|psd)\b/gi
 // Data URLs can be enormous and may embed user content.
 const DATA_URL_PATTERN = /data:[^\s"')]{16,}/gi
 

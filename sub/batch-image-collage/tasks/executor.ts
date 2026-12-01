@@ -1,0 +1,320 @@
+/**
+ * Job executor (§4.3 / F-04 / F-05 / F-08).
+ *
+ * Owns one collage generation end to end:
+ *   validating → preparing → rendering → encoding → writing
+ * and never touches the DOM itself. Decoding, painting, encoding and writing are
+ * injected, which keeps the pipeline testable and lets the browser layer decide
+ * canvas vs OffscreenCanvas.
+ *
+ * Cancellation is cooperative: `JobController.cancel()` flips a flag, the
+ * executor checks it between stages and between images, then transitions to
+ * `cancelled` and stops. No promise is left dangling and no partial file is
+ * written.
+ */
+
+import { categoryOf, type ErrorCode } from '../data/error-codes'
+import { checkBatchCount, checkSize, tierProfile, type DeviceTier } from '../core/limits'
+import { normalizeConfig, validateConfig } from '../core/config-schema'
+import { getLayout } from '../core/layouts'
+import { RandomSource } from '../core/random'
+import { planInputs, type InputCandidate, type PlanResult } from '../core/input-plan'
+import type { RenderImage } from '../core/render/collage'
+import type { CollageConfig } from '../types/config'
+import type { Slot } from '../types/layout'
+import { LogBuffer, createLogEntry, type LogEntry } from './diagnostics'
+import { computeProgress, type ProgressSnapshot } from './progress'
+import { TaskStateMachine, type TransitionRecord } from './task-state-machine'
+
+export interface DecodeRequest {
+  candidateId: string
+  targetWidth: number
+  targetHeight: number
+}
+
+export interface EncodeRequest {
+  mime: string
+  quality?: number
+  width: number
+  height: number
+}
+
+export interface EncodedFile {
+  name: string
+  mime: string
+  bytes: Uint8Array
+  width: number
+  height: number
+}
+
+export interface RenderRequest {
+  width: number
+  height: number
+  slots: Slot[]
+  images: RenderImage[]
+  config: CollageConfig
+  seed: number
+}
+
+export interface JobDependencies {
+  /** Decodes and normalises one input (EXIF applied, SVG rasterised). */
+  decode(request: DecodeRequest): Promise<RenderImage>
+  /** Paints the collage and returns an opaque handle (canvas or bitmap). */
+  render(request: RenderRequest): Promise<unknown>
+  /** Encodes the painted result. */
+  encode(handle: unknown, request: EncodeRequest): Promise<EncodedFile>
+  /** Delivers the file (download, directory handle or ZIP entry). */
+  write(file: EncodedFile): Promise<void>
+  now?: () => number
+  onProgress?: (snapshot: ProgressSnapshot) => void
+  onLog?: (entry: LogEntry) => void
+}
+
+export interface JobInput {
+  jobId: string
+  config: CollageConfig
+  candidates: InputCandidate[]
+  output: { mime: string; quality?: number }
+  /** Device tier drives the resident-pixel budget; defaults to medium. */
+  tier?: DeviceTier
+  allowDuplicate?: boolean
+  /** Clock injection for deterministic tests. */
+  now?: () => number
+}
+
+export type JobStatus = 'succeeded' | 'failed' | 'cancelled'
+
+export interface JobResult {
+  jobId: string
+  status: JobStatus
+  files: EncodedFile[]
+  error?: { code: ErrorCode; category: string; message: string }
+  plan?: PlanResult
+  progress: ProgressSnapshot
+  logs: LogEntry[]
+  history: TransitionRecord[]
+}
+
+/** Shared cancel flag; the UI holds it, the executor polls it. */
+export class JobController {
+  private _cancelled = false
+  private _reason = 'user'
+
+  cancel(reason = 'user'): void {
+    this._cancelled = true
+    this._reason = reason
+  }
+
+  get cancelled(): boolean {
+    return this._cancelled
+  }
+
+  get reason(): string {
+    return this._reason
+  }
+}
+
+class JobCancelledError extends Error {
+  constructor() {
+    super('job cancelled')
+    this.name = 'JobCancelledError'
+  }
+}
+
+/** Maps a thrown error onto a stable code so the UI always has something to show. */
+export function classifyError(error: unknown): { code: ErrorCode; message: string } {
+  const name = typeof error === 'object' && error && 'name' in error ? String((error as { name: unknown }).name) : ''
+  const message = error instanceof Error ? error.message : String(error)
+
+  switch (name) {
+    case 'NotAllowedError':
+    case 'SecurityError':
+      return { code: 'COL-3001', message }
+    case 'NotFoundError':
+      return { code: 'COL-3002', message }
+    case 'QuotaExceededError':
+    case 'InvalidStateError':
+      return { code: 'COL-2003', message }
+    case 'EncodingError':
+      return { code: 'COL-4003', message }
+    case 'AbortError':
+      return { code: 'COL-2005', message }
+    default:
+      return { code: 'COL-9001', message }
+  }
+}
+
+export async function executeJob(
+  input: JobInput,
+  deps: JobDependencies,
+  controller: JobController = new JobController(),
+): Promise<JobResult> {
+  const now = input.now ?? deps.now ?? Date.now
+  const machine = new TaskStateMachine({ now })
+  const logs = new LogBuffer(200)
+  const startedAt = now()
+  let lastProgress: ProgressSnapshot = computeProgress({ stage: 'queued', startedAt, now: now() })
+
+  const log = (stage: string, message: string, code?: ErrorCode, data?: Record<string, unknown>) => {
+    const entry = createLogEntry({ stage, message, code, data, now: now() })
+    logs.push(entry)
+    deps.onLog?.(entry)
+  }
+
+  const report = (stage: ProgressSnapshot['stage'], current?: number, total?: number) => {
+    lastProgress = computeProgress({ stage, current, total, startedAt, now: now() })
+    deps.onProgress?.(lastProgress)
+  }
+
+  const ensureLive = () => {
+    if (controller.cancelled) throw new JobCancelledError()
+  }
+
+  const finish = (status: JobStatus, files: EncodedFile[] = [], extra: Partial<JobResult> = {}): JobResult => ({
+    jobId: input.jobId,
+    status,
+    files,
+    progress: lastProgress,
+    logs: logs.all() as LogEntry[],
+    history: machine.history as TransitionRecord[],
+    ...extra,
+  })
+
+  const bail = (code: ErrorCode, message: string, extra: Partial<JobResult> = {}): JobResult => {
+    log('validating', message, code)
+    machine.fail(message)
+    return finish('failed', [], { error: { code, category: categoryOf(code), message }, ...extra })
+  }
+
+  try {
+    // ---------------------------------------------------------- validating
+    machine.transition('queued')
+    report('queued')
+    machine.transition('validating')
+    report('validating')
+
+    const normalized = normalizeConfig(input.config)
+    const validation = validateConfig(normalized.config)
+    if (!validation.ok) {
+      const code: ErrorCode = validation.problems.some((problem) => problem.includes('4096'))
+        ? 'COL-2002'
+        : 'COL-9001'
+      return bail(code, validation.problems.join('; '))
+    }
+    const config = normalized.config
+
+    const batchCheck = checkBatchCount(config.count)
+    if (!batchCheck.ok) {
+      return bail('COL-9001', batchCheck.violations[0]?.message ?? 'invalid batch count')
+    }
+
+    const layout = getLayout(config.layoutId)
+    if (!layout) return bail('COL-5001', `unknown layout: ${config.layoutId}`)
+
+    const size = checkSize(config.output)
+    if (!size.ok) return bail('COL-2002', size.violations[0]?.message ?? 'invalid output size')
+
+    ensureLive()
+
+    // ----------------------------------------------------------- preparing
+    machine.transition('preparing')
+    report('preparing')
+
+    const slots = layout.compute({
+      width: config.output.width,
+      height: config.output.height,
+      count: Math.max(1, Math.min(input.candidates.length, layout.maxCount)),
+      params: config.layoutParams,
+      random: new RandomSource(config.seed),
+      gap: config.style.gap,
+      padding: config.style.padding,
+    })
+
+    if (slots.length === 0) return bail('COL-5001', 'layout produced no slots')
+
+    const profile = tierProfile(input.tier ?? 'medium')
+    const plan = planInputs(input.candidates, slots, {
+      allowDuplicate: input.allowDuplicate ?? false,
+      residentPixelBudget: Math.min(profile.residentInputPixels, 16_777_216),
+      fit: config.fit,
+    })
+
+    if (plan.status === 'insufficient') {
+      const detail = plan.warnings.find((warning) => warning.code === 'insufficient-assets')?.detail ?? ''
+      return bail('COL-5004', `insufficient assets: ${detail}`, { plan })
+    }
+    if (plan.warnings.some((warning) => warning.code === 'downgraded-for-budget')) {
+      log('preparing', 'decode budget downgraded', 'COL-2001', { entries: plan.entries.length })
+    }
+
+    ensureLive()
+
+    // ----------------------------------------------------------- rendering
+    machine.transition('rendering')
+    const images: RenderImage[] = []
+    const total = plan.entries.length
+    for (const [index, entry] of plan.entries.entries()) {
+      ensureLive()
+      report('rendering', index, total)
+      images.push(
+        await deps.decode({
+          candidateId: entry.candidateId,
+          targetWidth: entry.targetWidth,
+          targetHeight: entry.targetHeight,
+        }),
+      )
+      report('rendering', index + 1, total)
+    }
+    ensureLive()
+
+    const rendered = await deps.render({
+      width: config.output.width,
+      height: config.output.height,
+      slots,
+      images,
+      config,
+      seed: config.seed,
+    })
+    ensureLive()
+
+    // ------------------------------------------------------------ encoding
+    machine.transition('encoding')
+    report('encoding', 0, 1)
+    const file = await deps.encode(rendered, {
+      mime: input.output.mime,
+      quality: input.output.quality,
+      width: config.output.width,
+      height: config.output.height,
+    })
+    report('encoding', 1, 1)
+    ensureLive()
+
+    // ------------------------------------------------------------- writing
+    machine.transition('writing')
+    report('writing', 0, 1)
+    await deps.write(file)
+    report('writing', 1, 1)
+
+    machine.transition('succeeded')
+    log('succeeded', `produced ${file.name}`, undefined, {
+      bytes: file.bytes.byteLength,
+      width: file.width,
+      height: file.height,
+      mime: file.mime,
+    })
+    return finish('succeeded', [file], { plan })
+  } catch (error) {
+    if (error instanceof JobCancelledError) {
+      machine.cancel(controller.reason)
+      log('cancelled', `cancelled: ${controller.reason}`)
+      return finish('cancelled', [])
+    }
+
+    const classified = classifyError(error)
+    machine.fail(classified.message)
+    log('failed', classified.message, classified.code)
+    return finish('failed', [], {
+      error: { code: classified.code, category: categoryOf(classified.code), message: classified.message },
+    })
+  }
+}

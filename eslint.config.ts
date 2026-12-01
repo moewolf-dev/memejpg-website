@@ -19,6 +19,18 @@ export default defineConfigWithVueTs(
   pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,
 
+  // Injected stubs (tests, adapters) often accept an argument they intentionally
+  // do not use; an underscore prefix marks that intent.
+  {
+    name: 'app/unused-args',
+    rules: {
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
+      ],
+    },
+  },
+
   // Web Worker modules run outside the window scope. Declare the worker globals
   // explicitly so `sub/**/workers/**` does not produce no-undef noise.
   {
