@@ -13,7 +13,7 @@ P0 的可自动化部分**全部完成**；剩余项只有三类：需要控制�
 | --- | --- |
 | 提交数 | 70+ |
 | 单元 / 组件测试 | 764 |
-| E2E（逐 project 可复现） | chromium 95 passed / 1 skipped；firefox 48 / 48；webkit 47 / 49；preview 6 / 0（含离线 3 + 首响 3） |
+| E2E（逐 project 可复现） | chromium 97 passed / 1 skipped；firefox 48 / 48；webkit 47 / 49；preview 6 / 0（离线 3 + 首响 3） |
 | 视觉基线 | 47 张（Chromium 参考引擎） |
 | i18n | 8 语言 × 134 键 |
 | 体积（gzip） | main 157.0 kB / collage 71.9 kB / total 263.4 kB |
@@ -43,7 +43,7 @@ P0 的可自动化部分**全部完成**；剩余项只有三类：需要控制�
 | K-13 E2E 全流程 | 上传、生成、ZIP、断网、下载、重试分支 | 目录写入与"取消保留产物"需人工点击；30 布局属 P1 |
 | K-19/K-20/K-22/K-23/K-24 | 失败截图/trace、诊断面板、脱敏、`summary.json`（按 project 汇总 + 最慢 5 条） | 按布局/尺寸/阶段的分类统计、problem-class 目录与 severity 声明 |
 | K-27 性能预算 | 首屏 JS 与 HTML 壳预算、三档生成耗时、预览首响、100 文件长跑、内存采样 | 动画编码时长（P1）、长会话峰值内存曲线 |
-| K-28 无障碍 | 键盘可操作、可访问名称、live region | 对比度审查与 `prefers-reduced-motion` 覆盖 |
+| K-28 无障碍 | 键盘可操作、可访问名称、live region、`prefers-reduced-motion`、标题对比度 ≥ 4.5:1 | 逐色对（各组件 × 深浅主题）的完整审查 |
 | A-14 托管上限 | `_redirects`/`_headers` 位置与 SPA 回退已验证 | Pages 单文件体积/文件数上限的具体数值 |
 
 ## 需人工或控制台（无法在本地自动化）
