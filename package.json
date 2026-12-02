@@ -13,7 +13,7 @@
     "build-only": "vite build",
     "build:blog": "node scripts/build-blog.mjs",
     "type-check": "run-s type-check:app type-check:test",
-    "lint": "eslint . --fix",
+    "lint": "eslint . --max-warnings=0",
     "format": "prettier --write src/",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
@@ -30,7 +30,8 @@
     "type-check:test": "vue-tsc -p tsconfig.test.json --noEmit",
     "type-check:app": "vue-tsc --build",
     "check:e2e": "node scripts/check-e2e-summary.mjs",
-    "check:live": "node scripts/check-live.mjs"
+    "check:live": "node scripts/check-live.mjs",
+    "lint:fix": "eslint . --fix"
   },
   "dependencies": {
     "@mdi/font": "^7.4.47",
