@@ -144,6 +144,32 @@ export const API_METHODS: MethodSchema[] = [
     },
     notes: 'Lets an AI tool discover the contract before calling anything.',
   },
+  {
+    name: 'audit',
+    summary: 'Recent calls with outcome, error code and duration; never arguments.',
+    kind: 'read',
+    retryable: true,
+    input: { type: 'object', properties: {}, additionalProperties: false },
+    output: {
+      type: 'object',
+      properties: {
+        events: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              at: { type: 'number' },
+              method: { type: 'string' },
+              ok: { type: 'boolean' },
+              code: { type: 'string' },
+              durationMs: { type: 'number' },
+            },
+          },
+        },
+      },
+    },
+    notes: 'Ring buffer of the last 50 calls; arguments are never recorded (J-14).',
+  },
 ]
 
 /** Stable codes the automation surface can return. */

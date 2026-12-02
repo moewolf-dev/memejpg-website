@@ -12,6 +12,7 @@
 import { categoryOf, type ErrorCode } from '../data/error-codes'
 import type { ConfigWarning } from '../core/config-schema'
 import type { CollageConfig } from '../types/config'
+import { AutomationGuard, type AuditEvent } from './guard'
 import { API_METHODS, API_NAMESPACE, API_VERSION, AUTOMATION_ERRORS, type MethodSchema } from './schema'
 
 export interface CapabilitiesPayload {
@@ -101,108 +102,186 @@ export interface BatchCollageApi {
   /** Reads the live configuration (J-01). */
   getConfig(): ApiResult<Record<string, unknown>>
   schema(): ApiResult<{ methods: MethodSchema[]; version: string }>
+  /** Recent calls: method, outcome, error code and duration only (J-14). */
+  audit(): ApiResult<{ events: AuditEvent[] }>
 }
 
-export function createBatchCollageApi(host: AutomationHost): BatchCollageApi {
+export function createBatchCollageApi(host: AutomationHost, guard = new AutomationGuard()): BatchCollageApi {
+  /**
+   * Applies throttling, payload limits and the audit trail around one call. The
+   * wrapper never sees arguments when recording, so nothing can leak into the trail.
+   */
+  function guarded<T>(method: string, run: () => ApiResult<T>, argument?: unknown): ApiResult<T> {
+    const started = Date.now()
+    const throttle = guard.check(method, started)
+    if (!throttle.allowed) {
+      const retry = Math.ceil((throttle.retryAfterMs ?? 0) / 1000)
+      const result = fail(AUTOMATION_ERRORS.rateLimited, `${method} is throttled; retry in about ${retry}s`)
+      guard.record({ at: started, method, ok: false, code: AUTOMATION_ERRORS.rateLimited, durationMs: 0 })
+      return result
+    }
+    const payload = guard.checkPayload(method, argument)
+    if (!payload.allowed) {
+      const result = fail(AUTOMATION_ERRORS.schemaInvalid, `${method} payload is too large`)
+      guard.record({ at: started, method, ok: false, code: AUTOMATION_ERRORS.schemaInvalid, durationMs: 0 })
+      return result
+    }
+
+    const result = run()
+    guard.record({
+      at: started,
+      method,
+      ok: result.ok,
+      ...(result.ok ? {} : { code: result.error.code }),
+      durationMs: Date.now() - started,
+    })
+    return result
+  }
+
+  /** Validation and job start; separated so throttling can wrap it in one place. */
+  async function startGeneration(input: unknown): Promise<ApiResult<{ jobId: string }>> {
+    if (input !== undefined && !isPlainObject(input)) {
+      return fail(AUTOMATION_ERRORS.schemaInvalid, 'generate expects an object')
+    }
+    const options = (input ?? {}) as { mime?: unknown; quality?: unknown }
+
+    if (options.mime !== undefined && !['image/png', 'image/jpeg', 'image/webp'].includes(String(options.mime))) {
+      return fail(AUTOMATION_ERRORS.schemaInvalid, `unsupported mime: ${String(options.mime)}`)
+    }
+    if (options.quality !== undefined) {
+      const quality = Number(options.quality)
+      if (!Number.isFinite(quality) || quality < 0.01 || quality > 1) {
+        return fail(AUTOMATION_ERRORS.schemaInvalid, 'quality must be between 0.01 and 1')
+      }
+    }
+
+    if (!host.hasImages()) {
+      return fail(AUTOMATION_ERRORS.schemaInvalid, 'no images selected: the user must pick files first')
+    }
+    if (host.getJob()?.status === 'running') {
+      return fail(AUTOMATION_ERRORS.rateLimited, 'a job is already running')
+    }
+
+    try {
+      const job = await host.startJob({
+        mime: options.mime ? String(options.mime) : undefined,
+        quality: options.quality === undefined ? undefined : Number(options.quality),
+      })
+      return { ok: true, value: job }
+    } catch (error) {
+      return fail(AUTOMATION_ERRORS.unknown, describe(error))
+    }
+  }
+
   return {
     apiVersion: API_VERSION,
     readOnly: false,
 
     capabilities() {
-      try {
-        return { ok: true, value: host.capabilities() }
-      } catch (error) {
-        return fail(AUTOMATION_ERRORS.unknown, describe(error))
-      }
+      return guarded('capabilities', () => {
+        try {
+          return { ok: true, value: host.capabilities() }
+        } catch (error) {
+          return fail(AUTOMATION_ERRORS.unknown, describe(error))
+        }
+      })
     },
 
     configure(input) {
-      if (input !== undefined && !isPlainObject(input)) {
-        return fail(AUTOMATION_ERRORS.schemaInvalid, 'configure expects an object')
-      }
-      try {
-        const applied = host.applyConfig(input ?? {})
-        return { ok: true, value: applied }
-      } catch (error) {
-        return fail(AUTOMATION_ERRORS.unknown, describe(error))
-      }
+      return guarded(
+        'configure',
+        () => {
+          if (input !== undefined && !isPlainObject(input)) {
+            return fail(AUTOMATION_ERRORS.schemaInvalid, 'configure expects an object')
+          }
+          try {
+            const applied = host.applyConfig(input ?? {})
+            return { ok: true, value: applied }
+          } catch (error) {
+            return fail(AUTOMATION_ERRORS.unknown, describe(error))
+          }
+        },
+        input,
+      )
     },
 
     async generate(input) {
-      if (input !== undefined && !isPlainObject(input)) {
-        return fail(AUTOMATION_ERRORS.schemaInvalid, 'generate expects an object')
-      }
-      const options = (input ?? {}) as { mime?: unknown; quality?: unknown }
-
-      if (options.mime !== undefined && !['image/png', 'image/jpeg', 'image/webp'].includes(String(options.mime))) {
-        return fail(AUTOMATION_ERRORS.schemaInvalid, `unsupported mime: ${String(options.mime)}`)
-      }
-      if (options.quality !== undefined) {
-        const quality = Number(options.quality)
-        if (!Number.isFinite(quality) || quality < 0.01 || quality > 1) {
-          return fail(AUTOMATION_ERRORS.schemaInvalid, 'quality must be between 0.01 and 1')
-        }
+      // The throttle is checked synchronously before any work: a burst of calls must
+      // be rejected without touching the job queue.
+      const started = Date.now()
+      const allowed = guard.check('generate', started)
+      if (!allowed.allowed) {
+        const retry = Math.ceil((allowed.retryAfterMs ?? 0) / 1000)
+        const rejected = fail(AUTOMATION_ERRORS.rateLimited, `generate is throttled; retry in about ${retry}s`)
+        guard.record({ at: started, method: 'generate', ok: false, code: AUTOMATION_ERRORS.rateLimited, durationMs: 0 })
+        return rejected
       }
 
-      if (!host.hasImages()) {
-        return fail(AUTOMATION_ERRORS.schemaInvalid, 'no images selected: the user must pick files first')
-      }
-      if (host.getJob()?.status === 'running') {
-        return fail(AUTOMATION_ERRORS.rateLimited, 'a job is already running')
-      }
-
-      try {
-        const started = await host.startJob({
-          mime: options.mime ? String(options.mime) : undefined,
-          quality: options.quality === undefined ? undefined : Number(options.quality),
-        })
-        return { ok: true, value: started }
-      } catch (error) {
-        return fail(AUTOMATION_ERRORS.unknown, describe(error))
-      }
+      const result = await startGeneration(input)
+      guard.record({
+        at: started,
+        method: 'generate',
+        ok: result.ok,
+        ...(result.ok ? {} : { code: result.error.code }),
+        durationMs: Date.now() - started,
+      })
+      return result
     },
 
     getJob(input) {
-      const jobId = isPlainObject(input) ? input.jobId : undefined
-      if (typeof jobId !== 'string' || jobId === '') {
-        return fail(AUTOMATION_ERRORS.schemaInvalid, 'getJob expects { jobId: string }')
-      }
-      const snapshot = host.getJob(jobId)
-      if (!snapshot) return fail(AUTOMATION_ERRORS.schemaInvalid, `unknown job: ${jobId}`)
-      return { ok: true, value: snapshot }
+      return guarded('getJob', () => {
+        const jobId = isPlainObject(input) ? input.jobId : undefined
+        if (typeof jobId !== 'string' || jobId === '') {
+          return fail(AUTOMATION_ERRORS.schemaInvalid, 'getJob expects { jobId: string }')
+        }
+        const snapshot = host.getJob(jobId)
+        if (!snapshot) return fail(AUTOMATION_ERRORS.schemaInvalid, `unknown job: ${jobId}`)
+        return { ok: true, value: snapshot }
+      })
     },
 
     cancel(input) {
-      const jobId = isPlainObject(input) ? input.jobId : undefined
-      if (typeof jobId !== 'string' || jobId === '') {
-        return fail(AUTOMATION_ERRORS.schemaInvalid, 'cancel expects { jobId: string }')
-      }
-      if (!host.getJob(jobId)) return fail(AUTOMATION_ERRORS.schemaInvalid, `unknown job: ${jobId}`)
-      return { ok: true, value: { cancelled: host.cancelJob(jobId) } }
+      return guarded('cancel', () => {
+        const jobId = isPlainObject(input) ? input.jobId : undefined
+        if (typeof jobId !== 'string' || jobId === '') {
+          return fail(AUTOMATION_ERRORS.schemaInvalid, 'cancel expects { jobId: string }')
+        }
+        if (!host.getJob(jobId)) return fail(AUTOMATION_ERRORS.schemaInvalid, `unknown job: ${jobId}`)
+        return { ok: true, value: { cancelled: host.cancelJob(jobId) } }
+      })
     },
 
     getConfig() {
-    try {
-      return { ok: true, value: host.getConfig() as unknown as Record<string, unknown> }
-    } catch (error) {
-      return fail(AUTOMATION_ERRORS.unknown, describe(error))
-    }
+    return guarded('getConfig', () => {
+      try {
+        return { ok: true, value: host.getConfig() as unknown as Record<string, unknown> }
+      } catch (error) {
+        return fail(AUTOMATION_ERRORS.unknown, describe(error))
+      }
+    })
   },
 
   getLastError() {
-      const raw = host.lastError()
-      if (!raw) return { ok: true, value: { error: null } }
-      let category = 'automation'
-      try {
-        category = categoryOf(raw.code as ErrorCode)
-      } catch {
-        category = 'automation'
-      }
-      return { ok: true, value: { error: { code: raw.code, category, message: raw.message } } }
+      return guarded<{ error: { code: string; category: string; message: string } | null }>('getLastError', () => {
+        const raw = host.lastError()
+        if (!raw) return { ok: true, value: { error: null } }
+        let category = 'automation'
+        try {
+          category = categoryOf(raw.code as ErrorCode)
+        } catch {
+          category = 'automation'
+        }
+        return { ok: true, value: { error: { code: raw.code, category, message: raw.message } } }
+      })
     },
 
     schema() {
-      return { ok: true, value: { methods: API_METHODS, version: API_VERSION } }
+      return guarded('schema', () => ({ ok: true, value: { methods: API_METHODS, version: API_VERSION } }))
+    },
+
+    audit() {
+      // Reading the trail is itself audited, which is why `audit` is in the read bucket.
+      return { ok: true, value: { events: guard.trail() } }
     },
   }
 }

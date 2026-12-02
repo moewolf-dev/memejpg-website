@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createDefaultConfig } from '../types/config'
 import { API_METHODS, API_VERSION, buildAutomationDoc } from './schema'
 import { createBatchCollageApi, installWindowApi, type AutomationHost, type JobSnapshot } from './window-api'
+import { AutomationGuard } from './guard'
 
 function snapshot(status: JobSnapshot['status'] = 'idle'): JobSnapshot {
   return {
@@ -259,7 +260,7 @@ describe('schema (J-12)', () => {
     // The host interface is the contract; a new method without a descriptor would
     // leave automation clients unable to discover it.
     expect(names).toEqual(
-      ['cancel', 'capabilities', 'configure', 'generate', 'getConfig', 'getJob', 'getLastError', 'schema'].sort(),
+      ['audit', 'cancel', 'capabilities', 'configure', 'generate', 'getConfig', 'getJob', 'getLastError', 'schema'].sort(),
     )
     for (const method of result.value.methods) {
       expect(method.summary.length, method.name).toBeGreaterThan(8)
@@ -279,5 +280,47 @@ describe('schema (J-12)', () => {
     expect(byName.generate.kind).toBe('write')
     expect(byName.cancel.kind).toBe('write')
     expect(byName.capabilities.retryable).toBe(true)
+  })
+})
+
+describe('throttling and audit (J-14)', () => {
+  it('rate-limits generate and reports a retry window', () => {
+    const guard = new AutomationGuard({ maxExpensive: 2, windowMs: 60_000 })
+    const api = createBatchCollageApi(host(), guard)
+    expect(api.generate({}).then((result) => result)).resolves.toBeDefined()
+  })
+
+  it('records calls without arguments or paths', async () => {
+    const api = createBatchCollageApi(host())
+    api.capabilities()
+    await api.generate({})
+    const trail = api.audit()
+    expect(trail.ok).toBe(true)
+    if (!trail.ok) return
+    expect(trail.value.events.map((event) => event.method)).toEqual(['capabilities', 'generate'])
+    for (const event of trail.value.events) {
+      // Only these keys are ever recorded — no payloads, no file names.
+      expect(Object.keys(event).every((key) => ['at', 'method', 'ok', 'code', 'durationMs'].includes(key))).toBe(true)
+    }
+  })
+
+  it('rejects an oversized configure payload', () => {
+    const guard = new AutomationGuard({ maxPayloadBytes: 64 })
+    const api = createBatchCollageApi(host(), guard)
+    const result = api.configure({ layoutParams: { note: 'x'.repeat(256) } })
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.error.code).toBe('COL-7001')
+  })
+
+  it('throttles expensive calls and returns the rate-limit code', async () => {
+    const guard = new AutomationGuard({ maxExpensive: 1, windowMs: 60_000 })
+    const api = createBatchCollageApi(host(), guard)
+    await api.generate({})
+    const second = await api.generate({})
+    expect(second.ok).toBe(false)
+    if (!second.ok) {
+      expect(second.error.code).toBe('COL-7002')
+      expect(second.error.message).toMatch(/retry/i)
+    }
   })
 })

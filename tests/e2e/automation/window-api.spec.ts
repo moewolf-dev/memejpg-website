@@ -165,3 +165,49 @@ test.describe('schema discovery (J-12)', () => {
     await expect(dialog).toContainText('generate')
   })
 })
+
+test.describe('throttling and audit (J-14)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
+    await expect
+      .poll(async () => page.evaluate(() => Boolean(window.memejpgBatchCollage?.v1)), { timeout: 10_000 })
+      .toBe(true)
+  })
+
+  test('records calls without arguments and exposes them through audit()', async ({ page }) => {
+    const trail = await page.evaluate(() => {
+      const api = window.memejpgBatchCollage!.v1
+      api.capabilities()
+      api.getConfig()
+      const result = api.audit()
+      return result.ok ? result.value.events : []
+    })
+
+    expect(trail.length).toBeGreaterThanOrEqual(2)
+    expect(trail.map((event: { method: string }) => event.method)).toEqual(
+      expect.arrayContaining(['capabilities', 'getConfig']),
+    )
+    for (const event of trail as Array<Record<string, unknown>>) {
+      // Nothing argument-shaped: no file names, no absolute paths, no payloads.
+      for (const key of Object.keys(event)) {
+        expect(['at', 'method', 'ok', 'code', 'durationMs']).toContain(key)
+      }
+      expect(JSON.stringify(event)).not.toMatch(/\/(Users|home|tmp|Volumes)\//)
+    }
+  })
+
+  test('rejects a generate burst with a rate-limit code', async ({ page }) => {
+    const codes = await page.evaluate(async () => {
+      const api = window.memejpgBatchCollage!.v1
+      const results = []
+      for (let index = 0; index < 14; index += 1) {
+        const result = await api.generate()
+        results.push(result.ok ? 'ok' : result.error.code)
+      }
+      return results
+    })
+    // No images are selected, so most calls fail with the schema code; the burst must
+    // still end in a rate-limit code rather than being allowed forever.
+    expect(codes).toContain('COL-7002')
+  })
+})
