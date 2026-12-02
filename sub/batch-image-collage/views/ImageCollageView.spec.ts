@@ -116,3 +116,25 @@ describe('restored configuration hint (F-14)', () => {
     expect(wrapper.text()).toContain('No images yet')
   })
 })
+
+describe('seed controls (I-04)', () => {
+  it('hides shuffle for layouts that ignore the seed', () => {
+    const wrapper = mountView()
+    // Default layout is free-grid, which is not seed-sensitive.
+    expect(wrapper.find('[data-testid="collage-seed-controls"]').exists()).toBe(false)
+  })
+
+  it('shows shuffle and lock for a seed-sensitive layout', async () => {
+    const wrapper = mountView()
+    await wrapper.find('[data-testid="collage-layout-select"]').trigger('click')
+    // The workbench applies the layout directly; call the exposed API through the view.
+    ;(wrapper.vm as unknown as { workbench: { applyConfig: (patch: unknown) => void } }).workbench.applyConfig({
+      layoutId: 'random-scatter',
+    })
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.find('[data-testid="collage-seed-controls"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="collage-shuffle"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="collage-lock-seed"]').exists()).toBe(true)
+  })
+})

@@ -14,7 +14,7 @@ import { paintCollage, type CollageContext, type RenderImage } from '../core/ren
 import { readJpegOrientation } from '../core/exif'
 import { listPresets, presetSize } from '../data/platform-presets'
 import { normalizeConfig, type ConfigWarning } from '../core/config-schema'
-import { RandomSource } from '../core/random'
+import { RandomSource, nextSeed } from '../core/random'
 import { DEFAULT_PREVIEW_EDGE, previewConfig } from '../core/preview'
 import { planInputs } from '../core/input-plan'
 import { classifyMeasurement, fromRejected, type InputNotice } from '../core/input-notices'
@@ -85,6 +85,8 @@ export function useCollageWorkbench() {
   const shareCopied = ref(false)
   const sortMode = ref<SortMode>('manual')
   const shareState = ref<'idle' | ShareOutcome>('idle')
+  /** I-04: pinning the seed stops "shuffle" from changing a result the user likes. */
+  const seedLocked = ref(false)
   const attempts = ref(0)
   const paused = ref(false)
   const retryWaitMs = ref(0)
@@ -539,6 +541,24 @@ export function useCollageWorkbench() {
     await generate()
   }
 
+  /** I-04: rolls a new seed unless the result is locked. Returns the applied seed. */
+  function shuffleSeed(entropy = Date.now()): number | null {
+    if (seedLocked.value) return null
+    config.seed = nextSeed(config.seed, entropy)
+    schedulePreview()
+    return config.seed
+  }
+
+  function setSeedLocked(locked: boolean): void {
+    seedLocked.value = locked
+  }
+
+  /** True only for layouts whose placement actually depends on the seed. */
+  const seedAffectsLayout = computed(() => {
+    const layout = getLayout(config.layoutId)
+    return layout?.seedSensitive === true
+  })
+
   /** F-17: pauses at the next image boundary; never mid-decode. */
   function pause(): void {
     if (status.value !== 'running' || !controller) return
@@ -710,6 +730,11 @@ export function useCollageWorkbench() {
   }
 
   /** Applies a partial, untrusted config (automation / share link). */
+  /** Read-only copy of the live config, for the automation surface (J-01). */
+  function getConfig(): CollageConfig {
+    return JSON.parse(JSON.stringify(config)) as CollageConfig
+  }
+
   function applyConfig(input: unknown): { config: CollageConfig; warnings: ConfigWarning[] } {
     const normalized = normalizeConfig(input)
     Object.assign(config, normalized.config)
@@ -793,7 +818,12 @@ export function useCollageWorkbench() {
     supportsDirectory,
     hashFile,
     applyConfig,
+    getConfig,
     snapshot,
+    seedLocked,
+    seedAffectsLayout,
+    shuffleSeed,
+    setSeedLocked,
     removeCandidate,
     attempts,
     retryWaitMs,

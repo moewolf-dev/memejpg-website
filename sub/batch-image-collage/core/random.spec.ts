@@ -6,6 +6,7 @@ import {
   mulberry32,
   normalizeSeed,
   parseSeed,
+  nextSeed,
 } from './random'
 
 describe('seed round-trip', () => {
@@ -135,5 +136,29 @@ describe('RandomSource', () => {
       expect(value).toBeGreaterThanOrEqual(-2)
       expect(value).toBeLessThan(3)
     }
+  })
+})
+
+describe('nextSeed (I-04)', () => {
+  it('never returns the current seed', () => {
+    const seeds = [0, 1, 42, 0xffffffff, 0x9e3779b1]
+    for (const seed of seeds) {
+      for (const entropy of [0, 1, Date.now(), 0xffffffff]) {
+        expect(nextSeed(seed, entropy), `${seed} / ${entropy}`).not.toBe(seed)
+      }
+    }
+  })
+
+  it('stays a uint32', () => {
+    for (const entropy of [1, 2 ** 40, -5, 0.5]) {
+      const value = nextSeed(12345, entropy)
+      expect(value).toBeGreaterThanOrEqual(0)
+      expect(value).toBeLessThanOrEqual(0xffffffff)
+      expect(Number.isInteger(value)).toBe(true)
+    }
+  })
+
+  it('is deterministic for the same inputs', () => {
+    expect(nextSeed(7, 1000)).toBe(nextSeed(7, 1000))
   })
 })

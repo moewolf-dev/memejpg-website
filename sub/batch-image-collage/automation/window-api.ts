@@ -56,6 +56,8 @@ export interface JobSnapshot {
 export interface AutomationHost {
   capabilities(): CapabilitiesPayload
   applyConfig(input: unknown): { config: CollageConfig; warnings: ConfigWarning[] }
+  /** Read-only copy of the live config. */
+  getConfig(): CollageConfig
   getJob(jobId?: string): JobSnapshot | undefined
   startJob(input: { mime?: string; quality?: number }): Promise<{ jobId: string }>
   cancelJob(jobId: string): boolean
@@ -96,6 +98,8 @@ export interface BatchCollageApi {
   cancel(input: unknown): ApiResult<{ cancelled: boolean }>
   getLastError(): ApiResult<{ error: ApiError | null }>
   /** Machine-readable contract, identical to the panel and MCP.md. */
+  /** Reads the live configuration (J-01). */
+  getConfig(): ApiResult<Record<string, unknown>>
   schema(): ApiResult<{ methods: string[]; version: string }>
 }
 
@@ -177,7 +181,15 @@ export function createBatchCollageApi(host: AutomationHost): BatchCollageApi {
       return { ok: true, value: { cancelled: host.cancelJob(jobId) } }
     },
 
-    getLastError() {
+    getConfig() {
+    try {
+      return { ok: true, value: host.getConfig() as unknown as Record<string, unknown> }
+    } catch (error) {
+      return fail(AUTOMATION_ERRORS.unknown, describe(error))
+    }
+  },
+
+  getLastError() {
       const raw = host.lastError()
       if (!raw) return { ok: true, value: { error: null } }
       let category = 'automation'

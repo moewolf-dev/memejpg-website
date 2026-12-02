@@ -120,7 +120,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "sharedResult": "Shared",
         "shareFailed": "Sharing failed",
         "pause": "Pause",
-        "resume": "Resume"
+        "resume": "Resume",
+        "shuffle": "Shuffle",
+        "lockSeed": "Lock result",
+        "seedLocked": "Result locked"
       },
       "status": {
         "idle": "Ready",
@@ -303,7 +306,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "sharedResult": "已分享",
         "shareFailed": "分享失败",
         "pause": "暂停",
-        "resume": "继续"
+        "resume": "继续",
+        "shuffle": "重新随机",
+        "lockSeed": "锁定结果",
+        "seedLocked": "结果已锁定"
       },
       "status": {
         "idle": "就绪",
@@ -476,7 +482,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "sharedResult": "共有しました",
         "shareFailed": "共有できませんでした",
         "pause": "一時停止",
-        "resume": "再開"
+        "resume": "再開",
+        "shuffle": "シャッフル",
+        "lockSeed": "結果を固定",
+        "seedLocked": "結果を固定中"
       },
       "status": {
         "idle": "準備完了",
@@ -659,7 +668,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "sharedResult": "Compartido",
         "shareFailed": "No se pudo compartir",
         "pause": "Pausar",
-        "resume": "Reanudar"
+        "resume": "Reanudar",
+        "shuffle": "Barajar",
+        "lockSeed": "Bloquear resultado",
+        "seedLocked": "Resultado bloqueado"
       },
       "status": {
         "idle": "Listo",
@@ -842,7 +854,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "sharedResult": "Gedeeld",
         "shareFailed": "Delen mislukt",
         "pause": "Pauzeren",
-        "resume": "Hervatten"
+        "resume": "Hervatten",
+        "shuffle": "Husselen",
+        "lockSeed": "Resultaat vastzetten",
+        "seedLocked": "Resultaat vastgezet"
       },
       "status": {
         "idle": "Gereed",
@@ -1025,7 +1040,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "sharedResult": "공유됨",
         "shareFailed": "공유 실패",
         "pause": "일시정지",
-        "resume": "계속"
+        "resume": "계속",
+        "shuffle": "다시 섞기",
+        "lockSeed": "결과 고정",
+        "seedLocked": "결과 고정됨"
       },
       "status": {
         "idle": "준비됨",
@@ -1208,7 +1226,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "sharedResult": "Partagé",
         "shareFailed": "Échec du partage",
         "pause": "Mettre en pause",
-        "resume": "Reprendre"
+        "resume": "Reprendre",
+        "shuffle": "Mélanger",
+        "lockSeed": "Verrouiller le résultat",
+        "seedLocked": "Résultat verrouillé"
       },
       "status": {
         "idle": "Prêt",
@@ -1391,7 +1412,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "sharedResult": "Geteilt",
         "shareFailed": "Teilen fehlgeschlagen",
         "pause": "Pausieren",
-        "resume": "Fortsetzen"
+        "resume": "Fortsetzen",
+        "shuffle": "Neu mischen",
+        "lockSeed": "Ergebnis sperren",
+        "seedLocked": "Ergebnis gesperrt"
       },
       "status": {
         "idle": "Bereit",

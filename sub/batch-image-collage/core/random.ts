@@ -136,3 +136,17 @@ export class RandomSource {
     return this.shuffle(items).slice(0, Math.min(count, items.length))
   }
 }
+
+/**
+ * Derives the next seed for "shuffle" (I-04).
+ *
+ * `entropy` is injected so the behaviour is testable: the result must always differ
+ * from the current seed (a shuffle that sometimes does nothing feels broken), and it
+ * must stay a uint32 because the share link and the PRNG both assume that range.
+ */
+export function nextSeed(current: Seed, entropy: number): Seed {
+  const mixed = (Math.floor(Math.abs(entropy)) ^ (current + 0x9e3779b1)) >>> 0
+  // `mixed` can collide with `current` for adversarial inputs; step away instead of
+  // returning an identical seed.
+  return mixed === current ? (current + 1) >>> 0 : mixed
+}

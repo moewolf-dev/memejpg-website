@@ -30,6 +30,7 @@ function host(overrides: Partial<AutomationHost> = {}): AutomationHost {
       can: { chooseDirectory: true, share: false, zip: false },
     }),
     applyConfig: (input) => ({ config: createDefaultConfig(), warnings: input === 'bad' ? [{ field: 'x', reason: 'y' }] : [] }),
+    getConfig: () => createDefaultConfig(),
     getJob: (id) => (id === undefined || id === 'job-1' ? current : undefined),
     startJob: vi.fn(async () => {
       current = snapshot('running')
@@ -223,5 +224,27 @@ describe('installWindowApi', () => {
     // The second installer was a no-op, so the first is still live.
     expect(window.memejpgBatchCollage?.apiVersion).toBe('1')
     first.dispose()
+  })
+})
+
+describe('getConfig (J-01)', () => {
+  it('returns the live configuration', () => {
+    const result = createBatchCollageApi(host()).getConfig()
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.value.version).toBeGreaterThanOrEqual(1)
+    expect(typeof result.value.seed).toBe('number')
+  })
+
+  it('reports a failure instead of throwing', () => {
+    const api = createBatchCollageApi(
+      host({
+        getConfig: () => {
+          throw new Error('boom')
+        },
+      }),
+    )
+    const result = api.getConfig()
+    expect(result.ok).toBe(false)
   })
 })

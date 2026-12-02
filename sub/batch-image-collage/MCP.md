@@ -26,6 +26,7 @@ const caps = window.memejpgBatchCollage.v1.capabilities()
 | 方法 | 副作用 | 可重试 | 说明 |
 | --- | --- | --- | --- |
 | `capabilities()` | 无 | 是 | 能力清单 |
+| `getConfig()` | 读当前配置 | 否 | 只读副本，含 `seed`、布局参数与样式，可用于断言当前状态 |
 | `configure(config)` | 改配置 | 是 | 部分配置即可，非法值被收敛并返回 `warnings` |
 | `generate({ mime?, quality? })` | **开始生成** | 否 | 需要已选图片；运行中重复调用返回 `COL-7002` |
 | `getJob({ jobId })` | 无 | 是 | 状态、阶段、百分比、产物清单 |

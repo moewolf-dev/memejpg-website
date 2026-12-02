@@ -173,6 +173,27 @@
             data-testid="collage-preset-select"
           />
 
+          <div v-if="seedAffectsLayout" class="d-flex align-center ga-2 mb-2" data-testid="collage-seed-controls">
+            <v-btn
+              size="small"
+              variant="tonal"
+              :disabled="seedLocked"
+              data-testid="collage-shuffle"
+              @click="workbench.shuffleSeed()"
+            >
+              <v-icon start icon="mdi-dice-multiple" />
+              {{ $t('collage.action.shuffle') }}
+            </v-btn>
+            <v-checkbox
+              :model-value="seedLocked"
+              :label="seedLocked ? $t('collage.action.seedLocked') : $t('collage.action.lockSeed')"
+              density="compact"
+              hide-details
+              data-testid="collage-lock-seed"
+              @update:model-value="workbench.setSeedLocked($event === true)"
+            />
+          </div>
+
           <p v-if="selectedPreset" class="text-caption text-medium-emphasis mb-3" data-testid="collage-preset-source">
             {{ specLabel(selectedPreset.specification) }} ·
             {{ $t('collage.output.spec.verified', { date: selectedPreset.verifiedAt }) }} ·
@@ -510,6 +531,8 @@ const {
   outputDirectory,
   stalled,
   paused,
+  seedLocked,
+  seedAffectsLayout,
   downgrade,
   retryDecision,
   retryWaitMs,
@@ -555,6 +578,7 @@ const capabilitiesJson = computed(() => JSON.stringify(buildCapabilitiesPayload(
 const installedApi = installWindowApi({
   capabilities: () => buildCapabilitiesPayload(workbench.capabilities),
   applyConfig: (input) => workbench.applyConfig(input),
+  getConfig: () => workbench.getConfig(),
   getJob: (id) => workbench.snapshot(id),
   startJob: async (options) => {
     void workbench.generate(options)
