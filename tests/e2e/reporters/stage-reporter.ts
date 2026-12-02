@@ -17,7 +17,15 @@ import path from 'node:path'
 
 import type { FullResult, Reporter, TestCase, TestResult } from '@playwright/test/reporter'
 
-import { classifyFailure, cleanTitle, evidenceDir, redact, type ProblemClass } from './classify'
+import {
+  classifyFailure,
+  cleanTitle,
+  errorCodeIn,
+  evidenceDir,
+  redact,
+  stageForErrorCode,
+  type ProblemClass,
+} from './classify'
 
 /** A test that takes longer than this gets a "still running" line. */
 export const SLOW_TEST_MS = 5_000
@@ -34,16 +42,26 @@ interface TestRecord {
   reason?: string
   countsAsProductRegression?: boolean
   layout?: string
+  taskStage?: string
+  errorCode?: string
 }
 
 /** Tags a test can declare; everything else is derived (K-23). */
-export function testTags(test: TestCase): { layout?: string; preset?: string; severity?: string; scope?: string } {
+export function testTags(test: TestCase): {
+  layout?: string
+  preset?: string
+  severity?: string
+  scope?: string
+  taskStage?: string
+} {
   const read = (type: string) => test.annotations.find((entry) => entry.type === type)?.description
   return {
     layout: read('layout'),
     preset: read('preset'),
     severity: read('severity'),
     scope: read('scope'),
+    taskStage: read('task-stage'),
+    errorCode: read('error-code'),
   }
 }
 
@@ -83,6 +101,9 @@ export default class StageReporter implements Reporter {
     const durationMs = result.duration
     const project = test.parent?.project()?.name ?? 'default'
     const tags = testTags(test)
+    // Declared before the record: the test may have failed, and the code lives in
+    // either the assertion message or the annotation captured by the fixture.
+    const message = `${result.error?.message ?? ''}\n${tags.errorCode ?? ''}`
 
     const record: TestRecord = {
       title: test.title,
@@ -91,21 +112,28 @@ export default class StageReporter implements Reporter {
       durationMs,
       retries: result.retry,
       layout: tags.layout,
+      taskStage: stageForErrorCode(errorCodeIn(message) ?? '') ?? tags.taskStage,
     }
+
+    // Push before enriching: a failure while collecting evidence must not hide the
+    // test from the summary.
+    this.records.push(record)
 
     if (result.status === 'failed' || result.status === 'timedOut') {
       const classification = classifyFailure({
-        message: result.error?.message,
+        message,
         title: test.title,
         annotations: test.annotations,
       })
       record.problemClass = classification.problemClass
       record.reason = classification.reason
       record.countsAsProductRegression = classification.countsAsProductRegression
-      this.stashEvidence(project, classification.problemClass, test, result)
+      try {
+        this.stashEvidence(project, classification.problemClass, test, result)
+      } catch {
+        // Evidence collection must never change the outcome of a run.
+      }
     }
-
-    this.records.push(record)
 
     if (durationMs >= WARN_TEST_MS) {
       console.log(`[stage] slow test (${(durationMs / 1000).toFixed(1)}s): ${test.title} [${project}]`)
@@ -131,6 +159,7 @@ export default class StageReporter implements Reporter {
 
     const byClass = new Map<string, number>()
     const byLayout = new Map<string, number>()
+    const byStage = new Map<string, number>()
     let productFailures = 0
     for (const record of this.records) {
       if (record.problemClass) {
@@ -139,6 +168,9 @@ export default class StageReporter implements Reporter {
       }
       if (record.layout && (record.status === 'failed' || record.status === 'timedOut')) {
         byLayout.set(record.layout, (byLayout.get(record.layout) ?? 0) + 1)
+      }
+      if (record.taskStage && (record.status === 'failed' || record.status === 'timedOut')) {
+        byStage.set(record.taskStage, (byStage.get(record.taskStage) ?? 0) + 1)
       }
     }
 
@@ -157,6 +189,9 @@ export default class StageReporter implements Reporter {
       }
       for (const [layout, count] of [...byLayout.entries()].sort()) {
         console.log(`[stage]   layout ${layout}: ${count}`)
+      }
+      for (const [stage, count] of [...byStage.entries()].sort()) {
+        console.log(`[stage]   stage ${stage}: ${count}`)
       }
     }
 
@@ -184,6 +219,7 @@ export default class StageReporter implements Reporter {
       failureClasses: Object.fromEntries(byClass),
       productRegressions: productFailures,
       failuresByLayout: Object.fromEntries(byLayout),
+      failuresByStage: Object.fromEntries(byStage),
       failed: failed.map((record) => ({
         title: record.title,
         project: record.project,

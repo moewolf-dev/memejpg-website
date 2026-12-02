@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { test, expect } from '../helpers/test'
 
 /**
  * B-11: the tool page must own its metadata, and shared configurations must not

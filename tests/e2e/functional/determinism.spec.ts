@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { expect, test } from '@playwright/test'
+import { test, expect } from '../helpers/test'
 
 /**
  * K-40 / L2 determinism: the same browser, the same version and the same render

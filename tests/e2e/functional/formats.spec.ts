@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { test, expect } from '../helpers/test'
 
 import { CORRUPT_PNG, TINY_GIF_BASE64, TINY_SVG, base64ToBytes } from '../../fixtures/formats'
 

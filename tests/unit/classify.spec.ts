@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { classifyFailure, cleanTitle, evidenceDir, isProductClass, redact } from '../../tests/e2e/reporters/classify'
+import {
+  classifyFailure,
+  cleanTitle,
+  errorCodeIn,
+  evidenceDir,
+  isProductClass,
+  redact,
+  stageForErrorCode,
+} from '../../tests/e2e/reporters/classify'
 
 function classify(message: string, title = 'a test', annotations: Array<{ type: string; description?: string }> = []) {
   return classifyFailure({ message, title, annotations })
@@ -106,5 +114,27 @@ describe('redact (K-21)', () => {
 describe('cleanTitle', () => {
   it('drops empty segments', () => {
     expect(cleanTitle(['', 'chromium', 'a.spec.ts', 'a test'])).toBe('chromium > a.spec.ts > a test')
+  })
+})
+
+describe('stageForErrorCode (K-24)', () => {
+  it('maps each code family to the stage that produced it', () => {
+    expect(stageForErrorCode('COL-1002')).toBe('preparing')
+    expect(stageForErrorCode('COL-2002')).toBe('rendering')
+    expect(stageForErrorCode('COL-3001')).toBe('writing')
+    expect(stageForErrorCode('COL-4003')).toBe('encoding')
+    expect(stageForErrorCode('COL-5004')).toBe('rendering')
+    expect(stageForErrorCode('COL-7001')).toBe('validating')
+  })
+
+  it('returns undefined for unknown input', () => {
+    expect(stageForErrorCode('boom')).toBeUndefined()
+    expect(stageForErrorCode('COL-9001')).toBeUndefined()
+  })
+
+  it('finds the first code in a message', () => {
+    expect(errorCodeIn('failed with COL-4003: cannot encode')).toBe('COL-4003')
+    expect(errorCodeIn('nothing here')).toBeUndefined()
+    expect(errorCodeIn(undefined)).toBeUndefined()
   })
 })

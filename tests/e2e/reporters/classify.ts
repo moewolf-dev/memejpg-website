@@ -132,3 +132,36 @@ export function cleanTitle(path: string[]): string {
   const parts = path.filter((part) => part.trim() !== '')
   return parts.join(' > ')
 }
+
+/**
+ * Which pipeline stage a stable error code belongs to (K-24).
+ *
+ * The page's stage cell is the source of truth while a job runs, but by the time a
+ * failed test is torn down the UI may already be back to idle. Mapping the code is
+ * deterministic and needs no page access.
+ */
+export function stageForErrorCode(code: string): string | undefined {
+  const match = /COL-(\d)\d{3}/.exec(code)
+  if (!match) return undefined
+
+  switch (match[1]) {
+    case '1':
+      return 'preparing'
+    case '2':
+    case '5':
+      return 'rendering'
+    case '3':
+      return 'writing'
+    case '4':
+      return 'encoding'
+    case '7':
+      return 'validating'
+    default:
+      return undefined
+  }
+}
+
+/** First `COL-xxxx` code mentioned in a message, if any. */
+export function errorCodeIn(message: string | undefined): string | undefined {
+  return /COL-\d{4}/.exec(message ?? '')?.[0]
+}

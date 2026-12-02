@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { test, expect } from '../helpers/test'
 
 /**
  * K-28 accessibility basics that can be checked automatically:

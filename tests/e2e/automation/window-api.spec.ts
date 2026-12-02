@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { expect, test } from '@playwright/test'
+import { test, expect } from '../helpers/test'
 
 /**
  * Automation surface (J-01 … J-07): the page must be drivable without touching

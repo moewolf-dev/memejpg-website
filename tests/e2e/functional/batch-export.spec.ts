@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { expect, test } from '@playwright/test'
+import { test, expect } from '../helpers/test'
 
 import { captureClipboard, clipboardWrites } from '../helpers/clipboard'
 import { chooseOption } from '../helpers/menu'
