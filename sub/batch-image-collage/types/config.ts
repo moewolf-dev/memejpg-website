@@ -119,6 +119,29 @@ export interface CollageConfig {
   /** Number of images to generate in this batch (1..MAX_BATCH_COUNT). */
   count: number
   allowDuplicate: boolean
+  /** Animated GIF export (H-02/H-03); off by default. */
+  animation: AnimationSpec
+}
+
+export type MotionMode = 'slide' | 'reshuffle'
+
+export interface AnimationSpec {
+  enabled: boolean
+  /** Frames per second, 1..30. */
+  fps: number
+  /** Total duration in milliseconds, 100..10000. */
+  durationMs: number
+  /** NETSCAPE loop count: 0 loops forever, 1..10 repeats. */
+  loop: number
+  motion: MotionMode
+}
+
+export const DEFAULT_ANIMATION: AnimationSpec = {
+  enabled: false,
+  fps: 10,
+  durationMs: 3000,
+  loop: 0,
+  motion: 'slide',
 }
 
 export const DEFAULT_STYLE: StyleSpec = {
@@ -154,6 +177,7 @@ export function createDefaultConfig(overrides: Partial<CollageConfig> = {}): Col
     seed: 1,
     count: 1,
     allowDuplicate: false,
+    animation: { ...DEFAULT_ANIMATION },
     ...overrides,
   }
 }

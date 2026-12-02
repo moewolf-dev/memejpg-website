@@ -10,15 +10,18 @@
 
 import {
   CONFIG_SCHEMA_VERSION,
+  DEFAULT_ANIMATION,
   DEFAULT_BACKGROUND,
   DEFAULT_OUTPUT,
   DEFAULT_SAFE_AREA,
   DEFAULT_STYLE,
   createDefaultConfig,
+  type AnimationSpec,
   type BackgroundSpec,
   type CollageConfig,
   type FitMode,
   type LayoutParamValue,
+  type MotionMode,
   type OutputSpec,
   type SafeArea,
   type SpacingUnit,
@@ -215,9 +218,26 @@ export function normalizeConfig(input: unknown): NormalizeResult {
     seed: normalizeSeed(typeof input.seed === 'number' || typeof input.seed === 'string' ? input.seed : 1),
     count: clampNumber(input.count, 1, 1, 30),
     allowDuplicate,
+    animation: normalizeAnimation(input.animation, warnings),
   }
 
   return { config, warnings }
+}
+
+/**
+ * Normalises the animation block (H-02). Every field is clamped rather than rejected:
+ * an out-of-range value from a share link should still produce a usable preview.
+ */
+function normalizeAnimation(input: unknown, warnings: ConfigWarning[]): AnimationSpec {
+  const source = (input ?? {}) as Partial<AnimationSpec>
+  const fps = clampNumber(source.fps, DEFAULT_ANIMATION.fps, 1, 30)
+  const durationMs = clampNumber(source.durationMs, DEFAULT_ANIMATION.durationMs, 100, 10_000)
+  const loop = clampNumber(source.loop, DEFAULT_ANIMATION.loop, 0, 10)
+  const motion: MotionMode = source.motion === 'reshuffle' ? 'reshuffle' : 'slide'
+  if (source.motion !== undefined && source.motion !== 'reshuffle' && source.motion !== 'slide') {
+    warnings.push({ field: 'animation.motion', reason: 'unknown-motion' })
+  }
+  return { enabled: source.enabled === true, fps, durationMs, loop, motion }
 }
 
 export interface ConfigValidation {
