@@ -55,7 +55,7 @@ describe('ImageCollageView', () => {
     expect(selects.length).toBeGreaterThanOrEqual(2)
     const layoutSelect = selects[0]
     const items = layoutSelect.props('items') as Array<{ title: string }>
-    expect(items.length).toBeGreaterThanOrEqual(27)
+    expect(items).toHaveLength(30)
     expect(items.map((item) => item.title)).toContain('Nine grid')
   })
 

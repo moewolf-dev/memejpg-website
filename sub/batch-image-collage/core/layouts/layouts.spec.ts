@@ -32,7 +32,7 @@ function contextFor(
 describe('layout registry', () => {
   it('registers the P0 layouts and the extension set with unique ids', () => {
     expect(P0_LAYOUTS).toHaveLength(15)
-    expect(listLayouts().length).toBeGreaterThanOrEqual(27)
+    expect(listLayouts()).toHaveLength(30)
     const ids = listLayouts().map((layout) => layout.id)
     expect(new Set(ids).size).toBe(ids.length)
     expect(ids).toEqual(

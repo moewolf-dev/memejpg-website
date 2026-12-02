@@ -56,7 +56,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "fanBeams": "Fan beams",
         "petalRing": "Petal ring",
         "shards": "Shards",
-        "waveCurve": "Wave"
+        "waveCurve": "Wave",
+        "shapeHexagon": "Hexagon",
+        "shapeFlower": "Flower",
+        "shapeInfinity": "Infinity"
       },
       "input": {
         "title": "1. Add images",
@@ -226,7 +229,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "fanBeams": "扇形光束",
         "petalRing": "花瓣环形",
         "shards": "拼片",
-        "waveCurve": "波浪曲线"
+        "waveCurve": "波浪曲线",
+        "shapeHexagon": "六边形",
+        "shapeFlower": "花朵",
+        "shapeInfinity": "无限符号"
       },
       "automation": {
         "open": "AI 自动化",
@@ -406,7 +412,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "fanBeams": "扇形ビーム",
         "petalRing": "花びらリング",
         "shards": "シャード",
-        "waveCurve": "ウェーブ"
+        "waveCurve": "ウェーブ",
+        "shapeHexagon": "六角形",
+        "shapeFlower": "花",
+        "shapeInfinity": "無限記号"
       },
       "input": {
         "title": "1. 画像を追加",
@@ -586,7 +595,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "fanBeams": "Haces en abanico",
         "petalRing": "Anillo de pétalos",
         "shards": "Fragmentos",
-        "waveCurve": "Onda"
+        "waveCurve": "Onda",
+        "shapeHexagon": "Hexágono",
+        "shapeFlower": "Flor",
+        "shapeInfinity": "Infinito"
       },
       "input": {
         "title": "1. Añadir imágenes",
@@ -766,7 +778,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "fanBeams": "Waaierbundels",
         "petalRing": "Bloembladring",
         "shards": "Scherven",
-        "waveCurve": "Golf"
+        "waveCurve": "Golf",
+        "shapeHexagon": "Zeshoek",
+        "shapeFlower": "Bloem",
+        "shapeInfinity": "Oneindig"
       },
       "input": {
         "title": "1. Afbeeldingen toevoegen",
@@ -946,7 +961,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "fanBeams": "부채 빔",
         "petalRing": "꽃잎 링",
         "shards": "조각",
-        "waveCurve": "물결"
+        "waveCurve": "물결",
+        "shapeHexagon": "육각형",
+        "shapeFlower": "꽃",
+        "shapeInfinity": "무한대"
       },
       "input": {
         "title": "1. 이미지 추가",
@@ -1126,7 +1144,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "fanBeams": "Faisceaux en éventail",
         "petalRing": "Anneau de pétales",
         "shards": "Éclats",
-        "waveCurve": "Vague"
+        "waveCurve": "Vague",
+        "shapeHexagon": "Hexagone",
+        "shapeFlower": "Fleur",
+        "shapeInfinity": "Infini"
       },
       "input": {
         "title": "1. Ajouter des images",
@@ -1306,7 +1327,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "fanBeams": "Fächerstrahlen",
         "petalRing": "Blütenblattring",
         "shards": "Scherben",
-        "waveCurve": "Welle"
+        "waveCurve": "Welle",
+        "shapeHexagon": "Sechseck",
+        "shapeFlower": "Blume",
+        "shapeInfinity": "Unendlich"
       },
       "input": {
         "title": "1. Bilder hinzufügen",

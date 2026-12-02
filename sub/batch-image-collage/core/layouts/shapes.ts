@@ -34,6 +34,8 @@ interface ShapeSpec {
   /** L-03 metadata, forwarded to the layout definition. */
   aspectSensitivity?: 'low' | 'medium' | 'high'
   seedSensitive?: boolean
+  /** True for shapes that ship with the P1 extension set rather than P0. */
+  p1?: boolean
 }
 
 export const SHAPE_PATHS: ShapeSpec[] = [
@@ -75,6 +77,33 @@ export const SHAPE_PATHS: ShapeSpec[] = [
     nameKey: 'collage.layouts.shapeTriangle',
     path: 'M 50 5 L 95 88 L 5 88 Z',
     recommendedCount: 15,
+    aspectSensitivity: 'medium',
+    seedSensitive: false,
+  },
+  {
+    id: 'shape-hexagon',
+    p1: true,
+    nameKey: 'collage.layouts.shapeHexagon',
+    path: 'M 50 4 L 90 27 L 90 73 L 50 96 L 10 73 L 10 27 Z',
+    recommendedCount: 14,
+    aspectSensitivity: 'low',
+    seedSensitive: false,
+  },
+  {
+    id: 'shape-flower',
+    p1: true,
+    nameKey: 'collage.layouts.shapeFlower',
+    path: 'M 50 50 C 56 38 62 26 74 26 C 86 26 92 38 86 48 C 96 50 98 64 88 70 C 92 82 80 90 70 84 C 64 96 48 96 44 84 C 32 90 20 82 24 70 C 14 64 16 50 26 48 C 20 38 26 26 38 26 C 46 26 46 38 50 50 Z',
+    recommendedCount: 18,
+    aspectSensitivity: 'medium',
+    seedSensitive: false,
+  },
+  {
+    id: 'shape-infinity',
+    p1: true,
+    nameKey: 'collage.layouts.shapeInfinity',
+    path: 'M 50 50 C 58 34 72 22 84 30 C 98 39 96 61 84 70 C 72 78 58 66 50 50 C 42 34 28 22 16 30 C 2 39 4 61 16 70 C 28 78 42 66 50 50 Z',
+    recommendedCount: 16,
     aspectSensitivity: 'medium',
     seedSensitive: false,
   },
@@ -219,3 +248,11 @@ function createShapeLayout(spec: ShapeSpec): LayoutDefinition {
 }
 
 export const SHAPE_LAYOUTS: LayoutDefinition[] = SHAPE_PATHS.map(createShapeLayout)
+
+/** The five shapes that ship in P0 (D-14). */
+export const P0_SHAPE_LAYOUTS: LayoutDefinition[] = SHAPE_PATHS.filter((spec) => spec.p1 !== true).map(createShapeLayout)
+
+/** Hexagon, flower and infinity — P1 extension (L-14a). */
+export const EXTENDED_SHAPE_LAYOUTS: LayoutDefinition[] = SHAPE_PATHS.filter((spec) => spec.p1 === true).map(
+  createShapeLayout,
+)

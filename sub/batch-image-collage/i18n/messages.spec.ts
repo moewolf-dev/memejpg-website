@@ -86,7 +86,7 @@ describe('locale coverage', () => {
 
   it('registers a name for every layout', () => {
     const layoutKeys = [...reference.keys()].filter((key) => key.startsWith('collage.layouts.'))
-    expect(layoutKeys.length).toBeGreaterThanOrEqual(27)
+    expect(layoutKeys).toHaveLength(30)
   })
 
   it('registers every generation status', () => {
