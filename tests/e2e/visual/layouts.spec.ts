@@ -43,7 +43,9 @@ test.describe('layout visuals', () => {
 
   for (const layoutId of LAYOUTS) {
     for (const ratio of RATIOS) {
-      test(`${layoutId} at ${ratio.label}`, async ({ page }) => {
+      test(`${layoutId} at ${ratio.label}`, async ({ page }, testInfo) => {
+        // K-23: declare the subject so the reporter can aggregate by layout.
+        testInfo.annotations.push({ type: 'layout', description: layoutId })
         await page.goto('/tools/batch-image-collage')
         await page.getByTestId('collage-file-input').setInputFiles([
           fixture('solid-red-64x48.png'),

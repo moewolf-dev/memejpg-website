@@ -264,7 +264,9 @@ test.describe('input ordering and notices', () => {
 })
 
 test.describe('opaque export', () => {
-  test('a transparent collage exported as JPEG gets a white background, not black', async ({ page, browserName }) => {
+  test('a transparent collage exported as JPEG gets a white background, not black', async ({ page, browserName }, testInfo) => {
+    testInfo.annotations.push({ type: 'severity', description: 'high' })
+    testInfo.annotations.push({ type: 'scope', description: 'export' })
     await page.goto('/tools/batch-image-collage')
     await page.getByTestId('collage-file-input').setInputFiles([fixture('solid-red-64x48.png')])
     await expect(page.getByText('1 images ready')).toBeVisible()

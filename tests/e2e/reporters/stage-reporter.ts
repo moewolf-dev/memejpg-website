@@ -12,10 +12,12 @@
  *   that persisted through retries.
  */
 
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 import type { FullResult, Reporter, TestCase, TestResult } from '@playwright/test/reporter'
+
+import { classifyFailure, cleanTitle, evidenceDir, redact, type ProblemClass } from './classify'
 
 /** A test that takes longer than this gets a "still running" line. */
 export const SLOW_TEST_MS = 5_000
@@ -28,6 +30,21 @@ interface TestRecord {
   status: TestResult['status']
   durationMs: number
   retries: number
+  problemClass?: ProblemClass
+  reason?: string
+  countsAsProductRegression?: boolean
+  layout?: string
+}
+
+/** Tags a test can declare; everything else is derived (K-23). */
+export function testTags(test: TestCase): { layout?: string; preset?: string; severity?: string; scope?: string } {
+  const read = (type: string) => test.annotations.find((entry) => entry.type === type)?.description
+  return {
+    layout: read('layout'),
+    preset: read('preset'),
+    severity: read('severity'),
+    scope: read('scope'),
+  }
 }
 
 export default class StageReporter implements Reporter {
@@ -65,14 +82,30 @@ export default class StageReporter implements Reporter {
 
     const durationMs = result.duration
     const project = test.parent?.project()?.name ?? 'default'
+    const tags = testTags(test)
 
-    this.records.push({
+    const record: TestRecord = {
       title: test.title,
       project,
       status: result.status,
       durationMs,
       retries: result.retry,
-    })
+      layout: tags.layout,
+    }
+
+    if (result.status === 'failed' || result.status === 'timedOut') {
+      const classification = classifyFailure({
+        message: result.error?.message,
+        title: test.title,
+        annotations: test.annotations,
+      })
+      record.problemClass = classification.problemClass
+      record.reason = classification.reason
+      record.countsAsProductRegression = classification.countsAsProductRegression
+      this.stashEvidence(project, classification.problemClass, test, result)
+    }
+
+    this.records.push(record)
 
     if (durationMs >= WARN_TEST_MS) {
       console.log(`[stage] slow test (${(durationMs / 1000).toFixed(1)}s): ${test.title} [${project}]`)
@@ -96,12 +129,44 @@ export default class StageReporter implements Reporter {
       byProject.set(record.project, bucket)
     }
 
+    const byClass = new Map<string, number>()
+    const byLayout = new Map<string, number>()
+    let productFailures = 0
+    for (const record of this.records) {
+      if (record.problemClass) {
+        byClass.set(record.problemClass, (byClass.get(record.problemClass) ?? 0) + 1)
+        if (record.countsAsProductRegression) productFailures += 1
+      }
+      if (record.layout && (record.status === 'failed' || record.status === 'timedOut')) {
+        byLayout.set(record.layout, (byLayout.get(record.layout) ?? 0) + 1)
+      }
+    }
+
     console.log('\n[stage] summary')
     for (const [project, bucket] of [...byProject.entries()].sort()) {
       const flaky = bucket.flaky > 0 ? `, flaky ${bucket.flaky}` : ''
       console.log(
         `[stage]   ${project.padEnd(16)} passed ${bucket.passed}, failed ${bucket.failed}, skipped ${bucket.skipped}${flaky}`,
       )
+    }
+
+    if (byClass.size > 0) {
+      console.log(`[stage] failures by class (product regressions: ${productFailures})`)
+      for (const [problemClass, count] of [...byClass.entries()].sort()) {
+        console.log(`[stage]   ${problemClass.padEnd(24)} ${count}`)
+      }
+      for (const [layout, count] of [...byLayout.entries()].sort()) {
+        console.log(`[stage]   layout ${layout}: ${count}`)
+      }
+    }
+
+    const failed = this.records.filter((record) => record.status === 'failed' || record.status === 'timedOut')
+    if (failed.length > 0) {
+      console.log('[stage] failed tests')
+      for (const record of failed) {
+        const where = record.problemClass ? ` [${record.problemClass}]` : ''
+        console.log(`[stage]   ${record.project}: ${record.title}${where}`)
+      }
     }
 
     const slowest = [...this.records].sort((a, b) => b.durationMs - a.durationMs).slice(0, 5)
@@ -116,6 +181,15 @@ export default class StageReporter implements Reporter {
       status: result.status,
       durationMs: Date.now() - this.startedAt,
       projects: Object.fromEntries(byProject),
+      failureClasses: Object.fromEntries(byClass),
+      productRegressions: productFailures,
+      failuresByLayout: Object.fromEntries(byLayout),
+      failed: failed.map((record) => ({
+        title: record.title,
+        project: record.project,
+        problemClass: record.problemClass,
+        reason: record.reason,
+      })),
       slowest: slowest.map((record) => ({
         title: record.title,
         project: record.project,
@@ -130,6 +204,43 @@ export default class StageReporter implements Reporter {
       console.log('[stage] wrote test-results/summary.json')
     } catch {
       // Reporting must never fail a run.
+    }
+  }
+
+  /**
+   * K-20: copies failure artifacts into
+   * `test-results/<project>/<problem-class>/<test-id>/<run-id>/` so evidence can be
+   * found by category without reading the console.
+   */
+  private stashEvidence(project: string, problemClass: ProblemClass, test: TestCase, result: TestResult): void {
+    const runId = new Date(this.startedAt).toISOString().replace(/[:.]/g, '-')
+    const dir = evidenceDir(project, problemClass, cleanTitle(test.titlePath()), runId)
+
+    try {
+      mkdirSync(dir, { recursive: true })
+      for (const attachment of result.attachments) {
+        if (!attachment.path) continue
+        copyFileSync(attachment.path, path.join(dir, path.basename(attachment.path)))
+      }
+      writeFileSync(
+        path.join(dir, 'failure.json'),
+        `${JSON.stringify(
+          {
+            title: cleanTitle(test.titlePath()),
+            project,
+            problemClass,
+            reason: classifyFailure({ message: result.error?.message, title: test.title, annotations: test.annotations }).reason,
+            error: redact(result.error?.message ?? '').slice(0, 2000),
+            retry: result.retry,
+            durationMs: result.duration,
+            tags: testTags(test),
+          },
+          null,
+          2,
+        )}\n`,
+      )
+    } catch {
+      // Evidence collection must never fail the run.
     }
   }
 
