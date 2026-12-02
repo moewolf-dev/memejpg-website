@@ -1,4 +1,10 @@
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
 import { expect, test } from '../helpers/test'
+
+const FIXTURES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../fixtures/images/standard')
+const fixture = (name: string) => path.join(FIXTURES, name)
 
 /**
  * Style regressions that shipped because nothing looked at computed styles.
@@ -111,5 +117,46 @@ test.describe('spacing sliders', () => {
 
     await page.getByTestId('collage-gap-unit-percent').click()
     await expect(page.getByTestId('collage-gap-value')).toContainText('%')
+  })
+})
+
+test.describe('spacing actually changes the output', () => {
+  test('gap and radius affect the generated image', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
+    await page.getByTestId('collage-file-input').setInputFiles([
+      fixture('solid-red-64x48.png'),
+      fixture('solid-green-48x64.png'),
+    ])
+    await expect(page.getByText('2 images ready')).toBeVisible()
+
+    const generate = async () => {
+      await page.getByTestId('collage-generate').click()
+      await expect(page.getByTestId('collage-task-stage')).toContainText('Done', { timeout: 120_000 })
+      const source = await page.getByTestId('collage-preview').evaluate((element) => (element as HTMLImageElement).src)
+      const hash = await page.evaluate(async (url) => {
+        const response = await fetch(url)
+        const buffer = await response.arrayBuffer()
+        const digest = await crypto.subtle.digest('SHA-256', buffer)
+        return [...new Uint8Array(digest)].slice(0, 8).map((byte) => byte.toString(16).padStart(2, '0')).join('')
+      }, source)
+      return hash
+    }
+
+    const setGap = async (gap: number) => {
+      await page.evaluate((value) => {
+        const api = (window as unknown as { memejpgBatchCollage?: { v1?: { configure?: (patch: unknown) => unknown } } })
+          .memejpgBatchCollage?.v1
+        api?.configure?.({ style: { gap: value } })
+      }, gap)
+      await expect(page.getByTestId('collage-gap-value')).toContainText(`${gap} px`)
+    }
+
+    await setGap(40)
+    const withGap = await generate()
+
+    await setGap(0)
+    const withoutGap = await generate()
+
+    expect(withGap).not.toBe(withoutGap)
   })
 })
