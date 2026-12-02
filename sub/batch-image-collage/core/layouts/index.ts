@@ -7,11 +7,13 @@
  */
 
 import { CURVE_LAYOUTS } from './curve'
+import { EXTENDED_LAYOUTS } from './extended'
 import { GRID_LAYOUTS } from './grid'
 import { RADIAL_LAYOUTS } from './radial'
 import { SHAPE_LAYOUTS } from './shapes'
 import type { LayoutContext, LayoutDefinition, Slot } from '../../types/layout'
 
+/** The fifteen layouts shipped in P0 (D-14). */
 export const P0_LAYOUTS: LayoutDefinition[] = [
   ...GRID_LAYOUTS,
   ...RADIAL_LAYOUTS,
@@ -19,7 +21,10 @@ export const P0_LAYOUTS: LayoutDefinition[] = [
   ...SHAPE_LAYOUTS,
 ]
 
-const REGISTRY = new Map<string, LayoutDefinition>(P0_LAYOUTS.map((layout) => [layout.id, layout]))
+/** Every registered layout: P0 plus the P1 extension set (11–22). */
+export const ALL_LAYOUTS: LayoutDefinition[] = [...P0_LAYOUTS, ...EXTENDED_LAYOUTS]
+
+const REGISTRY = new Map<string, LayoutDefinition>(ALL_LAYOUTS.map((layout) => [layout.id, layout]))
 
 export function getLayout(id: string): LayoutDefinition | undefined {
   return REGISTRY.get(id)

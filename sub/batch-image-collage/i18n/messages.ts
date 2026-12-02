@@ -4,7 +4,7 @@
  * Plain data with no imports so `scripts/check-i18n.mjs` can load it directly in
  * Node and the app can merge it into the shared i18n instance at import time.
  *
- * Keys live under `collage.*`; `collage.layouts.*` holds the fifteen layout names.
+ * Keys live under `collage.*`; `collage.layouts.*` holds the layout names.
  * `npm run i18n:check` enforces key parity and placeholder consistency.
  *
  * Keep this file data-only (no imports, no functions).
@@ -44,7 +44,19 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "shapeHeart": "Heart",
         "shapeCircle": "Circle",
         "shapeSquare": "Square",
-        "shapeTriangle": "Triangle"
+        "shapeTriangle": "Triangle",
+        "hexHoneycomb": "Hex honeycomb",
+        "zigzagPath": "Zigzag path",
+        "diagonalStairs": "Diagonal stairs",
+        "mirrorSymmetry": "Mirror symmetry",
+        "hornCurve": "Horn curve",
+        "branchingTree": "Branching tree",
+        "pyramid": "Pyramid",
+        "concentricRings": "Concentric rings",
+        "fanBeams": "Fan beams",
+        "petalRing": "Petal ring",
+        "shards": "Shards",
+        "waveCurve": "Wave"
       },
       "input": {
         "title": "1. Add images",
@@ -202,7 +214,19 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "shapeHeart": "心形",
         "shapeCircle": "圆形",
         "shapeSquare": "方形",
-        "shapeTriangle": "三角形"
+        "shapeTriangle": "三角形",
+        "hexHoneycomb": "六边蜂窝",
+        "zigzagPath": "之字路径",
+        "diagonalStairs": "对角阶梯",
+        "mirrorSymmetry": "镜像对称",
+        "hornCurve": "羊角曲线",
+        "branchingTree": "分叉树形",
+        "pyramid": "金字塔",
+        "concentricRings": "同心环",
+        "fanBeams": "扇形光束",
+        "petalRing": "花瓣环形",
+        "shards": "拼片",
+        "waveCurve": "波浪曲线"
       },
       "automation": {
         "open": "AI 自动化",
@@ -370,7 +394,19 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "shapeHeart": "ハート",
         "shapeCircle": "サークル",
         "shapeSquare": "スクエア",
-        "shapeTriangle": "トライアングル"
+        "shapeTriangle": "トライアングル",
+        "hexHoneycomb": "六角ハニカム",
+        "zigzagPath": "ジグザグ経路",
+        "diagonalStairs": "斜め階段",
+        "mirrorSymmetry": "ミラー対称",
+        "hornCurve": "ホーンカーブ",
+        "branchingTree": "分岐ツリー",
+        "pyramid": "ピラミッド",
+        "concentricRings": "同心リング",
+        "fanBeams": "扇形ビーム",
+        "petalRing": "花びらリング",
+        "shards": "シャード",
+        "waveCurve": "ウェーブ"
       },
       "input": {
         "title": "1. 画像を追加",
@@ -538,7 +574,19 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "shapeHeart": "Corazón",
         "shapeCircle": "Círculo",
         "shapeSquare": "Cuadrado",
-        "shapeTriangle": "Triángulo"
+        "shapeTriangle": "Triángulo",
+        "hexHoneycomb": "Panal hexagonal",
+        "zigzagPath": "Camino en zigzag",
+        "diagonalStairs": "Escalera diagonal",
+        "mirrorSymmetry": "Simetría espejo",
+        "hornCurve": "Curva de cuerno",
+        "branchingTree": "Árbol ramificado",
+        "pyramid": "Pirámide",
+        "concentricRings": "Anillos concéntricos",
+        "fanBeams": "Haces en abanico",
+        "petalRing": "Anillo de pétalos",
+        "shards": "Fragmentos",
+        "waveCurve": "Onda"
       },
       "input": {
         "title": "1. Añadir imágenes",
@@ -706,7 +754,19 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "shapeHeart": "Hart",
         "shapeCircle": "Cirkel",
         "shapeSquare": "Vierkant",
-        "shapeTriangle": "Driehoek"
+        "shapeTriangle": "Driehoek",
+        "hexHoneycomb": "Hexagonale honingraat",
+        "zigzagPath": "Zigzagpad",
+        "diagonalStairs": "Diagonale trap",
+        "mirrorSymmetry": "Spiegelsymmetrie",
+        "hornCurve": "Hoorncurve",
+        "branchingTree": "Vertakte boom",
+        "pyramid": "Piramide",
+        "concentricRings": "Concentrische ringen",
+        "fanBeams": "Waaierbundels",
+        "petalRing": "Bloembladring",
+        "shards": "Scherven",
+        "waveCurve": "Golf"
       },
       "input": {
         "title": "1. Afbeeldingen toevoegen",
@@ -874,7 +934,19 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "shapeHeart": "하트",
         "shapeCircle": "원",
         "shapeSquare": "사각형",
-        "shapeTriangle": "삼각형"
+        "shapeTriangle": "삼각형",
+        "hexHoneycomb": "육각 벌집",
+        "zigzagPath": "지그재그 경로",
+        "diagonalStairs": "대각 계단",
+        "mirrorSymmetry": "거울 대칭",
+        "hornCurve": "뿔 곡선",
+        "branchingTree": "분기 트리",
+        "pyramid": "피라미드",
+        "concentricRings": "동심원 링",
+        "fanBeams": "부채 빔",
+        "petalRing": "꽃잎 링",
+        "shards": "조각",
+        "waveCurve": "물결"
       },
       "input": {
         "title": "1. 이미지 추가",
@@ -1042,7 +1114,19 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "shapeHeart": "Cœur",
         "shapeCircle": "Cercle",
         "shapeSquare": "Carré",
-        "shapeTriangle": "Triangle"
+        "shapeTriangle": "Triangle",
+        "hexHoneycomb": "Nid d’abeilles",
+        "zigzagPath": "Chemin en zigzag",
+        "diagonalStairs": "Escalier diagonal",
+        "mirrorSymmetry": "Symétrie miroir",
+        "hornCurve": "Courbe en corne",
+        "branchingTree": "Arbre ramifié",
+        "pyramid": "Pyramide",
+        "concentricRings": "Anneaux concentriques",
+        "fanBeams": "Faisceaux en éventail",
+        "petalRing": "Anneau de pétales",
+        "shards": "Éclats",
+        "waveCurve": "Vague"
       },
       "input": {
         "title": "1. Ajouter des images",
@@ -1210,7 +1294,19 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "shapeHeart": "Herz",
         "shapeCircle": "Kreis",
         "shapeSquare": "Quadrat",
-        "shapeTriangle": "Dreieck"
+        "shapeTriangle": "Dreieck",
+        "hexHoneycomb": "Hex-Wabe",
+        "zigzagPath": "Zickzack-Pfad",
+        "diagonalStairs": "Diagonale Treppe",
+        "mirrorSymmetry": "Spiegelsymmetrie",
+        "hornCurve": "Hornkurve",
+        "branchingTree": "Verzweigter Baum",
+        "pyramid": "Pyramide",
+        "concentricRings": "Konzentrische Ringe",
+        "fanBeams": "Fächerstrahlen",
+        "petalRing": "Blütenblattring",
+        "shards": "Scherben",
+        "waveCurve": "Welle"
       },
       "input": {
         "title": "1. Bilder hinzufügen",

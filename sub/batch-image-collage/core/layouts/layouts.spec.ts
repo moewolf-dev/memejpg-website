@@ -30,8 +30,9 @@ function contextFor(
 }
 
 describe('layout registry', () => {
-  it('registers the 15 P0 layouts with unique ids', () => {
+  it('registers the P0 layouts and the extension set with unique ids', () => {
     expect(P0_LAYOUTS).toHaveLength(15)
+    expect(listLayouts().length).toBeGreaterThanOrEqual(27)
     const ids = listLayouts().map((layout) => layout.id)
     expect(new Set(ids).size).toBe(ids.length)
     expect(ids).toEqual(
@@ -62,7 +63,7 @@ describe('layout registry', () => {
       expect(layout.maxCount).toBeGreaterThanOrEqual(layout.minCount)
       expect(layout.recommendedCount).toBeGreaterThanOrEqual(layout.minCount)
       expect(layout.recommendedCount).toBeLessThanOrEqual(layout.maxCount)
-      expect(['grid', 'radial', 'curve', 'random', 'shape']).toContain(layout.category)
+      expect(['grid', 'radial', 'curve', 'random', 'shape', 'tree', 'free']).toContain(layout.category)
     }
   })
 
@@ -232,7 +233,9 @@ describe('layout metadata completeness (L-03)', () => {
       .filter((layout) => layout.seedSensitive)
       .map((layout) => layout.id)
       .sort()
-    expect(seedSensitive).toEqual(['random-scatter', 'spiral'])
+    // The extension set adds `shards`; anything else claiming seed sensitivity
+    // would mean placement changed under a fixed seed without saying so.
+    expect(seedSensitive).toEqual(['random-scatter', 'shards', 'spiral'])
   })
 
   it('keeps the declared range consistent with the recommended count', () => {

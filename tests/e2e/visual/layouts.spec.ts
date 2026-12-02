@@ -2,6 +2,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { test, expect } from '../helpers/test'
+import { listLayouts } from '../../../sub/batch-image-collage/core/layouts'
 
 /**
  * K-15: every P0 layout gets a visual baseline at a standard ratio and at an
@@ -15,23 +16,9 @@ import { test, expect } from '../helpers/test'
 const FIXTURES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../fixtures/images/standard')
 const fixture = (name: string) => path.join(FIXTURES, name)
 
-const LAYOUTS = [
-  'free-grid',
-  'ladder-123',
-  'nine-grid',
-  'horizontal-strip',
-  'vertical-strip',
-  'masonry',
-  'center-focus',
-  'radial-rings',
-  'spiral',
-  'random-scatter',
-  'shape-star',
-  'shape-heart',
-  'shape-circle',
-  'shape-square',
-  'shape-triangle',
-]
+// Derived from the registry: a new layout is covered automatically, and a layout that
+// disappears makes the missing baseline obvious instead of silently reducing coverage.
+const LAYOUTS = listLayouts().map((layout) => layout.id)
 
 const RATIOS = [
   { label: 'square', width: 1080, height: 1080 },

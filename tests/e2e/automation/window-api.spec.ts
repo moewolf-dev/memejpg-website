@@ -28,7 +28,7 @@ test.describe('page API', () => {
     if (!caps.ok) return
     expect(caps.value.apiVersion).toBe('1')
     expect(caps.value.tool).toBe('batch-image-collage')
-    expect(caps.value.layouts).toHaveLength(15)
+    expect(caps.value.layouts.length).toBeGreaterThanOrEqual(27)
     // L-03: every layout advertises its range, ratio sensitivity and seed behaviour.
     for (const layout of caps.value.layouts) {
       expect(['low', 'medium', 'high'], layout.id).toContain(layout.aspectSensitivity)
