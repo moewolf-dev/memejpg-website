@@ -53,9 +53,15 @@ describe('fixture manifest', () => {
 
   it('covers the size ladder the plan asks for', () => {
     const edges = new Set(manifest.images.flatMap((image) => [image.width, image.height]))
-    for (const edge of [64, 512, 1080, 2048, 4096]) {
+    for (const edge of [64, 256, 512, 1080, 2048, 2880, 4096]) {
       expect(edges.has(edge), `no fixture with edge ${edge}`).toBe(true)
     }
+  })
+
+  it('includes a narrow-tall image and a transparent one', () => {
+    const purposes = manifest.images.map((image) => image.purpose)
+    expect(purposes).toContain('narrow-tall')
+    expect(manifest.images.some((image) => image.transparent)).toBe(true)
   })
 
   it('includes a portrait, a landscape, a square and a corrupt file', () => {
@@ -66,11 +72,10 @@ describe('fixture manifest', () => {
     expect(purposes).toContain('corrupt')
   })
 
-  it('never claims a generated PNG is animated or transparent', () => {
+  it('never claims a generated PNG is animated', () => {
     // If a future fixture breaks this, the manifest has to be updated deliberately.
     for (const image of manifest.images) {
       expect(image.animated, image.file).toBe(false)
-      expect(image.transparent, image.file).toBe(false)
     }
   })
 })

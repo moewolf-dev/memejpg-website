@@ -41,27 +41,37 @@ function chunk(type, data) {
   return Buffer.concat([length, typeAndData, crc])
 }
 
-/** Solid RGB PNG with a diagonal stripe so orientation bugs are visible. */
-function makePng(width, height, rgb) {
+/**
+ * Solid PNG with a diagonal stripe so orientation bugs are visible.
+ * `alpha: true` writes an RGBA image with a transparent border, which exercises the
+ * transparent-background export path.
+ */
+function makePng(width, height, rgb, alpha = false) {
   const ihdr = Buffer.alloc(13)
   ihdr.writeUInt32BE(width, 0)
   ihdr.writeUInt32BE(height, 4)
   ihdr[8] = 8 // bit depth
-  ihdr[9] = 2 // colour type: truecolour
+  ihdr[9] = alpha ? 6 : 2 // colour type: truecolour (2) or truecolour+alpha (6)
   ihdr[10] = 0
   ihdr[11] = 0
   ihdr[12] = 0
 
-  const raw = Buffer.alloc((width * 3 + 1) * height)
+  const channels = alpha ? 4 : 3
+  const raw = Buffer.alloc((width * channels + 1) * height)
   for (let y = 0; y < height; y += 1) {
-    const rowStart = y * (width * 3 + 1)
+    const rowStart = y * (width * channels + 1)
     raw[rowStart] = 0 // filter: none
     for (let x = 0; x < width; x += 1) {
-      const offset = rowStart + 1 + x * 3
+      const offset = rowStart + 1 + x * channels
       const stripe = (x + y) % 16 < 4
       raw[offset] = stripe ? 255 : rgb[0]
       raw[offset + 1] = stripe ? 255 : rgb[1]
       raw[offset + 2] = stripe ? 255 : rgb[2]
+      if (alpha) {
+        // A transparent frame around an opaque centre.
+        const border = x < 8 || y < 8 || x >= width - 8 || y >= height - 8
+        raw[offset + 3] = border ? 0 : 255
+      }
     }
   }
 
@@ -86,7 +96,11 @@ const fixtures = [
   ['solid-blue-64x64.png', 64, 64, [40, 90, 220], 'square-small'],
   ['wide-320x80.png', 320, 80, [200, 200, 40], 'pano-wide'],
   ['with space in name.png', 32, 32, [120, 120, 220], 'odd-filename'],
+  ['size-256x256.png', 256, 256, [200, 120, 60], 'small'],
   ['size-512x512.png', 512, 512, [90, 140, 200], 'mid'],
+  ['size-2880x1620.png', 2880, 1620, [120, 60, 200], 'large-16-9-up'],
+  ['narrow-tall-200x1600.png', 200, 1600, [60, 200, 200], 'narrow-tall'],
+  ['transparent-512.png', 512, 512, [30, 30, 30], 'transparent', true],
   ['size-1080x1080.png', 1080, 1080, [200, 90, 140], 'preset-square'],
   ['size-2048x1152.png', 2048, 1152, [140, 200, 90], 'large-16-9'],
   ['size-4096x4096.png', 4096, 4096, [80, 80, 80], 'ceiling-edge'],
@@ -99,16 +113,16 @@ const manifest = {
   images: [],
 }
 
-for (const [name, width, height, rgb, purpose] of fixtures) {
+for (const [name, width, height, rgb, purpose, alpha] of fixtures) {
   const file = path.join(outDir, name)
-  const bytes = makePng(width, height, rgb)
+  const bytes = makePng(width, height, rgb, alpha === true)
   writeFileSync(file, bytes)
   manifest.images.push({
     file: name,
     width,
     height,
     purpose,
-    transparent: false,
+    transparent: alpha === true,
     animated: false,
     bytes: bytes.byteLength,
     sha256: createHash('sha256').update(bytes).digest('hex'),

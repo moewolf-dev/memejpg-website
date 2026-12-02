@@ -54,6 +54,16 @@
       "sha256": "88cb3a22744e90852ff3578eeff201c3d55ef51a03aa36500a8226dbb5569274"
     },
     {
+      "file": "size-256x256.png",
+      "width": 256,
+      "height": 256,
+      "purpose": "small",
+      "transparent": false,
+      "animated": false,
+      "bytes": 997,
+      "sha256": "25b2552bf9ee2df55e62d67d50a51b9cd13d1363da306890b0e7e014cc6fbdd2"
+    },
+    {
       "file": "size-512x512.png",
       "width": 512,
       "height": 512,
@@ -62,6 +72,36 @@
       "animated": false,
       "bytes": 3451,
       "sha256": "464ce53e1030b09ed08ac0875ab2e43e5d389fc018b8e48942fdcccf934a2ebc"
+    },
+    {
+      "file": "size-2880x1620.png",
+      "width": 2880,
+      "height": 1620,
+      "purpose": "large-16-9-up",
+      "transparent": false,
+      "animated": false,
+      "bytes": 43738,
+      "sha256": "41cb63abd42b0fb195c58f3e771020d6501bbf06e22836e52773963bcc3c502c"
+    },
+    {
+      "file": "narrow-tall-200x1600.png",
+      "width": 200,
+      "height": 1600,
+      "purpose": "narrow-tall",
+      "transparent": false,
+      "animated": false,
+      "bytes": 4893,
+      "sha256": "b2cfa7fe8b0cb2044667e370327027183f78430259c2f6a8205ddbf5a1fe9f45"
+    },
+    {
+      "file": "transparent-512.png",
+      "width": 512,
+      "height": 512,
+      "purpose": "transparent",
+      "transparent": true,
+      "animated": false,
+      "bytes": 6691,
+      "sha256": "2ce4998099ad475ee69ed4b665ef5fbbf149923bfc03106ab7f6818a76d13b4f"
     },
     {
       "file": "size-1080x1080.png",
