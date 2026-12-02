@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { expect, test } from '@playwright/test'
+import { test, expect } from '../helpers/test'
 
 /**
  * K-15: every P0 layout gets a visual baseline at a standard ratio and at an
