@@ -42,6 +42,10 @@ npm run check:live -- https://<域名> --require-tool --rendered
 
 单个 project：`npx playwright test --project=chromium`（约 3 分钟）、`--project=chromium-preview`（离线 + 首响）。
 
+> **推送前必须跑 `npm run build`**：它包含 `type-check:test`；只跑 `vue-tsc --build`
+> （app 工程）不检查测试文件。真实发生过一次：测试里的类型转换让云端构建失败，两个提交
+> 因此 30 分钟没有上线。
+
 **注意**：E2E 必须**串行运行**（`workers: 1`），且不要与另一个 Playwright 进程并发——两者会争用
 `test-results/artifacts`，表现为 `browserContext.close: ENOENT` 的假失败。
 
