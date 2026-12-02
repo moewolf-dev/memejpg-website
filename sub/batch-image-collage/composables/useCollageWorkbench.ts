@@ -421,7 +421,15 @@ export function useCollageWorkbench() {
         collected.push(...result.files)
         results.value = [...collected]
         if (!previewUrl.value && collected[0]) previewUrl.value = createBlobUrl(collected[0])
-        status.value = 'succeeded'
+        // Stay 'running' while the batch continues: flipping to 'succeeded' here
+        // hid the cancel button between outputs and told the user they were done
+        // while two more outputs were still coming.
+      }
+
+      // The batch itself is what finishes, not each output. A failed output already
+      // set its own status above, and must not be overwritten with success.
+      if (status.value === 'running') {
+        status.value = controller.cancelled ? 'cancelled' : 'succeeded'
       }
 
       progress.value = {
@@ -435,7 +443,7 @@ export function useCollageWorkbench() {
           queuePosition: 0,
           summary: '',
         }),
-        percent: 100,
+        ...(status.value === 'succeeded' ? { percent: 100 } : {}),
       }
     } finally {
       controller = null
