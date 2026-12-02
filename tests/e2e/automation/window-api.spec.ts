@@ -187,7 +187,7 @@ test.describe('throttling and audit (J-14)', () => {
     expect(trail.map((event: { method: string }) => event.method)).toEqual(
       expect.arrayContaining(['capabilities', 'getConfig']),
     )
-    for (const event of trail as Array<Record<string, unknown>>) {
+    for (const event of trail as unknown as Array<Record<string, unknown>>) {
       // Nothing argument-shaped: no file names, no absolute paths, no payloads.
       for (const key of Object.keys(event)) {
         expect(['at', 'method', 'ok', 'code', 'durationMs']).toContain(key)
