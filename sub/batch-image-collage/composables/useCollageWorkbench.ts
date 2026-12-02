@@ -10,6 +10,7 @@ import { computed, onScopeDispose, reactive, ref, shallowRef, watch } from 'vue'
 
 import { MAX_BATCH_COUNT, MAX_EDGE, MAX_PIXELS } from '../core/limits'
 import { listLayouts } from '../core/layouts'
+import { captureFrames } from '../browser/canvas-frames'
 import { paintCollage, type CollageContext, type RenderImage } from '../core/render/collage'
 import { readJpegOrientation } from '../core/exif'
 import { listPresets, presetSize } from '../data/platform-presets'
@@ -21,6 +22,9 @@ import { classifyMeasurement, fromRejected, type InputNotice } from '../core/inp
 import { orderFiles, type SortMode } from '../core/order'
 import { resolveSpacing } from '../core/spacing'
 import { canRetry, suggestDowngrade, type Downgrade } from '../core/recovery'
+import { planAnimation } from '../core/animation/plan'
+import { computeProgress } from '../tasks/progress'
+import { frameSeed, resolveMotion, slideCandidates } from '../core/animation/frames'
 import { getLayout } from '../core/layouts'
 import type { CollageConfig } from '../types/config'
 import {
@@ -457,6 +461,178 @@ export function useCollageWorkbench() {
     }
   }
 
+  /**
+   * Animated GIF export (H-02/H-03).
+   *
+   * Separate from `generate()` on purpose: the executor turns one canvas into one
+   * file, while animation turns many frames into one file. It reuses the same
+   * controller, status and progress refs so cancel and the diagnostics panel behave
+   * identically.
+   */
+  const animationPlan = computed(() =>
+    planAnimation({
+      fps: config.animation.fps,
+      durationMs: config.animation.durationMs,
+      loop: config.animation.loop,
+      width: config.output.width,
+      height: config.output.height,
+    }),
+  )
+
+  const animationMotion = computed(() => {
+    const layout = getLayout(config.layoutId)
+    return resolveMotion(config.animation.motion, layout?.seedSensitive === true)
+  })
+
+  async function generateAnimation(): Promise<void> {
+    if (status.value === 'running' || !canGenerate.value) return
+
+    releasePreview()
+    results.value = []
+    logs.value = []
+    error.value = null
+    status.value = 'running'
+    const id = `job-${Date.now().toString(36)}`
+    jobId.value = id
+    controller = new JobController()
+
+    const layout = getLayout(config.layoutId)
+    const plan = animationPlan.value
+    const motion = animationMotion.value
+    const startedAt = Date.now()
+
+    try {
+      if (!layout) throw new Error('unknown layout')
+      const spacing = resolveSpacing(config.style, config.output, config.safeArea)
+      const count = Math.max(1, Math.min(candidates.value.length, layout.maxCount))
+
+      const measuredCandidates = candidates.value.map((candidate) => {
+        const size = measured.value.get(candidate.id)
+        return size ? { ...candidate, width: size.width, height: size.height } : candidate
+      })
+      const baseSlots = layout.compute({
+        width: config.output.width,
+        height: config.output.height,
+        count,
+        params: config.layoutParams,
+        random: new RandomSource(config.seed),
+        gap: spacing.gap,
+        padding: spacing.padding,
+        safeArea: spacing.safeArea,
+      })
+      const plan0 = planInputs(measuredCandidates, baseSlots, { allowDuplicate: true })
+      if (plan0.entries.length === 0) throw new Error('no images to place')
+
+      const sources = buildSources(files.value, candidates.value, headers.value)
+      const decodeAdapter = createDecoder(sources, {
+        ...createRealDecodeAdapters(canvasEnvironment),
+        orientation: (bytes) => (bytes ? readJpegOrientation(bytes) : null),
+      })
+
+      // Decode once: every frame reuses the same bitmaps, which is also what keeps
+      // peak memory at "one frame + decoded images" instead of one set per frame.
+      const images: RenderImage[] = []
+      for (const entry of plan0.entries) {
+        const decoded = await decodeAdapter({
+          candidateId: entry.candidateId,
+          targetWidth: entry.targetWidth,
+          targetHeight: entry.targetHeight,
+        })
+        images.push({ bitmap: decoded.bitmap, width: decoded.width, height: decoded.height })
+      }
+
+      const canvas = canvasEnvironment.createCanvas(config.output.width, config.output.height)
+      const context = canvas.getContext('2d') as CollageContext | null
+      if (!context) throw new Error('2d context unavailable')
+
+      const frames = captureFrames(
+        context as unknown as CanvasRenderingContext2D,
+        { width: config.output.width, height: config.output.height },
+        plan.frames,
+        plan.frameDelayMs,
+        (frameIndex) => {
+          if (controller?.cancelled) return
+          const seed = motion.mode === 'reshuffle' ? frameSeed(config.seed, frameIndex) : config.seed
+          const ordered = slideCandidates(images, frameIndex)
+          const slots = layout.compute({
+            width: config.output.width,
+            height: config.output.height,
+            count: ordered.length,
+            params: config.layoutParams,
+            random: new RandomSource(seed),
+            gap: spacing.gap,
+            padding: spacing.padding,
+            safeArea: spacing.safeArea,
+          })
+          paintCollage(context, {
+            width: config.output.width,
+            height: config.output.height,
+            slots,
+            images: ordered,
+            config,
+            backgroundSample: ordered[0]
+              ? { image: ordered[0].bitmap, width: ordered[0].width, height: ordered[0].height }
+              : undefined,
+          })
+          progress.value = computeProgress({
+            stage: 'rendering',
+            current: frameIndex + 1,
+            total: plan.frames,
+            startedAt,
+            now: Date.now(),
+          })
+        },
+      )
+
+      if (controller.cancelled) {
+        status.value = 'cancelled'
+        return
+      }
+
+      progress.value = computeProgress({
+        stage: 'encoding',
+        current: plan.frames,
+        total: plan.frames,
+        startedAt,
+        now: Date.now(),
+      })
+      // Lazy import: the GIF encoder only ships when animation is actually used.
+      const { encodeGif } = await import('../browser/gif')
+      const bytes = encodeGif(frames, config.output.width, config.output.height, plan.loop)
+
+      results.value = [
+        {
+          name: `memejpg-collage-${id}.gif`,
+          mime: 'image/gif',
+          bytes,
+          width: config.output.width,
+          height: config.output.height,
+        },
+      ]
+      status.value = 'succeeded'
+      progress.value = computeProgress({
+        stage: 'writing',
+        current: plan.frames,
+        total: plan.frames,
+        startedAt,
+        now: Date.now(),
+      })
+      logs.value.push({
+        at: Date.now(),
+        level: 'info',
+        stage: 'writing',
+        message: `animated gif: ${frames.length} frames in ${Date.now() - startedAt}ms`,
+      })
+    } catch (caught) {
+      status.value = 'failed'
+      const message = caught instanceof Error ? caught.message : String(caught)
+      error.value = { code: 'COL-5001', message }
+      logs.value.push({ at: Date.now(), level: 'error', stage: 'encoding', message })
+    } finally {
+      controller = null
+    }
+  }
+
   /** Opens the browser directory picker (requires a user gesture). */
   async function pickDirectory(): Promise<boolean> {
     const picker = (
@@ -820,6 +996,9 @@ export function useCollageWorkbench() {
     hashFile,
     applyConfig,
     getConfig,
+    animationPlan,
+    animationMotion,
+    generateAnimation,
     snapshot,
     seedLocked,
     seedAffectsLayout,

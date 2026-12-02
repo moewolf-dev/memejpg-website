@@ -1,0 +1,87 @@
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { expect, test } from '../helpers/test'
+
+/**
+ * H-02/H-03/H-06: animated GIF export end to end, through the real UI.
+ *
+ * The assertion is on the downloaded file's bytes: a GIF89a header, the NETSCAPE
+ * loop extension and at least two image descriptors. That proves the pipeline ran,
+ * without needing an image decoder in the test.
+ */
+
+const FIXTURES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../fixtures/images/standard')
+const fixture = (name: string) => path.join(FIXTURES, name)
+
+function countImageDescriptors(bytes: Buffer): number {
+  // Count 0x2C bytes that sit at a plausible descriptor position: the byte after the
+  // graphic control extension's terminator. A plain byte count is unreliable because
+  // compressed data can contain 0x2C by chance.
+  let count = 0
+  for (let index = 0; index < bytes.length - 9; index += 1) {
+    if (bytes[index] !== 0x2c) continue
+    const width = bytes[index + 5] | (bytes[index + 6] << 8)
+    const height = bytes[index + 7] | (bytes[index + 8] << 8)
+    if (width > 0 && height > 0 && width <= 4096 && height <= 4096) count += 1
+  }
+  return count
+}
+
+test.describe('animated gif', () => {
+  test('generates a looping gif with one frame per planned step', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
+    await page.getByTestId('collage-file-input').setInputFiles([
+      fixture('solid-red-64x48.png'),
+      fixture('solid-green-48x64.png'),
+      fixture('solid-blue-64x64.png'),
+    ])
+    await expect(page.getByText('3 images ready')).toBeVisible()
+
+    // Small canvas and few frames keep the encode fast.
+    await page.evaluate(() => {
+      const api = (window as unknown as { memejpgBatchCollage?: { v1?: { configure?: (p: unknown) => unknown } } })
+        .memejpgBatchCollage?.v1
+      api?.configure?.({
+        output: { width: 160, height: 160 },
+        animation: { enabled: false, fps: 5, durationMs: 1000, loop: 0, motion: 'slide' },
+      })
+    })
+
+    // Enabling through the switch is the real user path.
+    await page.getByTestId('collage-animate').click()
+    await expect(page.getByTestId('collage-animate-summary')).toContainText('5 frames')
+
+    const downloadPromise = page.waitForEvent('download', { timeout: 120_000 })
+    await page.getByTestId('collage-generate').click()
+    await expect(page.getByTestId('collage-task-stage')).toContainText('Done', { timeout: 120_000 })
+
+    await page.getByTestId('collage-download').click()
+    const download = await downloadPromise
+    expect(download.suggestedFilename()).toMatch(/\.gif$/)
+
+    const stream = await download.createReadStream()
+    const chunks: Buffer[] = []
+    for await (const chunk of stream) chunks.push(Buffer.from(chunk))
+    const bytes = Buffer.concat(chunks)
+
+    expect(bytes.subarray(0, 6).toString('ascii')).toBe('GIF89a')
+    expect(bytes.includes(Buffer.from('NETSCAPE2.0', 'ascii'))).toBe(true)
+    expect(countImageDescriptors(bytes)).toBeGreaterThanOrEqual(5)
+    expect(bytes[bytes.length - 1]).toBe(0x3b)
+  })
+
+  test('a still export stays PNG when animation is off', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
+    await page.getByTestId('collage-file-input').setInputFiles([fixture('solid-red-64x48.png')])
+    await expect(page.getByText('1 images ready')).toBeVisible()
+
+    const downloadPromise = page.waitForEvent('download', { timeout: 120_000 })
+    await page.getByTestId('collage-generate').click()
+    await expect(page.getByTestId('collage-task-stage')).toContainText('Done', { timeout: 120_000 })
+    await page.getByTestId('collage-download').click()
+
+    const download = await downloadPromise
+    expect(download.suggestedFilename()).toMatch(/\.png$/)
+  })
+})

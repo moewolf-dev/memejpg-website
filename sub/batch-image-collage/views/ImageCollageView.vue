@@ -373,13 +373,94 @@
             {{ $t('collage.directory.unsupported') }}
           </p>
 
+          <v-divider class="my-3" />
+
+          <div class="d-flex align-center justify-space-between">
+            <div>
+              <p class="text-body-2 font-weight-medium">{{ $t('collage.animation.enableAnimation') }}</p>
+              <p class="text-caption text-medium-emphasis">{{ $t('collage.animation.animationHint') }}</p>
+            </div>
+            <v-switch
+              v-model="config.animation.enabled"
+              color="primary"
+              hide-details
+              density="compact"
+              data-testid="collage-animate"
+            />
+          </div>
+
+          <template v-if="config.animation.enabled">
+            <v-row dense class="mt-1">
+              <v-col cols="6" sm="3">
+                <v-select
+                  v-model.number="config.animation.fps"
+                  :items="fpsOptions"
+                  :label="$t('collage.animation.fps')"
+                  density="compact"
+                  variant="outlined"
+                  hide-details
+                  data-testid="collage-animate-fps"
+                />
+              </v-col>
+              <v-col cols="6" sm="3">
+                <v-select
+                  v-model.number="config.animation.durationMs"
+                  :items="durationOptions"
+                  :label="$t('collage.animation.duration')"
+                  density="compact"
+                  variant="outlined"
+                  hide-details
+                  data-testid="collage-animate-duration"
+                />
+              </v-col>
+              <v-col cols="6" sm="3">
+                <v-select
+                  v-model.number="config.animation.loop"
+                  :items="loopOptions"
+                  :label="$t('collage.animation.loop')"
+                  density="compact"
+                  variant="outlined"
+                  hide-details
+                  data-testid="collage-animate-loop"
+                />
+              </v-col>
+              <v-col cols="6" sm="3">
+                <v-select
+                  v-model="config.animation.motion"
+                  :items="motionOptions"
+                  :label="$t('collage.animation.motion')"
+                  density="compact"
+                  variant="outlined"
+                  hide-details
+                  data-testid="collage-animate-motion"
+                />
+              </v-col>
+            </v-row>
+
+            <p class="text-caption text-medium-emphasis mt-2" data-testid="collage-animate-summary">
+              {{
+                $t('collage.animation.summary', {
+                  frames: animationPlan.frames,
+                  seconds: Math.max(1, Math.round(animationPlan.estimatedEncodeMs / 1000)),
+                })
+              }}
+            </p>
+            <p
+              v-if="animationMotion.degraded"
+              class="text-caption text-warning"
+              data-testid="collage-animate-degraded"
+            >
+              {{ $t('collage.animation.motionDegraded') }}
+            </p>
+          </template>
+
           <div class="d-flex flex-wrap ga-2 mt-2">
             <v-btn
               color="primary"
               :disabled="!canGenerate"
               :loading="status === 'running'"
               data-testid="collage-generate"
-              @click="workbench.generate()"
+              @click="config.animation.enabled ? workbench.generateAnimation() : workbench.generate()"
             >
               {{ $t('collage.action.generate') }}
             </v-btn>
@@ -576,6 +657,8 @@ const {
   paused,
   seedLocked,
   seedAffectsLayout,
+  animationPlan,
+  animationMotion,
   downgrade,
   retryDecision,
   retryWaitMs,
@@ -649,6 +732,19 @@ const folderInput = ref<HTMLInputElement | null>(null)
 const presetId = ref<string | undefined>(config.output.presetId)
 
 const layoutPreferences = useLayoutPreferences()
+
+const fpsOptions = [5, 10, 15, 24].map((value) => ({ title: String(value), value }))
+const durationOptions = [1000, 2000, 3000, 5000, 10_000].map((value) => ({ title: `${value / 1000}s`, value }))
+const loopOptions = [
+  { title: t('collage.animation.loopForever'), value: 0 },
+  { title: '1', value: 1 },
+  { title: '3', value: 3 },
+  { title: '5', value: 5 },
+]
+const motionOptions = computed(() => [
+  { title: t('collage.animation.motionSlide'), value: 'slide' },
+  { title: t('collage.animation.motionReshuffle'), value: 'reshuffle' },
+])
 
 const layoutItems = computed(() =>
   workbench.layouts.value.map((layout) => ({

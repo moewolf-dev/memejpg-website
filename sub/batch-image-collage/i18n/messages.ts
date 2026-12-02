@@ -211,6 +211,21 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "tree": "Tree",
         "free": "Free",
         "shape": "Shape"
+      },
+      "animation": {
+        "animation": "Motion",
+        "enableAnimation": "Animated GIF",
+        "animationHint": "Keeps the layout and moves the images through the slots.",
+        "fps": "Frames per second",
+        "duration": "Duration",
+        "loop": "Loop",
+        "loopForever": "Forever",
+        "motion": "Motion style",
+        "motionSlide": "Slide images",
+        "motionReshuffle": "Reshuffle each frame",
+        "motionDegraded": "This layout ignores the seed, so it slides instead.",
+        "summary": "{frames} frames · about {seconds}s to encode",
+        "unsupported": "Not available in this browser"
       }
     }
   },
@@ -410,6 +425,21 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "tree": "树形",
         "free": "自由",
         "shape": "形状"
+      },
+      "animation": {
+        "animation": "动态",
+        "enableAnimation": "动图 GIF",
+        "animationHint": "布局固定，图片在槽位间轮换。",
+        "fps": "每秒帧数",
+        "duration": "时长",
+        "loop": "循环",
+        "loopForever": "无限",
+        "motion": "动效方式",
+        "motionSlide": "图片轮换",
+        "motionReshuffle": "每帧重新排列",
+        "motionDegraded": "该布局不使用随机种子，因此改为图片轮换。",
+        "summary": "{frames} 帧 · 预计编码约 {seconds} 秒",
+        "unsupported": "此浏览器不支持"
       }
     }
   },
@@ -609,6 +639,21 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "tree": "ツリー",
         "free": "フリー",
         "shape": "シェイプ"
+      },
+      "animation": {
+        "animation": "モーション",
+        "enableAnimation": "アニメーション GIF",
+        "animationHint": "レイアウトを固定し、画像がスロットを移動します。",
+        "fps": "フレームレート",
+        "duration": "長さ",
+        "loop": "ループ",
+        "loopForever": "無限",
+        "motion": "動きの種類",
+        "motionSlide": "画像をスライド",
+        "motionReshuffle": "毎フレーム再配置",
+        "motionDegraded": "このレイアウトはシードを使わないため、スライドになります。",
+        "summary": "{frames} フレーム · エンコード約 {seconds} 秒",
+        "unsupported": "このブラウザでは利用できません"
       }
     }
   },
@@ -808,6 +853,21 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "tree": "Árbol",
         "free": "Libre",
         "shape": "Forma"
+      },
+      "animation": {
+        "animation": "Movimiento",
+        "enableAnimation": "GIF animado",
+        "animationHint": "Mantiene el diseño y mueve las imágenes por las ranuras.",
+        "fps": "Fotogramas por segundo",
+        "duration": "Duración",
+        "loop": "Repetición",
+        "loopForever": "Siempre",
+        "motion": "Estilo de movimiento",
+        "motionSlide": "Deslizar imágenes",
+        "motionReshuffle": "Reordenar cada fotograma",
+        "motionDegraded": "Este diseño ignora la semilla, así que se desliza.",
+        "summary": "{frames} fotogramas · unos {seconds}s para codificar",
+        "unsupported": "No disponible en este navegador"
       }
     }
   },
@@ -1007,6 +1067,21 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "tree": "Boom",
         "free": "Vrij",
         "shape": "Vorm"
+      },
+      "animation": {
+        "animation": "Beweging",
+        "enableAnimation": "Geanimeerde GIF",
+        "animationHint": "Houdt de indeling vast en laat afbeeldingen door de vakken schuiven.",
+        "fps": "Beelden per seconde",
+        "duration": "Duur",
+        "loop": "Herhaling",
+        "loopForever": "Eindeloos",
+        "motion": "Bewegingsstijl",
+        "motionSlide": "Afbeeldingen verschuiven",
+        "motionReshuffle": "Elk beeld opnieuw rangschikken",
+        "motionDegraded": "Deze indeling negeert de seed en schuift daarom.",
+        "summary": "{frames} beelden · ongeveer {seconds}s coderen",
+        "unsupported": "Niet beschikbaar in deze browser"
       }
     }
   },
@@ -1206,6 +1281,21 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "tree": "트리",
         "free": "자유",
         "shape": "도형"
+      },
+      "animation": {
+        "animation": "모션",
+        "enableAnimation": "움직이는 GIF",
+        "animationHint": "레이아웃은 고정하고 이미지가 칸을 따라 이동합니다.",
+        "fps": "초당 프레임",
+        "duration": "길이",
+        "loop": "반복",
+        "loopForever": "무한",
+        "motion": "모션 방식",
+        "motionSlide": "이미지 이동",
+        "motionReshuffle": "프레임마다 재배치",
+        "motionDegraded": "이 레이아웃은 시드를 사용하지 않아 이동으로 대체됩니다.",
+        "summary": "{frames} 프레임 · 인코딩 약 {seconds}초",
+        "unsupported": "이 브라우저에서는 사용할 수 없습니다"
       }
     }
   },
@@ -1405,6 +1495,21 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "tree": "Arbre",
         "free": "Libre",
         "shape": "Forme"
+      },
+      "animation": {
+        "animation": "Mouvement",
+        "enableAnimation": "GIF animé",
+        "animationHint": "Garde la disposition et fait glisser les images dans les emplacements.",
+        "fps": "Images par seconde",
+        "duration": "Durée",
+        "loop": "Boucle",
+        "loopForever": "Infinie",
+        "motion": "Style de mouvement",
+        "motionSlide": "Faire glisser les images",
+        "motionReshuffle": "Réagencer à chaque image",
+        "motionDegraded": "Cette disposition ignore la graine, elle glisse donc.",
+        "summary": "{frames} images · environ {seconds}s à encoder",
+        "unsupported": "Indisponible dans ce navigateur"
       }
     }
   },
@@ -1604,6 +1709,21 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "tree": "Baum",
         "free": "Frei",
         "shape": "Form"
+      },
+      "animation": {
+        "animation": "Bewegung",
+        "enableAnimation": "Animiertes GIF",
+        "animationHint": "Behält das Layout und bewegt die Bilder durch die Plätze.",
+        "fps": "Bilder pro Sekunde",
+        "duration": "Dauer",
+        "loop": "Wiederholung",
+        "loopForever": "Endlos",
+        "motion": "Bewegungsart",
+        "motionSlide": "Bilder durchlaufen lassen",
+        "motionReshuffle": "Jedes Bild neu anordnen",
+        "motionDegraded": "Dieses Layout ignoriert den Seed und läuft daher durch.",
+        "summary": "{frames} Bilder · etwa {seconds}s zum Kodieren",
+        "unsupported": "In diesem Browser nicht verfügbar"
       }
     }
   }

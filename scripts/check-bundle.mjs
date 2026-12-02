@@ -24,7 +24,9 @@ const DIST = path.resolve('dist/assets')
  */
 const BUDGETS = {
   main: 175,
-  collage: 80,
+  // Raised from 80 for the P1 animation controls and frame planner (+9.5 kB); the GIF
+  // encoder itself is a separate lazy chunk and is not counted here.
+  collage: 86,
   total: 340,
   // K-27 first paint: the HTML shell plus everything the first paint needs.
   html: 4,
