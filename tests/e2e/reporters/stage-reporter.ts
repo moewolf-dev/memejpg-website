@@ -53,6 +53,7 @@ export function testTags(test: TestCase): {
   severity?: string
   scope?: string
   taskStage?: string
+  errorCode?: string
 } {
   const read = (type: string) => test.annotations.find((entry) => entry.type === type)?.description
   return {

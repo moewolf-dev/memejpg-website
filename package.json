@@ -12,7 +12,7 @@
     "preview": "vite preview",
     "build-only": "vite build",
     "build:blog": "node scripts/build-blog.mjs",
-    "type-check": "vue-tsc --build",
+    "type-check": "run-s type-check:app type-check:test",
     "lint": "eslint . --fix",
     "format": "prettier --write src/",
     "test:unit": "vitest run",
@@ -26,7 +26,9 @@
     "i18n:check": "node scripts/check-i18n.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
     "test:visual": "playwright test tests/e2e/visual",
-    "test:visual:update": "playwright test tests/e2e/visual --update-snapshots"
+    "test:visual:update": "playwright test tests/e2e/visual --update-snapshots",
+    "type-check:test": "vue-tsc -p tsconfig.test.json --noEmit",
+    "type-check:app": "vue-tsc --build"
   },
   "dependencies": {
     "@mdi/font": "^7.4.47",
