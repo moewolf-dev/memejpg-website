@@ -19,7 +19,7 @@ P1（30 布局、动画、PlaywrightAdapter、分块渲染）不在本目标内�
 | --- | --- |
 | 提交数 | 80+ |
 | 单元 / 组件测试 | 784 |
-| E2E | chromium 106 passed / 1 skipped；preview 8 / 0（firefox/webkit 视觉基线与功能用例均已单独验证） |
+| E2E（一次完整矩阵） | chromium 106 passed / 1 skipped；preview 8 / 0；firefox 105 / 1；webkit 104 / 3（合计 323 passed / 5 skipped / 0 failed） |
 | 视觉基线 | 141 张（三端各 47 张，按 project 隔离） |
 | i18n | 8 语言 × 134 键 |
 | 体积（gzip） | main 157.0 kB / collage 71.9 kB / total 263.4 kB |
