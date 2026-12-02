@@ -47,6 +47,7 @@
             variant="text"
             color="medium-emphasis"
             class="ml-2"
+            :aria-label="$t(themeLabel)"
             @click="toggleTheme"
           >
              <v-icon>{{ themeIcon }}</v-icon>
@@ -132,6 +133,7 @@
                 variant="text"
                 density="comfortable"
                 color="grey-darken-1"
+                :aria-label="icon.name"
                 icon
                 class="mr-2"
               >
@@ -201,6 +203,7 @@
                variant="text"
                color="medium-emphasis"
                class="ml-2"
+               :aria-label="$t(themeLabel)"
                @click="toggleTheme"
              >
                <v-icon>{{ themeIcon }}</v-icon>

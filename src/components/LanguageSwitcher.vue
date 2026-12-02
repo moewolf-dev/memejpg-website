@@ -1,7 +1,7 @@
 <template>
   <v-menu>
     <template v-slot:activator="{ props }">
-      <v-btn v-bind="props" variant="text" color="medium-emphasis" class="mx-2" icon>
+      <v-btn v-bind="props" variant="text" color="medium-emphasis" class="mx-2" icon :aria-label="$t('nav.language')">
         <v-icon icon="mdi-translate" />
       </v-btn>
     </template>

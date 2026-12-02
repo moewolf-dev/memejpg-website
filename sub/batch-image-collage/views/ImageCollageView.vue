@@ -150,7 +150,6 @@
             density="compact"
             variant="outlined"
             hide-details
-            clearable
             class="mb-2"
             data-testid="collage-layout-search"
           />
@@ -163,6 +162,7 @@
             density="comfortable"
             variant="outlined"
             hide-details
+            :data-field-label="$t('collage.layout.title')"
             data-testid="collage-layout-select"
           >
             <template #item="{ props: itemProps, item }">
@@ -211,6 +211,7 @@
             density="comfortable"
             variant="outlined"
             class="mb-3"
+            :data-field-label="$t('collage.output.preset')"
             data-testid="collage-preset-select"
           />
 
@@ -247,24 +248,33 @@
             <v-text-field
               v-model.number="widthModel"
               :label="$t('collage.output.width')"
+              :aria-label="$t('collage.output.width')"
               type="number"
               density="compact"
               variant="outlined"
               hide-details
+              hide-spin-buttons
             />
             <v-text-field
               v-model.number="heightModel"
               :label="$t('collage.output.height')"
+              :aria-label="$t('collage.output.height')"
               type="number"
               density="compact"
               variant="outlined"
               hide-details
+              hide-spin-buttons
             />
           </div>
 
           <div class="d-flex align-center ga-3 mb-3">
             <label class="text-body-2">{{ $t('collage.output.background') }}</label>
-            <input v-model="backgroundColorModel" type="color" :disabled="isTransparent" />
+            <input
+              v-model="backgroundColorModel"
+              type="color"
+              :disabled="isTransparent"
+              :aria-label="$t('collage.output.background')"
+            />
             <v-checkbox
               v-model="isTransparent"
               :label="$t('collage.output.none')"
@@ -306,11 +316,13 @@
                 :key="side"
                 v-model.number="config.safeArea[side]"
                 :label="side"
+                :aria-label="side"
                 type="number"
                 min="0"
                 density="compact"
                 variant="outlined"
                 hide-details
+                hide-spin-buttons
                 :data-testid="`collage-safe-${side}`"
               />
             </div>
@@ -327,7 +339,8 @@
               variant="outlined"
               hide-details
               style="max-width: 180px"
-              data-testid="collage-format"
+              :data-field-label="$t('collage.output.format')"
+            data-testid="collage-format"
             />
             <v-checkbox
               v-model="config.allowDuplicate"
@@ -341,12 +354,14 @@
           <v-text-field
             v-model.number="config.count"
             :label="$t('collage.output.count')"
+            :aria-label="$t('collage.output.count')"
             type="number"
             :min="1"
             :max="limits.batchMax"
             density="compact"
             variant="outlined"
             hide-details
+            hide-spin-buttons
             class="mb-3"
             data-testid="collage-count"
           />
@@ -385,6 +400,7 @@
               color="primary"
               hide-details
               density="compact"
+              :aria-label="$t('collage.animation.enableAnimation')"
               data-testid="collage-animate"
             />
           </div>
@@ -632,7 +648,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import '../i18n'
@@ -732,6 +748,26 @@ const folderInput = ref<HTMLInputElement | null>(null)
 const presetId = ref<string | undefined>(config.output.presetId)
 
 const layoutPreferences = useLayoutPreferences()
+
+/**
+ * Vuetify puts `role="combobox"` on the field wrapper, not on an input that receives
+ * forwarded attributes, so a `:label` alone leaves the combobox unnamed (J-08).
+ * This copies each field's `data-field-label` onto the element with the role.
+ */
+function syncFieldLabels(): void {
+  for (const field of Array.from(document.querySelectorAll<HTMLElement>('[data-field-label]'))) {
+    const combobox = field.querySelector('[role="combobox"]')
+    const label = field.dataset.fieldLabel ?? ''
+    if (combobox && label !== '' && combobox.getAttribute('aria-label') === null) {
+      combobox.setAttribute('aria-label', label)
+    }
+  }
+}
+
+onMounted(() => {
+  syncFieldLabels()
+  requestAnimationFrame(syncFieldLabels)
+})
 
 const fpsOptions = [5, 10, 15, 24].map((value) => ({ title: String(value), value }))
 const durationOptions = [1000, 2000, 3000, 5000, 10_000].map((value) => ({ title: `${value / 1000}s`, value }))

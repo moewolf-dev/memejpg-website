@@ -3,6 +3,7 @@ import { createI18n } from 'vue-i18n'
 // 英文翻译
 const en = {
   nav: {
+    language: 'Language',
     home: 'Home',
     about: 'About',
     blog: 'Blog',
@@ -546,6 +547,7 @@ const en = {
 // 中文翻译
 const zh = {
   nav: {
+    language: '语言',
     home: '首页',
     about: '关于',
     blog: '博客',
@@ -1048,6 +1050,7 @@ const zh = {
 // 日文翻译
 const ja = {
   nav: {
+    language: '言語',
     home: 'ホーム',
     about: 'について',
     blog: 'ブログ',
@@ -1566,6 +1569,7 @@ const ja = {
 // 西班牙语翻译
 const es = {
   nav: {
+    language: 'Idioma',
     home: 'Inicio',
     about: 'Acerca de',
     blog: 'Blog',
@@ -2081,6 +2085,7 @@ const es = {
 // 荷兰语翻译
 const nl = {
   nav: {
+    language: 'Taal',
     home: 'Home',
     about: 'Over',
     blog: 'Blog',
@@ -2596,6 +2601,7 @@ const nl = {
 // 韩语翻译
 const ko = {
   nav: {
+    language: '언어',
     home: '홈',
     about: '소개',
     blog: '블로그',
@@ -3106,6 +3112,7 @@ const ko = {
 // 法语翻译
 const fr = {
   nav: {
+    language: 'Langue',
     home: 'Accueil',
     about: 'À propos',
     blog: 'Blog',
@@ -3622,6 +3629,7 @@ const fr = {
 // 德语翻译
 const de = {
   nav: {
+    language: 'Sprache',
     home: 'Startseite',
     about: 'Über uns',
     blog: 'Blog',
