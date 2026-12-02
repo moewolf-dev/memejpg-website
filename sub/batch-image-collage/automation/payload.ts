@@ -46,6 +46,10 @@ export function buildCapabilitiesPayload(browser: Capabilities): CapabilitiesPay
       maxCount: layout.maxCount,
       recommendedCount: layout.recommendedCount,
       usesSvgPath: layout.usesSvgPath === true,
+      // L-03: lets an automation client decide whether the seed or the canvas ratio
+      // matters before it runs anything.
+      aspectSensitivity: layout.aspectSensitivity ?? 'medium',
+      seedSensitive: layout.seedSensitive === true,
     })),
     presets: listPresets({ p0Only: true }).map((preset) => ({
       id: preset.id,

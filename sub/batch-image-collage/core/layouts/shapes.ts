@@ -31,6 +31,9 @@ interface ShapeSpec {
   path: string
   /** Recommended slot count for the UI. */
   recommendedCount: number
+  /** L-03 metadata, forwarded to the layout definition. */
+  aspectSensitivity?: 'low' | 'medium' | 'high'
+  seedSensitive?: boolean
 }
 
 export const SHAPE_PATHS: ShapeSpec[] = [
@@ -40,30 +43,40 @@ export const SHAPE_PATHS: ShapeSpec[] = [
     // Five-point star, outer radius 45, inner radius 18.
     path: 'M 50 5 L 61.8 38.8 L 97.6 38.8 L 68.6 59.9 L 79.4 93.5 L 50 72.4 L 20.6 93.5 L 31.4 59.9 L 2.4 38.8 L 38.2 38.8 Z',
     recommendedCount: 20,
+    aspectSensitivity: 'medium',
+    seedSensitive: false,
   },
   {
     id: 'shape-heart',
     nameKey: 'collage.layouts.shapeHeart',
     path: 'M 50 90 C 18 68 6 52 6 34 C 6 20 17 10 30 10 C 39 10 46 15 50 22 C 54 15 61 10 70 10 C 83 10 94 20 94 34 C 94 52 82 68 50 90 Z',
     recommendedCount: 18,
+    aspectSensitivity: 'medium',
+    seedSensitive: false,
   },
   {
     id: 'shape-circle',
     nameKey: 'collage.layouts.shapeCircle',
     path: 'M 50 5 A 45 45 0 1 1 50 95 A 45 45 0 1 1 50 5 Z',
     recommendedCount: 16,
+    aspectSensitivity: 'low',
+    seedSensitive: false,
   },
   {
     id: 'shape-square',
     nameKey: 'collage.layouts.shapeSquare',
     path: 'M 6 6 L 94 6 L 94 94 L 6 94 Z',
     recommendedCount: 16,
+    aspectSensitivity: 'low',
+    seedSensitive: false,
   },
   {
     id: 'shape-triangle',
     nameKey: 'collage.layouts.shapeTriangle',
     path: 'M 50 5 L 95 88 L 5 88 Z',
     recommendedCount: 15,
+    aspectSensitivity: 'medium',
+    seedSensitive: false,
   },
 ]
 
@@ -167,6 +180,8 @@ function createShapeLayout(spec: ShapeSpec): LayoutDefinition {
     minCount: 3,
     maxCount: 30,
     recommendedCount: spec.recommendedCount,
+    aspectSensitivity: spec.aspectSensitivity,
+    seedSensitive: spec.seedSensitive,
     compute: (context) => {
       const box = contentBox(context)
       const commands = parsePathData(spec.path)

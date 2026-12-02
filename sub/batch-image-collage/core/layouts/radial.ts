@@ -29,6 +29,8 @@ export const centerFocus: LayoutDefinition = {
   minCount: 1,
   maxCount: 30,
   recommendedCount: 7,
+    aspectSensitivity: 'low',
+    seedSensitive: false,
   compute: (context) => {
     const box = contentBox(context)
     const { cx, cy, radius } = centre(context)
@@ -83,6 +85,8 @@ export const radialRings: LayoutDefinition = {
   minCount: 3,
   maxCount: 30,
   recommendedCount: 12,
+    aspectSensitivity: 'medium',
+    seedSensitive: false,
   compute: (context) => {
     const box = contentBox(context)
     const { cx, cy, radius } = centre(context)

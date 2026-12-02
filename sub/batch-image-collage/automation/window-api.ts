@@ -27,7 +27,18 @@ export interface CapabilitiesPayload {
     maxPixels: number
   }
   output: { mimes: string[]; maxEdge: number; maxPixels: number; batchMax: number }
-  layouts: Array<{ id: string; category: string; minCount: number; maxCount: number; recommendedCount: number; usesSvgPath: boolean }>
+  layouts: Array<{
+    id: string
+    category: string
+    minCount: number
+    maxCount: number
+    recommendedCount: number
+    usesSvgPath: boolean
+    /** L-03: how much the composition changes on extreme canvas ratios. */
+    aspectSensitivity: 'low' | 'medium' | 'high'
+    /** L-03: whether the seed changes placement. */
+    seedSensitive: boolean
+  }>
   presets: Array<{ id: string; platform: string; purpose: string; width: number; height?: number; category: string }>
   browser: { offscreenCanvas: boolean; fileSystemAccess: boolean; webShareFiles: boolean; encodable: Record<string, boolean> }
   can: { chooseDirectory: boolean; share: boolean; zip: boolean }

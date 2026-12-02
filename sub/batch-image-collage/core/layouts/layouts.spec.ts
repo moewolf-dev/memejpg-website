@@ -216,3 +216,29 @@ describe('shape layouts', () => {
     expect(span(large)).toBeGreaterThan(span(small) * 2)
   })
 })
+
+describe('layout metadata completeness (L-03)', () => {
+  it('every layout declares an aspect sensitivity', () => {
+    for (const layout of listLayouts()) {
+      expect(['low', 'medium', 'high'], layout.id).toContain(layout.aspectSensitivity)
+    }
+  })
+
+  it('declares seed sensitivity, and only random layouts depend on the seed', () => {
+    for (const layout of listLayouts()) {
+      expect(typeof layout.seedSensitive, layout.id).toBe('boolean')
+    }
+    const seedSensitive = listLayouts()
+      .filter((layout) => layout.seedSensitive)
+      .map((layout) => layout.id)
+      .sort()
+    expect(seedSensitive).toEqual(['random-scatter', 'spiral'])
+  })
+
+  it('keeps the declared range consistent with the recommended count', () => {
+    for (const layout of listLayouts()) {
+      expect(layout.recommendedCount, layout.id).toBeGreaterThanOrEqual(layout.minCount)
+      expect(layout.recommendedCount, layout.id).toBeLessThanOrEqual(layout.maxCount)
+    }
+  })
+})

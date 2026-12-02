@@ -11,6 +11,8 @@ export const archimedeanSpiral: LayoutDefinition = {
   minCount: 3,
   maxCount: 30,
   recommendedCount: 12,
+    aspectSensitivity: 'high',
+    seedSensitive: true,
   compute: (context) => {
     const box = contentBox(context)
     const cx = box.x + box.width / 2
@@ -59,6 +61,8 @@ export const randomScatter: LayoutDefinition = {
   minCount: 1,
   maxCount: 30,
   recommendedCount: 10,
+    aspectSensitivity: 'high',
+    seedSensitive: true,
   compute: (context) => {
     const box = contentBox(context)
     const count = Math.max(1, context.count)

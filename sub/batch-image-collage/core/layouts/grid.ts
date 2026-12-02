@@ -59,6 +59,8 @@ export const freeGrid: LayoutDefinition = {
   minCount: 1,
   maxCount: 30,
   recommendedCount: 9,
+    aspectSensitivity: 'low',
+    seedSensitive: false,
   compute: (context) => {
     const box = contentBox(context)
     const count = Math.max(1, context.count)
@@ -76,6 +78,8 @@ export const ladderGrid123: LayoutDefinition = {
   minCount: 3,
   maxCount: 18,
   recommendedCount: 6,
+    aspectSensitivity: 'medium',
+    seedSensitive: false,
   compute: (context) => {
     const box = contentBox(context)
     const gap = Math.max(0, context.gap)
@@ -127,6 +131,8 @@ export const nineGrid: LayoutDefinition = {
   minCount: 1,
   maxCount: 9,
   recommendedCount: 9,
+    aspectSensitivity: 'low',
+    seedSensitive: false,
   compute: (context) => grid(context, 3, 3),
 }
 
@@ -137,6 +143,8 @@ export const horizontalStrip: LayoutDefinition = {
   minCount: 1,
   maxCount: 30,
   recommendedCount: 5,
+    aspectSensitivity: 'high',
+    seedSensitive: false,
   compute: (context) => grid(context, Math.max(1, context.count), 1),
 }
 
@@ -147,6 +155,8 @@ export const verticalStrip: LayoutDefinition = {
   minCount: 1,
   maxCount: 30,
   recommendedCount: 5,
+    aspectSensitivity: 'high',
+    seedSensitive: false,
   compute: (context) => grid(context, 1, Math.max(1, context.count)),
 }
 
@@ -157,6 +167,8 @@ export const masonryGrid: LayoutDefinition = {
   minCount: 2,
   maxCount: 30,
   recommendedCount: 9,
+    aspectSensitivity: 'medium',
+    seedSensitive: false,
   compute: (context) => {
     const box = contentBox(context)
     const gap = Math.max(0, context.gap)

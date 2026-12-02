@@ -51,6 +51,13 @@ export interface LayoutDefinition {
   recommendedCount: number
   /** True for layouts that derive positions from an SVG path (D2-shape). */
   usesSvgPath?: boolean
+  /**
+   * How much the composition changes between a square canvas and an extreme
+   * aspect ratio (L-03). `high` layouts need the user to check the preview.
+   */
+  aspectSensitivity?: 'low' | 'medium' | 'high'
+  /** True when the PRNG affects slot placement or size, so the seed matters. */
+  seedSensitive?: boolean
   compute: (context: LayoutContext) => Slot[]
 }
 
