@@ -168,7 +168,7 @@ export const masonryGrid: LayoutDefinition = {
   maxCount: 30,
   recommendedCount: 9,
     aspectSensitivity: 'medium',
-    seedSensitive: false,
+  seedSensitive: true,
   compute: (context) => {
     const box = contentBox(context)
     const gap = Math.max(0, context.gap)

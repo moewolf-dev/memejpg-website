@@ -127,6 +127,16 @@ test.describe('tool page visuals', () => {
       .toBeGreaterThan(480)
 
     await expect(page.getByTestId('collage-preview')).toHaveScreenshot('preview.png')
+
+    // The job id is a base36 timestamp and the progress bar depends on elapsed time,
+    // so both are masked. Mask boxes are sized from the element, so the id is first
+    // replaced with a fixed string — otherwise the mask width changes every run and
+    // the baseline fails by a couple of percent.
+    await page.evaluate(() => {
+      const job = document.querySelector('[data-testid="collage-task-job"]')
+      if (job) job.textContent = 'job-fixed'
+    })
+
     await expect(page.getByTestId('collage-task-panel')).toHaveScreenshot('task-panel-done.png', {
       mask: [
         page.getByTestId('collage-task-job'),

@@ -12,7 +12,7 @@ export const archimedeanSpiral: LayoutDefinition = {
   maxCount: 30,
   recommendedCount: 12,
     aspectSensitivity: 'high',
-    seedSensitive: true,
+  seedSensitive: false,
   compute: (context) => {
     const box = contentBox(context)
     const cx = box.x + box.width / 2

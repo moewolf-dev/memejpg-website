@@ -240,7 +240,7 @@ describe('layout metadata completeness (L-03)', () => {
       .sort()
     // The extension set adds `shards`; anything else claiming seed sensitivity
     // would mean placement changed under a fixed seed without saying so.
-    expect(seedSensitive).toEqual(['random-scatter', 'shards', 'spiral'])
+    expect(seedSensitive).toEqual(['masonry', 'random-scatter', 'shards'])
   })
 
   it('keeps the declared range consistent with the recommended count', () => {

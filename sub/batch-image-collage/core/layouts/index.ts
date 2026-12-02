@@ -13,16 +13,25 @@ import { RADIAL_LAYOUTS } from './radial'
 import { EXTENDED_SHAPE_LAYOUTS, P0_SHAPE_LAYOUTS } from './shapes'
 import type { LayoutContext, LayoutDefinition, Slot } from '../../types/layout'
 
-/** The fifteen layouts shipped in P0 (D-14). */
-export const P0_LAYOUTS: LayoutDefinition[] = [
-  ...GRID_LAYOUTS,
-  ...RADIAL_LAYOUTS,
-  ...CURVE_LAYOUTS,
-  ...P0_SHAPE_LAYOUTS,
-]
+/** Grid, radial and curve layouts: plan numbers 01–10. */
+const CORE_LAYOUTS: LayoutDefinition[] = [...GRID_LAYOUTS, ...RADIAL_LAYOUTS, ...CURVE_LAYOUTS]
 
-/** Every registered layout: P0 plus the P1 extension set (11–22). */
-export const ALL_LAYOUTS: LayoutDefinition[] = [...P0_LAYOUTS, ...EXTENDED_LAYOUTS, ...EXTENDED_SHAPE_LAYOUTS]
+/** The fifteen layouts shipped in P0 (D-14). */
+export const P0_LAYOUTS: LayoutDefinition[] = [...CORE_LAYOUTS, ...P0_SHAPE_LAYOUTS]
+
+/**
+ * Every registered layout, in the plan's §4.2 numbering order.
+ *
+ * The order is part of the contract: the picker lists layouts in registry order, and
+ * I-01 requires the numbered list to read 01…30. Composing by family would put the
+ * shapes (23–27) before 11–22, so the families are interleaved explicitly here.
+ */
+export const ALL_LAYOUTS: LayoutDefinition[] = [
+  ...CORE_LAYOUTS,
+  ...EXTENDED_LAYOUTS,
+  ...P0_SHAPE_LAYOUTS,
+  ...EXTENDED_SHAPE_LAYOUTS,
+]
 
 const REGISTRY = new Map<string, LayoutDefinition>(ALL_LAYOUTS.map((layout) => [layout.id, layout]))
 
