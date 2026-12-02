@@ -1,67 +1,65 @@
-# 生产现状（快照）
+# 生产状态
 
-> 用途：记录**部署前**生产环境的真实状态，作为首次上线后的对比基线。
-> 命令：`npm run check:live -- https://memejpg.com --blog https://blog.memejpg.com`
-> 采集时间：2026-12-02（本地时间）
+> 每次发布后更新。命令与输出都来自实际执行，不是推断。
+> 最后更新：2026-12-02（首次部署后）
 
-## 结论
+## 当前状态：已上线并验证通过
 
-**工具尚未部署到 `memejpg.com`**：该 origin 上的构建不包含 `/tools/batch-image-collage`，
-也不包含 `sw.js`。这与"从未推送"一致，不是缺陷。
-
-## 观测到的现象与解释
-
-| 观测 | 含义 |
+| 项 | 结果 |
 | --- | --- |
-| `/tools/batch-image-collage` 返回 SPA 外壳（不含工具文案） | 构建产物早于本功能，路由由 `/* /index.html 200` 兜底 |
-| `/sw.js` 返回 `text/html` + `cache-control: public, max-age=14400` | 同上，文件不存在，回退到 `index.html` |
-| `sitemap.xml` 无 `/tools/batch-image-collage` 条目 | 同上 |
-| 博客 canonical → `https://memejpg.pages.dev/` | A-18a 的既有 SEO 债，与本工具无关，见下节 |
+| 推送 | `20d9fa8..b098d96` → `origin/main` |
+| Cloudflare 构建 | 约 1 分钟完成（轮询第 4 次观测到新产物） |
+| 工具页 | `https://memejpg.com/tools/batch-image-collage` → 200 |
+| 标题 | `Batch Image Collage Maker | MemeJPG` |
+| canonical | `https://memejpg.com/tools/batch-image-collage` |
+| 结构化数据 | `SoftwareApplication` |
+| sitemap | 含 `/tools/batch-image-collage` |
+| `/sw.js` | `application/javascript`，`cache-control: no-cache, no-store, must-revalidate` |
+| SPA 回退 | 未知路径仍返回应用外壳 |
 
-## A-18a：博客域名重复内容（已取证）
-
-2026-12-02 用同一个探测脚本对比三个 origin：
-
-| URL | 返回内容 | canonical | 判定 |
-| --- | --- | --- | --- |
-| `https://blog.memejpg.com` | 博客站（31,251 字节） | `https://memejpg.pages.dev/` | **指向第三个 origin** |
-| `https://memejpg.com/blog` | 同一份博客（31,510 字节） | `https://memejpg.com/blog/` | 正确 |
-| `https://memejpg.pages.dev` | 官网首页（3,083 字节） | 无 | 另一个站 |
-
-结论：
-
-1. **同一份博客内容有两个公开地址**（子域名 + 主站子路径），本身已是重复内容；
-2. 子域名那份的 canonical 又指向 `memejpg.pages.dev`——那是**官网首页**，不是博客，等于把博客的权重指向了另一个页面；
-3. 本仓库 `blog/_config.yml` 的 `url` 是 `https://memejpg.com/blog`（正确），因此 `blog.memejpg.com` 那个项目**不是**由这份配置构建的（很可能是独立仓库 `yyh0808/memejpg` 或未更新的旧构建）。
-
-修复建议（需要决定 + 可能跨仓库操作）：
-
-- **方案 A（推荐）**：`blog.memejpg.com` 做 301 到 `https://memejpg.com/blog/`，只保留一个公开地址；
-- **方案 B**：把该项目的 `url` 改成 `https://blog.memejpg.com`，并让 `memejpg.com/blog` 301 过去；
-- 两种方案都要在改完后重跑：
-  `npm run check:live -- https://memejpg.com --blog <最终博客地址>`，两条 A-18a 提示应消失。
-
-## 首次部署后应当变成
-
-以下几条是 `check-live` 在部署后会自动验证的（`--require-tool` 模式会失败而不是提示）：
-
-1. `/tools/batch-image-collage` 返回工具页，`canonical` = `https://memejpg.com/tools/batch-image-collage`；
-2. 页面含 `SoftwareApplication` 结构化数据；
-3. `/sw.js` 返回 JavaScript，`cache-control` 含 `no-store`；
-4. `sitemap.xml` 含工具条目；
-5. 未知路径仍回退到应用外壳（SPA 回退未被破坏）。
-
-## 这与 O 阶段的关系
-
-- **O-10（预览部署验证）**：把预览域名传给同一个脚本即可：
-  `npm run check:live -- https://<preview>.pages.dev --require-tool`
-- **O-09（回滚演练）**：回滚后重跑同一条命令，上述 1–5 应仍然成立；若 `sw.js` 又变回 `text/html`，说明回滚到了该功能之前的版本（预期行为，需记录）。
-- **O-03/O-04/O-05/O-06/O-07**：仍需控制台，脚本无法覆盖。
-
-## 复现
+复现：
 
 ```bash
-npm run check:live -- https://memejpg.com --blog https://blog.memejpg.com
+npm run check:live -- https://memejpg.com --require-tool --rendered
+# → check-live: OK against https://memejpg.com
 ```
 
-`--require-tool` 时退出码 1 表示该 origin 还没有这个工具；不带参数时退出码 0，只输出提示——这样脚本在部署前也能安全地跑。
+## 线上真实生成（Chromium，非本地）
+
+| 检查 | 结果 |
+| --- | --- |
+| 上传 3 张 → 生成 | 完成，预览 1080×1080 |
+| 下载入口 | 出现 |
+| 控制台错误 / 未捕获异常 | 0 |
+
+## 线上离线能力
+
+| 检查 | 结果 |
+| --- | --- |
+| Service Worker 接管（第二次访问） | 是 |
+| 缓存名 / 条目数 | `memejpg-collage-v4` / 40 |
+| 断网后刷新 + 生成 | 成功，输出 1080，阶段 `Done` |
+
+这验证了 G-06/G-07 的承诺在真实生产上成立，而不只是在本地 preview 上成立。
+
+## A-18a：博客 canonical（已关闭，D-32）
+
+曾记录：`blog.memejpg.com` 的 canonical 指向 `https://memejpg.pages.dev/`，与 `memejpg.com/blog` 构成同内容双地址。
+
+**按用户决定关闭：博客保持原样，本项目不改动它。** 相关工作不再列为待办。
+
+### 为什么它一度出现在本项目待办里
+
+它来自原始计划文档的一行（A-18a「顺带记录并择机修复既有 SEO 债」）。我把它当成可执行待办去取证并给出修复方案，这属于**范围外扩张**：本工具的交付边界是 `sub/batch-image-collage/`，博客是另一个 Pages 项目（由另一仓库构建）。
+
+规避措施（已写入计划的范围规则）：本项目**不修改**博客仓库、博客配置与博客部署；遇到跨仓库问题时只做记录，不制定方案、不排期。
+
+## 历史快照（首次部署前，2026-12-02 上午）
+
+保留用于对比，说明当时"看起来坏"与"尚未部署"的区别：
+
+| 观测 | 当时含义 |
+| --- | --- |
+| `/tools/batch-image-collage` 返回 SPA 外壳 | 构建早于本功能，路由由 `/* /index.html 200` 兜底 |
+| `/sw.js` 返回 `text/html` | 同上，文件不存在 |
+| sitemap 无工具条目 | 同上 |

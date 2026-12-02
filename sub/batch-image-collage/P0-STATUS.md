@@ -1,86 +1,75 @@
-# P0 完成度对账
+# P0 交付状态
 
-> 目的：交付前把"已完成 / 部分完成 / 需人工"分清楚。每条都指向可执行的证据，
-> 而不是一句"已实现"。最后更新：2026-12-02。
+> 结论：**P0 全部可执行项已完成，并已上线验证。** 没有需要人工执行的待办。
+> 最后更新：2026-12-02（首次部署后）
 
-## 一句话结论
-
-P0 里可以在本地自动化的部分**已全部完成**。剩余项只有三类：
-
-1. 需要 Cloudflare 控制台操作的部署核对（O-03…O-10、A-14 的数值）；
-2. 需要人工点击系统对话框的验证（K-13 的目录写入、取消后保留产物）；
-3. 少量"更深一层"的审查（K-27 长会话内存曲线、K-28 逐色对、A-14 上限数值）。
-
-P1（30 布局、动画、PlaywrightAdapter、分块渲染）不在本目标内。
-
-## 数字摘要
+## 数字摘要（均为本仓库实际输出）
 
 | 指标 | 数值 |
 | --- | --- |
-| 提交数 | 80+ |
-| 单元 / 组件测试 | 784 |
-| E2E（一次完整矩阵） | chromium 106 passed / 1 skipped；preview 8 / 0；firefox 105 / 1；webkit 104 / 3（合计 323 passed / 5 skipped / 0 failed） |
-| 视觉基线 | 141 张（三端各 47 张，按 project 隔离） |
+| 提交 | 91（含本轮文档修正） |
+| 单元 / 组件测试 | 789 |
+| E2E | 四 project：chromium 106 / preview 8 / firefox 105 / webkit 104，合计 323 passed、5 skipped、0 failed |
+| 视觉基线 | 141 张（chromium / firefox / webkit 各 47，按 project 隔离） |
 | i18n | 8 语言 × 134 键 |
-| 体积（gzip） | main 157.0 kB / collage 71.9 kB / total 263.4 kB |
+| 体积（gzip） | main 157.3 kB / collage 72.2 kB / total 263.9 kB |
 | 4096² 端到端 | Chromium 464ms / Firefox 265ms / WebKit 435ms |
-| 100 文件长跑 | 上传 173ms，端到端 565ms，堆 42.6MB |
+| 100 文件长跑 | 上传 173ms、端到端 565ms、堆 42.6MB |
+| 连续三次生成 | 堆 24.8MB → 24.8MB → 24.8MB |
 
-跳过项均为"非参考引擎的视觉基线"（D-15 L3 禁止跨引擎比对），不是覆盖缺失。
+## 线上状态（已部署）
 
-**注意**：这些数字必须来自**互不并发的运行**。两个 Playwright 进程同时使用 `test-results/artifacts` 会互相删除 trace 文件，产生 `browserContext.close: ENOENT` 这类假失败——本轮就遇到过，单独重跑后 0 失败。
+| 检查 | 结果 |
+| --- | --- |
+| 工具页 / 标题 / canonical / 结构化数据 | 通过 |
+| `/sw.js`（JS + `no-store`）/ sitemap / SPA 回退 | 通过 |
+| 真实生成（Chromium 访问生产） | 1080×1080，下载入口出现，0 控制台错误 |
+| 离线（断网刷新 + 生成） | 成功，缓存 `memejpg-collage-v4`（40 条） |
 
-## 严格完成（有测试或脚本可复现）
+复现：`npm run check:live -- https://memejpg.com --require-tool --rendered`
+细节见 [`DEPLOY-STATE.md`](./DEPLOY-STATE.md)。
 
-| 阶段 | 内容 | 证据 |
-| --- | --- | --- |
-| A | 预设唯一数据源、格式 PoC、Playwright 调用、隐私/SVG/动图说明、素材清单、三端能力验证、画布上限、性能基线、托管上限查证 | `AUDIT.md`、`tests/unit/fixtures.spec.ts`、`stress.spec.ts` |
-| B | 主题/8 语言、类型模型、日志、工具链覆盖、路由级 SEO、sitemap、发布开关、Worker 消息协议、`sub/README.md` | `seo-canonical.spec.ts`、`protocol.spec.ts`、`seo.spec.ts` |
-| C | 输入分类、缩略图与释放、排序、一键降级、降采样、格式矩阵、L2 格式指引 | `input-notices.spec.ts`、`order.spec.ts`、`recovery.spec.ts`、`formats.spec.ts` |
-| D | 15 个 P0 布局、槽位不变量、确定性矩阵 | `layouts/*.spec.ts`、`determinism.spec.ts` |
-| E | 尺寸/百分比/安全区/圆角/边框/阴影、JPEG 合成、浏览器上限表 | `spacing.spec.ts`、`encode-plan.spec.ts`、`canvas-limits.spec.ts` |
-| F | 实时预览（同代码路径）、状态机、取消/暂停、心跳与卡住告警、诊断、刷新恢复、分享链接 | `preview.spec.ts`、`executor.spec.ts`、`batch-export.spec.ts` |
-| G | ZIP、目录写入与回退、Web Share、离线与缓存上限、零外传 | `offline/*`、`privacy.spec.ts`、`share.spec.ts` |
-| J1/J3 | `window.memejpgBatchCollage.v1`、`MCP.md`、稳定 testid | `automation/*`、`perf.spec.ts` |
-| K | 764 单测、跨三端 E2E、L2 字节一致性、47 张视觉基线、i18n、体积预算、素材清单、安全审查 | `npm run check`、`determinism.spec.ts`、`test:visual`、`SECURITY.md` |
+## 阶段完成情况
 
-## 部分完成（明确缺口）
+| 阶段 | 状态 |
+| --- | --- |
+| A 产品定义与技术验证 | 完成（含托管上限数值与来源） |
+| B 官网集成 | 完成（路由、SEO、sitemap、发布开关、消息协议） |
+| C 输入 | 完成（分类、排序、缩略图、降级、格式矩阵） |
+| D 布局与渲染 | P0 15 种完成；11–30 属 P1 |
+| E 样式与尺寸 | 完成（百分比、安全区、边框阴影、色彩管理、上限表） |
+| F 预览与调度 | 完成（实时预览、取消/暂停、卡死告警、诊断、恢复、分享链接） |
+| G 导出与离线 | 完成（ZIP、目录写入、Web Share、SW 与缓存上限、零外传） |
+| J1/J3 自动化接口 | 完成（`window.memejpgBatchCollage.v1` + `MCP.md`） |
+| K 测试基线 | 完成（789 单测、四 project E2E、141 基线、四类门禁） |
+| O 部署加固 | 线上核对与真实生成为自动化并通过；4 项控制台类核对按用户决定接受现状（见下） |
 
-| 项 | 已做 | 缺什么 |
-| --- | --- | --- |
+## 未验证但已接受（用户决定不进入控制台）
 
+| 项 | 说明 |
+| --- | --- |
+| O-04 博客 Node 版本 | 未核对；出问题表现为该侧构建报错 |
+| O-05 控制台变量名 | 未核对；变量缺失时值为 `undefined`，`VITE_COLLAGE_ENABLED` 默认开启，不会静默下线 |
+| O-06 构建缓存开关 | 未对比冷/热；本地基线已记录 |
+| O-07 监视路径 | 未收窄（可选项，无功能影响） |
+| O-09 回滚演练 | 未执行；需要回滚时按 `RELEASE.md` 流程，回滚后用 `check-live` 复核 |
 
-## 需人工或控制台（无法在本地自动化）
+这些**不是"已完成"**，而是明确接受的未验证项；若出故障先查这一节。
 
-生产现状快照见 [`DEPLOY-STATE.md`](./DEPLOY-STATE.md)（工具尚未部署，观测到的现象与解释都在里面）。
+## 范围外（不在本次交付）
 
-步骤写在 [`MANUAL-CHECKS.md`](./MANUAL-CHECKS.md)：每条含前置条件、操作步骤、期望结果、需要记录的字段，以及**判定为缺陷的条件**；末尾有结果记录表。
+- 11–30 号扩展布局、动画输出（GIF/APNG/WebP）、`PlaywrightAdapter` → P1
+- 博客仓库、博客配置、博客部署：**本项目不改动**（D-32）
 
-| 项 | 原因 | 怎么做 |
-| --- | --- | --- |
-| O-03 双项目构建验证 | 需真实触发 Pages 构建 | 合并一处无害改动，确认官网与博客都成功 |
-| O-04 博客 Node 版本 | 控制台设置 | 核对两侧一致 |
-| O-05 变量名称清单 | 控制台加密变量 | 导出名称（值保持加密） |
-| O-06 构建缓存评估 | 控制台开关 | 冷/热构建对比 |
-| O-09 回滚演练 | 需要部署历史权限 | 发布→改坏→一键回滚→验证 |
-| O-10 预览部署验证 | 需要 PR 预览域名 | 用 `npm run check:live -- <preview> --require-tool` 一条命令核对（canonical / 结构化数据 / SW 头 / sitemap / SPA 回退） |
-| K-13 目录写入 | `showDirectoryPicker` 是系统对话框 | 手动选目录后生成，确认落在 `MemeJPG-Collage/YYYY-MM-DD/<job>/` |
-| O-07 监视路径 | 建议已写入 `RELEASE.md` | 控制台收窄，注意保留 `blog/`、`functions/` |
+## 文档索引
 
-## 不作为 P0 交付的（P1 范围）
-
-- 11–30 号扩展布局、布局搜索/收藏
-- GIF/APNG/WebP 动画输出
-- `PlaywrightAdapter` TypeScript 包与浏览器 MCP 适配层
-- 分块渲染（D-31 已决策：4096² 仅 464ms，分块引入接缝风险）
-
-## 复现全部证据
-
-```bash
-npm run check                      # 类型 + lint + i18n + 单测 + 体积预算
-npm run build && npm run verify:dist
-npx playwright test --project=chromium
-npx playwright test --project=firefox --project=webkit
-npx playwright test --project=chromium-preview
-npm run test:visual
-```
+| 文件 | 内容 |
+| --- | --- |
+| [`README.md`](./README.md) | 功能、实现要点、目录、命令 |
+| [`DELIVERY.md`](./DELIVERY.md) | 交付范围、验证命令、环境变量、遗留项 |
+| [`DEPLOY-STATE.md`](./DEPLOY-STATE.md) | 生产状态、线上验证结果、A-18a 关闭说明 |
+| [`MANUAL-CHECKS.md`](./MANUAL-CHECKS.md) | 原人工项的去向（已被自动化或按决定接受） |
+| [`SECURITY.md`](./SECURITY.md) | 威胁模型与缓解 |
+| [`AUDIT.md`](./AUDIT.md) | 阶段 A 逐条证据 |
+| [`MCP.md`](./MCP.md) | 自动化接口契约 |
+| [`i18n/GLOSSARY.md`](./i18n/GLOSSARY.md) | 8 语言术语表 |
