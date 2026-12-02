@@ -58,6 +58,30 @@ src/*, sub/*, public/*, index.html, vite.config.ts, package.json, package-lock.j
 
 注意：`blog/` 与 `functions/` 的改动仍需触发构建，所以收窄时必须把它们显式列出，否则会出现"改了代码没部署"的静默故障。
 
+## 测试默认无网络
+
+E2E 用例共享的 `test` 对象（`tests/e2e/helpers/test.ts`）会 **abort 掉第三方域名**（字体、GA）。
+
+原因有两条，都是硬性的：
+
+1. **确定性**：`load` 事件要等这些请求，受限网络下会挂到超时——曾经让三条 Firefox 用例在矩阵里失败，看起来像产品问题；
+2. **承诺**：工具承诺"无第三方也一致渲染"，让无网络成为测试默认条件，正好验证这一点。
+
+约定：
+
+- 新增的 E2E 若需要外部资源，先问"这是产品行为还是测试便利"；测试便利的话，在 helper 里加域名，并说明原因；
+- **不要**在用例里重新打开真实字体请求——所有视觉基线都是在屏蔽状态下生成的，混用会让基线漂移；
+- 离线套件（`tests/e2e/offline/`）保留基础 `test` 对象：它测 Service Worker，拦截请求会改变测试对象。
+
+## E2E 结果门禁
+
+`npm run test:e2e` 跑完套件后会执行 `scripts/check-e2e-summary.mjs`，读取 reporter 写的 `test-results/summary.json`：
+
+- `productRegressions > 0` → 失败，并打印按类别/阶段/布局的分布与失败清单；
+- 只有 `infrastructure` 类失败（trace 管道、浏览器崩溃）→ 打印但**不**失败，因为正确响应是重跑 job 而不是改代码。
+
+单独消费已有结果：`npm run check:e2e`。
+
 ## 视觉基线（K-39）
 
 视觉快照按**浏览器 project** 存放，禁止跨引擎比较（D-15 L3）：
