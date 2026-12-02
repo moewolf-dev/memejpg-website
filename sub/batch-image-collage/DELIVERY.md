@@ -55,7 +55,7 @@ npm run test:visual  # 三端 141 张基线
 | O-07 监视路径收窄 | 运维（可选） | 注意保留 `blog/`、`functions/` |
 | O-09 回滚演练 | 运维 | 见 MANUAL-CHECKS §6 |
 | O-10 预览部署验证 | 运维 | 一条命令：`npm run check:live -- <preview> --require-tool` |
-| A-18a 博客 canonical | 跨仓库 + 决策 | 已取证：子域名 canonical 指向官网首页；建议 301 到 `memejpg.com/blog/` |
+| ~~A-18a 博客 canonical~~ | 已关闭（D-32） | 用户决定博客保持现状；本工具自身 canonical 正确且有 E2E 断言 |
 | 30 布局 / 动画 / PlaywrightAdapter | P1 | 不在本次交付范围 |
 
 步骤与"如何判定为缺陷"在 [`MANUAL-CHECKS.md`](./MANUAL-CHECKS.md)。
