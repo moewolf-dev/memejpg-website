@@ -7,7 +7,18 @@
  * instead of failing after a long encode (H-06).
  */
 
-export const ANIMATION_LIMITS = {
+export interface AnimationLimits {
+  maxFrames: number
+  minFps: number
+  maxFps: number
+  maxDurationMs: number
+  maxLoop: number
+  maxBytes: number
+  maxEncodeMs: number
+  pixelsPerMs: number
+}
+
+export const ANIMATION_LIMITS: AnimationLimits = {
   /** Frames beyond this are not encoded; the planner clamps and warns. */
   maxFrames: 100,
   minFps: 1,
@@ -30,7 +41,7 @@ export const ANIMATION_LIMITS = {
    * readback on top, so the planner assumes 5 Mpx/s.
    */
   pixelsPerMs: 5_000,
-} as const
+}
 
 export interface AnimationRequest {
   fps?: number
@@ -75,7 +86,7 @@ function clampInt(value: unknown, min: number, max: number, fallback: number): n
  */
 export function planAnimation(
   request: AnimationRequest,
-  overrides: Partial<typeof ANIMATION_LIMITS> = {},
+  overrides: Partial<AnimationLimits> = {},
 ): AnimationPlan {
   const limits = { ...ANIMATION_LIMITS, ...overrides }
   const warnings: AnimationWarning[] = []
