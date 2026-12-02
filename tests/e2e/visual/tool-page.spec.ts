@@ -10,8 +10,8 @@ import { CORRUPT_PNG } from '../../fixtures/formats'
  *
  * Snapshots are stored per project (`tests/e2e/snapshots/<project>/...`): visually
  * comparing engines is explicitly forbidden by D-15 L3, because rasterisation
- * differs. Chromium is the reference engine for now; adding Firefox/WebKit means
- * running `--update-snapshots` for those projects, not copying files.
+ * differs. Each engine has its own baseline, generated with `--update-snapshots`
+ * for that project — never copied from another engine.
  *
  * Dynamic regions (job id, timings, dates) are masked so a baseline does not churn
  * on every run.
@@ -21,7 +21,6 @@ const FIXTURES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const fixture = (name: string) => path.join(FIXTURES, name)
 
 test.describe('tool page visuals', () => {
-  test.skip(({ browserName }) => browserName !== 'chromium', 'chromium is the reference engine for baselines')
 
   test.beforeEach(async ({ page }) => {
     // Keep motion and font loading stable across runs.
@@ -125,7 +124,6 @@ test.describe('tool page visuals', () => {
 })
 
 test.describe('style combinations (K-16)', () => {
-  test.skip(({ browserName }) => browserName !== 'chromium', 'chromium is the reference engine for baselines')
 
   const STYLES = [
     { name: 'solid-background', config: { background: { kind: 'solid', color: '#1f6feb' } } },

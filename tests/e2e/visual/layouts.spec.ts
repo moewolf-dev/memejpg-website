@@ -5,8 +5,8 @@ import { expect, test } from '@playwright/test'
 
 /**
  * K-15: every P0 layout gets a visual baseline at a standard ratio and at an
- * extreme ratio. Baselines are per project (see `snapshotPathTemplate`), so these
- * images are only ever compared against Chromium's own output.
+ * extreme ratio. Baselines are per project (see `snapshotPathTemplate`), so an
+ * image is only ever compared against the engine that produced it.
  *
  * The seed is the default (1) and the preview downscales to 480px, so the images
  * are small and stable.
@@ -39,7 +39,6 @@ const RATIOS = [
 ]
 
 test.describe('layout visuals', () => {
-  test.skip(({ browserName }) => browserName !== 'chromium', 'chromium is the reference engine for baselines')
 
   for (const layoutId of LAYOUTS) {
     for (const ratio of RATIOS) {
