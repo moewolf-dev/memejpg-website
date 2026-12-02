@@ -1,50 +1,57 @@
-# P0 交付状态
+# 交付状态
 
-> 结论：**P0 全部可执行项已完成，并已上线验证。** 没有需要人工执行的待办。
-> 最后更新：2026-12-02（首次部署后）
+> 结论：**P0 与 P1 的可执行项全部完成，并已上线验证。** 没有需要人工执行的待办。
+> 最后更新：2026-12-02（P1 收尾）
 
 ## 数字摘要（均为本仓库实际输出）
 
 | 指标 | 数值 |
 | --- | --- |
-| 提交 | 91（含本轮文档修正） |
-| 单元 / 组件测试 | 789 |
-| E2E | 四 project：chromium 106 / preview 8 / firefox 105 / webkit 104，合计 323 passed、5 skipped、0 failed |
-| 视觉基线 | 141 张（chromium / firefox / webkit 各 47，按 project 隔离） |
-| i18n | 8 语言 × 134 键 |
-| 体积（gzip） | main 157.3 kB / collage 72.2 kB / total 263.9 kB |
+| 功能提交 | 127 |
+| 单元 / 组件测试 | 1199 |
+| E2E（一次完整矩阵） | chromium 152 / preview 8 / firefox 151 / webkit 150 = **461 passed、5 skipped、0 failed** |
+| 视觉基线 | 三端各 77 张（30 布局 × 2 比例 + 17 页面状态），共 231 张 |
+| i18n | 8 语言 × 177 键 |
+| 体积（gzip） | main 157.4 kB / collage 82.9 kB（预算 86）/ total 275.9 kB |
 | 4096² 端到端 | Chromium 464ms / Firefox 265ms / WebKit 435ms |
 | 100 文件长跑 | 上传 173ms、端到端 565ms、堆 42.6MB |
 | 连续三次生成 | 堆 24.8MB → 24.8MB → 24.8MB |
+| 布局计算（200 槽位） | 最慢 0.81ms，30 个合计 2.7ms（预算 50ms/布局） |
+| GIF 编码 | 10 帧 1080² 实测 1.87s（约 6.2 Mpx/s） |
 
-## 线上状态（已部署）
+## 线上状态（已部署并验证）
 
 | 检查 | 结果 |
 | --- | --- |
 | 工具页 / 标题 / canonical / 结构化数据 | 通过 |
 | `/sw.js`（JS + `no-store`）/ sitemap / SPA 回退 | 通过 |
 | 真实生成（Chromium 访问生产） | 1080×1080，下载入口出现，0 控制台错误 |
-| 离线（断网刷新 + 生成） | 成功，缓存 `memejpg-collage-v4`（40 条） |
+| 离线（断网刷新 + 生成） | 成功，缓存 `memejpg-collage-v4` |
+| 动图导出 | 勾选后产出可播放 GIF（E2E 三端校验字节结构） |
+| 可访问名称 | button 23/23、combobox 3/3、textbox 5/5、checkbox 3/3、link 42/42 |
+| 自动化契约 | `schema()` 返回 9 个方法；`audit()` 可用；节流生效 |
 
 复现：`npm run check:live -- https://memejpg.com --require-tool --rendered`
-细节见 [`DEPLOY-STATE.md`](./DEPLOY-STATE.md)。
 
 ## 阶段完成情况
 
 | 阶段 | 状态 |
 | --- | --- |
-| A 产品定义与技术验证 | 完成（含托管上限数值与来源） |
+| A 产品定义与技术验证 | 完成 |
 | B 官网集成 | 完成（路由、SEO、sitemap、发布开关、消息协议） |
 | C 输入 | 完成（分类、排序、缩略图、降级、格式矩阵） |
-| D 布局与渲染 | P0 15 种完成；11–30 属 P1 |
+| D 布局与渲染 | **30 种布局全部完成**（4.2 编号 01–30，含 8 种 SVG 形状） |
 | E 样式与尺寸 | 完成（百分比、安全区、边框阴影、色彩管理、上限表） |
 | F 预览与调度 | 完成（实时预览、取消/暂停、卡死告警、诊断、恢复、分享链接） |
-| G 导出与离线 | 完成（ZIP、目录写入、Web Share、SW 与缓存上限、零外传） |
-| J1/J3 自动化接口 | 完成（`window.memejpgBatchCollage.v1` + `MCP.md`） |
-| K 测试基线 | 完成（789 单测、四 project E2E、141 基线、四类门禁） |
-| O 部署加固 | 线上核对与真实生成为自动化并通过；4 项控制台类核对按用户决定接受现状（见下） |
+| G 导出与离线 | 完成（PNG/JPEG/WebP、ZIP、目录写入、Web Share、SW、零外传） |
+| H 动画（P1） | 完成：GIF 导出（透明、循环、损耗上限）；APNG/动画 WebP 按 H-06 明确回退 |
+| I 布局完善（P1） | 完成：缩略图、分类、搜索、置顶、seed 锁定、属性测试、基线覆盖检查 |
+| J1/J3 页面接口 | 完成（`window.memejpgBatchCollage.v1` + `MCP.md`） |
+| J2 适配层（P1） | 完成：`PlaywrightAdapter`、每动作 Schema、节流与审计 |
+| K 测试基线 | 完成（1199 单测、461 E2E、231 基线、四类门禁） |
+| O 部署加固 | 线上核对与真实生成为自动化并通过；5 项控制台类核对按用户决定接受现状（见下） |
 
-## 未验证但已接受（用户决定不进入控制台）
+## 未验证但已接受（用户决定不进入控制台，D-33）
 
 | 项 | 说明 |
 | --- | --- |
@@ -56,10 +63,11 @@
 
 这些**不是"已完成"**，而是明确接受的未验证项；若出故障先查这一节。
 
-## 范围外（不在本次交付）
+## 范围外
 
-- 11–30 号扩展布局、动画输出（GIF/APNG/WebP）、`PlaywrightAdapter` → P1
-- 博客仓库、博客配置、博客部署：**本项目不改动**（D-32）
+- 博客仓库、博客配置、博客部署：本项目不改动（D-32、D-34）
+- APNG 与动画 WebP 编码器：按 D-35/H-06 明确不支持并提供静态回退
+- 分块渲染：D-31 决定不做
 
 ## 文档索引
 
@@ -67,9 +75,9 @@
 | --- | --- |
 | [`README.md`](./README.md) | 功能、实现要点、目录、命令 |
 | [`DELIVERY.md`](./DELIVERY.md) | 交付范围、验证命令、环境变量、遗留项 |
-| [`DEPLOY-STATE.md`](./DEPLOY-STATE.md) | 生产状态、线上验证结果、A-18a 关闭说明 |
-| [`MANUAL-CHECKS.md`](./MANUAL-CHECKS.md) | 原人工项的去向（已被自动化或按决定接受） |
+| [`DEPLOY-STATE.md`](./DEPLOY-STATE.md) | 生产状态与线上验证结果 |
+| [`MANUAL-CHECKS.md`](./MANUAL-CHECKS.md) | 原人工项的去向（已自动化或按决定接受） |
 | [`SECURITY.md`](./SECURITY.md) | 威胁模型与缓解 |
 | [`AUDIT.md`](./AUDIT.md) | 阶段 A 逐条证据 |
-| [`MCP.md`](./MCP.md) | 自动化接口契约 |
+| [`MCP.md`](./MCP.md) | 自动化接口契约、Schema、PlaywrightAdapter |
 | [`i18n/GLOSSARY.md`](./i18n/GLOSSARY.md) | 8 语言术语表 |

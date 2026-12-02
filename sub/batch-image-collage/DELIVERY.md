@@ -11,25 +11,27 @@
 
 | 能力 | 状态 |
 | --- | --- |
-| 15 种 P0 布局 + 槽位不变量 + 确定性矩阵 | 完成 |
+| 30 种布局（4.2 编号 01–30）+ 槽位不变量 + 确定性矩阵 | 完成 |
 | 20 个平台预设 + 自定义尺寸（4096px / 16.78 Mpx 上限） | 完成 |
 | 百分比间距、安全区、圆角/边框/阴影 | 完成 |
 | PNG/JPEG/WebP 输出，批量 30 张，ZIP / 目录写入 / Web Share | 完成 |
+| 动图 GIF 导出（透明、循环、帧数/内存/时长上限） | 完成 |
+| PlaywrightAdapter + 每动作 Schema + 节流审计 | 完成 |
 | 低分辨率实时预览（与导出同一合成器） | 完成 |
 | 任务状态机、取消、暂停、卡住告警、诊断复制 | 完成 |
 | 分享链接、最近配置恢复、8 语言 | 完成 |
 | 离线（Service Worker + 缓存上限） | 完成 |
 | 零外传隐私（有拦截用例） | 完成 |
 | 页面自动化接口 `window.memejpgBatchCollage.v1` | 完成 |
-| 测试基线（789 单测 / 四 project E2E / 141 张视觉基线 / 体积门禁） | 完成 |
+| 测试基线（1199 单测 / 四 project E2E 461 passed / 231 张视觉基线 / 体积门禁） | 完成 |
 
 ## 怎么验证（含期望数字）
 
 ```bash
-npm run check        # 类型(app+test) + lint + i18n + 789 单测 + 体积门禁
+npm run check        # 类型(app+test) + lint + i18n + 1199 单测 + 体积门禁
 npm run build && npm run verify:dist   # 产物校验 + 托管上限（179 文件 / 1.28 MB 最大文件）
 npm run test:e2e     # 全量 E2E + 分类摘要门禁（productRegressions 必须为 0）
-npm run test:visual  # 三端 141 张基线
+npm run test:visual  # 三端各 77 张基线
 ```
 
 部署后核对线上（静态 + 浏览器）：
