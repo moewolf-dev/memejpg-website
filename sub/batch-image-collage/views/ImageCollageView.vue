@@ -142,16 +142,57 @@
         <!-- 2. Layout -->
         <v-card variant="flat" class="glass-card pa-4 mb-4">
           <h2 class="text-h6 font-weight-bold mb-3">{{ $t('collage.layout.title') }}</h2>
+
+          <v-text-field
+            v-model="layoutPreferences.search.value"
+            :label="$t('collage.layout.searchLayouts')"
+            prepend-inner-icon="mdi-magnify"
+            density="compact"
+            variant="outlined"
+            hide-details
+            clearable
+            class="mb-2"
+            data-testid="collage-layout-search"
+          />
+
           <v-select
             v-model="config.layoutId"
-            :items="layoutItems"
+            :items="visibleLayoutItems"
             item-title="title"
             item-value="value"
             density="comfortable"
             variant="outlined"
             hide-details
             data-testid="collage-layout-select"
-          />
+          >
+            <template #item="{ props: itemProps, item }">
+              <!-- Custom items lose the default `role="option"`, so it is restored
+                   explicitly: screen readers and the E2E both rely on it. -->
+              <v-list-item v-bind="itemProps" role="option">
+                <template #prepend>
+                  <LayoutThumb :layout-id="layoutMeta(item).value" :size="36" class="mr-2" />
+                </template>
+                <template #append>
+                  <v-btn
+                    :icon="layoutPreferences.isFavorite(layoutMeta(item).value) ? 'mdi-star' : 'mdi-star-outline'"
+                    :aria-label="$t('collage.layout.favorite')"
+                    size="x-small"
+                    variant="text"
+                    :data-testid="`collage-favorite-${layoutMeta(item).value}`"
+                    @click.stop.prevent="layoutPreferences.toggleFavorite(layoutMeta(item).value)"
+                  />
+                </template>
+                <v-list-item-subtitle class="text-caption">
+                  {{ $t(`collage.categories.${layoutMeta(item).category}`) }} · {{ layoutMeta(item).recommendedCount }}
+                  {{ $t('collage.layout.recommended') }}
+                </v-list-item-subtitle>
+              </v-list-item>
+            </template>
+          </v-select>
+
+          <p v-if="visibleLayoutItems.length === 0" class="text-caption text-medium-emphasis mt-2" data-testid="collage-layout-empty">
+            {{ $t('collage.layout.searchLayouts') }}
+          </p>
           <p class="text-caption text-medium-emphasis mt-2">
             {{ $t('collage.layout.count', { count: candidates.length }) }}
           </p>
@@ -516,6 +557,8 @@ import { useI18n } from 'vue-i18n'
 import '../i18n'
 import { useCollageWorkbench } from '../composables/useCollageWorkbench'
 import DiagnosticsPanel from '../components/DiagnosticsPanel.vue'
+import LayoutThumb from '../components/LayoutThumb.vue'
+import { useLayoutPreferences } from '../composables/useLayoutPreferences'
 import { installWindowApi } from '../automation/window-api'
 import { buildCapabilitiesPayload } from '../automation/payload'
 import { API_METHODS, PLAYWRIGHT_EXAMPLE } from '../automation/schema'
@@ -605,9 +648,37 @@ async function copyContract(): Promise<void> {
 const folderInput = ref<HTMLInputElement | null>(null)
 const presetId = ref<string | undefined>(config.output.presetId)
 
+const layoutPreferences = useLayoutPreferences()
+
 const layoutItems = computed(() =>
-  workbench.layouts.value.map((layout) => ({ value: layout.value, title: t(layout.titleKey) })),
+  workbench.layouts.value.map((layout) => ({
+    value: layout.value,
+    title: t(layout.titleKey),
+    category: layout.category,
+    recommendedCount: layout.recommendedCount,
+  })),
 )
+
+/**
+ * Search filters on the localised name; pins are ranked first. A filtered-out
+ * selection stays selected — the select just shows the stored value.
+ */
+/**
+ * Vuetify's `#item` slot types the item as a generic `ListItem`, which drops the
+ * extra fields we pass through. Narrowing here keeps the template type-safe.
+ */
+function layoutMeta(item: unknown): { value: string; category: string; recommendedCount: number } {
+  // Vuetify wraps the entry as `{ title, value, raw }`; the original object (with our
+  // extra fields) is under `raw`.
+  const source = (item as { raw?: unknown }).raw ?? item
+  return source as { value: string; category: string; recommendedCount: number }
+}
+
+const visibleLayoutItems = computed(() => {
+  const query = layoutPreferences.search.value ?? ''
+  const matched = layoutItems.value.filter((item) => layoutPreferences.matches(item.value, item.title, query))
+  return layoutPreferences.rank(matched)
+})
 const specLabel = (specification: 'official' | 'recommended' | 'compatibility') =>
   t(`collage.output.spec.${specification}`)
 

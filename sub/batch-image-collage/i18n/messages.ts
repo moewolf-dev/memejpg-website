@@ -83,7 +83,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
       },
       "layout": {
         "title": "2. Layout",
-        "count": "{count} images"
+        "count": "{count} images",
+        "searchLayouts": "Search layouts",
+        "favorite": "Pin layout",
+        "recommended": "recommended",
+        "favorites": "Pinned"
       },
       "output": {
         "title": "3. Output",
@@ -198,6 +202,15 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downsampled": "Downscaled to fit",
         "needExport": "{format} needs to be exported as JPG or PNG first.",
         "heic": "HEIC / HEIF (iPhone photo)"
+      },
+      "categories": {
+        "grid": "Grid",
+        "radial": "Radial",
+        "curve": "Curve",
+        "random": "Random",
+        "tree": "Tree",
+        "free": "Free",
+        "shape": "Shape"
       }
     }
   },
@@ -269,7 +282,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
       },
       "layout": {
         "title": "2. 布局",
-        "count": "{count} 张"
+        "count": "{count} 张",
+        "searchLayouts": "搜索布局",
+        "favorite": "固定布局",
+        "recommended": "推荐",
+        "favorites": "已固定"
       },
       "output": {
         "title": "3. 输出",
@@ -384,6 +401,15 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downsampled": "已按比例缩小",
         "needExport": "{format} 需要先导出为 JPG 或 PNG。",
         "heic": "HEIC / HEIF（iPhone 照片）"
+      },
+      "categories": {
+        "grid": "网格",
+        "radial": "放射",
+        "curve": "曲线",
+        "random": "随机",
+        "tree": "树形",
+        "free": "自由",
+        "shape": "形状"
       }
     }
   },
@@ -445,7 +471,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
       },
       "layout": {
         "title": "2. レイアウト",
-        "count": "{count} 枚"
+        "count": "{count} 枚",
+        "searchLayouts": "レイアウトを検索",
+        "favorite": "レイアウトを固定",
+        "recommended": "推奨",
+        "favorites": "固定済み"
       },
       "output": {
         "title": "3. 出力",
@@ -570,6 +600,15 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downsampled": "縮小して収めました",
         "needExport": "{format} は先に JPG か PNG に書き出してください。",
         "heic": "HEIC / HEIF（iPhone の写真）"
+      },
+      "categories": {
+        "grid": "グリッド",
+        "radial": "放射状",
+        "curve": "曲線",
+        "random": "ランダム",
+        "tree": "ツリー",
+        "free": "フリー",
+        "shape": "シェイプ"
       }
     }
   },
@@ -631,7 +670,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
       },
       "layout": {
         "title": "2. Diseño",
-        "count": "{count} imágenes"
+        "count": "{count} imágenes",
+        "searchLayouts": "Buscar diseños",
+        "favorite": "Fijar diseño",
+        "recommended": "recomendado",
+        "favorites": "Fijados"
       },
       "output": {
         "title": "3. Salida",
@@ -756,6 +799,15 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downsampled": "Reducida para encajar",
         "needExport": "{format} debe exportarse primero como JPG o PNG.",
         "heic": "HEIC / HEIF (foto de iPhone)"
+      },
+      "categories": {
+        "grid": "Cuadrícula",
+        "radial": "Centrífugo",
+        "curve": "Curva",
+        "random": "Aleatorio",
+        "tree": "Árbol",
+        "free": "Libre",
+        "shape": "Forma"
       }
     }
   },
@@ -817,7 +869,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
       },
       "layout": {
         "title": "2. Indeling",
-        "count": "{count} afbeeldingen"
+        "count": "{count} afbeeldingen",
+        "searchLayouts": "Indelingen zoeken",
+        "favorite": "Indeling vastzetten",
+        "recommended": "aanbevolen",
+        "favorites": "Vastgezet"
       },
       "output": {
         "title": "3. Uitvoer",
@@ -942,6 +998,15 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downsampled": "Verkleind om te passen",
         "needExport": "{format} moet eerst als JPG of PNG worden geëxporteerd.",
         "heic": "HEIC / HEIF (iPhone-foto)"
+      },
+      "categories": {
+        "grid": "Raster",
+        "radial": "Radiaal",
+        "curve": "Kromme",
+        "random": "Willekeurig",
+        "tree": "Boom",
+        "free": "Vrij",
+        "shape": "Vorm"
       }
     }
   },
@@ -1003,7 +1068,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
       },
       "layout": {
         "title": "2. 배치",
-        "count": "{count}장"
+        "count": "{count}장",
+        "searchLayouts": "레이아웃 검색",
+        "favorite": "레이아웃 고정",
+        "recommended": "권장",
+        "favorites": "고정됨"
       },
       "output": {
         "title": "3. 출력",
@@ -1128,6 +1197,15 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downsampled": "맞게 축소됨",
         "needExport": "{format}은(는) 먼저 JPG 또는 PNG로 내보내야 합니다.",
         "heic": "HEIC / HEIF (iPhone 사진)"
+      },
+      "categories": {
+        "grid": "그리드",
+        "radial": "방사형",
+        "curve": "곡선",
+        "random": "랜덤",
+        "tree": "트리",
+        "free": "자유",
+        "shape": "도형"
       }
     }
   },
@@ -1189,7 +1267,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
       },
       "layout": {
         "title": "2. Disposition",
-        "count": "{count} images"
+        "count": "{count} images",
+        "searchLayouts": "Rechercher des dispositions",
+        "favorite": "Épingler la disposition",
+        "recommended": "recommandé",
+        "favorites": "Épinglées"
       },
       "output": {
         "title": "3. Sortie",
@@ -1314,6 +1396,15 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downsampled": "Réduite pour tenir",
         "needExport": "{format} doit d’abord être exporté en JPG ou PNG.",
         "heic": "HEIC / HEIF (photo iPhone)"
+      },
+      "categories": {
+        "grid": "Grille",
+        "radial": "Rayonnant",
+        "curve": "Courbe",
+        "random": "Aléatoire",
+        "tree": "Arbre",
+        "free": "Libre",
+        "shape": "Forme"
       }
     }
   },
@@ -1375,7 +1466,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
       },
       "layout": {
         "title": "2. Layout",
-        "count": "{count} Bilder"
+        "count": "{count} Bilder",
+        "searchLayouts": "Layouts suchen",
+        "favorite": "Layout anheften",
+        "recommended": "empfohlen",
+        "favorites": "Angeheftet"
       },
       "output": {
         "title": "3. Ausgabe",
@@ -1500,6 +1595,15 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "downsampled": "Zum Einpassen verkleinert",
         "needExport": "{format} muss zuerst als JPG oder PNG exportiert werden.",
         "heic": "HEIC / HEIF (iPhone-Foto)"
+      },
+      "categories": {
+        "grid": "Raster",
+        "radial": "Strahlenförmig",
+        "curve": "Kurve",
+        "random": "Zufall",
+        "tree": "Baum",
+        "free": "Frei",
+        "shape": "Form"
       }
     }
   }

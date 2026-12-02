@@ -140,6 +140,7 @@ export function useCollageWorkbench() {
       value: layout.id,
       titleKey: layout.nameKey,
       recommendedCount: layout.recommendedCount,
+      category: layout.category,
     })),
   )
   const presets = computed(() => listPresets({ p0Only: true }))
