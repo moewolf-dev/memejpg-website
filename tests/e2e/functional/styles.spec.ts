@@ -69,3 +69,47 @@ test.describe('styling', () => {
     expect(red + green + blue).toBeLessThan(384)
   })
 })
+
+test.describe('spacing sliders', () => {
+  test('values are readable text, not a floating bubble over the row above', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
+    const value = page.getByTestId('collage-gap-value')
+    await expect(value).toBeVisible()
+    await expect(value).toContainText('8')
+
+    // The Vuetify thumb label was grey-on-grey and covered the control above it. The
+    // element still exists in the DOM; what matters is that it never becomes visible.
+    const label = page.locator('.v-slider-thumb__label').first()
+    const box = await label.boundingBox()
+    expect(box === null || box.height < 2, 'the floating thumb label should not be visible').toBe(true)
+
+    const styles = await value.evaluate((element) => {
+      const style = getComputedStyle(element)
+      return { color: style.color, weight: style.fontWeight }
+    })
+    expect(Number(styles.weight)).toBeGreaterThanOrEqual(600)
+    expect(styles.color).not.toBe('rgba(0, 0, 0, 0.38)')
+  })
+
+  test('the value follows the slider and reports the unit', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
+    const slider = page.getByTestId('collage-gap-slider')
+    await slider.scrollIntoViewIfNeeded()
+    const box = await slider.boundingBox()
+    expect(box).toBeTruthy()
+    if (!box) return
+
+    // Drag to roughly 80% of the track.
+    await page.mouse.move(box.x + box.width * 0.1, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2, { steps: 8 })
+    await page.mouse.up()
+
+    const text = (await page.getByTestId('collage-gap-value').innerText()).trim()
+    expect(text).toMatch(/^\d+\s*(px|%)$/)
+    expect(Number.parseInt(text, 10)).toBeGreaterThan(8)
+
+    await page.getByTestId('collage-gap-unit-percent').click()
+    await expect(page.getByTestId('collage-gap-value')).toContainText('%')
+  })
+})

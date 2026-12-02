@@ -49,7 +49,9 @@ test.describe('accessibility tree (J-08)', () => {
 
   test('URL state is honoured: ?lang=zh switches the document language', async ({ page }) => {
     await page.goto('/tools/batch-image-collage?lang=zh', { waitUntil: 'domcontentloaded' })
-    await expect(page.locator('html')).toHaveAttribute('lang', 'zh')
+    // The app maps `zh` to `zh-CN`; the value must not depend on which code path
+    // wrote it last (that used to differ between browsers).
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
     await expect(page.getByRole('button', { name: /生成/ }).first()).toBeVisible()
   })
 })

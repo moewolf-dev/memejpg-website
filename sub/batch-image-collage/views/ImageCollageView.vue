@@ -292,29 +292,85 @@
             />
           </div>
 
-          <div class="d-flex align-center ga-2">
-            <v-slider v-model="config.style.gap" :label="$t('collage.output.gap')" :min="0" :max="gapMax" thumb-label />
+          <!--
+            Sliders used Vuetify's floating `thumb-label`, whose bubble is grey-on-grey
+            and overlaps the row above. The value now sits in the row as text, which is
+            readable at rest, does not cover other controls, and keeps the rows aligned.
+          -->
+          <div class="spacing-row">
+            <span class="spacing-label">{{ $t('collage.output.gap') }}</span>
+            <v-slider
+              v-model="config.style.gap"
+              :min="0"
+              :max="gapMax"
+              :step="1"
+              color="primary"
+              track-fill-color="on-surface"
+              thumb-color="on-surface"
+              density="compact"
+              hide-details
+              class="spacing-slider"
+              data-testid="collage-gap-slider"
+            />
+            <span class="spacing-value" data-testid="collage-gap-value">
+              {{ Math.round(config.style.gap) }}
+              <span class="spacing-unit">{{ config.style.gapUnit === 'px' ? 'px' : '%' }}</span>
+            </span>
             <v-btn-toggle v-model="config.style.gapUnit" density="compact" variant="outlined" divided mandatory>
               <v-btn value="px" size="small" data-testid="collage-gap-unit-px">px</v-btn>
               <v-btn value="%" size="small" data-testid="collage-gap-unit-percent">%</v-btn>
             </v-btn-toggle>
           </div>
 
-          <div class="d-flex align-center ga-2">
+          <div class="spacing-row">
+            <span class="spacing-label">{{ $t('collage.output.padding') }}</span>
             <v-slider
               v-model="config.style.padding"
-              :label="$t('collage.output.padding')"
               :min="0"
               :max="paddingMax"
-              thumb-label
+              :step="1"
+              color="primary"
+              track-fill-color="on-surface"
+              thumb-color="on-surface"
+              density="compact"
+              hide-details
+              class="spacing-slider"
+              data-testid="collage-padding-slider"
             />
-            <v-btn-toggle v-model="config.style.paddingUnit" density="compact" variant="outlined" divided mandatory>
-              <v-btn value="px" size="small">px</v-btn>
-              <v-btn value="%" size="small">%</v-btn>
+            <span class="spacing-value" data-testid="collage-padding-value">
+              {{ Math.round(config.style.padding) }}
+              <span class="spacing-unit">{{ config.style.paddingUnit === 'px' ? 'px' : '%' }}</span>
+            </span>
+            <v-btn-toggle
+              v-model="config.style.paddingUnit"
+              density="compact"
+              variant="outlined"
+              divided
+              mandatory
+            >
+              <v-btn value="px" size="small" data-testid="collage-padding-unit-px">px</v-btn>
+              <v-btn value="%" size="small" data-testid="collage-padding-unit-percent">%</v-btn>
             </v-btn-toggle>
           </div>
 
-          <v-slider v-model="config.style.radius" :label="$t('collage.output.radius')" :min="0" :max="64" thumb-label />
+          <div class="spacing-row">
+            <span class="spacing-label">{{ $t('collage.output.radius') }}</span>
+            <v-slider
+              v-model="config.style.radius"
+              :min="0"
+              :max="64"
+              :step="1"
+              color="primary"
+              track-fill-color="on-surface"
+              thumb-color="on-surface"
+              density="compact"
+              hide-details
+              class="spacing-slider"
+              data-testid="collage-radius-slider"
+            />
+            <span class="spacing-value" data-testid="collage-radius-value">{{ Math.round(config.style.radius) }}<span class="spacing-unit">px</span></span>
+            <span class="spacing-spacer" />
+          </div>
 
           <div class="mb-3">
             <div class="text-body-2 mb-1">{{ $t('collage.output.safeArea') }}</div>
@@ -926,6 +982,50 @@ onBeforeUnmount(() => {
   border-radius: 12px;
   overflow: hidden;
   background: repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 50% / 16px 16px;
+}
+
+.spacing-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 56px auto;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.spacing-label {
+  font-size: 13px;
+}
+
+/* The value is text, not a floating bubble: it must be readable against the card in
+   both themes and must never cover the control above it. */
+.spacing-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+  color: rgb(var(--v-theme-on-surface));
+}
+
+.spacing-unit {
+  margin-left: 2px;
+  font-weight: 400;
+  /* 60% on-surface is Vuetify's medium-emphasis, which clears 4.5:1 on both themes;
+     the previous 0.7 opacity on a muted token dropped the unit below that. */
+  color: rgba(var(--v-theme-on-surface), 0.6);
+}
+
+.spacing-slider {
+  min-width: 0;
+}
+
+.spacing-spacer {
+  width: 96px;
+}
+
+@media (max-width: 600px) {
+  .spacing-row {
+    grid-template-columns: 80px minmax(0, 1fr) 48px auto;
+    gap: 6px;
+  }
 }
 
 .candidate-list {

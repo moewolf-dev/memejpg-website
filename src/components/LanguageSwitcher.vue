@@ -22,6 +22,7 @@
 </template>
 
 <script setup lang="ts">
+import { htmlLangFor, type SupportedLocale } from '../config/locale'
 import { useI18n } from 'vue-i18n'
 
 const { locale } = useI18n()
@@ -39,16 +40,17 @@ const languages = [
 
 const changeLanguage = (langCode: string) => {
   locale.value = langCode
-  // 保存到localStorage
   localStorage.setItem('preferred-language', langCode)
-  // 更新HTML lang属性
-  document.documentElement.lang = langCode
+  // Use the shared mapping: writing the raw code made `lang="zh"` here while main.ts
+  // and useSEO wrote `lang="zh-CN"`, so the attribute depended on which code path ran
+  // last — and Chromium and Firefox ended up disagreeing on the same page.
+  document.documentElement.lang = htmlLangFor(langCode as SupportedLocale)
 }
 
 // 初始化时从localStorage读取语言设置
 const savedLanguage = localStorage.getItem('preferred-language')
 if (savedLanguage && languages.some((lang) => lang.code === savedLanguage)) {
   locale.value = savedLanguage
-  document.documentElement.lang = savedLanguage
+  document.documentElement.lang = htmlLangFor(savedLanguage as SupportedLocale)
 }
 </script>
