@@ -16,7 +16,30 @@
 | `/tools/batch-image-collage` 返回 SPA 外壳（不含工具文案） | 构建产物早于本功能，路由由 `/* /index.html 200` 兜底 |
 | `/sw.js` 返回 `text/html` + `cache-control: public, max-age=14400` | 同上，文件不存在，回退到 `index.html` |
 | `sitemap.xml` 无 `/tools/batch-image-collage` 条目 | 同上 |
-| 博客 canonical → `https://memejpg.pages.dev/` | A-18a 的既有 SEO 债，与本工具无关，已确认并记录 |
+| 博客 canonical → `https://memejpg.pages.dev/` | A-18a 的既有 SEO 债，与本工具无关，见下节 |
+
+## A-18a：博客域名重复内容（已取证）
+
+2026-12-02 用同一个探测脚本对比三个 origin：
+
+| URL | 返回内容 | canonical | 判定 |
+| --- | --- | --- | --- |
+| `https://blog.memejpg.com` | 博客站（31,251 字节） | `https://memejpg.pages.dev/` | **指向第三个 origin** |
+| `https://memejpg.com/blog` | 同一份博客（31,510 字节） | `https://memejpg.com/blog/` | 正确 |
+| `https://memejpg.pages.dev` | 官网首页（3,083 字节） | 无 | 另一个站 |
+
+结论：
+
+1. **同一份博客内容有两个公开地址**（子域名 + 主站子路径），本身已是重复内容；
+2. 子域名那份的 canonical 又指向 `memejpg.pages.dev`——那是**官网首页**，不是博客，等于把博客的权重指向了另一个页面；
+3. 本仓库 `blog/_config.yml` 的 `url` 是 `https://memejpg.com/blog`（正确），因此 `blog.memejpg.com` 那个项目**不是**由这份配置构建的（很可能是独立仓库 `yyh0808/memejpg` 或未更新的旧构建）。
+
+修复建议（需要决定 + 可能跨仓库操作）：
+
+- **方案 A（推荐）**：`blog.memejpg.com` 做 301 到 `https://memejpg.com/blog/`，只保留一个公开地址；
+- **方案 B**：把该项目的 `url` 改成 `https://blog.memejpg.com`，并让 `memejpg.com/blog` 301 过去；
+- 两种方案都要在改完后重跑：
+  `npm run check:live -- https://memejpg.com --blog <最终博客地址>`，两条 A-18a 提示应消失。
 
 ## 首次部署后应当变成
 

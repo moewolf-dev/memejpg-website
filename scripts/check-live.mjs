@@ -115,11 +115,13 @@ async function checkBlogCanonical() {
   const canonical = /<link[^>]+rel="canonical"[^>]+href="([^"]+)"/.exec(text)?.[1] ?? ''
   notes.push(`blog canonical → ${canonical || '(none)'}`)
 
-  // A-18a: the known debt is the blog canonical pointing at pages.dev instead of the
-  // public blog domain. Report it as a note so this script can be used to confirm a
-  // future fix without changing the gate now.
+  // A-18a: the known debt is the blog canonical pointing at a different origin than
+  // the blog itself, which makes the two public blog URLs duplicates of a third one.
+  if (canonical !== '' && canonical !== `${blog}/`) {
+    notes.push(`A-18a: blog canonical (${canonical}) does not match its own origin (${blog}/)`)
+  }
   if (canonical.includes('pages.dev')) {
-    notes.push('A-18a: blog canonical still points at pages.dev (known debt, not a tool regression)')
+    notes.push('A-18a: canonical targets pages.dev, a third origin serving different content')
   }
 }
 

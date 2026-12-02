@@ -150,11 +150,19 @@ npm run check:live -- https://<preview>.pages.dev --require-tool
 
 **现象**：`blog.memejpg.com` 的 canonical 指向 `memejpg.pages.dev`，同一份博客内容存在两个域名。
 
-**步骤**：打开 `https://blog.memejpg.com` 的任意文章，查看 `<link rel="canonical">`。
+**现状（已取证 2026-12-02，见 `DEPLOY-STATE.md`）**：
 
-**期望（现状）**：canonical 指向 `memejpg.pages.dev` —— 这是既有问题，与本工具无关。
+- `blog.memejpg.com` 的 canonical 指向 `https://memejpg.pages.dev/`（官网首页，不是博客）；
+- `memejpg.com/blog` 的 canonical 正确；
+- 同一份内容因此存在两个公开地址，且子域名那份把权重指向了第三个 origin。
 
-**处理**：记录到技术债清单；修复方式是让博客的 canonical 与其公开域名一致，并决定保留哪个域名作为主域。
+**步骤**
+
+1. 打开 `https://blog.memejpg.com` 与 `https://memejpg.com/blog`，确认 `<link rel="canonical">`；
+2. 决定主域后执行 301（方案 A）或改该项目的 `url`（方案 B）；
+3. 重跑 `npm run check-live -- https://memejpg.com --blog <最终地址>`，两条 A-18a 提示应消失。
+
+**注意**：`blog.memejpg.com` 很可能由独立仓库构建（本仓库 `blog/_config.yml` 的 `url` 已正确），所以这项可能需要跨仓库操作。
 
 ---
 
