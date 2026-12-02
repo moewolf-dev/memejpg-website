@@ -225,7 +225,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "motionReshuffle": "Reshuffle each frame",
         "motionDegraded": "This layout ignores the seed, so it slides instead.",
         "summary": "{frames} frames · about {seconds}s to encode",
-        "unsupported": "Not available in this browser"
+        "unsupported": "Not available in this browser",
+        "clamped": "Too large for one encode, so it stops at {frames} frames (about {seconds}s). Shorten the duration or lower the resolution for the full length."
       }
     }
   },
@@ -439,7 +440,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "motionReshuffle": "每帧重新排列",
         "motionDegraded": "该布局不使用随机种子，因此改为图片轮换。",
         "summary": "{frames} 帧 · 预计编码约 {seconds} 秒",
-        "unsupported": "此浏览器不支持"
+        "unsupported": "此浏览器不支持",
+        "clamped": "当前参数超出单次编码上限，将截到 {frames} 帧（约 {seconds} 秒）。想保留完整时长请缩短时长或降低分辨率。"
       }
     }
   },
@@ -653,7 +655,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "motionReshuffle": "毎フレーム再配置",
         "motionDegraded": "このレイアウトはシードを使わないため、スライドになります。",
         "summary": "{frames} フレーム · エンコード約 {seconds} 秒",
-        "unsupported": "このブラウザでは利用できません"
+        "unsupported": "このブラウザでは利用できません",
+        "clamped": "1 回のエンコード上限を超えるため {frames} フレーム（約 {seconds} 秒）で停止します。全長を保つには時間を短くするか解像度を下げてください。"
       }
     }
   },
@@ -867,7 +870,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "motionReshuffle": "Reordenar cada fotograma",
         "motionDegraded": "Este diseño ignora la semilla, así que se desliza.",
         "summary": "{frames} fotogramas · unos {seconds}s para codificar",
-        "unsupported": "No disponible en este navegador"
+        "unsupported": "No disponible en este navegador",
+        "clamped": "Supera el límite de una codificación, así que se detiene en {frames} fotogramas (unos {seconds}s). Acorta la duración o baja la resolución para conservar la longitud."
       }
     }
   },
@@ -1081,7 +1085,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "motionReshuffle": "Elk beeld opnieuw rangschikken",
         "motionDegraded": "Deze indeling negeert de seed en schuift daarom.",
         "summary": "{frames} beelden · ongeveer {seconds}s coderen",
-        "unsupported": "Niet beschikbaar in deze browser"
+        "unsupported": "Niet beschikbaar in deze browser",
+        "clamped": "Te groot voor één codering, dus stopt bij {frames} beelden (ongeveer {seconds}s). Verkort de duur of verlaag de resolutie voor de volledige lengte."
       }
     }
   },
@@ -1295,7 +1300,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "motionReshuffle": "프레임마다 재배치",
         "motionDegraded": "이 레이아웃은 시드를 사용하지 않아 이동으로 대체됩니다.",
         "summary": "{frames} 프레임 · 인코딩 약 {seconds}초",
-        "unsupported": "이 브라우저에서는 사용할 수 없습니다"
+        "unsupported": "이 브라우저에서는 사용할 수 없습니다",
+        "clamped": "한 번의 인코딩 한도를 넘어 {frames} 프레임(약 {seconds}초)에서 멈춥니다. 전체 길이를 유지하려면 길이를 줄이거나 해상도를 낮추세요."
       }
     }
   },
@@ -1509,7 +1515,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "motionReshuffle": "Réagencer à chaque image",
         "motionDegraded": "Cette disposition ignore la graine, elle glisse donc.",
         "summary": "{frames} images · environ {seconds}s à encoder",
-        "unsupported": "Indisponible dans ce navigateur"
+        "unsupported": "Indisponible dans ce navigateur",
+        "clamped": "Dépasse la limite d’un encodage : arrêt à {frames} images (environ {seconds}s). Réduisez la durée ou la résolution pour garder la longueur complète."
       }
     }
   },
@@ -1723,7 +1730,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "motionReshuffle": "Jedes Bild neu anordnen",
         "motionDegraded": "Dieses Layout ignoriert den Seed und läuft daher durch.",
         "summary": "{frames} Bilder · etwa {seconds}s zum Kodieren",
-        "unsupported": "In diesem Browser nicht verfügbar"
+        "unsupported": "In diesem Browser nicht verfügbar",
+        "clamped": "Über dem Limit einer Kodierung: stoppt bei {frames} Bildern (etwa {seconds}s). Kürzen Sie die Dauer oder senken Sie die Auflösung für die volle Länge."
       }
     }
   }

@@ -468,6 +468,18 @@
             >
               {{ $t('collage.animation.motionDegraded') }}
             </p>
+            <p
+              v-if="animationPlan.warnings.length > 0"
+              class="text-caption text-warning"
+              data-testid="collage-animate-clamped"
+            >
+              {{
+                $t('collage.animation.clamped', {
+                  frames: animationPlan.frames,
+                  seconds: Math.max(1, Math.round(animationPlan.estimatedEncodeMs / 1000)),
+                })
+              }}
+            </p>
           </template>
 
           <div class="d-flex flex-wrap ga-2 mt-2">

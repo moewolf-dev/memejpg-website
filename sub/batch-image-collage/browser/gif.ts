@@ -155,13 +155,22 @@ function lzwEncode(indices: Uint8Array, minCodeSize: number): Uint8Array {
   return Uint8Array.from(out)
 }
 
+/** Palette slot reserved for transparency; the last grey is never missed. */
+export const TRANSPARENT_INDEX = 255
+
 /** Converts RGBA pixels to palette indices using the fixed cube palette. */
-export function toPaletteIndices(data: Uint8ClampedArray): Uint8Array {
+export function toPaletteIndices(data: Uint8ClampedArray, alphaThreshold = 0): Uint8Array {
   const table = paletteLookup()
   const pixels = Math.floor(data.length / 4)
   const indices = new Uint8Array(pixels)
   for (let index = 0; index < pixels; index += 1) {
     const offset = index * 4
+    // Threshold 0 keeps every pixel opaque; a positive threshold maps translucent
+    // pixels to the reserved transparent slot instead of a dark colour.
+    if (alphaThreshold > 0 && data[offset + 3] < alphaThreshold) {
+      indices[index] = TRANSPARENT_INDEX
+      continue
+    }
     indices[index] = table[(data[offset] << 16) | (data[offset + 1] << 8) | data[offset + 2]]
   }
   return indices
@@ -178,7 +187,22 @@ export interface GifFrame {
  * Encodes frames into a looping GIF89a. `loop` is the NETSCAPE repetition count,
  * where 0 means "loop forever".
  */
-export function encodeGif(frames: readonly GifFrame[], width: number, height: number, loop = 0): Uint8Array {
+export interface GifOptions {
+  /**
+   * When true, pixels below the alpha threshold become the reserved transparent
+   * index and the frame declares transparency. Without this a transparent collage
+   * background would be encoded as black.
+   */
+  transparent?: boolean
+}
+
+export function encodeGif(
+  frames: readonly GifFrame[],
+  width: number,
+  height: number,
+  loop = 0,
+  options: GifOptions = {},
+): Uint8Array {
   if (frames.length === 0) throw new Error('gif: no frames')
   if (width <= 0 || height <= 0) throw new Error('gif: empty canvas')
 
@@ -190,7 +214,14 @@ export function encodeGif(frames: readonly GifFrame[], width: number, height: nu
   writer.byte(0xf7)
   writer.byte(0)
   writer.byte(0)
-  writer.bytesOf(GIF_PALETTE)
+  const palette = [...GIF_PALETTE]
+  if (options.transparent) {
+    // The transparent entry still needs a colour; nothing renders it.
+    palette[TRANSPARENT_INDEX * 3] = 0
+    palette[TRANSPARENT_INDEX * 3 + 1] = 0
+    palette[TRANSPARENT_INDEX * 3 + 2] = 0
+  }
+  writer.bytesOf(palette)
 
   if (loop >= 0) {
     writer.byte(0x21)
@@ -208,10 +239,10 @@ export function encodeGif(frames: readonly GifFrame[], width: number, height: nu
     writer.byte(0x21)
     writer.byte(0xf9)
     writer.byte(4)
-    // Disposal method 1 (do not dispose) + no transparency.
-    writer.byte(0x04)
+    // Disposal method 1 (do not dispose); bit 0 declares a transparent index.
+    writer.byte(options.transparent ? 0x05 : 0x04)
     writer.u16(delay)
-    writer.byte(0)
+    writer.byte(options.transparent ? TRANSPARENT_INDEX : 0)
     writer.byte(0)
 
     writer.byte(0x2c)
@@ -221,7 +252,7 @@ export function encodeGif(frames: readonly GifFrame[], width: number, height: nu
     writer.u16(height)
     writer.byte(0)
 
-    const indices = toPaletteIndices(frame.data)
+    const indices = toPaletteIndices(frame.data, options.transparent ? 128 : 0)
 
     writer.byte(8)
     writer.subBlocks(lzwEncode(indices, 8))

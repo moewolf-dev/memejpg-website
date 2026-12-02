@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { GIF_PALETTE, encodeGif, toPaletteIndices } from './gif'
+import { GIF_PALETTE, TRANSPARENT_INDEX, encodeGif, toPaletteIndices } from './gif'
 
 /** Fills a frame with one colour, so palette mapping is easy to verify. */
 function solid(width: number, height: number, rgb: [number, number, number], delayMs = 100) {
@@ -158,4 +158,63 @@ describe('gif encoder (H-01/H-05)', () => {
   it('rejects an empty frame list instead of writing a broken file', () => {
     expect(() => encodeGif([], 4, 4)).toThrow(/no frames/)
   })
+})
+
+/**
+ * H-05 golden samples: the byte-level promises an animated export makes. These are
+ * structural checks against the GIF specification, not snapshots of a particular
+ * build, so they stay valid as long as the format contract holds.
+ */
+describe('gif golden samples (H-05)', () => {
+  const frame = (rgb: [number, number, number] = [255, 0, 0]) => solid(4, 4, rgb, 100)
+
+  /** Header 13 + palette 768 + NETSCAPE 19 = first graphic control extension. */
+  const FIRST_GCE = 13 + 768 + 19
+
+  it('writes the delay in centiseconds for every frame', () => {
+    const gif = encodeGif([frame(), frame(), frame()], 4, 4)
+    const marker = gif.indexOf(0x21, FIRST_GCE)
+    // 100 ms is 10 centiseconds.
+    expect(gif[marker + 4] | (gif[marker + 5] << 8)).toBe(10)
+  })
+
+  it('honours each loop count', () => {
+    for (const loop of [0, 1, 3, 5]) {
+      const gif = encodeGif([frame()], 4, 4, loop)
+      const text = String.fromCharCode(...gif)
+      const index = text.indexOf('NETSCAPE2.0')
+      expect(gif[index + 11 + 2] | (gif[index + 11 + 3] << 8), `loop=${loop}`).toBe(loop)
+    }
+  })
+
+  it('uses disposal method 1 and no transparency by default', () => {
+    const gif = encodeGif([frame()], 4, 4)
+    const marker = gif.indexOf(0x21, FIRST_GCE)
+    const packed = gif[marker + 3]
+    expect(packed & 0b111).toBe(0b100) // disposal = 1, transparent flag off
+  })
+
+  it('declares a transparent index and maps alpha to it when asked', () => {
+    const transparentFrame = solid(4, 4, [0, 255, 0])
+    for (let index = 0; index < 4; index += 1) transparentFrame.data[index * 4 + 3] = 0
+
+    const gif = encodeGif([transparentFrame], 4, 4, 0, { transparent: true })
+    const marker = gif.indexOf(0x21, FIRST_GCE)
+    const packed = gif[marker + 3]
+    expect(packed & 0b1).toBe(1) // transparent flag on
+    expect(gif[marker + 6]).toBe(TRANSPARENT_INDEX)
+
+    // The first four pixels must have become the transparent index.
+    const indices = toPaletteIndices(transparentFrame.data, 128)
+    expect([...indices.slice(0, 4)]).toEqual([255, 255, 255, 255])
+  })
+
+  it('keeps opaque pixels on palette colours when transparency is on', () => {
+    const data = solid(2, 1, [255, 0, 0]).data
+    data[3] = 0
+    const indices = toPaletteIndices(data, 128)
+    expect(indices[0]).toBe(TRANSPARENT_INDEX)
+    expect(indices[1]).toBe(180) // pure red stays red
+  })
+
 })

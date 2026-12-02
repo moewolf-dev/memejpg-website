@@ -85,3 +85,52 @@ test.describe('animated gif', () => {
     expect(download.suggestedFilename()).toMatch(/\.png$/)
   })
 })
+
+test.describe('animation limits are surfaced, not silent (K-35)', () => {
+  test('a request over the caps explains the effective length', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
+    await page.getByTestId('collage-file-input').setInputFiles([fixture('solid-red-64x48.png')])
+    await expect(page.getByText('1 images ready')).toBeVisible()
+
+        // The page API installs on mount; configuring before that is a silent no-op.
+    await expect
+      .poll(async () => page.evaluate(() => Boolean(window.memejpgBatchCollage?.v1)), { timeout: 10_000 })
+      .toBe(true)
+
+    await page.evaluate(() => {
+      const api = (window as unknown as { memejpgBatchCollage?: { v1?: { configure?: (p: unknown) => unknown } } })
+        .memejpgBatchCollage?.v1
+      api?.configure?.({
+        // 30 fps for 10 s at 4096² would be 300 frames; every cap applies at once.
+        output: { width: 4096, height: 4096 },
+        animation: { enabled: false, fps: 30, durationMs: 10_000, loop: 0, motion: 'slide' },
+      })
+    })
+
+    await page.getByTestId('collage-animate').click()
+    const clamped = page.getByTestId('collage-animate-clamped')
+    await expect(clamped).toBeVisible()
+    await expect(clamped).toContainText('frames')
+    // The suggestion must name both escape hatches.
+    await expect(clamped).toContainText(/duration|resolution|时长|分辨率|dauer|auflösung/i)
+  })
+
+  test('a 10fps ten-second request at a modest size is not clamped', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
+        // The page API installs on mount; configuring before that is a silent no-op.
+    await expect
+      .poll(async () => page.evaluate(() => Boolean(window.memejpgBatchCollage?.v1)), { timeout: 10_000 })
+      .toBe(true)
+
+    await page.evaluate(() => {
+      const api = (window as unknown as { memejpgBatchCollage?: { v1?: { configure?: (p: unknown) => unknown } } })
+        .memejpgBatchCollage?.v1
+      api?.configure?.({
+        output: { width: 640, height: 640 },
+        animation: { enabled: true, fps: 10, durationMs: 10_000, loop: 0, motion: 'slide' },
+      })
+    })
+    await expect(page.getByTestId('collage-animate-summary')).toContainText('100 frames')
+    await expect(page.getByTestId('collage-animate-clamped')).toHaveCount(0)
+  })
+})

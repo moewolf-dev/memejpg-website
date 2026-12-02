@@ -598,7 +598,11 @@ export function useCollageWorkbench() {
       })
       // Lazy import: the GIF encoder only ships when animation is actually used.
       const { encodeGif } = await import('../browser/gif')
-      const bytes = encodeGif(frames, config.output.width, config.output.height, plan.loop)
+      const bytes = encodeGif(frames, config.output.width, config.output.height, plan.loop, {
+        // A transparent collage background must stay transparent in the GIF, not
+        // turn black (H-05).
+        transparent: config.background.kind === 'transparent',
+      })
 
       results.value = [
         {
