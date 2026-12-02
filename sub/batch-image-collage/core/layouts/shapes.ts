@@ -192,13 +192,55 @@ function sampleOutline(
     samples.push(...resampleByLength(ringPolygon, perRing[ring], true))
   }
 
-  // Trim or pad so the caller always receives exactly `count` samples.
-  const trimmed = samples.slice(0, count)
-  while (trimmed.length < count && samples.length > 0) {
-    trimmed.push(samples[trimmed.length % samples.length])
+  // A closed, self-intersecting path (the infinity symbol) reaches its crossing
+  // point twice, so exact duplicates must be dropped before padding — otherwise two
+  // images land on the same pixel.
+  const unique: SampledPoint[] = []
+  const seen = new Set<string>()
+  for (const sample of samples) {
+    const key = `${sample.x.toFixed(3)},${sample.y.toFixed(3)}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    unique.push(sample)
+  }
+
+  // Trim or pad so the caller always receives exactly `count` samples. Padding
+  // nudges repeats along x instead of stacking them, which keeps every slot
+  // visually distinct even when the polygon offers fewer discrete points.
+  const trimmed = unique.slice(0, count)
+  while (trimmed.length < count && unique.length > 0) {
+    const repeat = trimmed.length % unique.length
+    const lap = Math.floor(trimmed.length / unique.length)
+    const base = unique[repeat]
+    trimmed.push({ ...base, x: base.x + lap * 0.5 })
   }
   return trimmed
 }
+
+/**
+ * Procedural rose path for the flower shape (L-14b).
+ *
+ * The stored path is a hand-tuned five-petal flower and stays the default; a
+ * `petals` parameter (3–8) switches to a generated rose, so the shape can be
+ * adjusted without touching the sampler or any other shape's behaviour.
+ */
+export function flowerPath(petals: number): string {
+  const count = Math.max(3, Math.min(8, Math.round(petals)))
+  const steps = 120
+  const centre = 50
+  const points: string[] = []
+
+  for (let index = 0; index <= steps; index += 1) {
+    const angle = (index / steps) * Math.PI * 2 - Math.PI / 2
+    const radius = 14 + 32 * Math.abs(Math.cos((count / 2) * angle))
+    const x = centre + Math.cos(angle) * radius
+    const y = centre + Math.sin(angle) * radius
+    points.push(`${x.toFixed(2)} ${y.toFixed(2)}`)
+  }
+  return `M ${points[0]} L ${points.slice(1).join(' L ')} Z`
+}
+
+const DEFAULT_PETALS = 5
 
 function createShapeLayout(spec: ShapeSpec): LayoutDefinition {
   return {
@@ -213,7 +255,16 @@ function createShapeLayout(spec: ShapeSpec): LayoutDefinition {
     seedSensitive: spec.seedSensitive,
     compute: (context) => {
       const box = contentBox(context)
-      const commands = parsePathData(spec.path)
+      // Only the flower exposes a parameterised path; every other shape keeps its
+      // stored path so existing baselines and behaviour stay identical.
+      let path = spec.path
+      if (spec.id === 'shape-flower') {
+        const requested = context.params.petals
+        if (typeof requested === 'number' && Number.isFinite(requested) && Math.round(requested) !== DEFAULT_PETALS) {
+          path = flowerPath(requested)
+        }
+      }
+      const commands = parsePathData(path)
       const polygon = dedupe(flattenPath(commands, 48))
       if (polygon.length < 3) return []
 

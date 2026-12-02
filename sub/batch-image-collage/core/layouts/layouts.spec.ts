@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { RandomSource } from '../random'
+import type { Slot } from '../../types/layout'
 import { P0_LAYOUTS, computeLayout, getLayout, hasLayout, listLayouts } from './index'
 import type { LayoutContext } from '../../types/layout'
 
@@ -27,6 +28,10 @@ function contextFor(
     gap: 8,
     padding: 24,
   }
+}
+
+function signature(slots: Slot[]): string {
+  return slots.map((slot) => `${slot.x.toFixed(2)},${slot.y.toFixed(2)},${slot.width.toFixed(2)}`).join(';')
 }
 
 describe('layout registry', () => {
@@ -242,6 +247,59 @@ describe('layout metadata completeness (L-03)', () => {
     for (const layout of listLayouts()) {
       expect(layout.recommendedCount, layout.id).toBeGreaterThanOrEqual(layout.minCount)
       expect(layout.recommendedCount, layout.id).toBeLessThanOrEqual(layout.maxCount)
+    }
+  })
+})
+
+describe('shape extension parameters (L-14b)', () => {
+  const base = {
+    width: 1080,
+    height: 1080,
+    count: 12,
+    params: {} as Record<string, number>,
+    random: new RandomSource(3),
+    gap: 8,
+    padding: 24,
+  }
+
+  it('the flower accepts 3–8 petals and keeps the default when asked for 5', () => {
+    const flower = getLayout('shape-flower')!
+    const defaultSlots = flower.compute({ ...base })
+    const five = flower.compute({ ...base, params: { petals: 5 } })
+    const six = flower.compute({ ...base, params: { petals: 6 } })
+
+    // The stored path stays the default, so nothing changes for existing users.
+    expect(signature(five)).toBe(signature(defaultSlots))
+    expect(signature(six)).not.toBe(signature(defaultSlots))
+    expect(six).toHaveLength(defaultSlots.length)
+  })
+
+  it('clamps an out-of-range petal count instead of failing', () => {
+    const flower = getLayout('shape-flower')!
+    for (const petals of [0, 2, 99, -4]) {
+      const slots = flower.compute({ ...base, params: { petals } })
+      expect(slots.length).toBeGreaterThan(0)
+      for (const slot of slots) expect(Number.isFinite(slot.x) && Number.isFinite(slot.y)).toBe(true)
+    }
+  })
+
+  it('the infinity path has no duplicated seam slot', () => {
+    const infinity = getLayout('shape-infinity')!
+    const slots = infinity.compute({ ...base, count: 16 })
+    const keys = new Set(slots.map((slot) => `${slot.x.toFixed(2)},${slot.y.toFixed(2)}`))
+    // A closed path sampled naively would place the first and last image on the
+    // same point; the sampler dedupes the seam.
+    expect(keys.size).toBe(slots.length)
+  })
+
+  it('nested rings still work for the new shapes', () => {
+    for (const id of ['shape-hexagon', 'shape-flower', 'shape-infinity']) {
+      const layout = getLayout(id)!
+      const single = layout.compute({ ...base, params: { nested: 0 } })
+      const nested = layout.compute({ ...base, params: { nested: 2 } })
+      expect(single.length, id).toBeGreaterThan(0)
+      expect(nested.length, id).toBe(single.length)
+      expect(signature(nested), id).not.toBe(signature(single))
     }
   })
 })
