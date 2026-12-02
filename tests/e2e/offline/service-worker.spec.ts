@@ -48,7 +48,7 @@ test.describe('offline', () => {
 
       // And the tool still works with no network at all.
       await page.getByTestId('collage-file-input').setInputFiles([fixture('solid-red-64x48.png')])
-      await expect(page.getByText('1 images ready')).toBeVisible()
+      await expect(page.getByText('1 image ready')).toBeVisible()
       await page.getByTestId('collage-generate').click()
       await expect(page.getByTestId('collage-preview')).toBeVisible({ timeout: 60_000 })
     } finally {

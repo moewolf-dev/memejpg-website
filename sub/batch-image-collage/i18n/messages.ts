@@ -65,7 +65,6 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "title": "1. Add images",
         "pickFiles": "Choose images",
         "pickFolder": "Choose a folder",
-        "accepted": "{count} images ready",
         "skipped": "{count} files skipped",
         "empty": "No images yet — drag a folder or pick files above.",
         "firstFrame": "Animated files use their first frame.",
@@ -79,7 +78,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "modified": "Date modified",
           "random": "Shuffle"
         },
-        "restored": "Last settings restored. Your images are not kept between visits — add them again."
+        "restored": "Last settings restored. Your images are not kept between visits — add them again.",
+        "acceptedOne": "{count} image ready",
+        "acceptedMany": "{count} images ready"
       },
       "layout": {
         "title": "2. Layout",
@@ -87,7 +88,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "searchLayouts": "Search layouts",
         "favorite": "Pin layout",
         "recommended": "recommended",
-        "favorites": "Pinned"
+        "favorites": "Pinned",
+        "countOne": "{count} image"
       },
       "output": {
         "title": "3. Output",
@@ -280,7 +282,6 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "title": "1. 添加图片",
         "pickFiles": "选择图片",
         "pickFolder": "选择文件夹",
-        "accepted": "已就绪 {count} 张",
         "skipped": "已跳过 {count} 个文件",
         "empty": "还没有图片——拖入文件夹或在上方选择文件。",
         "firstFrame": "动图将使用第一帧。",
@@ -294,7 +295,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "modified": "按修改时间",
           "random": "随机"
         },
-        "restored": "已恢复上次的设置。图片不会跨访问保存——请重新添加。"
+        "restored": "已恢复上次的设置。图片不会跨访问保存——请重新添加。",
+        "acceptedOne": "{count} 张已就绪",
+        "acceptedMany": "{count} 张已就绪"
       },
       "layout": {
         "title": "2. 布局",
@@ -302,7 +305,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "searchLayouts": "搜索布局",
         "favorite": "固定布局",
         "recommended": "推荐",
-        "favorites": "已固定"
+        "favorites": "已固定",
+        "countOne": "{count} 张"
       },
       "output": {
         "title": "3. 输出",
@@ -485,7 +489,6 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "title": "1. 画像を追加",
         "pickFiles": "画像を選択",
         "pickFolder": "フォルダーを選択",
-        "accepted": "{count} 枚の準備ができました",
         "skipped": "{count} 件をスキップしました",
         "empty": "画像がありません。フォルダーをドロップするか、上から選択してください。",
         "firstFrame": "アニメーション画像は先頭フレームを使用します。",
@@ -499,7 +502,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "modified": "更新日時",
           "random": "ランダム"
         },
-        "restored": "前回の設定を復元しました。画像は保存されません。もう一度追加してください。"
+        "restored": "前回の設定を復元しました。画像は保存されません。もう一度追加してください。",
+        "acceptedOne": "{count} 枚の準備完了",
+        "acceptedMany": "{count} 枚の準備完了"
       },
       "layout": {
         "title": "2. レイアウト",
@@ -507,7 +512,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "searchLayouts": "レイアウトを検索",
         "favorite": "レイアウトを固定",
         "recommended": "推奨",
-        "favorites": "固定済み"
+        "favorites": "固定済み",
+        "countOne": "{count} 枚"
       },
       "output": {
         "title": "3. 出力",
@@ -700,7 +706,6 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "title": "1. Añadir imágenes",
         "pickFiles": "Elegir imágenes",
         "pickFolder": "Elegir una carpeta",
-        "accepted": "{count} imágenes listas",
         "skipped": "{count} archivos omitidos",
         "empty": "Aún no hay imágenes: arrastra una carpeta o elige archivos arriba.",
         "firstFrame": "Los archivos animados usan el primer fotograma.",
@@ -714,7 +719,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "modified": "Fecha de modificación",
           "random": "Aleatorio"
         },
-        "restored": "Se restauró la última configuración. Las imágenes no se conservan entre visitas: vuelve a añadirlas."
+        "restored": "Se restauró la última configuración. Las imágenes no se conservan entre visitas: vuelve a añadirlas.",
+        "acceptedOne": "{count} imagen lista",
+        "acceptedMany": "{count} imágenes listas"
       },
       "layout": {
         "title": "2. Diseño",
@@ -722,7 +729,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "searchLayouts": "Buscar diseños",
         "favorite": "Fijar diseño",
         "recommended": "recomendado",
-        "favorites": "Fijados"
+        "favorites": "Fijados",
+        "countOne": "{count} imagen"
       },
       "output": {
         "title": "3. Salida",
@@ -915,7 +923,6 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "title": "1. Afbeeldingen toevoegen",
         "pickFiles": "Afbeeldingen kiezen",
         "pickFolder": "Map kiezen",
-        "accepted": "{count} afbeeldingen klaar",
         "skipped": "{count} bestanden overgeslagen",
         "empty": "Nog geen afbeeldingen — sleep een map of kies hierboven bestanden.",
         "firstFrame": "Geanimeerde bestanden gebruiken het eerste frame.",
@@ -929,7 +936,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "modified": "Wijzigingsdatum",
           "random": "Willekeurig"
         },
-        "restored": "Laatste instellingen hersteld. Afbeeldingen worden niet bewaard — voeg ze opnieuw toe."
+        "restored": "Laatste instellingen hersteld. Afbeeldingen worden niet bewaard — voeg ze opnieuw toe.",
+        "acceptedOne": "{count} afbeelding gereed",
+        "acceptedMany": "{count} afbeeldingen gereed"
       },
       "layout": {
         "title": "2. Indeling",
@@ -937,7 +946,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "searchLayouts": "Indelingen zoeken",
         "favorite": "Indeling vastzetten",
         "recommended": "aanbevolen",
-        "favorites": "Vastgezet"
+        "favorites": "Vastgezet",
+        "countOne": "{count} afbeelding"
       },
       "output": {
         "title": "3. Uitvoer",
@@ -1130,7 +1140,6 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "title": "1. 이미지 추가",
         "pickFiles": "이미지 선택",
         "pickFolder": "폴더 선택",
-        "accepted": "{count}장 준비됨",
         "skipped": "{count}개 파일 건너뜀",
         "empty": "이미지가 없습니다. 폴더를 끌어오거나 위에서 파일을 선택하세요.",
         "firstFrame": "움직이는 파일은 첫 프레임을 사용합니다.",
@@ -1144,15 +1153,18 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "modified": "수정한 날짜",
           "random": "무작위"
         },
-        "restored": "지난 설정을 복원했습니다. 이미지는 저장되지 않으니 다시 추가하세요."
+        "restored": "지난 설정을 복원했습니다. 이미지는 저장되지 않으니 다시 추가하세요.",
+        "acceptedOne": "{count} 장 준비됨",
+        "acceptedMany": "{count} 장 준비됨"
       },
       "layout": {
         "title": "2. 배치",
-        "count": "{count}장",
+        "count": "{count} 장",
         "searchLayouts": "레이아웃 검색",
         "favorite": "레이아웃 고정",
         "recommended": "권장",
-        "favorites": "고정됨"
+        "favorites": "고정됨",
+        "countOne": "{count} 장"
       },
       "output": {
         "title": "3. 출력",
@@ -1345,7 +1357,6 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "title": "1. Ajouter des images",
         "pickFiles": "Choisir des images",
         "pickFolder": "Choisir un dossier",
-        "accepted": "{count} images prêtes",
         "skipped": "{count} fichiers ignorés",
         "empty": "Aucune image pour le moment — déposez un dossier ou choisissez des fichiers.",
         "firstFrame": "Les fichiers animés utilisent la première image.",
@@ -1359,7 +1370,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "modified": "Date de modification",
           "random": "Aléatoire"
         },
-        "restored": "Derniers réglages restaurés. Les images ne sont pas conservées : ajoutez-les à nouveau."
+        "restored": "Derniers réglages restaurés. Les images ne sont pas conservées : ajoutez-les à nouveau.",
+        "acceptedOne": "{count} image prête",
+        "acceptedMany": "{count} images prêtes"
       },
       "layout": {
         "title": "2. Disposition",
@@ -1367,7 +1380,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "searchLayouts": "Rechercher des dispositions",
         "favorite": "Épingler la disposition",
         "recommended": "recommandé",
-        "favorites": "Épinglées"
+        "favorites": "Épinglées",
+        "countOne": "{count} image affichable"
       },
       "output": {
         "title": "3. Sortie",
@@ -1560,7 +1574,6 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "title": "1. Bilder hinzufügen",
         "pickFiles": "Bilder wählen",
         "pickFolder": "Ordner wählen",
-        "accepted": "{count} Bilder bereit",
         "skipped": "{count} Dateien übersprungen",
         "empty": "Noch keine Bilder – Ordner hierher ziehen oder oben Dateien wählen.",
         "firstFrame": "Animierte Dateien verwenden das erste Einzelbild.",
@@ -1574,7 +1587,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "modified": "Änderungsdatum",
           "random": "Zufällig"
         },
-        "restored": "Letzte Einstellungen wiederhergestellt. Bilder werden nicht gespeichert – bitte erneut hinzufügen."
+        "restored": "Letzte Einstellungen wiederhergestellt. Bilder werden nicht gespeichert – bitte erneut hinzufügen.",
+        "acceptedOne": "{count} Bild bereit",
+        "acceptedMany": "{count} Bilder bereit"
       },
       "layout": {
         "title": "2. Layout",
@@ -1582,7 +1597,8 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "searchLayouts": "Layouts suchen",
         "favorite": "Layout anheften",
         "recommended": "empfohlen",
-        "favorites": "Angeheftet"
+        "favorites": "Angeheftet",
+        "countOne": "{count} Bild"
       },
       "output": {
         "title": "3. Ausgabe",

@@ -32,7 +32,8 @@ a:hover {
 
 /* Glass Effect - Subtle for B&W */
 .glass-effect {
-  background: rgba(var(--v-theme-surface), 0.8) !important;
+  /* Opaque enough to read over a bright collage behind it. */
+  background: rgba(var(--v-theme-surface), 0.92) !important;
   backdrop-filter: blur(12px) !important;
   -webkit-backdrop-filter: blur(12px) !important;
   border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.05);
@@ -42,12 +43,18 @@ a:hover {
   background: rgba(var(--v-theme-surface), 0.7) !important;
   backdrop-filter: blur(10px);
   border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  transition: all 0.3s ease;
+  /* Transition only the properties that change on hover. `all` used to include
+     transform, and the hover lift moved the card out from under the pointer, which
+     made the hover state flicker on and off while the cursor sat near an edge. */
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
+/* Feedback without movement: a lifted card re-tests the pointer position every frame,
+   which is what produced the shaking. Colour and shadow are enough to read as hover. */
 .glass-card:hover {
   border-color: rgba(var(--v-theme-on-surface), 0.2);
-  transform: translateY(-2px);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
 }
 

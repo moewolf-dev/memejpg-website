@@ -1,4 +1,20 @@
 @import './base.css';
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+
+/*
+ * Tailwind v4 (the project upgraded from v3).
+ *
+ * v3 used `@tailwind base/components/utilities`, which v4 does not understand — the
+ * directives were dropped, so none of the utility classes in the templates were ever
+ * generated (the online-tools hero had `max-width: none` because `max-w-lg` did not
+ * exist). v4 is configured from CSS, and `@source` pins the directories to scan; the
+ * tool lives in `sub/`, which the old JS config never listed either.
+ *
+ * Preflight is deliberately not imported: this is a Vuetify app and the reset would
+ * fight Vuetify's own base styles. Theme + utilities are enough.
+ */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@source '../index.html';
+@source '../src';
+@source '../sub';

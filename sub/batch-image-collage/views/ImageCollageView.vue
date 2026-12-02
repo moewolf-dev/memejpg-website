@@ -23,7 +23,7 @@
     </v-row>
 
     <v-row>
-      <v-col cols="12" md="7">
+      <v-col cols="12" md="7" class="collage-form-column">
         <!-- 1. Input -->
         <v-card variant="flat" class="glass-card pa-4 mb-4">
           <h2 class="text-h6 font-weight-bold mb-3">{{ $t('collage.input.title') }}</h2>
@@ -64,7 +64,11 @@
           />
 
           <p v-if="candidates.length" class="text-body-2 text-medium-emphasis mb-1">
-            {{ $t('collage.input.accepted', { count: candidates.length }) }}
+            {{
+              candidates.length === 1
+                ? $t('collage.input.acceptedOne', { count: candidates.length })
+                : $t('collage.input.acceptedMany', { count: candidates.length })
+            }}
           </p>
 
           <div v-if="candidates.length" class="d-flex align-center ga-2 mb-2">
@@ -194,7 +198,11 @@
             {{ $t('collage.layout.searchLayouts') }}
           </p>
           <p class="text-caption text-medium-emphasis mt-2">
-            {{ $t('collage.layout.count', { count: candidates.length }) }}
+            {{
+              $t(candidates.length === 1 ? 'collage.layout.countOne' : 'collage.layout.count', {
+                count: candidates.length,
+              })
+            }}
           </p>
         </v-card>
 
@@ -540,7 +548,7 @@
       </v-col>
 
       <!-- Preview -->
-      <v-col cols="12" md="5">
+      <v-col cols="12" md="5" class="collage-preview-column">
         <v-card variant="flat" class="glass-card pa-4">
           <div class="d-flex align-center justify-space-between mb-2">
             <span class="text-body-2 text-medium-emphasis">{{ $t(`collage.status.${status}`) }}</span>
@@ -895,9 +903,21 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .glass-card {
-  background: rgba(255, 255, 255, 0.72);
+  /* Theme-aware surfaces: the hard-coded white card disappeared in dark mode, and the
+     black-tinted list backgrounds vanished on it. */
+  background: rgba(var(--v-theme-surface), 0.72);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
+}
+
+/* Keep the preview in view while the (much taller) form scrolls. Sticky only when the
+   two columns sit side by side; stacking them on small screens keeps normal flow. */
+@media (min-width: 960px) {
+  .collage-preview-column {
+    position: sticky;
+    top: 88px;
+    align-self: flex-start;
+  }
 }
 
 .preview-frame {
@@ -912,7 +932,7 @@ onBeforeUnmount(() => {
   max-height: 160px;
   overflow: auto;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.04);
+  background: rgba(var(--v-theme-on-surface), 0.05);
   padding: 4px 8px;
 }
 
@@ -925,7 +945,7 @@ onBeforeUnmount(() => {
 }
 
 .candidate-row + .candidate-row {
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  border-top: 1px solid rgba(var(--v-theme-on-surface), 0.08);
 }
 
 .api-block {
@@ -933,7 +953,7 @@ onBeforeUnmount(() => {
   overflow: auto;
   padding: 12px;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.05);
+  background: rgba(var(--v-theme-on-surface), 0.06);
   font-size: 12px;
   line-height: 1.5;
 }

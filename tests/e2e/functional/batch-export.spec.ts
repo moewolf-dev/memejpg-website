@@ -75,7 +75,7 @@ test.describe('batch export', () => {
   test('a single output still downloads directly, not as a ZIP', async ({ page }) => {
     await page.goto('/tools/batch-image-collage')
     await page.getByTestId('collage-file-input').setInputFiles([fixture('solid-red-64x48.png')])
-    await expect(page.getByText('1 images ready')).toBeVisible()
+    await expect(page.getByText('1 image ready')).toBeVisible()
 
     await page.getByTestId('collage-generate').click()
     await expect(page.getByTestId('collage-preview')).toBeVisible({ timeout: 60_000 })
@@ -114,7 +114,7 @@ test.describe('task panel and output folder', () => {
     await captureClipboard(page)
     await page.goto('/tools/batch-image-collage')
     await page.getByTestId('collage-file-input').setInputFiles([fixture('solid-red-64x48.png')])
-    await expect(page.getByText('1 images ready')).toBeVisible()
+    await expect(page.getByText('1 image ready')).toBeVisible()
 
     const panel = page.getByTestId('collage-task-panel')
     await expect(panel).toBeVisible()
@@ -256,7 +256,7 @@ test.describe('input ordering and notices', () => {
     ])
     await page.getByTestId('collage-file-input').setInputFiles([fixture('solid-red-64x48.png')])
 
-    await expect(page.getByText('1 images ready')).toBeVisible()
+    await expect(page.getByText('1 image ready')).toBeVisible()
     const notices = page.getByTestId('collage-notices')
     await expect(notices).toBeVisible()
     await expect(page.getByTestId('collage-notice-empty')).toContainText('empty.png')
@@ -269,7 +269,7 @@ test.describe('opaque export', () => {
     testInfo.annotations.push({ type: 'scope', description: 'export' })
     await page.goto('/tools/batch-image-collage')
     await page.getByTestId('collage-file-input').setInputFiles([fixture('solid-red-64x48.png')])
-    await expect(page.getByText('1 images ready')).toBeVisible()
+    await expect(page.getByText('1 image ready')).toBeVisible()
 
     // Transparent canvas + JPEG output is the combination that used to go black.
     await page.getByTestId('collage-transparent').click()

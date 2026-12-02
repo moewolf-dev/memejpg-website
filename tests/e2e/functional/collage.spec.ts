@@ -104,7 +104,7 @@ test.describe('collage tool', () => {
       fixture('broken.png'),
     ])
 
-    await expect(page.getByText('1 images ready')).toBeVisible()
+    await expect(page.getByText('1 image ready')).toBeVisible()
     await expect(page.getByText('1 files skipped')).toBeVisible()
 
     // The valid image still produces a collage.

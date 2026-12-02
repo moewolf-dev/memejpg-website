@@ -150,10 +150,14 @@ const features = ref([
 }
 
 .tool-card {
-  transition: transform 0.3s ease-in-out;
+  /* Colour-only hover: moving the card under the pointer makes the hover state
+     flicker when the cursor is near an edge (see modern.css for the same fix). */
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .tool-card:hover {
-  transform: translateY(-5px);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.15);
 }
 </style>

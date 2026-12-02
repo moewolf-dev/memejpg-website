@@ -74,7 +74,7 @@ test.describe('animated gif', () => {
   test('a still export stays PNG when animation is off', async ({ page }) => {
     await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
     await page.getByTestId('collage-file-input').setInputFiles([fixture('solid-red-64x48.png')])
-    await expect(page.getByText('1 images ready')).toBeVisible()
+    await expect(page.getByText('1 image ready')).toBeVisible()
 
     const downloadPromise = page.waitForEvent('download', { timeout: 120_000 })
     await page.getByTestId('collage-generate').click()
@@ -90,7 +90,7 @@ test.describe('animation limits are surfaced, not silent (K-35)', () => {
   test('a request over the caps explains the effective length', async ({ page }) => {
     await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
     await page.getByTestId('collage-file-input').setInputFiles([fixture('solid-red-64x48.png')])
-    await expect(page.getByText('1 images ready')).toBeVisible()
+    await expect(page.getByText('1 image ready')).toBeVisible()
 
         // The page API installs on mount; configuring before that is a silent no-op.
     await expect

@@ -40,7 +40,7 @@ test.describe('accessibility basics', () => {
         ),
       },
     ])
-    await expect(page.getByText('1 images ready')).toBeVisible()
+    await expect(page.getByText('1 image ready')).toBeVisible()
 
     const generate = page.getByTestId('collage-generate')
     await expect(generate).toBeEnabled()
