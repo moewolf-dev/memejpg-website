@@ -31,6 +31,14 @@ npm run test:e2e     # 全量 E2E + 分类摘要门禁（productRegressions 必�
 npm run test:visual  # 三端 141 张基线
 ```
 
+部署后核对线上（静态 + 浏览器）：
+
+```bash
+npm run check:live -- https://<域名> --require-tool --rendered
+```
+
+本机已用构建产物验证该命令通过；对当前生产（尚未部署）会明确提示"工具不在此次部署中"。
+
 单个 project：`npx playwright test --project=chromium`（约 3 分钟）、`--project=chromium-preview`（离线 + 首响）。
 
 **注意**：E2E 必须**串行运行**（`workers: 1`），且不要与另一个 Playwright 进程并发——两者会争用

@@ -1,143 +1,128 @@
 /**
- * Live deployment check (O-10 support, A-18a evidence).
+ * Live deployment check (O-10 support).
  *
- * Verifies the properties that can only be observed on a deployed origin: cache
- * headers on the worker, the SPA fallback, the canonical on the tool page, the
- * sitemap entry, and — when the blog origin is given — the canonical the blog
- * advertises.
+ * Static checks read what the deployment serves over HTTP; rendered checks need a
+ * browser, because the tool page's canonical and structured data are injected by
+ * JavaScript — fetching the HTML alone would report false failures on a perfectly
+ * good deployment.
  *
  * Usage:
- *   node scripts/check-live.mjs https://memejpg.com
- *   node scripts/check-live.mjs https://<preview>.pages.dev --blog https://blog.memejpg.com
- *   node scripts/check-live.mjs https://<preview>.pages.dev --require-tool
+ *   node scripts/check-live.mjs <origin> [--require-tool] [--rendered]
  *
- * Without `--require-tool`, an origin that predates the tool is reported as a note
- * (so the script is useful before the first deploy); with it, "not deployed" fails.
+ *   --require-tool  "tool not in this deployment" is a failure (post-deploy gate)
+ *   --rendered      also verify canonical / JSON-LD / title with Chromium
  *
- * Exit code 1 means at least one expectation failed; every failure prints what was
- * expected and what arrived.
+ * Exit code 1 means at least one expectation failed.
  */
 
 const args = process.argv.slice(2)
 const base = (args[0] ?? 'https://memejpg.com').replace(/\/+$/, '')
 const requireTool = args.includes('--require-tool')
-const blogIndex = args.indexOf('--blog')
-const blog = blogIndex === -1 ? null : (args[blogIndex + 1] ?? '').replace(/\/+$/, '')
+const rendered = args.includes('--rendered')
 
 const problems = []
 const notes = []
-/** Set when the origin clearly predates this feature set (SPA shell everywhere). */
-let notDeployed = false
+let deployed = true
 
 async function fetchText(url) {
   const response = await fetch(url, { redirect: 'follow' })
-  return { status: response.status, headers: response.headers, text: await response.text() }
+  return { status: response.status, headers: response.headers, text: await response.text(), url: response.url }
 }
 
 function expect(condition, message) {
   if (!condition) problems.push(message)
 }
 
+/** Static: files the deployment serves. */
+async function staticChecks() {
+  // sitemap.xml is a build artifact, so it is the reliable "does this deployment
+  // include the tool" signal (the HTML shell looks the same before and after).
+  const sitemap = await fetchText(`${base}/sitemap.xml`)
+  expect(sitemap.status === 200, `sitemap.xml → ${sitemap.status}`)
+  deployed = sitemap.text.includes('/tools/batch-image-collage')
+
+  if (!deployed) {
+    notes.push('sitemap.xml has no tool entry — this deployment predates the tool')
+  }
+
+  const sw = await fetchText(`${base}/sw.js`)
+  const contentType = sw.headers.get('content-type') ?? ''
+  const cacheControl = sw.headers.get('cache-control') ?? ''
+
+  if (sw.status === 200 && /javascript/.test(contentType)) {
+    expect(/no-store|no-cache/.test(cacheControl), `/sw.js cache-control is "${cacheControl}", expected no-store`)
+  } else if (sw.status === 200 && /text\/html/.test(contentType)) {
+    notes.push('/sw.js served the SPA shell — the worker is not in this deployment')
+    if (deployed) problems.push('/sw.js is missing even though the deployment lists the tool');
+  } else {
+    expect(false, `/sw.js → ${sw.status} (${contentType || 'no content-type'})`)
+  }
+
+  // SPA fallback must still work, whatever else changed.
+  const fallback = await fetchText(`${base}/tools/definitely-missing-${Date.now()}`)
+  expect(fallback.status === 200, `SPA fallback → ${fallback.status}, expected 200`)
+  expect(/<div id="app"/.test(fallback.text), 'SPA fallback did not return the app shell')
+}
+
 /**
- * The tool is shipped behind `VITE_COLLAGE_ENABLED`; a rollback makes this route
- * 404 on purpose, so "not deployed yet" is reported as a note, not a failure.
+ * Rendered: values the app writes at runtime. Optional because it needs Chromium;
+ * without it, `tests/e2e/functional/seo.spec.ts` covers the same assertions against
+ * the same build.
  */
-async function checkToolPage() {
-  const url = `${base}/tools/batch-image-collage`
-  const { status, text } = await fetchText(url)
-
-  if (status === 404) {
-    notes.push(`${url} → 404 (tool not deployed on this origin, or the release flag is off)`)
+async function renderedChecks() {
+  let chromium
+  try {
+    ;({ chromium } = await import('@playwright/test'))
+  } catch {
+    notes.push('--rendered skipped: @playwright/test is not installed')
     return
   }
 
-  expect(status === 200, `${url} → ${status}, expected 200`)
-  if (!/Batch Image Collage Maker/.test(text)) {
-    // Same situation as /sw.js: the SPA fallback answers, so the build on this
-    // origin simply does not include the tool yet.
-    notes.push(`${url} → SPA shell, tool not deployed on this origin`)
-    notDeployed = true
+  let browser
+  try {
+    browser = await chromium.launch()
+  } catch {
+    notes.push('--rendered skipped: Chromium is not installed (npx playwright install chromium)')
     return
   }
 
-  const canonical = /<link[^>]+rel="canonical"[^>]+href="([^"]+)"/.exec(text)?.[1] ?? ''
-  expect(
-    canonical === 'https://memejpg.com/tools/batch-image-collage',
-    `canonical is "${canonical}", expected the production URL`,
-  )
+  try {
+    const page = await browser.newPage()
+    await page.goto(`${base}/tools/batch-image-collage`, { waitUntil: 'domcontentloaded' })
+    // The input is intentionally hidden; attached is the right condition.
+    await page.waitForSelector('[data-testid="collage-file-input"]', { state: 'attached', timeout: 20_000 })
 
-  const structured = /<script type="application\/ld\+json">(.*?)<\/script>/s.exec(text)?.[1] ?? ''
-  expect(structured.includes('SoftwareApplication'), 'tool page structured data is not SoftwareApplication')
-}
+    const canonical = (await page.getAttribute('link[rel="canonical"]', 'href')) ?? ''
+    expect(
+      canonical === 'https://memejpg.com/tools/batch-image-collage',
+      `canonical is "${canonical}", expected the production URL`,
+    )
 
-async function checkServiceWorker() {
-  const url = `${base}/sw.js`
-  const { status, headers } = await fetchText(url)
-  const contentType = headers.get('content-type') ?? ''
+    const structured = await page.evaluate(
+      () => document.querySelector('script[type="application/ld+json"]')?.textContent ?? '',
+    )
+    expect(structured.includes('SoftwareApplication'), 'tool page structured data is not SoftwareApplication')
 
-  // Before the first deployment the SPA fallback answers /sw.js with HTML. That is
-  // "not deployed yet", not a broken worker — say so once and move on.
-  if (status === 200 && /text\/html/.test(contentType)) {
-    notes.push(`${url} → served the SPA shell (worker not deployed on this origin)`)
-    notDeployed = true
-    return
-  }
-
-  expect(status === 200, `${url} → ${status}, expected 200`)
-  expect(/javascript/.test(contentType), `/sw.js content-type is "${contentType}"`)
-
-  const cacheControl = headers.get('cache-control') ?? ''
-  expect(/no-store|no-cache/.test(cacheControl), `/sw.js cache-control is "${cacheControl}", expected no-store`)
-}
-
-async function checkSpaFallback() {
-  const url = `${base}/tools/does-not-exist-${Date.now()}`
-  const { status, text } = await fetchText(url)
-  expect(status === 200, `SPA fallback ${url} → ${status}, expected 200`)
-  expect(/<div id="app"/.test(text), 'SPA fallback did not return the app shell')
-}
-
-async function checkSitemap() {
-  const { status, text } = await fetchText(`${base}/sitemap.xml`)
-  expect(status === 200, `sitemap.xml → ${status}`)
-  if (notDeployed) {
-    notes.push('sitemap entry cannot be checked until the tool is deployed')
-    return
-  }
-  expect(text.includes('/tools/batch-image-collage'), 'sitemap.xml has no entry for the tool')
-}
-
-async function checkBlogCanonical() {
-  if (!blog) return
-  const { status, text } = await fetchText(blog)
-  expect(status === 200, `${blog} → ${status}`)
-
-  const canonical = /<link[^>]+rel="canonical"[^>]+href="([^"]+)"/.exec(text)?.[1] ?? ''
-  notes.push(`blog canonical → ${canonical || '(none)'}`)
-
-  // A-18a: the known debt is the blog canonical pointing at a different origin than
-  // the blog itself, which makes the two public blog URLs duplicates of a third one.
-  if (canonical !== '' && canonical !== `${blog}/`) {
-    notes.push(`A-18a: blog canonical (${canonical}) does not match its own origin (${blog}/)`)
-  }
-  if (canonical.includes('pages.dev')) {
-    notes.push('A-18a: canonical targets pages.dev, a third origin serving different content')
+    const title = await page.title()
+    expect(/Batch Image Collage Maker/.test(title), `page title is "${title}"`)
+    notes.push(`rendered: title "${title}", canonical ${canonical}`)
+  } finally {
+    await browser.close()
   }
 }
 
 try {
-  await checkServiceWorker()
-  await checkToolPage()
-  await checkSpaFallback()
-  await checkSitemap()
-  await checkBlogCanonical()
+  await staticChecks()
+
+  if (!deployed) {
+    if (requireTool) problems.push('tool not in this deployment, but --require-tool was given')
+  } else if (rendered) {
+    await renderedChecks()
+  } else {
+    notes.push('canonical / structured data are rendered client-side; pass --rendered to check them here, or rely on tests/e2e/functional/seo.spec.ts')
+  }
 } catch (error) {
   problems.push(`request failed: ${error instanceof Error ? error.message : String(error)}`)
-}
-
-if (requireTool && notDeployed) {
-  console.error(`FAIL: ${base} does not serve the tool, but --require-tool was given`)
-  problems.push('tool not deployed on this origin')
 }
 
 for (const note of notes) console.log(`note: ${note}`)
@@ -148,4 +133,4 @@ if (problems.length > 0) {
   process.exit(1)
 }
 
-console.log(`check-live: OK against ${base}`)
+console.log(`check-live: OK against ${base}${deployed ? '' : ' (tool not deployed)'}`)

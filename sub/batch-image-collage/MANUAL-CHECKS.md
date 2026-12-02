@@ -13,13 +13,21 @@
 ### A1. 部署后核对线上（对应 O-10）——一条命令，不再是人工逐项看
 
 ```bash
-npm run check:live -- https://<预览或生产域名> --require-tool
+npm run check:live -- https://<预览或生产域名> --require-tool          # 静态检查
+npm run check:live -- https://<预览或生产域名> --require-tool --rendered # 另加浏览器检查
 ```
 
-它会检查：工具页可访问且 canonical 指向生产域名、含 `SoftwareApplication`、`/sw.js` 是 JS 且 `no-store`、sitemap 含工具条目、SPA 回退未破。
+- **静态检查**（直接读 HTTP）：sitemap 是否含工具条目、`/sw.js` 是否为 JS 且 `no-store`、SPA 回退是否仍返回应用外壳；
+- **`--rendered`**：用 Chromium 打开工具页，核对 `canonical` 指向生产域名、结构化数据是 `SoftwareApplication`、标题正确。**这两项是 JS 运行时写入的，只抓 HTML 会误报**，所以单独开关。
+
 退出码 1 即不合格，并逐条打印期望与实际。
 
-**当前状态**：`memejpg.com` 上这两条仍是 SPA 外壳 → 工具尚未部署（详见 `DEPLOY-STATE.md`）。
+**已在本机验证过两种状态**：
+
+- 对本地构建产物（`vite preview`）跑 `--require-tool --rendered` → 通过，title 与 canonical 均正确；
+- 对当前生产（尚未部署）跑 `--require-tool` → 失败并明确提示"工具不在此次部署中"；不带该参数则只提示、退出码 0。
+
+**当前生产状态**：工具尚未部署（详见 `DEPLOY-STATE.md`）。
 
 ### A2. 双项目构建（O-03）
 
