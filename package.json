@@ -29,7 +29,8 @@
     "test:visual:update": "playwright test tests/e2e/visual --update-snapshots",
     "type-check:test": "vue-tsc -p tsconfig.test.json --noEmit",
     "type-check:app": "vue-tsc --build",
-    "check:e2e": "node scripts/check-e2e-summary.mjs"
+    "check:e2e": "node scripts/check-e2e-summary.mjs",
+    "check:live": "node scripts/check-live.mjs"
   },
   "dependencies": {
     "@mdi/font": "^7.4.47",

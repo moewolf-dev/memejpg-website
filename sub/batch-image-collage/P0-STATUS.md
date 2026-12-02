@@ -53,6 +53,8 @@ P1（30 布局、动画、PlaywrightAdapter、分块渲染）不在本目标内�
 
 ## 需人工或控制台（无法在本地自动化）
 
+生产现状快照见 [`DEPLOY-STATE.md`](./DEPLOY-STATE.md)（工具尚未部署，观测到的现象与解释都在里面）。
+
 步骤写在 [`MANUAL-CHECKS.md`](./MANUAL-CHECKS.md)：每条含前置条件、操作步骤、期望结果、需要记录的字段，以及**判定为缺陷的条件**；末尾有结果记录表。
 
 | 项 | 原因 | 怎么做 |
@@ -62,7 +64,7 @@ P1（30 布局、动画、PlaywrightAdapter、分块渲染）不在本目标内�
 | O-05 变量名称清单 | 控制台加密变量 | 导出名称（值保持加密） |
 | O-06 构建缓存评估 | 控制台开关 | 冷/热构建对比 |
 | O-09 回滚演练 | 需要部署历史权限 | 发布→改坏→一键回滚→验证 |
-| O-10 预览部署验证 | 需要 PR 预览域名 | 确认 `functions/`、`_headers`、SW 行为一致 |
+| O-10 预览部署验证 | 需要 PR 预览域名 | 用 `npm run check:live -- <preview> --require-tool` 一条命令核对（canonical / 结构化数据 / SW 头 / sitemap / SPA 回退） |
 | K-13 目录写入 | `showDirectoryPicker` 是系统对话框 | 手动选目录后生成，确认落在 `MemeJPG-Collage/YYYY-MM-DD/<job>/` |
 | O-07 监视路径 | 建议已写入 `RELEASE.md` | 控制台收窄，注意保留 `blog/`、`functions/` |
 

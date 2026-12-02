@@ -101,7 +101,15 @@ public/_headers
    - `_headers` 生效：响应头里 `sw.js` 是 `no-store`；
    - `/tools/batch-image-collage` 的 `link[rel=canonical]` 指向 `https://memejpg.com/...`（不是预览域名）。
 
-**期望**：四项全部符合。第三项可用 `curl -I https://<preview>/sw.js | grep -i cache-control` 验证。
+**期望**：四项全部符合。
+
+**用脚本代替手工逐项检查**：
+
+```bash
+npm run check:live -- https://<preview>.pages.dev --require-tool
+```
+
+它会验证：工具页可访问且 canonical 指向生产域名、含 `SoftwareApplication` 结构化数据、`/sw.js` 是 JavaScript 且 `no-store`、`sitemap.xml` 含工具条目、SPA 回退未被破坏。退出码 1 即不合格，并逐条打印期望与实际。
 
 **记录**：预览 URL、四项检查结果、与生产的差异（尤其 SW 行为）。
 
