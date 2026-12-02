@@ -13,7 +13,12 @@ const fixture = (name: string) => path.join(FIXTURES, name)
 
 test.describe('page API', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/tools/batch-image-collage')
+    await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
+    // The API is installed when the view mounts; waiting for the page API itself
+    // avoids racing the mount now that the load event can fire earlier.
+    await expect
+      .poll(async () => page.evaluate(() => Boolean(window.memejpgBatchCollage?.v1)), { timeout: 10_000 })
+      .toBe(true)
   })
 
   test('exposes versioned capabilities', async ({ page }) => {

@@ -47,6 +47,8 @@ const RULES: Array<{ pattern: RegExp; problemClass: ProblemClass; reason: string
   { pattern: /COL-30\d\d|NotAllowedError|SecurityError|showDirectoryPicker|permission/i, problemClass: 'permission', reason: 'permission or directory handle' },
   // Encoding / decoding format codes.
   { pattern: /COL-40\d\d|COL-10\d\d|unsupported mime|toBlob|convertToBlob|webp/i, problemClass: 'format', reason: 'encode/decode format' },
+  // Screenshot diffs mention "pixels" and "ratio"; class them as UI, not resource.
+  { pattern: /toHaveScreenshot|screenshot.*differ|pixels.*(?:ratio|are different)|are different/i, problemClass: 'ui', reason: 'visual diff' },
   // Memory / allocation / size limits.
   { pattern: /COL-20\d\d|memory|allocation|pixels|quota/i, problemClass: 'resource', reason: 'resource limit' },
   // Automation surface.

@@ -112,6 +112,20 @@ test.describe('tool page visuals', () => {
     await page.getByTestId('collage-generate').click()
     await expect(page.getByTestId('collage-task-stage')).toContainText('Done', { timeout: 60_000 })
 
+    // The live preview is a 480px downscale; the finished job replaces it with the
+    // full-size render. Waiting for the natural width proves the swap happened, so
+    // the screenshot is not racing the two.
+    await expect
+      .poll(
+        async () =>
+          page.evaluate(() => {
+            const image = document.querySelector('[data-testid="collage-preview"]') as HTMLImageElement | null
+            return image?.naturalWidth ?? 0
+          }),
+        { timeout: 30_000 },
+      )
+      .toBeGreaterThan(480)
+
     await expect(page.getByTestId('collage-preview')).toHaveScreenshot('preview.png')
     await expect(page.getByTestId('collage-task-panel')).toHaveScreenshot('task-panel-done.png', {
       mask: [

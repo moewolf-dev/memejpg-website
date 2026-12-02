@@ -138,3 +138,13 @@ describe('stageForErrorCode (K-24)', () => {
     expect(errorCodeIn(undefined)).toBeUndefined()
   })
 })
+
+describe('screenshot diffs are visual, not resource', () => {
+  it('classifies a Playwright image diff as ui', () => {
+    const result = classify(
+      'expect(page).toHaveScreenshot(expected) failed\n  1234 pixels (ratio 0.01 of all image pixels) are different.',
+    )
+    expect(result.problemClass).toBe('ui')
+    expect(result.reason).toBe('visual diff')
+  })
+})
