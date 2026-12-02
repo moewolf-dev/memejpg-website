@@ -42,6 +42,24 @@ export const API_METHODS: MethodSchema[] = [
     },
   },
   {
+    name: 'getConfig',
+    summary: 'Read the live configuration without changing it.',
+    kind: 'read',
+    retryable: true,
+    input: { type: 'object', properties: {}, additionalProperties: false },
+    output: {
+      type: 'object',
+      properties: {
+        version: { type: 'number' },
+        layoutId: { type: 'string' },
+        seed: { type: 'number' },
+        count: { type: 'number' },
+        animation: { type: 'object' },
+      },
+    },
+    notes: 'Returns a copy; mutating it does not affect the page.',
+  },
+  {
     name: 'configure',
     summary: 'Validates and applies a partial collage configuration.',
     kind: 'write',
@@ -110,6 +128,21 @@ export const API_METHODS: MethodSchema[] = [
     retryable: true,
     input: { type: 'object', properties: {}, additionalProperties: false },
     output: { type: 'object', properties: { error: { type: ['object', 'null'] } } },
+  },
+  {
+    name: 'schema',
+    summary: 'Machine-readable descriptions of every method (this document).',
+    kind: 'read',
+    retryable: true,
+    input: { type: 'object', properties: {}, additionalProperties: false },
+    output: {
+      type: 'object',
+      properties: {
+        version: { type: 'string', const: API_VERSION },
+        methods: { type: 'array', items: { type: 'object' } },
+      },
+    },
+    notes: 'Lets an AI tool discover the contract before calling anything.',
   },
 ]
 

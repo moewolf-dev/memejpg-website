@@ -248,3 +248,36 @@ describe('getConfig (J-01)', () => {
     expect(result.ok).toBe(false)
   })
 })
+
+describe('schema (J-12)', () => {
+  it('describes every method the host exposes', () => {
+    const result = createBatchCollageApi(host()).schema()
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+
+    const names = result.value.methods.map((method) => method.name).sort()
+    // The host interface is the contract; a new method without a descriptor would
+    // leave automation clients unable to discover it.
+    expect(names).toEqual(
+      ['cancel', 'capabilities', 'configure', 'generate', 'getConfig', 'getJob', 'getLastError', 'schema'].sort(),
+    )
+    for (const method of result.value.methods) {
+      expect(method.summary.length, method.name).toBeGreaterThan(8)
+      expect(['read', 'write'], method.name).toContain(method.kind)
+      expect(typeof method.retryable, method.name).toBe('boolean')
+      expect(method.input, method.name).toHaveProperty('type')
+      expect(method.output, method.name).toHaveProperty('type')
+    }
+  })
+
+  it('marks destructive actions as writes and reads as retryable', () => {
+    const result = createBatchCollageApi(host()).schema()
+    if (!result.ok) throw new Error('schema failed')
+    const byName = Object.fromEntries(result.value.methods.map((method) => [method.name, method]))
+    expect(byName.capabilities.kind).toBe('read')
+    expect(byName.getConfig.kind).toBe('read')
+    expect(byName.generate.kind).toBe('write')
+    expect(byName.cancel.kind).toBe('write')
+    expect(byName.capabilities.retryable).toBe(true)
+  })
+})

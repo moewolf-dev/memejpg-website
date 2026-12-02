@@ -131,3 +131,37 @@ test.describe('page API', () => {
     await expect(page.getByTestId('collage-api-playwright')).toContainText('memejpgBatchCollage')
   })
 })
+
+test.describe('schema discovery (J-12)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
+    await expect
+      .poll(async () => page.evaluate(() => Boolean(window.memejpgBatchCollage?.v1)), { timeout: 10_000 })
+      .toBe(true)
+  })
+
+  test('describes every method with input and output schemas', async ({ page }) => {
+    const result = await page.evaluate(() => window.memejpgBatchCollage!.v1.schema())
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+
+    const names = result.value.methods.map((method) => method.name)
+    for (const expected of ['capabilities', 'getConfig', 'configure', 'generate', 'getJob', 'cancel', 'schema']) {
+      expect(names, expected).toContain(expected)
+    }
+    for (const method of result.value.methods) {
+      expect(method.summary.length, method.name).toBeGreaterThan(8)
+      expect(method.input, method.name).toBeTruthy()
+      expect(method.output, method.name).toBeTruthy()
+    }
+  })
+
+  test('the automation dialog shows the same schema', async ({ page }) => {
+    await page.getByTestId('collage-automation-open').click()
+    const dialog = page.getByTestId('collage-automation-panel')
+    await expect(dialog).toBeVisible()
+    // The panel renders the same method list the API returns.
+    await expect(dialog).toContainText('capabilities')
+    await expect(dialog).toContainText('generate')
+  })
+})

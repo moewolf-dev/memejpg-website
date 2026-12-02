@@ -114,3 +114,51 @@ console.log(job.value.status, job.value.files)
 - **`getJob` 返回 `COL-7001` "unknown job"**：页面刷新后旧 jobId 失效；重新 `generate`。
 - **生成成功但下载被拦截**：自动化环境需要显式配置下载目录（Playwright 的 `acceptDownloads`）。
 - **权限类错误**：目录写入只在 Chromium 且用户手势后可用；其他环境使用下载或 ZIP 回退。
+
+## PlaywrightAdapter（J-10）
+
+`automation/playwright-adapter.ts` 把页面 API 包成动作型方法，供 AI 工具直接调用，
+不依赖 `@playwright/test`（只用结构化类型，可以在单测里用假页面验证）：
+
+```ts
+import { chromium } from '@playwright/test'
+import { PlaywrightAdapter } from './sub/batch-image-collage/automation/playwright-adapter'
+
+const browser = await chromium.launch()
+// 下载必须显式交给 Playwright：适配器不会自己创建下载目录（J-13）
+const context = await browser.newContext({ acceptDownloads: true })
+const page = await context.newPage()
+await page.goto('https://memejpg.com/tools/batch-image-collage')
+
+const adapter = await PlaywrightAdapter.attach(page)   // 等页面 API 挂载
+await adapter.listCapabilities()
+await adapter.configure({ layoutId: 'wave-curve', output: { width: 1080, height: 1080 } })
+await adapter.setImages(['/tmp/a.jpg', '/tmp/b.jpg'])
+const started = await adapter.generate()                // { ok, value: { jobId } }
+const job = await adapter.waitForJob(started.value?.jobId)
+const file = await adapter.download()                   // { filename, path }
+```
+
+方法：`listCapabilities` / `getSchema` / `getConfig` / `configure` / `setImages` /
+`generate` / `getJob` / `waitForJob` / `cancel` / `download`。
+
+所有方法返回 `{ ok, value }` 或 `{ ok: false, error }`，**不抛异常**；
+只有 `waitForJob` 与 `attach` 会在超时时抛错，因为它们是等待而不是调用。
+
+## 每个动作的 Schema（J-12）
+
+`schema()` 返回全部方法的机器可读描述：`name`、`summary`、`kind`（read/write）、
+`retryable`、`input`/`output` JSON Schema。页面上的"AI 自动化"对话框展示同一份数据
+（`automation/schema.ts` 是唯一来源，面板、文档、测试都对它断言，无法漂移）。
+
+## 浏览器 MCP（J-11）
+
+浏览器 MCP 工具只需要：连接当前页面、读取 `window.memejpgBatchCollage.v1`、调用方法、
+监听下载。**不需要**本项目提供扩展、localhost HTTP 服务或常驻进程——页面 API 就是全部接口。
+
+## 下载与目录（J-13）
+
+- 下载由 Playwright 的 `acceptDownloads` 接管，适配器只负责点击按钮并等待事件；
+- 目录写入走 `showDirectoryPicker`，只在真实用户手势下可用，Playwright 无法代替；
+  自动化场景请使用下载或 ZIP；
+- 适配器不会读取任意本地路径：`setImages` 用的是 Playwright 的文件注入，不是页面能力。

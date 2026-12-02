@@ -12,7 +12,7 @@
 import { categoryOf, type ErrorCode } from '../data/error-codes'
 import type { ConfigWarning } from '../core/config-schema'
 import type { CollageConfig } from '../types/config'
-import { API_NAMESPACE, API_VERSION, AUTOMATION_ERRORS } from './schema'
+import { API_METHODS, API_NAMESPACE, API_VERSION, AUTOMATION_ERRORS, type MethodSchema } from './schema'
 
 export interface CapabilitiesPayload {
   apiVersion: string
@@ -100,7 +100,7 @@ export interface BatchCollageApi {
   /** Machine-readable contract, identical to the panel and MCP.md. */
   /** Reads the live configuration (J-01). */
   getConfig(): ApiResult<Record<string, unknown>>
-  schema(): ApiResult<{ methods: string[]; version: string }>
+  schema(): ApiResult<{ methods: MethodSchema[]; version: string }>
 }
 
 export function createBatchCollageApi(host: AutomationHost): BatchCollageApi {
@@ -202,7 +202,7 @@ export function createBatchCollageApi(host: AutomationHost): BatchCollageApi {
     },
 
     schema() {
-      return { ok: true, value: { methods: [], version: API_VERSION } }
+      return { ok: true, value: { methods: API_METHODS, version: API_VERSION } }
     },
   }
 }
