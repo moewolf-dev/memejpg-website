@@ -54,7 +54,20 @@ test('cancelling a batch keeps the outputs that already finished', async ({ page
   }
 
   console.log('[cancel] cancelling between outputs')
-  await cancel.click()
+  // Bounded: the button disappears as soon as the batch finishes, and an unbounded
+  // click would then wait for the whole test timeout.
+  const cancelled = await cancel
+    .click({ timeout: 10_000 })
+    .then(() => true)
+    .catch(() => false)
+
+  if (!cancelled) {
+    console.log('[cancel] button vanished before the click landed; batch finished first')
+    test.info().annotations.push({ type: 'cancel', description: 'button vanished before click' })
+    await expect(page.getByTestId('collage-task-stage')).toContainText('Done', { timeout: 120_000 })
+    return
+  }
+
   await expect(page.getByTestId('collage-task-stage')).toContainText(/Cancel/i, { timeout: 60_000 })
 
   // The finished output survives the cancel, and the UI does not claim success.

@@ -93,7 +93,9 @@ export default defineConfig({
           firefoxUserPrefs: { 'security.sandbox.content.level': 0, 'webgl.disabled': true },
         },
       },
-      testIgnore: /offline\//,
+      // memory.spec.ts passes Chromium-only launch args (`--js-flags=--expose-gc`);
+      // giving those to Firefox aborts the browser before the test can skip itself.
+      testIgnore: [/offline\//, /performance\/memory\.spec\.ts/],
     },
     {
       name: 'webkit',
