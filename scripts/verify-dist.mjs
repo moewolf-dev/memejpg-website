@@ -6,7 +6,7 @@
  * These are cheap checks that would otherwise fail silently in production.
  */
 
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -49,10 +49,79 @@ const headers = existsSync(path.join(dist, '_headers')) ? readFileSync(path.join
 const swBlock = headers.split(/\n\n/).find((block) => block.trim().startsWith('/sw.js'))
 if (swBlock && !/no-store|no-cache/i.test(swBlock)) problems.push('sw.js is cacheable per _headers')
 
+/**
+ * A-14 / O-08: hosting limits, recorded from
+ * https://developers.cloudflare.com/pages/platform/limits/ (read 2026-12-02).
+ *
+ * The point is not to be close to them, but to notice if a future change (a new
+ * asset, a larger fixture copied into public/) moves us toward one.
+ */
+const PAGES_LIMITS = {
+  files: 20_000, // Free plan; paid plans allow 100,000
+  fileBytes: 25 * 1024 * 1024,
+  headerRules: 100,
+  headerLineChars: 2_000,
+  redirectRules: 2_100, // 2,000 static + 100 dynamic
+  redirectLineChars: 1_000,
+}
+
+function walk(directory) {
+  const entries = []
+  for (const name of readdirSync(directory)) {
+    const full = path.join(directory, name)
+    const info = statSync(full)
+    if (info.isDirectory()) entries.push(...walk(full))
+    else entries.push({ full, size: info.size })
+  }
+  return entries
+}
+
+const files = walk(dist)
+const largest = files.reduce((max, file) => (file.size > max.size ? file : max), { full: '', size: 0 })
+
+if (files.length > PAGES_LIMITS.files) {
+  problems.push(`dist has ${files.length} files, over the Pages limit of ${PAGES_LIMITS.files}`)
+}
+if (largest.size > PAGES_LIMITS.fileBytes) {
+  problems.push(
+    `dist/${path.relative(dist, largest.full)} is ${(largest.size / 1024 / 1024).toFixed(1)} MiB, over the 25 MiB per-file limit`,
+  )
+}
+
+const headerRules = headers
+  .split('\n')
+  .map((line) => line.trim())
+  .filter((line) => line !== '' && !line.startsWith('#') && !line.startsWith(' ')).length
+if (headerRules > PAGES_LIMITS.headerRules) {
+  problems.push(`_headers has ${headerRules} rules, over the limit of ${PAGES_LIMITS.headerRules}`)
+}
+const longestHeader = Math.max(0, ...headers.split('\n').map((line) => line.length))
+if (longestHeader > PAGES_LIMITS.headerLineChars) {
+  problems.push(`_headers has a ${longestHeader}-character line, over ${PAGES_LIMITS.headerLineChars}`)
+}
+
+const redirects = existsSync(path.join(dist, '_redirects')) ? readFileSync(path.join(dist, '_redirects'), 'utf8') : ''
+const redirectRules = redirects
+  .split('\n')
+  .map((line) => line.trim())
+  .filter((line) => line !== '' && !line.startsWith('#')).length
+if (redirectRules > PAGES_LIMITS.redirectRules) {
+  problems.push(`_redirects has ${redirectRules} rules, over the limit of ${PAGES_LIMITS.redirectRules}`)
+}
+const longestRedirect = Math.max(0, ...redirects.split('\n').map((line) => line.length))
+if (longestRedirect > PAGES_LIMITS.redirectLineChars) {
+  problems.push(`_redirects has a ${longestRedirect}-character line, over ${PAGES_LIMITS.redirectLineChars}`)
+}
+
 if (problems.length > 0) {
   console.error('verify-dist failed:')
   for (const problem of problems) console.error(`  - ${problem}`)
   process.exit(1)
 }
 
-console.log('verify-dist: OK (headers, redirects, service worker, manifest)')
+console.log(
+  `deploy size: ${files.length} files (limit ${PAGES_LIMITS.files}), ` +
+    `largest ${(largest.size / 1024).toFixed(0)} kB (limit 25 MiB), ` +
+    `headers ${headerRules} rules, redirects ${redirectRules} rules`,
+)
+console.log('verify-dist: OK (headers, redirects, service worker, manifest, hosting limits)')

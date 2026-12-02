@@ -34,7 +34,7 @@ P1（30 布局、动画、PlaywrightAdapter、分块渲染）不在本目标内�
 
 | 阶段 | 内容 | 证据 |
 | --- | --- | --- |
-| A | 预设唯一数据源、格式 PoC、Playwright 调用、隐私/SVG/动图说明、素材清单、三端能力验证、画布上限、性能基线 | `AUDIT.md`、`tests/unit/fixtures.spec.ts`、`stress.spec.ts` |
+| A | 预设唯一数据源、格式 PoC、Playwright 调用、隐私/SVG/动图说明、素材清单、三端能力验证、画布上限、性能基线、托管上限查证 | `AUDIT.md`、`tests/unit/fixtures.spec.ts`、`stress.spec.ts` |
 | B | 主题/8 语言、类型模型、日志、工具链覆盖、路由级 SEO、sitemap、发布开关、Worker 消息协议、`sub/README.md` | `seo-canonical.spec.ts`、`protocol.spec.ts`、`seo.spec.ts` |
 | C | 输入分类、缩略图与释放、排序、一键降级、降采样、格式矩阵、L2 格式指引 | `input-notices.spec.ts`、`order.spec.ts`、`recovery.spec.ts`、`formats.spec.ts` |
 | D | 15 个 P0 布局、槽位不变量、确定性矩阵 | `layouts/*.spec.ts`、`determinism.spec.ts` |
@@ -51,7 +51,6 @@ P1（30 布局、动画、PlaywrightAdapter、分块渲染）不在本目标内�
 | K-13 E2E 全流程 | 上传、生成、ZIP、断网、下载、重试分支 | 目录写入与"取消保留产物"需人工点击；30 布局属 P1 |
 | K-27 性能预算 | 首屏 JS 与 HTML 壳预算、三档生成耗时、预览首响、100 文件长跑、内存采样 | 动画编码时长（P1）、长会话峰值内存曲线 |
 | K-28 无障碍 | 键盘可操作、可访问名称、live region、`prefers-reduced-motion`、标题对比度 ≥ 4.5:1 | 逐色对（各组件 × 深浅主题）的完整审查 |
-| A-14 托管上限 | `_redirects`/`_headers` 位置与 SPA 回退已验证 | Pages 单文件体积/文件数上限的具体数值 |
 
 ## 需人工或控制台（无法在本地自动化）
 

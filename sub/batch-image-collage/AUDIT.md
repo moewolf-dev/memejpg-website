@@ -102,8 +102,20 @@
 - 实测：4096² 生成在 Chromium / Firefox / WebKit 三端全部成功（perf 用例，265–464 ms）。
 - 说明：表里的上限来自公开资料，没有做二分逼近；产品上限 4096² 在三端留有余量即可满足要求。
 
-## A-14 托管层约束 ⚠️ 部分完成
+## A-14 托管层约束 ✅
 
-- `_redirects` / `_headers` 必须放在 `public/`（Pages 只读输出目录）；`scripts/verify-dist.mjs` 会检查它们进了 `dist/`。
+来源：[Cloudflare Pages limits](https://developers.cloudflare.com/pages/platform/limits/)（查阅于 2026-12-02）。
+
+| 限制 | Free 计划 | 当前产物 | 余量 |
+| --- | --- | --- | --- |
+| 站点文件数 | 20,000（付费 100,000） | 179 | ~110× |
+| 单文件大小 | 25 MiB | 1.28 MB（最大文件） | ~20× |
+| `_headers` 规则数 | 100 | 9 | ~11× |
+| `_headers` 单行长度 | 2,000 字符 | 远低于 | — |
+| `_redirects` 规则数 | 2,100 | 10 | ~210× |
+| `_redirects` 单行长度 | 1,000 字符 | 远低于 | — |
+| 构建超时 | 20 分钟 | 本地约 2 秒 | — |
+
+- `_redirects` / `_headers` 必须放在 `public/`（Pages 只读输出目录）；`scripts/verify-dist.mjs` 检查它们进了 `dist/`。
 - `/* /index.html 200` 是 SPA 回退；`/sw.js` 配 `no-store`；`/assets/*` 为 immutable。
-- **未完成**：Pages 单文件体积/文件数上限的实际探测（当前产物远低于任何阈值，但没记录具体数值与来源）。
+- **现在有门禁**：`verify-dist` 逐项对照上表，任一超限即失败，并打印实际用量与上限（`npm run verify:dist` 会输出 `deploy size: 179 files … largest 1277 kB`）。
