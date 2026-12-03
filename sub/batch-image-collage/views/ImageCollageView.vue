@@ -25,7 +25,16 @@
     <v-row>
       <v-col cols="12" md="7" class="collage-form-column">
         <!-- 1. Input -->
-        <v-card variant="flat" class="glass-card pa-4 mb-4">
+        <v-card
+          variant="flat"
+          class="glass-card pa-4 mb-4"
+          :class="{ 'drop-active': dragging }"
+          data-testid="collage-drop-zone"
+          @dragenter.prevent="onDragEnter"
+          @dragover.prevent="onDragOver"
+          @dragleave.prevent="onDragLeave"
+          @drop.prevent="onDrop"
+        >
           <h2 class="text-h6 font-weight-bold mb-3">{{ $t('collage.input.title') }}</h2>
 
           <div class="d-flex flex-wrap ga-2 mb-3">
@@ -62,6 +71,14 @@
             :aria-label="$t('collage.input.pickFolder')"
             @change="onPick"
           />
+
+          <p v-if="dropError" class="text-caption text-error mb-1" data-testid="collage-drop-error">
+            {{ dropError }}
+          </p>
+          <p v-if="dragging" class="text-body-2 font-weight-medium mb-1" data-testid="collage-drop-hint">
+            {{ $t('collage.input.dropActive') }}
+          </p>
+          <p v-else class="text-caption text-medium-emphasis mb-1">{{ $t('collage.input.dropHint') }}</p>
 
           <p v-if="candidates.length" class="text-body-2 text-medium-emphasis mb-1">
             {{
@@ -732,6 +749,7 @@ import { useCollageWorkbench } from '../composables/useCollageWorkbench'
 import DiagnosticsPanel from '../components/DiagnosticsPanel.vue'
 import LayoutThumb from '../components/LayoutThumb.vue'
 import { useLayoutPreferences } from '../composables/useLayoutPreferences'
+import { collectDroppedFiles } from '../browser/drop'
 import { installWindowApi } from '../automation/window-api'
 import { buildCapabilitiesPayload } from '../automation/payload'
 import { API_METHODS, PLAYWRIGHT_EXAMPLE } from '../automation/schema'
@@ -945,6 +963,39 @@ watch(presetId, (id) => {
 // does not queue one render per pixel of movement.
 watch(config, () => workbench.schedulePreview(), { deep: true })
 
+/** True while a drag is over the card, to show the drop affordance. */
+const dragging = ref(false)
+/** Shown when a drop carried nothing usable (wrong type, empty folder). */
+const dropError = ref('')
+let dragDepth = 0
+
+function onDragEnter(): void {
+  dragDepth += 1
+  dragging.value = true
+}
+
+function onDragOver(): void {
+  dragging.value = true
+}
+
+function onDragLeave(): void {
+  // dragleave fires for every child element, so only the outermost exit clears it.
+  dragDepth = Math.max(0, dragDepth - 1)
+  if (dragDepth === 0) dragging.value = false
+}
+
+async function onDrop(event: DragEvent): Promise<void> {
+  dragDepth = 0
+  dragging.value = false
+  const dropped = await collectDroppedFiles(event.dataTransfer)
+  if (dropped.length === 0) {
+    dropError.value = t('collage.input.dropEmpty')
+    return
+  }
+  dropError.value = ''
+  await workbench.addFiles(dropped)
+}
+
 async function onPick(event: Event): Promise<void> {
   const input = event.target as HTMLInputElement
   if (input.files) await workbench.addFiles(input.files)
@@ -982,6 +1033,12 @@ onBeforeUnmount(() => {
   border-radius: 12px;
   overflow: hidden;
   background: repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 50% / 16px 16px;
+}
+
+.drop-active {
+  outline: 2px dashed rgb(var(--v-theme-primary));
+  outline-offset: -6px;
+  background: rgba(var(--v-theme-primary), 0.04) !important;
 }
 
 .spacing-row {
@@ -1022,7 +1079,13 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 600px) {
-  .spacing-row {
+  .drop-active {
+  outline: 2px dashed rgb(var(--v-theme-primary));
+  outline-offset: -6px;
+  background: rgba(var(--v-theme-primary), 0.04) !important;
+}
+
+.spacing-row {
     grid-template-columns: 80px minmax(0, 1fr) 48px auto;
     gap: 6px;
   }

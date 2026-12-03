@@ -80,7 +80,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         },
         "restored": "Last settings restored. Your images are not kept between visits — add them again.",
         "acceptedOne": "{count} image ready",
-        "acceptedMany": "{count} images ready"
+        "acceptedMany": "{count} images ready",
+        "dropHint": "Or drop images or a whole folder here.",
+        "dropActive": "Drop to add these images",
+        "dropEmpty": "Nothing usable in that drop — try image files or a folder of images."
       },
       "layout": {
         "title": "2. Layout",
@@ -297,7 +300,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         },
         "restored": "已恢复上次的设置。图片不会跨访问保存——请重新添加。",
         "acceptedOne": "{count} 张已就绪",
-        "acceptedMany": "{count} 张已就绪"
+        "acceptedMany": "{count} 张已就绪",
+        "dropHint": "也可以把图片或整个文件夹拖到这里。",
+        "dropActive": "松手添加这些图片",
+        "dropEmpty": "这次拖入没有可用文件——请拖图片或图片文件夹。"
       },
       "layout": {
         "title": "2. 布局",
@@ -504,7 +510,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         },
         "restored": "前回の設定を復元しました。画像は保存されません。もう一度追加してください。",
         "acceptedOne": "{count} 枚の準備完了",
-        "acceptedMany": "{count} 枚の準備完了"
+        "acceptedMany": "{count} 枚の準備完了",
+        "dropHint": "画像またはフォルダをここにドロップできます。",
+        "dropActive": "離して画像を追加",
+        "dropEmpty": "使えるファイルがありません。画像か画像フォルダをドロップしてください。"
       },
       "layout": {
         "title": "2. レイアウト",
@@ -721,7 +730,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         },
         "restored": "Se restauró la última configuración. Las imágenes no se conservan entre visitas: vuelve a añadirlas.",
         "acceptedOne": "{count} imagen lista",
-        "acceptedMany": "{count} imágenes listas"
+        "acceptedMany": "{count} imágenes listas",
+        "dropHint": "O arrastra imágenes o una carpeta completa aquí.",
+        "dropActive": "Suelta para añadir estas imágenes",
+        "dropEmpty": "No hay nada utilizable: arrastra imágenes o una carpeta con imágenes."
       },
       "layout": {
         "title": "2. Diseño",
@@ -938,7 +950,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         },
         "restored": "Laatste instellingen hersteld. Afbeeldingen worden niet bewaard — voeg ze opnieuw toe.",
         "acceptedOne": "{count} afbeelding gereed",
-        "acceptedMany": "{count} afbeeldingen gereed"
+        "acceptedMany": "{count} afbeeldingen gereed",
+        "dropHint": "Of sleep afbeeldingen of een hele map hierheen.",
+        "dropActive": "Laat los om deze afbeeldingen toe te voegen",
+        "dropEmpty": "Niets bruikbaars in deze drop — sleep afbeeldingen of een map met afbeeldingen."
       },
       "layout": {
         "title": "2. Indeling",
@@ -1155,7 +1170,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         },
         "restored": "지난 설정을 복원했습니다. 이미지는 저장되지 않으니 다시 추가하세요.",
         "acceptedOne": "{count} 장 준비됨",
-        "acceptedMany": "{count} 장 준비됨"
+        "acceptedMany": "{count} 장 준비됨",
+        "dropHint": "이미지나 폴더를 여기로 끌어다 놓아도 됩니다.",
+        "dropActive": "놓아서 이미지 추가",
+        "dropEmpty": "사용할 수 있는 파일이 없습니다. 이미지나 이미지 폴더를 끌어다 놓으세요."
       },
       "layout": {
         "title": "2. 배치",
@@ -1372,7 +1390,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         },
         "restored": "Derniers réglages restaurés. Les images ne sont pas conservées : ajoutez-les à nouveau.",
         "acceptedOne": "{count} image prête",
-        "acceptedMany": "{count} images prêtes"
+        "acceptedMany": "{count} images prêtes",
+        "dropHint": "Ou déposez des images ou un dossier entier ici.",
+        "dropActive": "Déposez pour ajouter ces images",
+        "dropEmpty": "Rien d’utilisable dans ce dépôt — essayez des images ou un dossier d’images."
       },
       "layout": {
         "title": "2. Disposition",
@@ -1589,7 +1610,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         },
         "restored": "Letzte Einstellungen wiederhergestellt. Bilder werden nicht gespeichert – bitte erneut hinzufügen.",
         "acceptedOne": "{count} Bild bereit",
-        "acceptedMany": "{count} Bilder bereit"
+        "acceptedMany": "{count} Bilder bereit",
+        "dropHint": "Oder Bilder bzw. einen ganzen Ordner hierher ziehen.",
+        "dropActive": "Loslassen, um diese Bilder hinzuzufügen",
+        "dropEmpty": "Nichts Verwertbares in diesem Drop — bitte Bilder oder einen Bilderordner ziehen."
       },
       "layout": {
         "title": "2. Layout",
