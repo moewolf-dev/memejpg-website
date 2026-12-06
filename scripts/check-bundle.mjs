@@ -24,9 +24,11 @@ const DIST = path.resolve('dist/assets')
  */
 const BUDGETS = {
   main: 175,
-  // Raised from 80 for the P1 animation controls and frame planner (+9.5 kB); the GIF
-  // encoder itself is a separate lazy chunk and is not counted here.
-  collage: 86,
+  // 80 → 86 for the P1 animation controls and frame planner, then 86 → 88 for the
+  // expanded platform data (15 new presets, verified 2026-12-06) and the filename
+  // template. Three optional sections (diagnostics panel, animation settings, FAQ,
+  // automation dialog) were extracted into async chunks before this raise.
+  collage: 88,
   total: 340,
   // K-27 first paint: the HTML shell plus everything the first paint needs.
   html: 4,

@@ -9,7 +9,8 @@
 
 import type { ErrorCode } from '../data/error-codes'
 import type { EncodeRequest, EncodedFile } from '../tasks/executor'
-import { buildFileName, ensureUniqueName } from './filename'
+import { formatFileName } from '../core/naming'
+import { buildFileName, ensureUniqueName, extensionFor } from './filename'
 
 export interface EncodeAdapters {
   /** Probed once at startup, not per file. */
@@ -23,6 +24,12 @@ export interface EncoderOptions {
   presetId?: string
   /** Prefix for the file name (job date or user template). */
   prefix?: string
+  /** Full filename template; takes precedence over the legacy default naming. */
+  pattern?: string
+  /** Job id, available to the template as `{job}`. */
+  jobId?: string
+  /** How many outputs the batch will produce, for `{total}`. */
+  total?: number
 }
 
 export class EncodeError extends Error {
@@ -70,15 +77,27 @@ export function createEncoder(
 
     sequence += 1
     const name = ensureUniqueName(
-      buildFileName({
-        prefix: options.prefix,
-        presetId: options.presetId,
-        layoutId: options.layoutId,
-        sequence,
-        width: request.width,
-        height: request.height,
-        mime: request.mime,
-      }),
+      options.pattern
+        ? formatFileName(options.pattern, {
+            job: options.jobId ?? 'job',
+            index: sequence,
+            total: options.total ?? sequence,
+            width: request.width,
+            height: request.height,
+            preset: options.presetId,
+            layout: options.layoutId,
+            date: new Date(),
+            extension: extensionFor(request.mime),
+          })
+        : buildFileName({
+            prefix: options.prefix,
+            presetId: options.presetId,
+            layoutId: options.layoutId,
+            sequence,
+            width: request.width,
+            height: request.height,
+            mime: request.mime,
+          }),
       used,
     )
 

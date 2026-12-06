@@ -121,6 +121,12 @@ export interface CollageConfig {
   allowDuplicate: boolean
   /** Animated GIF export (H-02/H-03); off by default. */
   animation: AnimationSpec
+  /** Output filename template, e.g. `{date}-{index}-{width}x{height}`. */
+  naming: NamingSpec
+}
+
+export interface NamingSpec {
+  pattern: string
 }
 
 export type MotionMode = 'slide' | 'reshuffle'
@@ -138,6 +144,12 @@ export interface AnimationSpec {
   /** NETSCAPE loop count: 0 loops forever, 1..10 repeats. */
   loop: number
   motion: MotionMode
+}
+
+export const DEFAULT_NAMING: NamingSpec = {
+  // Same shape as the pre-template naming: `ig-feed-free-grid-001-1080x1080.png`,
+  // or `free-grid-001-1080x1080.png` when no preset is selected.
+  pattern: '{preset}-{layout}-{index}-{width}x{height}',
 }
 
 export const DEFAULT_ANIMATION: AnimationSpec = {
@@ -183,6 +195,7 @@ export function createDefaultConfig(overrides: Partial<CollageConfig> = {}): Col
     count: 1,
     allowDuplicate: false,
     animation: { ...DEFAULT_ANIMATION },
+    naming: { ...DEFAULT_NAMING },
     ...overrides,
   }
 }

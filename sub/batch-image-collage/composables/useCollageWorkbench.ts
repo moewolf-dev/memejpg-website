@@ -385,6 +385,9 @@ export function useCollageWorkbench() {
     const encode = createEncoder(createRealEncodeAdapters(capabilities), {
       layoutId: config.layoutId,
       presetId: config.output.presetId,
+      pattern: config.naming.pattern,
+      jobId: id,
+      total: Math.max(1, Math.min(config.count, limits.batchMax)),
     })
 
     const total = Math.max(1, Math.min(config.count, 30))

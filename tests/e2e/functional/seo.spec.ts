@@ -79,7 +79,7 @@ test.describe('page promises', () => {
   test('preset selection exposes its source and verification date', async ({ page }) => {
     await page.goto('/tools/batch-image-collage')
     await page.getByTestId('collage-preset-select').click()
-    await page.getByRole('option', { name: /Instagram · Story/ }).click()
+    await page.getByRole('option', { name: /Instagram · Story \/ Reels 全屏图/ }).first().click()
 
     const source = page.getByTestId('collage-preset-source')
     await expect(source).toBeVisible()

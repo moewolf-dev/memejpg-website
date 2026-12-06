@@ -36,7 +36,12 @@ test.describe('page API', () => {
       expect(layout.recommendedCount).toBeGreaterThanOrEqual(layout.minCount)
       expect(layout.recommendedCount).toBeLessThanOrEqual(layout.maxCount)
     }
-    expect(caps.value.presets).toHaveLength(20)
+    // The featured list is derived from the data (all social sizes + store sizes).
+    expect(caps.value.presets.length).toBeGreaterThanOrEqual(30)
+    const presetIds = caps.value.presets.map((preset: { id: string }) => preset.id)
+    for (const expected of ['ig-feed', 'threads-square', 'bluesky-landscape', 'snapchat-ad', 'bilibili-cover']) {
+      expect(presetIds, expected).toContain(expected)
+    }
     expect(caps.value.output.maxEdge).toBe(4096)
     expect(caps.value.input.maxPixels).toBe(16_777_216)
     // The page must advertise what the browser can actually encode.

@@ -14,8 +14,6 @@ import { expect, test } from '../helpers/test'
 const FIXTURES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../fixtures/images/standard')
 const fixture = (name: string) => path.join(FIXTURES, name)
 
-const ROLES = ['button', 'textbox', 'combobox', 'checkbox', 'link'] as const
-
 test.describe('accessibility tree (J-08)', () => {
   test('every interactive control on the tool has an accessible name', async ({ page }) => {
     await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })

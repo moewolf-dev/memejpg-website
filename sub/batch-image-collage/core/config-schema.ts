@@ -11,12 +11,14 @@
 import {
   CONFIG_SCHEMA_VERSION,
   DEFAULT_ANIMATION,
+  DEFAULT_NAMING,
   DEFAULT_BACKGROUND,
   DEFAULT_OUTPUT,
   DEFAULT_SAFE_AREA,
   DEFAULT_STYLE,
   createDefaultConfig,
   type AnimationFormat,
+  type NamingSpec,
   type AnimationSpec,
   type BackgroundSpec,
   type CollageConfig,
@@ -220,6 +222,7 @@ export function normalizeConfig(input: unknown): NormalizeResult {
     count: clampNumber(input.count, 1, 1, 30),
     allowDuplicate,
     animation: normalizeAnimation(input.animation, warnings),
+    naming: normalizeNaming(input.naming, warnings),
   }
 
   return { config, warnings }
@@ -243,6 +246,15 @@ function normalizeAnimation(input: unknown, warnings: ConfigWarning[]): Animatio
     warnings.push({ field: 'animation.format', reason: 'unknown-format' })
   }
   return { enabled: source.enabled === true, format, fps, durationMs, loop, motion }
+}
+
+/** Trims the pattern, bounds its length and falls back to the default. */
+function normalizeNaming(input: unknown, warnings: ConfigWarning[]): NamingSpec {
+  const source = (input ?? {}) as Partial<NamingSpec>
+  const raw = typeof source.pattern === 'string' ? source.pattern.trim() : ''
+  if (raw.length > 120) warnings.push({ field: 'naming.pattern', reason: 'pattern-too-long' })
+  const pattern = raw.slice(0, 120) || DEFAULT_NAMING.pattern
+  return { pattern }
 }
 
 export interface ConfigValidation {

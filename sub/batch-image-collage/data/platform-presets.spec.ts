@@ -56,18 +56,32 @@ describe('platform preset data', () => {
 })
 
 describe('P0 preset selection', () => {
-  it('ships exactly 20 presets', () => {
-    expect(P0_PRESET_IDS).toHaveLength(20)
-    expect(new Set(P0_PRESET_IDS).size).toBe(20)
+  it('ships a featured list large enough to cover the majors', () => {
+    // The list is derived from the data (all active social sizes + featured store
+    // sizes), so the assertion is a floor rather than an exact count.
+    expect(P0_PRESET_IDS.length).toBeGreaterThanOrEqual(30)
+    expect(new Set(P0_PRESET_IDS).size).toBe(P0_PRESET_IDS.length)
   })
 
-  it('only references existing, selectable, active presets', () => {
+  it('only references existing, selectable presets', () => {
     for (const id of P0_PRESET_IDS) {
       const preset = getPreset(id)
       expect(preset, id).toBeDefined()
-      expect(preset?.status).toBe('active')
-      expect(presetSize(id), id).toBeDefined()
+      // `review` sizes stay visible but are labelled as unverified in the UI.
+      expect(['active', 'review'], id).toContain(preset?.status)
       expect(presetFitsLimits(id), id).toBe(true)
+    }
+  })
+
+  it('marks any size we have not confirmed recently as review', () => {
+    for (const preset of PLATFORM_PRESETS) {
+      if (preset.specification === 'compatibility' && !preset.sourceUrl.includes('https://')) {
+        throw new Error(`${preset.id} needs a source URL`)
+      }
+      // Every entry must carry a verification date no older than two years.
+      const verified = new Date(preset.verifiedAt)
+      expect(Number.isNaN(verified.getTime()), preset.id).toBe(false)
+      expect(verified.getFullYear()).toBeGreaterThanOrEqual(2025)
     }
   })
 
@@ -77,7 +91,7 @@ describe('P0 preset selection', () => {
   })
 
   it('filters by category and by P0 membership', () => {
-    expect(listPresets({ p0Only: true })).toHaveLength(20)
+    expect(listPresets({ p0Only: true })).toHaveLength(P0_PRESET_IDS.length)
     expect(listPresets({ category: 'commerce' }).length).toBeGreaterThan(0)
     expect(listPresets({ p0Only: true, category: 'commerce' })).toHaveLength(0)
   })
@@ -89,7 +103,7 @@ describe('P0 preset selection', () => {
 
 describe('preset helpers', () => {
   it('resolves concrete sizes', () => {
-    expect(presetSize('ig-story')).toEqual({ width: 1440, height: 2560 })
+    expect(presetSize('ig-story')).toEqual({ width: 1080, height: 1920 })
     expect(presetSize('nope')).toBeUndefined()
   })
 

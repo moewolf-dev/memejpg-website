@@ -77,9 +77,9 @@ test.describe('collage tool', () => {
     await page.getByTestId('collage-layout-select').click()
     await page.getByRole('option', { name: 'Nine grid' }).click()
 
-    // Size: Instagram Story preset (1440x2560)
+    // Size: Instagram Story preset (1080x1920 — the 2026 9:16 canvas)
     await page.getByTestId('collage-preset-select').click()
-    await page.getByRole('option', { name: /Instagram · Story/ }).click()
+    await page.getByRole('option', { name: /Instagram · Story \/ Reels 全屏图/ }).first().click()
 
     await page.getByTestId('collage-generate').click()
     // 60s: the full-suite run keeps one worker busy with ~85 specs per engine.
@@ -90,10 +90,10 @@ test.describe('collage tool', () => {
     const download = await downloadPromise
 
     expect(download.suggestedFilename()).toContain('nine-grid')
-    expect(download.suggestedFilename()).toContain('1440x2560')
+    expect(download.suggestedFilename()).toContain('1080x1920')
 
     const bytes = await readFile((await download.path())!)
-    expect(pngSize(bytes)).toEqual({ width: 1440, height: 2560 })
+    expect(pngSize(bytes)).toEqual({ width: 1080, height: 1920 })
   })
 
   test('reports unsupported files without blocking the rest', async ({ page }) => {

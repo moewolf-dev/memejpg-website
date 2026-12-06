@@ -115,7 +115,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "compatibility": "Compatibility preset",
           "verified": "verified {date}",
           "source": "Source"
-        }
+        },
+        "naming": "File name template",
+        "namingHint": "Placeholders: {job} {index} {total} {width} {height} {preset} {layout} {date} {ext}",
+        "namingUnknown": "Unknown placeholder: {names}",
+        "namingEmpty": "Enter a template"
       },
       "action": {
         "generate": "Generate",
@@ -344,7 +348,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "compatibility": "兼容预设",
           "verified": "核验于 {date}",
           "source": "来源"
-        }
+        },
+        "naming": "文件名模板",
+        "namingHint": "可用占位符：{job} {index} {total} {width} {height} {preset} {layout} {date} {ext}",
+        "namingUnknown": "未知占位符：{names}",
+        "namingEmpty": "请填写模板"
       },
       "action": {
         "generate": "开始生成",
@@ -563,7 +571,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "compatibility": "互換プリセット",
           "verified": "{date} に確認",
           "source": "出典"
-        }
+        },
+        "naming": "ファイル名テンプレート",
+        "namingHint": "使用可能: {job} {index} {total} {width} {height} {preset} {layout} {date} {ext}",
+        "namingUnknown": "不明なプレースホルダー: {names}",
+        "namingEmpty": "テンプレートを入力してください"
       },
       "action": {
         "generate": "生成",
@@ -792,7 +804,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "compatibility": "Preajuste compatible",
           "verified": "verificado {date}",
           "source": "Fuente"
-        }
+        },
+        "naming": "Plantilla de nombre",
+        "namingHint": "Marcadores: {job} {index} {total} {width} {height} {preset} {layout} {date} {ext}",
+        "namingUnknown": "Marcador desconocido: {names}",
+        "namingEmpty": "Escribe una plantilla"
       },
       "action": {
         "generate": "Generar",
@@ -1021,7 +1037,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "compatibility": "Compatibiliteitsvoorinstelling",
           "verified": "geverifieerd {date}",
           "source": "Bron"
-        }
+        },
+        "naming": "Bestandsnaamsjabloon",
+        "namingHint": "Plaatshouders: {job} {index} {total} {width} {height} {preset} {layout} {date} {ext}",
+        "namingUnknown": "Onbekende plaatshouder: {names}",
+        "namingEmpty": "Voer een sjabloon in"
       },
       "action": {
         "generate": "Genereren",
@@ -1250,7 +1270,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "compatibility": "호환 프리셋",
           "verified": "{date} 확인",
           "source": "출처"
-        }
+        },
+        "naming": "파일 이름 템플릿",
+        "namingHint": "사용 가능: {job} {index} {total} {width} {height} {preset} {layout} {date} {ext}",
+        "namingUnknown": "알 수 없는 자리표시자: {names}",
+        "namingEmpty": "템플릿을 입력하세요"
       },
       "action": {
         "generate": "생성",
@@ -1479,7 +1503,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "compatibility": "Préréglage compatible",
           "verified": "vérifié le {date}",
           "source": "Source"
-        }
+        },
+        "naming": "Modèle de nom de fichier",
+        "namingHint": "Variables : {job} {index} {total} {width} {height} {preset} {layout} {date} {ext}",
+        "namingUnknown": "Variable inconnue : {names}",
+        "namingEmpty": "Saisissez un modèle"
       },
       "action": {
         "generate": "Générer",
@@ -1708,7 +1736,11 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
           "compatibility": "Kompatibilitäts-Voreinstellung",
           "verified": "geprüft {date}",
           "source": "Quelle"
-        }
+        },
+        "naming": "Dateinamen-Vorlage",
+        "namingHint": "Platzhalter: {job} {index} {total} {width} {height} {preset} {layout} {date} {ext}",
+        "namingUnknown": "Unbekannter Platzhalter: {names}",
+        "namingEmpty": "Vorlage eingeben"
       },
       "action": {
         "generate": "Erzeugen",

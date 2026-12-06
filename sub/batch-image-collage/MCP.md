@@ -3,7 +3,7 @@
 > 接口版本：`v1`　命名空间：`window.memejpgBatchCollage.v1`
 > 适用范围：https://memejpg.com/tools/batch-image-collage
 
-本工具**不提供 MCP 服务器、不提供浏览器扩展、不提供 localhost 桥接**。网页把能力暴露成一组普通函数，任何能操作浏览器的 AI 工具（Playwright、浏览器 MCP、Playwright MCP 等）都可以直接调用当前标签页。
+任何能驱动浏览器的工具（例如浏览器 MCP 客户端）都可以直接调用当前标签页。本项目**不提供**自己的 MCP server，也不需要常驻进程。
 
 ## 1. 权限边界（先读）
 

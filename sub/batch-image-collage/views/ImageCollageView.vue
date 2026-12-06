@@ -447,6 +447,22 @@
             data-testid="collage-count"
           />
 
+          <v-text-field
+            v-model="config.naming.pattern"
+            :label="$t('collage.output.naming')"
+            :hint="$t('collage.output.namingHint')"
+            :error-messages="namingError"
+            persistent-hint
+            density="compact"
+            variant="outlined"
+            class="mb-3"
+            data-testid="collage-naming"
+          />
+
+          <p class="text-caption text-medium-emphasis mb-3" data-testid="collage-naming-preview">
+            {{ namingPreview }}
+          </p>
+
           <div v-if="supportsDirectory" class="d-flex flex-wrap align-center ga-2 mt-2">
             <v-btn variant="tonal" size="small" data-testid="collage-pick-directory" @click="workbench.pickDirectory()">
               <v-icon start icon="mdi-folder-open" />
@@ -663,46 +679,12 @@
       </v-col>
     </v-row>
 
-    <v-dialog v-model="showApi" max-width="880" scrollable>
-      <v-card data-testid="collage-automation-panel">
-        <v-card-title class="d-flex align-center">
-          <span>{{ $t('collage.automation.title') }}</span>
-          <v-spacer />
-          <v-btn variant="text" size="small" @click="copyContract()">
-            {{ copied ? $t('collage.automation.copied') : $t('collage.automation.copy') }}
-          </v-btn>
-        </v-card-title>
-        <v-card-subtitle class="pb-2">
-          {{ $t('collage.automation.note') }}
-          <span class="text-caption d-block mt-1" data-testid="collage-build-id">build: {{ buildId }}</span>
-        </v-card-subtitle>
-        <v-card-text>
-          <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ $t('collage.automation.capabilities') }}</h3>
-          <pre class="api-block" data-testid="collage-api-capabilities">{{ capabilitiesJson }}</pre>
-
-          <h3 class="text-subtitle-1 font-weight-bold mt-4 mb-2">{{ $t('collage.automation.methods') }}</h3>
-          <v-table density="compact">
-            <thead>
-              <tr>
-                <th>Method</th>
-                <th>Kind</th>
-                <th>Retryable</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="method in methods" :key="method.name">
-                <td><code>{{ method.name }}</code></td>
-                <td>{{ method.kind }}</td>
-                <td>{{ method.retryable ? 'yes' : 'no' }}</td>
-              </tr>
-            </tbody>
-          </v-table>
-
-          <h3 class="text-subtitle-1 font-weight-bold mt-4 mb-2">{{ $t('collage.automation.playwright') }}</h3>
-          <pre class="api-block" data-testid="collage-api-playwright">{{ playwrightExample }}</pre>
-        </v-card-text>
-      </v-card>
-    </v-dialog>
+    <AutomationDialog
+      v-if="showApi"
+      v-model="showApi"
+      :capabilities="capabilitiesPayload"
+      :build-id="buildId"
+    />
 
     <ToolFaq />
   </v-container>
@@ -721,16 +703,18 @@ import { defineAsyncComponent } from 'vue'
 const DiagnosticsPanel = defineAsyncComponent(() => import('../components/DiagnosticsPanel.vue'))
 // Animation controls are opt-in; most visitors never open them.
 const AnimationSettings = defineAsyncComponent(() => import('../components/AnimationSettings.vue'))
+// The automation dialog carries the method table and the Playwright example; only
+// opened on demand.
+const AutomationDialog = defineAsyncComponent(() => import('../components/AutomationDialog.vue'))
 // The FAQ sits at the bottom of the page and is not needed for first paint.
 const ToolFaq = defineAsyncComponent(() => import('../components/ToolFaq.vue'))
 import LayoutThumb from '../components/LayoutThumb.vue'
 import { useLayoutPreferences } from '../composables/useLayoutPreferences'
 import { collectDroppedFiles } from '../browser/drop'
+import { formatFileName, validatePattern } from '../core/naming'
 import { ErrorCollector } from '../core/observability'
 import { installWindowApi } from '../automation/window-api'
 import { buildCapabilitiesPayload } from '../automation/payload'
-import { API_METHODS, PLAYWRIGHT_EXAMPLE } from '../automation/schema'
-import { buildAutomationDoc } from '../automation/schema'
 
 const { t } = useI18n()
 const workbench = useCollageWorkbench()
@@ -779,9 +763,6 @@ const sortItems = computed(() =>
     title: t(`collage.input.sortModes.${value}`),
   })),
 )
-const copied = ref(false)
-const methods = API_METHODS
-const playwrightExample = PLAYWRIGHT_EXAMPLE
 const buildId = typeof __BUILD_ID__ === 'string' ? __BUILD_ID__ : 'dev'
 const deviceInfo = computed(() => ({
   tier: workbench.device.tier,
@@ -791,9 +772,7 @@ const deviceInfo = computed(() => ({
   hardwareConcurrency: workbench.device.probe.hardwareConcurrency,
 }))
 
-const capabilitiesJson = computed(() =>
-  JSON.stringify(buildCapabilitiesPayload(workbench.capabilities, deviceInfo.value), null, 2),
-)
+const capabilitiesPayload = computed(() => buildCapabilitiesPayload(workbench.capabilities, deviceInfo.value))
 
 // Expose the page API (J-01). The host closes over the workbench, so the API and
 // the UI always operate on the same state.
@@ -815,19 +794,33 @@ const installedApi = installWindowApi({
   hasImages: () => workbench.candidates.value.length > 0,
 })
 
-async function copyContract(): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(buildAutomationDoc())
-    copied.value = true
-    setTimeout(() => (copied.value = false), 1500)
-  } catch {
-    copied.value = false
-  }
-}
 const folderInput = ref<HTMLInputElement | null>(null)
 const presetId = ref<string | undefined>(config.output.presetId)
 
 const layoutPreferences = useLayoutPreferences()
+
+/** Live validation and preview for the filename template. */
+const namingError = computed(() => {
+  const result = validatePattern(config.naming.pattern)
+  if (result.ok) return ''
+  return result.unknown.length > 0
+    ? t('collage.output.namingUnknown', { names: result.unknown.join(', ') })
+    : t('collage.output.namingEmpty')
+})
+
+const namingPreview = computed(() =>
+  formatFileName(config.naming.pattern, {
+    job: jobId.value || 'job',
+    index: 1,
+    total: Math.max(1, Math.min(config.count, limits.batchMax)),
+    width: config.output.width,
+    height: config.output.height,
+    preset: config.output.presetId,
+    layout: config.layoutId,
+    date: new Date(),
+    extension: 'png',
+  }),
+)
 
 /**
  * Vuetify puts `role="combobox"` on the field wrapper, not on an input that receives
