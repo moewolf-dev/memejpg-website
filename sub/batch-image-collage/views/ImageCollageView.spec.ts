@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createVuetify } from 'vuetify'
 import * as components from 'vuetify/components'
@@ -66,8 +66,11 @@ describe('ImageCollageView', () => {
 })
 
 describe('task panel and directory fallback', () => {
-  it('renders the task panel with a placeholder job id', () => {
+  it('renders the task panel with a placeholder job id', async () => {
+    // The panel is an async component: wait for its dynamic import to settle.
     const wrapper = mountView()
+    await vi.dynamicImportSettled()
+    await flushPromises()
     const panel = wrapper.find('[data-testid="collage-task-panel"]')
     expect(panel.exists()).toBe(true)
     expect(wrapper.find('[data-testid="collage-task-job"]').text()).toBe('—')
@@ -81,8 +84,10 @@ describe('task panel and directory fallback', () => {
     expect(wrapper.text()).toContain('results download instead')
   })
 
-  it('hides the diagnostics copy button until there is something to copy', () => {
+  it('hides the diagnostics copy button until there is something to copy', async () => {
     const wrapper = mountView()
+    await vi.dynamicImportSettled()
+    await flushPromises()
     const copy = wrapper.find('[data-testid="collage-diagnostics-copy"]')
     // The button is always available; it simply copies a report for an empty task.
     expect(copy.exists()).toBe(true)

@@ -171,7 +171,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "retry": "Retry ({left} left)",
         "retrying": "Waiting {seconds}s before retry",
         "exhausted": "Retries used up",
-        "paused": "Paused — finishing the current image"
+        "paused": "Paused — finishing the current image",
+        "download": "Download",
+        "pageErrors": "Page errors ({count})"
       },
       "directory": {
         "pick": "Choose output folder",
@@ -394,7 +396,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "retry": "重试（剩 {left} 次）",
         "retrying": "{seconds} 秒后重试",
         "exhausted": "重试次数已用完",
-        "paused": "已暂停——正在收尾当前图片"
+        "paused": "已暂停——正在收尾当前图片",
+        "download": "下载诊断",
+        "pageErrors": "页面错误（{count}）"
       },
       "directory": {
         "pick": "选择输出目录",
@@ -617,7 +621,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "retry": "再試行（残り {left} 回）",
         "retrying": "{seconds} 秒後に再試行",
         "exhausted": "再試行の上限に達しました",
-        "paused": "一時停止中——現在の画像を完了します"
+        "paused": "一時停止中——現在の画像を完了します",
+        "download": "ダウンロード",
+        "pageErrors": "ページエラー（{count}）"
       },
       "directory": {
         "pick": "出力フォルダーを選択",
@@ -840,7 +846,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "retry": "Reintentar ({left} restantes)",
         "retrying": "Reintento en {seconds}s",
         "exhausted": "Sin reintentos disponibles",
-        "paused": "En pausa: terminando la imagen actual"
+        "paused": "En pausa: terminando la imagen actual",
+        "download": "Descargar",
+        "pageErrors": "Errores de la página ({count})"
       },
       "directory": {
         "pick": "Elegir carpeta de salida",
@@ -1063,7 +1071,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "retry": "Opnieuw ({left} over)",
         "retrying": "Opnieuw over {seconds}s",
         "exhausted": "Geen pogingen meer",
-        "paused": "Gepauzeerd — huidige afbeelding wordt afgerond"
+        "paused": "Gepauzeerd — huidige afbeelding wordt afgerond",
+        "download": "Downloaden",
+        "pageErrors": "Paginafouten ({count})"
       },
       "directory": {
         "pick": "Uitvoermap kiezen",
@@ -1286,7 +1296,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "retry": "다시 시도 ({left}회 남음)",
         "retrying": "{seconds}초 후 재시도",
         "exhausted": "재시도 횟수 소진",
-        "paused": "일시정지됨 — 현재 이미지 마무리 중"
+        "paused": "일시정지됨 — 현재 이미지 마무리 중",
+        "download": "다운로드",
+        "pageErrors": "페이지 오류({count})"
       },
       "directory": {
         "pick": "출력 폴더 선택",
@@ -1509,7 +1521,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "retry": "Réessayer ({left} restants)",
         "retrying": "Nouvel essai dans {seconds}s",
         "exhausted": "Plus de tentatives",
-        "paused": "En pause — fin de l’image en cours"
+        "paused": "En pause — fin de l’image en cours",
+        "download": "Télécharger",
+        "pageErrors": "Erreurs de la page ({count})"
       },
       "directory": {
         "pick": "Choisir le dossier de sortie",
@@ -1732,7 +1746,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "retry": "Erneut ({left} übrig)",
         "retrying": "Neuer Versuch in {seconds}s",
         "exhausted": "Keine Versuche mehr",
-        "paused": "Pausiert – aktuelles Bild wird abgeschlossen"
+        "paused": "Pausiert – aktuelles Bild wird abgeschlossen",
+        "download": "Herunterladen",
+        "pageErrors": "Seitenfehler ({count})"
       },
       "directory": {
         "pick": "Ausgabeordner wählen",

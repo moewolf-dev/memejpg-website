@@ -686,6 +686,13 @@
           :aria-live="'polite'"
           :retries-left="2 - attempts"
           :build-id="buildId"
+          :errors="capturedErrors"
+          :device="{
+            tier: workbench.device.tier,
+            deviceMemory: workbench.device.probe.deviceMemory,
+            hardwareConcurrency: workbench.device.probe.hardwareConcurrency,
+          }"
+          :build="buildId"
           @retry="workbench.retry()"
           @downgrade="workbench.applyDowngrade()"
         />
@@ -757,10 +764,15 @@ import { useI18n } from 'vue-i18n'
 
 import '../i18n'
 import { useCollageWorkbench } from '../composables/useCollageWorkbench'
-import DiagnosticsPanel from '../components/DiagnosticsPanel.vue'
+import { defineAsyncComponent } from 'vue'
+
+// The diagnostics panel is below the fold and only needed once a task runs; loading it
+// on demand keeps the tool's initial chunk inside its gzip budget.
+const DiagnosticsPanel = defineAsyncComponent(() => import('../components/DiagnosticsPanel.vue'))
 import LayoutThumb from '../components/LayoutThumb.vue'
 import { useLayoutPreferences } from '../composables/useLayoutPreferences'
 import { collectDroppedFiles } from '../browser/drop'
+import { ErrorCollector } from '../core/observability'
 import { installWindowApi } from '../automation/window-api'
 import { buildCapabilitiesPayload } from '../automation/payload'
 import { API_METHODS, PLAYWRIGHT_EXAMPLE } from '../automation/schema'
@@ -879,10 +891,41 @@ function syncFieldLabels(): void {
   }
 }
 
+/**
+ * Local observability (no telemetry): window errors and unhandled rejections are
+ * captured so the diagnostics panel can explain a failure that never reached the task
+ * state machine. Messages are redacted before they are stored.
+ */
+const errorCollector = new ErrorCollector()
+const capturedErrors = ref<ReturnType<ErrorCollector['list']>>([])
+
+function refreshErrors(): void {
+  capturedErrors.value = errorCollector.list()
+}
+
+function onWindowError(event: ErrorEvent): void {
+  errorCollector.record('error', event.message, event.filename, event.error instanceof Error ? event.error.stack : undefined)
+  refreshErrors()
+}
+
+function onUnhandledRejection(event: PromiseRejectionEvent): void {
+  const reason = event.reason
+  errorCollector.record('unhandledrejection', reason instanceof Error ? reason.message : String(reason), undefined, reason instanceof Error ? reason.stack : undefined)
+  refreshErrors()
+}
+
 onMounted(() => {
   syncFieldLabels()
   requestAnimationFrame(syncFieldLabels)
+  window.addEventListener('error', onWindowError)
+  window.addEventListener('unhandledrejection', onUnhandledRejection)
 })
+
+onBeforeUnmount(() => {
+  window.removeEventListener('error', onWindowError)
+  window.removeEventListener('unhandledrejection', onUnhandledRejection)
+})
+
 
 const animationFormatOptions = computed(() => [
   { title: t('collage.animation.formatGif'), value: 'gif' },

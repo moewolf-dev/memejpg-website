@@ -9,6 +9,9 @@
     <div class="d-flex align-center mb-2">
       <h2 class="text-subtitle-1 font-weight-bold">{{ $t('collage.task.title') }}</h2>
       <v-spacer />
+      <v-btn size="small" variant="text" data-testid="collage-diagnostics-download" @click="downloadReport">
+        {{ $t('collage.task.download') }}
+      </v-btn>
       <v-btn
         size="small"
         variant="text"
@@ -112,6 +115,15 @@
     </div>
 
     <pre v-if="showLogs" class="log-block" data-testid="collage-task-logs">{{ logText }}</pre>
+
+    <div v-if="(props.errors?.length ?? 0) > 0" class="mt-2" data-testid="collage-captured-errors">
+      <p class="text-caption text-medium-emphasis mb-1">
+        {{ $t('collage.task.pageErrors', { count: props.errors?.length ?? 0 }) }}
+      </p>
+      <p v-for="(entry, index) in props.errors?.slice(-3)" :key="index" class="text-caption">
+        • {{ entry.message }}
+      </p>
+    </div>
   </v-card>
 </template>
 
@@ -139,6 +151,11 @@ const props = defineProps<{
   retryWaitMs?: number
   retriesLeft?: number
   logs: LogEntry[]
+  /** Errors captured from window.onerror / unhandledrejection, already redacted. */
+  errors?: Array<{ at: number; kind: string; message: string; source?: string }>
+  /** Device tier and build id for the downloadable report. */
+  device?: { tier: string; deviceMemory?: number; hardwareConcurrency?: number }
+  build?: string
   buildId?: string
 }>()
 
@@ -192,6 +209,43 @@ const reportText = computed(() =>
   }).text,
 )
 
+/**
+ * Writes the redacted report as a file. Deliberately a local download: the app has no
+ * telemetry endpoint, and adding one would break the "nothing leaves the browser"
+ * promise the tool makes.
+ */
+async function downloadReport(): Promise<void> {
+  // Built on demand: importing the report builder eagerly pushed the tool chunk over
+  // its gzip budget, and nobody needs the JSON until they click.
+  const { buildObservabilityReport } = await import('../core/observability')
+  const report = buildObservabilityReport({
+    build: props.build,
+    device: props.device,
+    userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : undefined,
+    task: {
+      jobId: props.jobId || '',
+      status: props.status,
+      stage: props.progress?.stage ?? props.status,
+      code: props.error?.code,
+    },
+    logs: props.logs,
+    errors: props.errors?.map((entry) => ({
+      at: entry.at,
+      kind: entry.kind as 'error' | 'unhandledrejection',
+      message: entry.message,
+      source: entry.source,
+    })),
+  })
+  const payload = JSON.stringify(report, null, 2)
+  const blob = new Blob([payload], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = `memejpg-collage-diagnostics-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`
+  anchor.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 async function copyDiagnostics(): Promise<void> {
   try {
     await navigator.clipboard.writeText(reportText.value)
@@ -207,9 +261,9 @@ defineExpose({ reportText })
 
 <style scoped>
 .glass-card {
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(var(--v-theme-surface), 0.72);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
 }
 
 .log-block {
@@ -217,7 +271,7 @@ defineExpose({ reportText })
   overflow: auto;
   padding: 10px;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.06);
+  background: rgba(var(--v-theme-on-surface), 0.06);
   font-size: 11px;
   line-height: 1.5;
   white-space: pre-wrap;

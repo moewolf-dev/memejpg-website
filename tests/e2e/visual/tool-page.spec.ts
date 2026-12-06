@@ -30,6 +30,9 @@ test.describe('tool page visuals', () => {
   test('empty state', async ({ page }) => {
     await page.goto('/tools/batch-image-collage')
     await expect(page.getByTestId('collage-file-input')).toBeAttached()
+    // The task panel is an async component; wait for it or the screenshot races the
+    // chunk load and the baseline churns.
+    await expect(page.getByTestId('collage-task-panel')).toBeVisible()
     await expect(page).toHaveScreenshot('empty-state.png', { fullPage: false })
   })
 
