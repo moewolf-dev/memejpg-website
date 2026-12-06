@@ -45,7 +45,9 @@ export function buildCapabilitiesPayload(browser: Capabilities, device?: DeviceI
         .map(([mime]) => mime),
       maxEdge: MAX_EDGE,
       maxPixels: MAX_PIXELS,
-      batchMax: MAX_BATCH_COUNT,
+      // The effective cap for this device, not the global maximum: automation should
+      // not be told it can queue 30 outputs when the tier clamps it to 10.
+      batchMax: device?.batchMax ?? MAX_BATCH_COUNT,
     },
     layouts: listLayouts().map((layout) => ({
       id: layout.id,
