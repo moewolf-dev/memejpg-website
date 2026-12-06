@@ -33,6 +33,7 @@ import { canRetry, suggestDowngrade, type Downgrade } from '../core/recovery'
 import { planAnimation } from '../core/animation/plan'
 import { computeProgress } from '../tasks/progress'
 import { frameSeed, resolveMotion, slideCandidates } from '../core/animation/frames'
+import { applySlotOverrides } from '../core/slot-overrides'
 import { getLayout } from '../core/layouts'
 import type { CollageConfig } from '../types/config'
 import {
@@ -111,6 +112,8 @@ export function useCollageWorkbench() {
   const shareState = ref<'idle' | ShareOutcome>('idle')
   /** I-04: pinning the seed stops "shuffle" from changing a result the user likes. */
   const seedLocked = ref(false)
+  /** Product: pin a slot to a specific candidate. Session-only, not in share links. */
+  const slotOverrides = ref<Record<number, string>>({})
   const attempts = ref(0)
   const paused = ref(false)
   const retryWaitMs = ref(0)
@@ -132,6 +135,11 @@ export function useCollageWorkbench() {
   const error = ref<{ code: string; message: string } | null>(null)
   const results = ref<EncodedFile[]>([])
   const previewUrl = ref<string>('')
+  /** Slot rectangles of the current preview, in preview pixels (for the overlay). */
+  const previewSlots = ref<Array<{ x: number; y: number; width: number; height: number; rotation: number }>>([])
+  const previewSize = ref({ width: 0, height: 0 })
+  /** Which candidate currently fills each slot (before overrides are applied). */
+  const previewAssignments = ref<Record<number, string>>({})
   const measured = ref(new Map<string, { width: number; height: number }>())
   const previewing = ref(false)
   const decodedPreview = new Map<string, RenderImage>()
@@ -324,6 +332,7 @@ export function useCollageWorkbench() {
     releasePreview()
     files.value = []
     candidates.value = []
+    slotOverrides.value = {}
     rejected.value = []
     headers.value = new Map()
     measured.value = new Map()
@@ -401,6 +410,7 @@ export function useCollageWorkbench() {
             quality: overrides.quality ?? quality.value,
           },
           allowDuplicate: config.allowDuplicate,
+          slotOverrides: slotOverrides.value,
           tier: deviceTier,
         },
         {
@@ -509,6 +519,9 @@ export function useCollageWorkbench() {
     const layout = getLayout(config.layoutId)
     return resolveMotion(config.animation.motion, layout?.seedSensitive === true)
   })
+
+  /** Read-only mirror of the degraded flag, for the child component's v-model. */
+  const animationMotionDegraded = computed(() => animationMotion.value.degraded)
 
   async function generateAnimation(): Promise<void> {
     if (status.value === 'running' || !canGenerate.value) return
@@ -797,6 +810,20 @@ export function useCollageWorkbench() {
     seedLocked.value = locked
   }
 
+  function setSlotOverride(slotIndex: number, candidateId: string | null): void {
+    const available = new Set(candidates.value.map((candidate) => candidate.id))
+    const next = { ...slotOverrides.value }
+    if (candidateId === null || !available.has(candidateId)) delete next[slotIndex]
+    else next[slotIndex] = candidateId
+    slotOverrides.value = next
+    schedulePreview()
+  }
+
+  function clearSlotOverrides(): void {
+    slotOverrides.value = {}
+    schedulePreview()
+  }
+
   /** True only for layouts whose placement actually depends on the seed. */
   const seedAffectsLayout = computed(() => {
     const layout = getLayout(config.layoutId)
@@ -877,13 +904,19 @@ export function useCollageWorkbench() {
         return size ? { ...candidate, width: size.width, height: size.height } : candidate
       })
 
-      const plan = planInputs(measuredCandidates, slots, {
+      const previewPlan = planInputs(measuredCandidates, slots, {
         // The preview always fills every slot; whether the batch allows reuse is
         // an export-time rule, not a preview rule.
         allowDuplicate: true,
         residentPixelBudget: MAX_PIXELS,
         fit: scaled.fit,
       })
+
+      const availableIds = new Set(measuredCandidates.map((candidate) => candidate.id))
+      const plan = {
+        ...previewPlan,
+        entries: applySlotOverrides(previewPlan.entries, slotOverrides.value, availableIds),
+      }
 
       const sources = buildSources(files.value, candidates.value, headers.value)
       const decode = createDecoder(sources, {
@@ -924,6 +957,13 @@ export function useCollageWorkbench() {
           ? { image: images[0].bitmap, width: images[0].width, height: images[0].height }
           : undefined,
       })
+
+      previewAssignments.value = Object.fromEntries(plan.entries.map((entry) => [entry.slotIndex, entry.candidateId]))
+      previewSlots.value = plan.entries.map((entry) => {
+        const slot = slots[entry.slotIndex] ?? slots[0]
+        return { x: slot.x, y: slot.y, width: slot.width, height: slot.height, rotation: slot.rotation }
+      })
+      previewSize.value = { width: scaled.output.width, height: scaled.output.height }
 
       const encoded = await encodeCanvas(canvas, 'image/png')
       if (token !== previewToken) return
@@ -1042,6 +1082,9 @@ export function useCollageWorkbench() {
     error,
     results,
     previewUrl,
+    previewSlots,
+    previewSize,
+    previewAssignments,
     previewing,
     schedulePreview,
     logs,
@@ -1077,10 +1120,14 @@ export function useCollageWorkbench() {
     getConfig,
     animationPlan,
     animationMotion,
+    animationMotionDegraded,
     generateAnimation,
     snapshot,
     seedLocked,
     seedAffectsLayout,
+    slotOverrides,
+    setSlotOverride,
+    clearSlotOverrides,
     shuffleSeed,
     setSeedLocked,
     removeCandidate,

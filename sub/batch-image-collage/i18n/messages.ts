@@ -237,6 +237,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "format": "Container",
         "formatGif": "GIF (widest support)",
         "formatApng": "APNG (full colour and transparency)"
+      },
+      "slot": {
+        "replace": "Replace image in slot {index}",
+        "reset": "Use the automatic pick"
       }
     }
   },
@@ -462,6 +466,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "format": "容器格式",
         "formatGif": "GIF（兼容性最好）",
         "formatApng": "APNG（真彩色与透明）"
+      },
+      "slot": {
+        "replace": "替换第 {index} 格的图片",
+        "reset": "恢复自动选择"
       }
     }
   },
@@ -687,6 +695,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "format": "コンテナ",
         "formatGif": "GIF（互換性重視）",
         "formatApng": "APNG（フルカラーと透過）"
+      },
+      "slot": {
+        "replace": "{index} 番目の画像を差し替え",
+        "reset": "自動選択に戻す"
       }
     }
   },
@@ -912,6 +924,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "format": "Contenedor",
         "formatGif": "GIF (máxima compatibilidad)",
         "formatApng": "APNG (color completo y transparencia)"
+      },
+      "slot": {
+        "replace": "Cambiar la imagen del hueco {index}",
+        "reset": "Volver a la elección automática"
       }
     }
   },
@@ -1137,6 +1153,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "format": "Bestandstype",
         "formatGif": "GIF (breedste ondersteuning)",
         "formatApng": "APNG (volledige kleur en transparantie)"
+      },
+      "slot": {
+        "replace": "Afbeelding in vak {index} vervangen",
+        "reset": "Terug naar automatische keuze"
       }
     }
   },
@@ -1362,6 +1382,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "format": "컨테이너",
         "formatGif": "GIF(호환성 최고)",
         "formatApng": "APNG(풀 컬러와 투명)"
+      },
+      "slot": {
+        "replace": "{index}번 칸 이미지 바꾸기",
+        "reset": "자동 선택으로 되돌리기"
       }
     }
   },
@@ -1587,6 +1611,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "format": "Conteneur",
         "formatGif": "GIF (compatibilité maximale)",
         "formatApng": "APNG (couleurs et transparence)"
+      },
+      "slot": {
+        "replace": "Remplacer l’image de l’emplacement {index}",
+        "reset": "Revenir au choix automatique"
       }
     }
   },
@@ -1812,6 +1840,10 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "format": "Dateityp",
         "formatGif": "GIF (breiteste Unterstützung)",
         "formatApng": "APNG (volle Farbe und Transparenz)"
+      },
+      "slot": {
+        "replace": "Bild in Feld {index} ersetzen",
+        "reset": "Zur automatischen Auswahl zurück"
       }
     }
   }

@@ -20,12 +20,26 @@ test.describe('accessibility tree (J-08)', () => {
   test('every interactive control on the tool has an accessible name', async ({ page }) => {
     await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
     await expect(page.getByTestId('collage-file-input')).toBeAttached()
+    // Async sections (panel, FAQ) mount after the input; wait for them so the snapshot
+    // is taken against a settled tree.
+    await expect(page.getByTestId('collage-task-panel')).toBeVisible()
+    await expect(page.getByTestId('collage-faq')).toBeVisible()
 
-    for (const role of ROLES) {
-      const all = await page.getByRole(role).count()
-      const named = await page.getByRole(role, { name: /\S/ }).count()
-      expect(named, `${role}: ${all - named} of ${all} controls have no accessible name`).toBe(all)
+    // One atomic snapshot of the accessibility tree: counting twice via getByRole can
+    // race a late-rendering section (that produced a negative "unnamed" count).
+    const snapshot = await page.locator('body').ariaSnapshot()
+    const interactive = /^\s*- (button|textbox|combobox|checkbox|link|spinbutton|switch|searchbox)(?<rest>.*)$/
+    const unnamed: string[] = []
+    let seen = 0
+    for (const line of snapshot.split('\n')) {
+      const match = interactive.exec(line)
+      if (!match) continue
+      seen += 1
+      // A named control looks like: - button "Choose images":
+      if (!/^\s*"[^"]+"/.test(match.groups?.rest ?? '')) unnamed.push(line.trim())
     }
+    expect(seen, 'no interactive controls found in the accessibility tree').toBeGreaterThan(10)
+    expect(unnamed, `${unnamed.length} of ${seen} controls have no accessible name`).toEqual([])
   })
 
   test('the core flow works with roles and names only', async ({ page }) => {

@@ -21,6 +21,7 @@ import { normalizeConfig, validateConfig } from '../core/config-schema'
 import { getLayout } from '../core/layouts'
 import { RandomSource } from '../core/random'
 import { planInputs, type InputCandidate, type PlanResult } from '../core/input-plan'
+import { applySlotOverrides } from '../core/slot-overrides'
 import { resolveSpacing } from '../core/spacing'
 import { PROTOCOL_VERSION, doneMessage, type JobMessage, type JobStage as JobProgressStage } from './protocol'
 import { flattenColor, needsFlatten } from '../core/encode-plan'
@@ -101,6 +102,8 @@ export interface JobInput {
   output: { mime: string; quality?: number }
   /** Device tier drives the resident-pixel budget; defaults to medium. */
   tier?: DeviceTier
+  /** Pins specific slots to specific candidates (product: replace one slot). */
+  slotOverrides?: Record<number, string>
   allowDuplicate?: boolean
   /** Clock injection for deterministic tests. */
   now?: () => number
@@ -324,11 +327,20 @@ export async function executeJob(
     if (slots.length === 0) return bail('COL-5001', 'layout produced no slots')
 
     const profile = tierProfile(input.tier ?? 'medium')
-    const plan = planInputs(input.candidates, slots, {
+    const overrides = input.slotOverrides
+    const availableIds = new Set(input.candidates.map((candidate) => candidate.id))
+    const planned = planInputs(input.candidates, slots, {
       allowDuplicate: input.allowDuplicate ?? false,
       residentPixelBudget: Math.min(profile.residentInputPixels, 16_777_216),
       fit: config.fit,
     })
+
+    // Overrides are applied after planning so the budget/dedup decisions stay the
+    // planner's, and only the pinned slot changes.
+    const plan = {
+      ...planned,
+      entries: applySlotOverrides(planned.entries, overrides, availableIds),
+    }
 
     if (plan.status === 'insufficient') {
       const detail = plan.warnings.find((warning) => warning.code === 'insufficient-assets')?.detail ?? ''

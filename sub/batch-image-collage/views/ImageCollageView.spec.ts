@@ -95,8 +95,10 @@ describe('task panel and directory fallback', () => {
 })
 
 describe('faq and preset provenance', () => {
-  it('renders the FAQ with the promise list', () => {
+  it('renders the FAQ with the promise list', async () => {
     const wrapper = mountView()
+    await vi.dynamicImportSettled()
+    await flushPromises()
     expect(wrapper.find('[data-testid="collage-faq"]').exists()).toBe(true)
     expect(wrapper.text()).toContain('Frequently asked')
     // Six promise panels: formats, SVG output, animation, offline, privacy, price.

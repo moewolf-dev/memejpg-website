@@ -486,93 +486,12 @@
             />
           </div>
 
-          <template v-if="config.animation.enabled">
-            <v-row dense class="mt-1">
-              <v-col cols="12" sm="6">
-                <v-select
-                  v-model="config.animation.format"
-                  :items="animationFormatOptions"
-                  :label="$t('collage.animation.format')"
-                  density="compact"
-                  variant="outlined"
-                  hide-details
-                  data-testid="collage-animate-format"
-                />
-              </v-col>
-              <v-col cols="6" sm="3">
-                <v-select
-                  v-model.number="config.animation.fps"
-                  :items="fpsOptions"
-                  :label="$t('collage.animation.fps')"
-                  density="compact"
-                  variant="outlined"
-                  hide-details
-                  data-testid="collage-animate-fps"
-                />
-              </v-col>
-              <v-col cols="6" sm="3">
-                <v-select
-                  v-model.number="config.animation.durationMs"
-                  :items="durationOptions"
-                  :label="$t('collage.animation.duration')"
-                  density="compact"
-                  variant="outlined"
-                  hide-details
-                  data-testid="collage-animate-duration"
-                />
-              </v-col>
-              <v-col cols="6" sm="3">
-                <v-select
-                  v-model.number="config.animation.loop"
-                  :items="loopOptions"
-                  :label="$t('collage.animation.loop')"
-                  density="compact"
-                  variant="outlined"
-                  hide-details
-                  data-testid="collage-animate-loop"
-                />
-              </v-col>
-              <v-col cols="6" sm="3">
-                <v-select
-                  v-model="config.animation.motion"
-                  :items="motionOptions"
-                  :label="$t('collage.animation.motion')"
-                  density="compact"
-                  variant="outlined"
-                  hide-details
-                  data-testid="collage-animate-motion"
-                />
-              </v-col>
-            </v-row>
-
-            <p class="text-caption text-medium-emphasis mt-2" data-testid="collage-animate-summary">
-              {{
-                $t('collage.animation.summary', {
-                  frames: animationPlan.frames,
-                  seconds: Math.max(1, Math.round(animationPlan.estimatedEncodeMs / 1000)),
-                })
-              }}
-            </p>
-            <p
-              v-if="animationMotion.degraded"
-              class="text-caption text-warning"
-              data-testid="collage-animate-degraded"
-            >
-              {{ $t('collage.animation.motionDegraded') }}
-            </p>
-            <p
-              v-if="animationPlan.warnings.length > 0"
-              class="text-caption text-warning"
-              data-testid="collage-animate-clamped"
-            >
-              {{
-                $t('collage.animation.clamped', {
-                  frames: animationPlan.frames,
-                  seconds: Math.max(1, Math.round(animationPlan.estimatedEncodeMs / 1000)),
-                })
-              }}
-            </p>
-          </template>
+          <AnimationSettings
+            v-if="config.animation.enabled"
+            v-model="config.animation"
+            v-model:plan="animationPlan"
+            v-model:degraded="animationMotionDegraded"
+          />
 
           <div class="d-flex flex-wrap ga-2 mt-2">
             <v-btn
@@ -655,8 +574,53 @@
             <div class="text-caption">{{ error.message }}</div>
           </v-alert>
 
+          <v-menu v-model="slotMenuOpen" :activator="slotMenuAnchor" location="bottom">
+            <v-card min-width="240" data-testid="collage-slot-menu">
+              <v-list density="compact">
+                <!-- Always present so the menu has a stable shape; disabled when the
+                     slot is already automatic. -->
+                <v-list-item
+                  data-testid="collage-slot-reset"
+                  :disabled="!slotIsPinned()"
+                  @click="resetSlot()"
+                >
+                  <v-list-item-title>{{ $t('collage.slot.reset') }}</v-list-item-title>
+                </v-list-item>
+                <v-list-item
+                  v-for="candidate in candidates"
+                  :key="candidate.id"
+                  :data-testid="`collage-slot-choice-${candidate.id}`"
+                  :data-current="currentSlotCandidate() === candidate.id ? 'true' : 'false'"
+                  @click="chooseSlotCandidate(candidate.id)"
+                >
+                  <v-list-item-title>{{ candidate.name }}</v-list-item-title>
+                  <template v-if="currentSlotCandidate() === candidate.id" #append>
+                    <v-icon icon="mdi-check" size="small" />
+                  </template>
+                </v-list-item>
+              </v-list>
+            </v-card>
+          </v-menu>
+
           <div v-if="previewUrl" class="preview-frame">
-            <img :src="previewUrl" :alt="$t('collage.title')" data-testid="collage-preview" />
+            <div class="preview-stage">
+              <img :src="previewUrl" :alt="$t('collage.title')" data-testid="collage-preview" />
+
+              <!--
+                Slot overlay: each placed image gets a button so the user can pin a
+                different image to that slot without re-running the composition.
+              -->
+              <button
+                v-for="(slot, index) in previewSlotBoxes"
+                :key="index"
+                type="button"
+                class="slot-hit"
+                :style="slot"
+                :aria-label="$t('collage.slot.replace', { index: index + 1 })"
+                :data-testid="`collage-slot-${index}`"
+                @click.stop="openSlotMenu(index)"
+              />
+            </div>
           </div>
           <p v-else class="text-body-2 text-medium-emphasis">
             {{ $t('collage.input.empty') }}
@@ -740,21 +704,7 @@
       </v-card>
     </v-dialog>
 
-    <v-row class="mt-6">
-      <v-col cols="12" md="8" class="mx-auto">
-        <h2 class="text-h6 font-weight-bold mb-3">{{ $t('collage.faq.title') }}</h2>
-        <v-expansion-panels variant="accordion" multiple data-testid="collage-faq">
-          <v-expansion-panel
-            v-for="index in faqIndexes"
-            :key="index"
-            :title="$t(`collage.faq.q${index}`)"
-            :data-testid="`collage-faq-${index}`"
-          >
-            <v-expansion-panel-text>{{ $t(`collage.faq.a${index}`) }}</v-expansion-panel-text>
-          </v-expansion-panel>
-        </v-expansion-panels>
-      </v-col>
-    </v-row>
+    <ToolFaq />
   </v-container>
 </template>
 
@@ -769,6 +719,10 @@ import { defineAsyncComponent } from 'vue'
 // The diagnostics panel is below the fold and only needed once a task runs; loading it
 // on demand keeps the tool's initial chunk inside its gzip budget.
 const DiagnosticsPanel = defineAsyncComponent(() => import('../components/DiagnosticsPanel.vue'))
+// Animation controls are opt-in; most visitors never open them.
+const AnimationSettings = defineAsyncComponent(() => import('../components/AnimationSettings.vue'))
+// The FAQ sits at the bottom of the page and is not needed for first paint.
+const ToolFaq = defineAsyncComponent(() => import('../components/ToolFaq.vue'))
 import LayoutThumb from '../components/LayoutThumb.vue'
 import { useLayoutPreferences } from '../composables/useLayoutPreferences'
 import { collectDroppedFiles } from '../browser/drop'
@@ -791,7 +745,7 @@ const {
   seedLocked,
   seedAffectsLayout,
   animationPlan,
-  animationMotion,
+  animationMotionDegraded,
   downgrade,
   retryDecision,
   retryWaitMs,
@@ -819,7 +773,6 @@ const {
 
 const fileInput = ref<HTMLInputElement | null>(null)
 const showApi = ref(false)
-const faqIndexes = [1, 2, 3, 4, 5, 6]
 const sortItems = computed(() =>
   (['manual', 'name', 'natural', 'modified', 'random'] as const).map((value) => ({
     value,
@@ -927,22 +880,6 @@ onBeforeUnmount(() => {
 })
 
 
-const animationFormatOptions = computed(() => [
-  { title: t('collage.animation.formatGif'), value: 'gif' },
-  { title: t('collage.animation.formatApng'), value: 'apng' },
-])
-const fpsOptions = [5, 10, 15, 24].map((value) => ({ title: String(value), value }))
-const durationOptions = [1000, 2000, 3000, 5000, 10_000].map((value) => ({ title: `${value / 1000}s`, value }))
-const loopOptions = [
-  { title: t('collage.animation.loopForever'), value: 0 },
-  { title: '1', value: 1 },
-  { title: '3', value: 3 },
-  { title: '5', value: 5 },
-]
-const motionOptions = computed(() => [
-  { title: t('collage.animation.motionSlide'), value: 'slide' },
-  { title: t('collage.animation.motionReshuffle'), value: 'reshuffle' },
-])
 
 const layoutItems = computed(() =>
   workbench.layouts.value.map((layout) => ({
@@ -1033,6 +970,59 @@ watch(config, () => workbench.schedulePreview(), { deep: true })
 
 /** True while a drag is over the card, to show the drop affordance. */
 const dragging = ref(false)
+/** Slot overlay geometry, in percentages of the preview image. */
+const previewSlotBoxes = computed(() => {
+  const size = workbench.previewSize.value
+  if (size.width === 0 || size.height === 0) return []
+  return workbench.previewSlots.value.map((slot) => ({
+    // Centre of the slot, then translate back by half its size: keeps rotation
+    // around the slot's own centre.
+    left: `${((slot.x + slot.width / 2) / size.width) * 100}%`,
+    top: `${((slot.y + slot.height / 2) / size.height) * 100}%`,
+    width: `${(slot.width / size.width) * 100}%`,
+    height: `${(slot.height / size.height) * 100}%`,
+    transform: `translate(-50%, -50%) rotate(${slot.rotation}deg)`,
+  }))
+})
+
+
+const slotMenuOpen = ref(false)
+const slotMenuIndex = ref<number | null>(null)
+const slotMenuAnchor = ref<Element | undefined>(undefined)
+
+function openSlotMenu(index: number): void {
+  slotMenuIndex.value = index
+  slotMenuAnchor.value = document.querySelector(`[data-testid="collage-slot-${index}"]`) ?? undefined
+  // Vuetify emits `update:modelValue(false)` while the previous close animation runs,
+  // which would overwrite a `true` set in the same tick; reopen on the next frame.
+  slotMenuOpen.value = false
+  requestAnimationFrame(() => {
+    slotMenuOpen.value = true
+  })
+}
+
+/** True when the open slot has an override. */
+function slotIsPinned(): boolean {
+  if (slotMenuIndex.value === null) return false
+  return Boolean(workbench.slotOverrides.value[slotMenuIndex.value])
+}
+
+/** Candidate currently filling the open slot, so the menu can mark it. */
+function currentSlotCandidate(): string {
+  if (slotMenuIndex.value === null) return ''
+  return workbench.previewAssignments.value[slotMenuIndex.value] ?? ''
+}
+
+function chooseSlotCandidate(candidateId: string): void {
+  if (slotMenuIndex.value !== null) workbench.setSlotOverride(slotMenuIndex.value, candidateId)
+  slotMenuOpen.value = false
+}
+
+function resetSlot(): void {
+  if (slotMenuIndex.value !== null) workbench.setSlotOverride(slotMenuIndex.value, null)
+  slotMenuOpen.value = false
+}
+
 /** Shown when a drop carried nothing usable (wrong type, empty folder). */
 const dropError = ref('')
 let dragDepth = 0
@@ -1103,6 +1093,30 @@ onBeforeUnmount(() => {
   background: repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 50% / 16px 16px;
 }
 
+.preview-stage {
+  position: relative;
+  display: block;
+  line-height: 0;
+}
+
+/* Invisible hit area over each slot; it becomes visible on hover/focus so the user can
+   see what is clickable without cluttering the preview. */
+.slot-hit {
+  position: absolute;
+  padding: 0;
+  border: 2px dashed transparent;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.slot-hit:hover,
+.slot-hit:focus-visible {
+  border-color: rgba(var(--v-theme-primary), 0.8);
+  background: rgba(var(--v-theme-primary), 0.08);
+  outline: none;
+}
+
 .drop-active {
   outline: 2px dashed rgb(var(--v-theme-primary));
   outline-offset: -6px;
@@ -1147,7 +1161,31 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 600px) {
-  .drop-active {
+  .preview-stage {
+  position: relative;
+  display: block;
+  line-height: 0;
+}
+
+/* Invisible hit area over each slot; it becomes visible on hover/focus so the user can
+   see what is clickable without cluttering the preview. */
+.slot-hit {
+  position: absolute;
+  padding: 0;
+  border: 2px dashed transparent;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.slot-hit:hover,
+.slot-hit:focus-visible {
+  border-color: rgba(var(--v-theme-primary), 0.8);
+  background: rgba(var(--v-theme-primary), 0.08);
+  outline: none;
+}
+
+.drop-active {
   outline: 2px dashed rgb(var(--v-theme-primary));
   outline-offset: -6px;
   background: rgba(var(--v-theme-primary), 0.04) !important;
