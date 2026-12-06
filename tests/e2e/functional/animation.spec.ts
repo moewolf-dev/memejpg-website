@@ -134,3 +134,46 @@ test.describe('animation limits are surfaced, not silent (K-35)', () => {
     await expect(page.getByTestId('collage-animate-clamped')).toHaveCount(0)
   })
 })
+
+test.describe('apng export', () => {
+  test('produces a real APNG: PNG signature plus animation chunks', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByTestId('collage-drop-zone')).toBeVisible()
+    await page.getByTestId('collage-file-input').setInputFiles([
+      fixture('solid-red-64x48.png'),
+      fixture('solid-green-48x64.png'),
+      fixture('solid-blue-64x64.png'),
+    ])
+    await expect(page.getByText('3 images ready')).toBeVisible()
+
+    await page.evaluate(() => {
+      const api = (window as unknown as { memejpgBatchCollage?: { v1?: { configure?: (p: unknown) => unknown } } })
+        .memejpgBatchCollage?.v1
+      api?.configure?.({
+        output: { width: 96, height: 96 },
+        animation: { enabled: true, format: 'apng', fps: 5, durationMs: 1000, loop: 0, motion: 'slide' },
+      })
+    })
+    await expect(page.getByTestId('collage-animate-summary')).toContainText('5 frames')
+
+    const downloadPromise = page.waitForEvent('download', { timeout: 120_000 })
+    await page.getByTestId('collage-generate').click()
+    await expect(page.getByTestId('collage-task-stage')).toContainText('Done', { timeout: 120_000 })
+    await page.getByTestId('collage-download').click()
+
+    const download = await downloadPromise
+    expect(download.suggestedFilename()).toMatch(/\.png$/)
+    const stream = await download.createReadStream()
+    const chunks: Buffer[] = []
+    for await (const chunk of stream) chunks.push(Buffer.from(chunk))
+    const bytes = Buffer.concat(chunks)
+
+    expect([...bytes.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+    expect(bytes.includes(Buffer.from('acTL', 'ascii'))).toBe(true)
+    expect(bytes.includes(Buffer.from('fcTL', 'ascii'))).toBe(true)
+    // One fcTL per frame.
+    const fcTLCount = bytes.toString('latin1').split('fcTL').length - 1
+    expect(fcTLCount).toBeGreaterThanOrEqual(5)
+    expect(bytes.includes(Buffer.from('IEND', 'ascii'))).toBe(true)
+  })
+})

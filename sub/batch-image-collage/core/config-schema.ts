@@ -16,6 +16,7 @@ import {
   DEFAULT_SAFE_AREA,
   DEFAULT_STYLE,
   createDefaultConfig,
+  type AnimationFormat,
   type AnimationSpec,
   type BackgroundSpec,
   type CollageConfig,
@@ -237,7 +238,11 @@ function normalizeAnimation(input: unknown, warnings: ConfigWarning[]): Animatio
   if (source.motion !== undefined && source.motion !== 'reshuffle' && source.motion !== 'slide') {
     warnings.push({ field: 'animation.motion', reason: 'unknown-motion' })
   }
-  return { enabled: source.enabled === true, fps, durationMs, loop, motion }
+  const format: AnimationFormat = source.format === 'apng' ? 'apng' : 'gif'
+  if (source.format !== undefined && source.format !== 'apng' && source.format !== 'gif') {
+    warnings.push({ field: 'animation.format', reason: 'unknown-format' })
+  }
+  return { enabled: source.enabled === true, format, fps, durationMs, loop, motion }
 }
 
 export interface ConfigValidation {

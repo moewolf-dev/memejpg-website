@@ -39,10 +39,13 @@ export function animatedSupport(environment: AnimatedEnvironment): AnimatedSuppo
   return [
     gif,
     {
+      // APNG reuses the browser's PNG encoder plus our own chunk assembler, so it is
+      // available wherever stills can be encoded.
       mime: 'image/apng',
-      supported: false,
-      reason: 'not-implemented',
-      fallback: 'image/gif',
+      supported: environment.encodesStills && environment.readableCanvas,
+      ...(environment.encodesStills && environment.readableCanvas
+        ? {}
+        : { reason: 'canvas-unreadable' as const, fallback: 'image/gif' as const }),
     },
     {
       mime: 'image/webp',

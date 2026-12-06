@@ -10,8 +10,7 @@ describe('animated format support (H-06)', () => {
     const byMime = Object.fromEntries(support.map((entry) => [entry.mime, entry]))
 
     expect(byMime['image/gif'].supported).toBe(true)
-    expect(byMime['image/apng'].supported).toBe(false)
-    expect(byMime['image/apng'].fallback).toBe('image/gif')
+    expect(byMime['image/apng'].supported).toBe(true)
     expect(byMime['image/webp'].supported).toBe(false)
     expect(byMime['image/webp'].reason).toBe('no-native-encoder')
   })
@@ -26,11 +25,7 @@ describe('animated format support (H-06)', () => {
 
   it('answers the pre-export question without encoding anything', () => {
     expect(checkAnimatedExport('image/gif', environment)).toEqual({ ok: true })
-    expect(checkAnimatedExport('image/apng', environment)).toEqual({
-      ok: false,
-      reason: 'not-implemented',
-      fallback: 'image/gif',
-    })
+    expect(checkAnimatedExport('image/apng', environment)).toEqual({ ok: true })
     expect(checkAnimatedExport('image/webp', environment)).toMatchObject({ ok: false })
   })
 

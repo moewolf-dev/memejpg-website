@@ -125,8 +125,12 @@ export interface CollageConfig {
 
 export type MotionMode = 'slide' | 'reshuffle'
 
+export type AnimationFormat = 'gif' | 'apng'
+
 export interface AnimationSpec {
   enabled: boolean
+  /** Container to write: GIF for compatibility, APNG for colour and real alpha. */
+  format: AnimationFormat
   /** Frames per second, 1..30. */
   fps: number
   /** Total duration in milliseconds, 100..10000. */
@@ -138,6 +142,7 @@ export interface AnimationSpec {
 
 export const DEFAULT_ANIMATION: AnimationSpec = {
   enabled: false,
+  format: 'gif',
   fps: 10,
   durationMs: 3000,
   loop: 0,

@@ -596,18 +596,55 @@ export function useCollageWorkbench() {
         startedAt,
         now: Date.now(),
       })
-      // Lazy import: the GIF encoder only ships when animation is actually used.
-      const { encodeGif } = await import('../browser/gif')
-      const bytes = encodeGif(frames, config.output.width, config.output.height, plan.loop, {
-        // A transparent collage background must stay transparent in the GIF, not
-        // turn black (H-05).
-        transparent: config.background.kind === 'transparent',
-      })
 
+      let bytes: Uint8Array
+      if (config.animation.format === 'apng') {
+        // APNG reuses the browser's PNG encoder: draw each captured frame back onto
+        // the canvas and keep the bytes. Full colour and real alpha, unlike GIF.
+        const { assembleApng } = await import('../browser/apng')
+        const pngs: Uint8Array[] = []
+        for (const frame of frames) {
+          if (controller.cancelled) break
+          // `putImageData` rejects plain objects: the frame must be a real ImageData.
+          const painter = context as unknown as {
+            putImageData?: (image: ImageData, x: number, y: number) => void
+          }
+          painter.putImageData?.(
+            new ImageData(new Uint8ClampedArray(frame.data), config.output.width, config.output.height),
+            0,
+            0,
+          )
+          const blob = await encodeCanvas(canvas, 'image/png')
+          pngs.push(new Uint8Array(await blob.arrayBuffer()))
+        }
+        if (controller?.cancelled) {
+          status.value = 'cancelled'
+          return
+        }
+        bytes = assembleApng(pngs, {
+          width: config.output.width,
+          height: config.output.height,
+          loop: plan.loop,
+          delayMs: plan.frameDelayMs,
+        })
+      } else {
+        // Lazy import: the GIF encoder only ships when animation is actually used.
+        const { encodeGif } = await import('../browser/gif')
+        bytes = encodeGif(frames, config.output.width, config.output.height, plan.loop, {
+          // A transparent collage background must stay transparent in the GIF, not
+          // turn black (H-05).
+          transparent: config.background.kind === 'transparent',
+        })
+      }
+
+      const animated = config.animation.format === 'apng'
       results.value = [
         {
-          name: `memejpg-collage-${id}.gif`,
-          mime: 'image/gif',
+          // APNG is served as `image/png`: that is what every decoder expects, and
+          // browsers otherwise disagree about the download extension (Firefox derives
+          // `.apng` from the MIME type while Chromium keeps `.png`).
+          name: `memejpg-collage-${id}.${animated ? 'png' : 'gif'}`,
+          mime: animated ? 'image/png' : 'image/gif',
           bytes,
           width: config.output.width,
           height: config.output.height,

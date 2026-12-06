@@ -488,6 +488,17 @@
 
           <template v-if="config.animation.enabled">
             <v-row dense class="mt-1">
+              <v-col cols="12" sm="6">
+                <v-select
+                  v-model="config.animation.format"
+                  :items="animationFormatOptions"
+                  :label="$t('collage.animation.format')"
+                  density="compact"
+                  variant="outlined"
+                  hide-details
+                  data-testid="collage-animate-format"
+                />
+              </v-col>
               <v-col cols="6" sm="3">
                 <v-select
                   v-model.number="config.animation.fps"
@@ -863,6 +874,10 @@ onMounted(() => {
   requestAnimationFrame(syncFieldLabels)
 })
 
+const animationFormatOptions = computed(() => [
+  { title: t('collage.animation.formatGif'), value: 'gif' },
+  { title: t('collage.animation.formatApng'), value: 'apng' },
+])
 const fpsOptions = [5, 10, 15, 24].map((value) => ({ title: String(value), value }))
 const durationOptions = [1000, 2000, 3000, 5000, 10_000].map((value) => ({ title: `${value / 1000}s`, value }))
 const loopOptions = [
