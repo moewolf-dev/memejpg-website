@@ -227,17 +227,11 @@
         <v-card variant="flat" class="glass-card pa-4">
           <h2 class="text-h6 font-weight-bold mb-3">{{ $t('collage.output.title') }}</h2>
 
-          <v-select
+          <PresetPicker
             v-model="presetId"
-            :items="presetItems"
-            item-title="title"
-            item-value="value"
-            :label="$t('collage.output.preset')"
-            density="comfortable"
-            variant="outlined"
-            class="mb-3"
-            :data-field-label="$t('collage.output.preset')"
-            data-testid="collage-preset-select"
+            :presets="workbench.presets.value"
+            :width="config.output.width"
+            :height="config.output.height"
           />
 
           <div v-if="seedAffectsLayout" class="d-flex align-center ga-2 mb-2" data-testid="collage-seed-controls">
@@ -260,14 +254,6 @@
               @update:model-value="workbench.setSeedLocked($event === true)"
             />
           </div>
-
-          <p v-if="selectedPreset" class="text-caption text-medium-emphasis mb-3" data-testid="collage-preset-source">
-            {{ specLabel(selectedPreset.specification) }} ·
-            {{ $t('collage.output.spec.verified', { date: selectedPreset.verifiedAt }) }} ·
-            <a :href="selectedPreset.sourceUrl" target="_blank" rel="noopener noreferrer">
-              {{ $t('collage.output.spec.source') }}
-            </a>
-          </p>
 
           <div class="d-flex ga-3 mb-3">
             <v-text-field
@@ -706,6 +692,8 @@ const AnimationSettings = defineAsyncComponent(() => import('../components/Anima
 // The automation dialog carries the method table and the Playwright example; only
 // opened on demand.
 const AutomationDialog = defineAsyncComponent(() => import('../components/AutomationDialog.vue'))
+// The preset list is large (58 entries with translated labels); load it on demand.
+const PresetPicker = defineAsyncComponent(() => import('../components/PresetPicker.vue'))
 // The FAQ sits at the bottom of the page and is not needed for first paint.
 const ToolFaq = defineAsyncComponent(() => import('../components/ToolFaq.vue'))
 import LayoutThumb from '../components/LayoutThumb.vue'
@@ -872,8 +860,6 @@ onBeforeUnmount(() => {
   window.removeEventListener('unhandledrejection', onUnhandledRejection)
 })
 
-
-
 const layoutItems = computed(() =>
   workbench.layouts.value.map((layout) => ({
     value: layout.value,
@@ -903,20 +889,7 @@ const visibleLayoutItems = computed(() => {
   const matched = layoutItems.value.filter((item) => layoutPreferences.matches(item.value, item.title, query))
   return layoutPreferences.rank(matched)
 })
-const specLabel = (specification: 'official' | 'recommended' | 'compatibility') =>
-  t(`collage.output.spec.${specification}`)
 
-const presetItems = computed(() =>
-  workbench.presets.value.map((preset) => ({
-    value: preset.id,
-    title: `${specLabel(preset.specification)} · ${preset.platform} · ${preset.purpose} · ${preset.width}×${preset.height ?? '—'}`,
-  })),
-)
-
-// Source + verification date for the selected preset (E-10).
-const selectedPreset = computed(() =>
-  workbench.presets.value.find((preset) => preset.id === config.output.presetId),
-)
 // Only offer what this browser can actually encode; the encoder would otherwise
 // reject the job after the user has already committed to it.
 const mimeItems = computed(() => {
@@ -977,7 +950,6 @@ const previewSlotBoxes = computed(() => {
     transform: `translate(-50%, -50%) rotate(${slot.rotation}deg)`,
   }))
 })
-
 
 const slotMenuOpen = ref(false)
 const slotMenuIndex = ref<number | null>(null)

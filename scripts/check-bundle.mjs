@@ -24,11 +24,14 @@ const DIST = path.resolve('dist/assets')
  */
 const BUDGETS = {
   main: 175,
-  // 80 → 86 for the P1 animation controls and frame planner, then 86 → 88 for the
-  // expanded platform data (15 new presets, verified 2026-12-06) and the filename
-  // template. Three optional sections (diagnostics panel, animation settings, FAQ,
-  // automation dialog) were extracted into async chunks before this raise.
-  collage: 88,
+  // Growth is now dominated by data, not code: 58 platform presets and eight locales
+  // of labels (209 keys each) live in this chunk. 80 → 86 (animation), 86 → 88
+  // (presets + naming), 88 → 90 (preset search/grouping + 19 more platform entries).
+  // Four optional sections are already async: diagnostics panel, animation settings,
+  // FAQ, automation dialog; the preset picker too.
+  // Next structural step (recorded in the plan): load only the active locale's tool
+  // messages instead of all eight.
+  collage: 90,
   total: 340,
   // K-27 first paint: the HTML shell plus everything the first paint needs.
   html: 4,

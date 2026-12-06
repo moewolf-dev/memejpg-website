@@ -156,3 +156,18 @@ describe('translation quality guards', () => {
     }
   })
 })
+
+describe('preset format labels', () => {
+  it('translates every preset format', async () => {
+    const { PLATFORM_PRESETS } = await import('../data/platform-presets')
+    const { collageMessages } = await import('./messages')
+    const formats = [...new Set(PLATFORM_PRESETS.map((preset) => preset.format))]
+
+    for (const locale of Object.keys(collageMessages) as Array<keyof typeof collageMessages>) {
+      const labels = (collageMessages[locale] as { collage: { presetFormat: Record<string, string> } }).collage.presetFormat
+      for (const format of formats) {
+        expect(labels[format], `${locale}/${format}`).toBeTruthy()
+      }
+    }
+  })
+})

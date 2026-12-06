@@ -79,7 +79,7 @@ test.describe('collage tool', () => {
 
     // Size: Instagram Story preset (1080x1920 — the 2026 9:16 canvas)
     await page.getByTestId('collage-preset-select').click()
-    await page.getByRole('option', { name: /Instagram · Story \/ Reels 全屏图/ }).first().click()
+    await page.getByTestId('collage-preset-option-ig-story').click()
 
     await page.getByTestId('collage-generate').click()
     // 60s: the full-suite run keeps one worker busy with ~85 specs per engine.

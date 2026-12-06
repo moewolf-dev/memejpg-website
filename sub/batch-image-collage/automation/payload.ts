@@ -65,6 +65,7 @@ export function buildCapabilitiesPayload(browser: Capabilities, device?: DeviceI
       id: preset.id,
       platform: preset.platform,
       purpose: preset.purpose,
+      format: preset.format,
       width: preset.width,
       ...(preset.height === undefined ? {} : { height: preset.height }),
       category: preset.category,

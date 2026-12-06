@@ -20,6 +20,7 @@ describe('platform preset data', () => {
     for (const preset of PLATFORM_PRESETS) {
       expect(preset.platform, preset.id).not.toBe('')
       expect(preset.purpose, preset.id).not.toBe('')
+      expect(preset.format, preset.id).toBeTruthy()
       expect(preset.sourceUrl, preset.id).toMatch(/^https:\/\//)
       expect(preset.verifiedAt, preset.id).toMatch(/^\d{4}-\d{2}-\d{2}$/)
       expect(['official', 'recommended', 'compatibility']).toContain(preset.specification)

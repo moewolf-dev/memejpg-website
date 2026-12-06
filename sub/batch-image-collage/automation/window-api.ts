@@ -40,7 +40,16 @@ export interface CapabilitiesPayload {
     /** L-03: whether the seed changes placement. */
     seedSensitive: boolean
   }>
-  presets: Array<{ id: string; platform: string; purpose: string; width: number; height?: number; category: string }>
+  presets: Array<{
+    id: string
+    platform: string
+    purpose: string
+    /** Translatable purpose label key suffix (see `collage.presetFormat`). */
+    format: string
+    width: number
+    height?: number
+    category: string
+  }>
   browser: { offscreenCanvas: boolean; fileSystemAccess: boolean; webShareFiles: boolean; encodable: Record<string, boolean> }
   can: { chooseDirectory: boolean; share: boolean; zip: boolean }
 }

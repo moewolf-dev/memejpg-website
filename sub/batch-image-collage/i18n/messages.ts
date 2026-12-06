@@ -119,7 +119,12 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "naming": "File name template",
         "namingHint": "Placeholders: {job} {index} {total} {width} {height} {preset} {layout} {date} {ext}",
         "namingUnknown": "Unknown placeholder: {names}",
-        "namingEmpty": "Enter a template"
+        "namingEmpty": "Enter a template",
+        "presetSearch": "Search sizes",
+        "customSize": "Custom size",
+        "mySizes": "My sizes",
+        "savePreset": "Name this size",
+        "savePresetDone": "Saved. It is now under \"My sizes\"."
       },
       "action": {
         "generate": "Generate",
@@ -136,7 +141,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "resume": "Resume",
         "shuffle": "Shuffle",
         "lockSeed": "Lock result",
-        "seedLocked": "Result locked"
+        "seedLocked": "Result locked",
+        "save": "Save",
+        "delete": "Delete"
       },
       "status": {
         "idle": "Ready",
@@ -245,6 +252,23 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
       "slot": {
         "replace": "Replace image in slot {index}",
         "reset": "Use the automatic pick"
+      },
+      "presetFormat": {
+        "feed-post": "Feed post",
+        "story": "Story / vertical",
+        "landscape": "Landscape image",
+        "portrait": "Portrait image",
+        "square": "Square image",
+        "thumbnail": "Video thumbnail",
+        "cover": "Cover image",
+        "channel-art": "Channel banner",
+        "header": "Profile header",
+        "banner": "Banner / promo",
+        "icon": "App icon",
+        "screenshot": "Store screenshot",
+        "product": "Product photo",
+        "playlist": "Playlist cover",
+        "album": "Album art"
       }
     }
   },
@@ -352,7 +376,12 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "naming": "文件名模板",
         "namingHint": "可用占位符：{job} {index} {total} {width} {height} {preset} {layout} {date} {ext}",
         "namingUnknown": "未知占位符：{names}",
-        "namingEmpty": "请填写模板"
+        "namingEmpty": "请填写模板",
+        "presetSearch": "搜索尺寸",
+        "customSize": "自定义尺寸",
+        "mySizes": "我的尺寸",
+        "savePreset": "给这个尺寸命名",
+        "savePresetDone": "已保存，可在「我的尺寸」里找到。"
       },
       "action": {
         "generate": "开始生成",
@@ -369,7 +398,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "resume": "继续",
         "shuffle": "重新随机",
         "lockSeed": "锁定结果",
-        "seedLocked": "结果已锁定"
+        "seedLocked": "结果已锁定",
+        "save": "保存",
+        "delete": "删除"
       },
       "status": {
         "idle": "就绪",
@@ -478,6 +509,23 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
       "slot": {
         "replace": "替换第 {index} 格的图片",
         "reset": "恢复自动选择"
+      },
+      "presetFormat": {
+        "feed-post": "信息流图片",
+        "story": "竖版全屏",
+        "landscape": "横版图片",
+        "portrait": "竖版图片",
+        "square": "方形图片",
+        "thumbnail": "视频缩略图",
+        "cover": "封面图片",
+        "channel-art": "频道横幅",
+        "header": "主页头部图",
+        "banner": "横幅 / 推广图",
+        "icon": "应用图标",
+        "screenshot": "商店截图",
+        "product": "商品图",
+        "playlist": "歌单封面",
+        "album": "专辑封面"
       }
     }
   },
@@ -575,7 +623,12 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "naming": "ファイル名テンプレート",
         "namingHint": "使用可能: {job} {index} {total} {width} {height} {preset} {layout} {date} {ext}",
         "namingUnknown": "不明なプレースホルダー: {names}",
-        "namingEmpty": "テンプレートを入力してください"
+        "namingEmpty": "テンプレートを入力してください",
+        "presetSearch": "サイズを検索",
+        "customSize": "カスタムサイズ",
+        "mySizes": "マイサイズ",
+        "savePreset": "このサイズに名前を付ける",
+        "savePresetDone": "保存しました。「マイサイズ」にあります。"
       },
       "action": {
         "generate": "生成",
@@ -592,7 +645,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "resume": "再開",
         "shuffle": "シャッフル",
         "lockSeed": "結果を固定",
-        "seedLocked": "結果を固定中"
+        "seedLocked": "結果を固定中",
+        "save": "保存",
+        "delete": "削除"
       },
       "status": {
         "idle": "準備完了",
@@ -711,6 +766,23 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
       "slot": {
         "replace": "{index} 番目の画像を差し替え",
         "reset": "自動選択に戻す"
+      },
+      "presetFormat": {
+        "feed-post": "フィード投稿",
+        "story": "ストーリー/縦長",
+        "landscape": "横長画像",
+        "portrait": "縦長画像",
+        "square": "正方形画像",
+        "thumbnail": "動画サムネイル",
+        "cover": "カバー画像",
+        "channel-art": "チャンネルバナー",
+        "header": "プロフィールヘッダー",
+        "banner": "バナー/プロモ",
+        "icon": "アプリアイコン",
+        "screenshot": "ストア用スクショ",
+        "product": "商品画像",
+        "playlist": "プレイリスト表紙",
+        "album": "アルバムアート"
       }
     }
   },
@@ -808,7 +880,12 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "naming": "Plantilla de nombre",
         "namingHint": "Marcadores: {job} {index} {total} {width} {height} {preset} {layout} {date} {ext}",
         "namingUnknown": "Marcador desconocido: {names}",
-        "namingEmpty": "Escribe una plantilla"
+        "namingEmpty": "Escribe una plantilla",
+        "presetSearch": "Buscar tamaños",
+        "customSize": "Tamaño personalizado",
+        "mySizes": "Mis tamaños",
+        "savePreset": "Nombra este tamaño",
+        "savePresetDone": "Guardado. Está en «Mis tamaños»."
       },
       "action": {
         "generate": "Generar",
@@ -825,7 +902,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "resume": "Reanudar",
         "shuffle": "Barajar",
         "lockSeed": "Bloquear resultado",
-        "seedLocked": "Resultado bloqueado"
+        "seedLocked": "Resultado bloqueado",
+        "save": "Guardar",
+        "delete": "Eliminar"
       },
       "status": {
         "idle": "Listo",
@@ -944,6 +1023,23 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
       "slot": {
         "replace": "Cambiar la imagen del hueco {index}",
         "reset": "Volver a la elección automática"
+      },
+      "presetFormat": {
+        "feed-post": "Publicación del feed",
+        "story": "Historia / vertical",
+        "landscape": "Imagen horizontal",
+        "portrait": "Imagen vertical",
+        "square": "Imagen cuadrada",
+        "thumbnail": "Miniatura de vídeo",
+        "cover": "Imagen de portada",
+        "channel-art": "Banner del canal",
+        "header": "Cabecera del perfil",
+        "banner": "Banner / promoción",
+        "icon": "Icono de app",
+        "screenshot": "Captura para tienda",
+        "product": "Foto de producto",
+        "playlist": "Portada de lista",
+        "album": "Portada de álbum"
       }
     }
   },
@@ -1041,7 +1137,12 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "naming": "Bestandsnaamsjabloon",
         "namingHint": "Plaatshouders: {job} {index} {total} {width} {height} {preset} {layout} {date} {ext}",
         "namingUnknown": "Onbekende plaatshouder: {names}",
-        "namingEmpty": "Voer een sjabloon in"
+        "namingEmpty": "Voer een sjabloon in",
+        "presetSearch": "Maten zoeken",
+        "customSize": "Aangepaste maat",
+        "mySizes": "Mijn maten",
+        "savePreset": "Geef deze maat een naam",
+        "savePresetDone": "Opgeslagen. Je vindt hem bij \"Mijn maten\"."
       },
       "action": {
         "generate": "Genereren",
@@ -1058,7 +1159,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "resume": "Hervatten",
         "shuffle": "Husselen",
         "lockSeed": "Resultaat vastzetten",
-        "seedLocked": "Resultaat vastgezet"
+        "seedLocked": "Resultaat vastgezet",
+        "save": "Opslaan",
+        "delete": "Verwijderen"
       },
       "status": {
         "idle": "Gereed",
@@ -1177,6 +1280,23 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
       "slot": {
         "replace": "Afbeelding in vak {index} vervangen",
         "reset": "Terug naar automatische keuze"
+      },
+      "presetFormat": {
+        "feed-post": "Feedbericht",
+        "story": "Story / verticaal",
+        "landscape": "Liggende afbeelding",
+        "portrait": "Staande afbeelding",
+        "square": "Vierkante afbeelding",
+        "thumbnail": "Videominatuur",
+        "cover": "Omslagafbeelding",
+        "channel-art": "Kanaalbanner",
+        "header": "Profielkop",
+        "banner": "Reclamebanner",
+        "icon": "App-pictogram",
+        "screenshot": "Store-screenshot",
+        "product": "Productfoto",
+        "playlist": "Afspeellijsthoes",
+        "album": "Albumhoes"
       }
     }
   },
@@ -1274,7 +1394,12 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "naming": "파일 이름 템플릿",
         "namingHint": "사용 가능: {job} {index} {total} {width} {height} {preset} {layout} {date} {ext}",
         "namingUnknown": "알 수 없는 자리표시자: {names}",
-        "namingEmpty": "템플릿을 입력하세요"
+        "namingEmpty": "템플릿을 입력하세요",
+        "presetSearch": "크기 검색",
+        "customSize": "사용자 크기",
+        "mySizes": "내 크기",
+        "savePreset": "이 크기에 이름 붙이기",
+        "savePresetDone": "저장했습니다. \"내 크기\"에서 확인하세요."
       },
       "action": {
         "generate": "생성",
@@ -1291,7 +1416,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "resume": "계속",
         "shuffle": "다시 섞기",
         "lockSeed": "결과 고정",
-        "seedLocked": "결과 고정됨"
+        "seedLocked": "결과 고정됨",
+        "save": "저장",
+        "delete": "삭제"
       },
       "status": {
         "idle": "준비됨",
@@ -1410,6 +1537,23 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
       "slot": {
         "replace": "{index}번 칸 이미지 바꾸기",
         "reset": "자동 선택으로 되돌리기"
+      },
+      "presetFormat": {
+        "feed-post": "피드 게시물",
+        "story": "스토리/세로",
+        "landscape": "가로 이미지",
+        "portrait": "세로 이미지",
+        "square": "정사각 이미지",
+        "thumbnail": "동영상 썸네일",
+        "cover": "커버 이미지",
+        "channel-art": "채널 배너",
+        "header": "프로필 헤더",
+        "banner": "배너/프로모션",
+        "icon": "앱 아이콘",
+        "screenshot": "스토어 스크린샷",
+        "product": "상품 사진",
+        "playlist": "재생목록 표지",
+        "album": "앨범 아트"
       }
     }
   },
@@ -1507,7 +1651,12 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "naming": "Modèle de nom de fichier",
         "namingHint": "Variables : {job} {index} {total} {width} {height} {preset} {layout} {date} {ext}",
         "namingUnknown": "Variable inconnue : {names}",
-        "namingEmpty": "Saisissez un modèle"
+        "namingEmpty": "Saisissez un modèle",
+        "presetSearch": "Rechercher des tailles",
+        "customSize": "Taille personnalisée",
+        "mySizes": "Mes tailles",
+        "savePreset": "Nommer cette taille",
+        "savePresetDone": "Enregistré. Il est dans « Mes tailles »."
       },
       "action": {
         "generate": "Générer",
@@ -1524,7 +1673,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "resume": "Reprendre",
         "shuffle": "Mélanger",
         "lockSeed": "Verrouiller le résultat",
-        "seedLocked": "Résultat verrouillé"
+        "seedLocked": "Résultat verrouillé",
+        "save": "Enregistrer",
+        "delete": "Supprimer"
       },
       "status": {
         "idle": "Prêt",
@@ -1643,6 +1794,23 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
       "slot": {
         "replace": "Remplacer l’image de l’emplacement {index}",
         "reset": "Revenir au choix automatique"
+      },
+      "presetFormat": {
+        "feed-post": "Publication du fil",
+        "story": "Format vertical",
+        "landscape": "Image paysage",
+        "portrait": "Image portrait",
+        "square": "Image carrée",
+        "thumbnail": "Miniature vidéo",
+        "cover": "Image de couverture",
+        "channel-art": "Bannière de chaîne",
+        "header": "En-tête de profil",
+        "banner": "Bannière / promo",
+        "icon": "Icône d’app",
+        "screenshot": "Capture pour store",
+        "product": "Photo produit",
+        "playlist": "Pochette de playlist",
+        "album": "Pochette d’album"
       }
     }
   },
@@ -1740,7 +1908,12 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "naming": "Dateinamen-Vorlage",
         "namingHint": "Platzhalter: {job} {index} {total} {width} {height} {preset} {layout} {date} {ext}",
         "namingUnknown": "Unbekannter Platzhalter: {names}",
-        "namingEmpty": "Vorlage eingeben"
+        "namingEmpty": "Vorlage eingeben",
+        "presetSearch": "Größen suchen",
+        "customSize": "Eigene Größe",
+        "mySizes": "Meine Größen",
+        "savePreset": "Dieser Größe einen Namen geben",
+        "savePresetDone": "Gespeichert. Zu finden unter „Meine Größen\"."
       },
       "action": {
         "generate": "Erzeugen",
@@ -1757,7 +1930,9 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
         "resume": "Fortsetzen",
         "shuffle": "Neu mischen",
         "lockSeed": "Ergebnis sperren",
-        "seedLocked": "Ergebnis gesperrt"
+        "seedLocked": "Ergebnis gesperrt",
+        "save": "Speichern",
+        "delete": "Löschen"
       },
       "status": {
         "idle": "Bereit",
@@ -1876,6 +2051,23 @@ export const collageMessages: Record<CollageLocale, Record<string, unknown>> = {
       "slot": {
         "replace": "Bild in Feld {index} ersetzen",
         "reset": "Zur automatischen Auswahl zurück"
+      },
+      "presetFormat": {
+        "feed-post": "Feed-Beitrag",
+        "story": "Story / vertikal",
+        "landscape": "Querformat",
+        "portrait": "Hochformat",
+        "square": "Quadratisch",
+        "thumbnail": "Video-Vorschaubild",
+        "cover": "Titelbild",
+        "channel-art": "Kanalbanner",
+        "header": "Profilkopf",
+        "banner": "Banner / Werbung",
+        "icon": "App-Symbol",
+        "screenshot": "Store-Screenshot",
+        "product": "Produktfoto",
+        "playlist": "Playlist-Cover",
+        "album": "Albumcover"
       }
     }
   }
