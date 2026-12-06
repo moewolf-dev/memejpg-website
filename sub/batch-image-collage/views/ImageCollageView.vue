@@ -818,12 +818,22 @@ const copied = ref(false)
 const methods = API_METHODS
 const playwrightExample = PLAYWRIGHT_EXAMPLE
 const buildId = typeof __BUILD_ID__ === 'string' ? __BUILD_ID__ : 'dev'
-const capabilitiesJson = computed(() => JSON.stringify(buildCapabilitiesPayload(workbench.capabilities), null, 2))
+const deviceInfo = computed(() => ({
+  tier: workbench.device.tier,
+  batchMax: workbench.limits.batchMax,
+  residentInputPixels: workbench.device.profile.residentInputPixels,
+  deviceMemory: workbench.device.probe.deviceMemory,
+  hardwareConcurrency: workbench.device.probe.hardwareConcurrency,
+}))
+
+const capabilitiesJson = computed(() =>
+  JSON.stringify(buildCapabilitiesPayload(workbench.capabilities, deviceInfo.value), null, 2),
+)
 
 // Expose the page API (J-01). The host closes over the workbench, so the API and
 // the UI always operate on the same state.
 const installedApi = installWindowApi({
-  capabilities: () => buildCapabilitiesPayload(workbench.capabilities),
+  capabilities: () => buildCapabilitiesPayload(workbench.capabilities, deviceInfo.value),
   applyConfig: (input) => workbench.applyConfig(input),
   getConfig: () => workbench.getConfig(),
   getJob: (id) => workbench.snapshot(id),

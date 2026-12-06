@@ -13,7 +13,15 @@ import type { Capabilities } from '../browser/capabilities'
 import type { CapabilitiesPayload } from './window-api'
 import { API_VERSION } from './schema'
 
-export function buildCapabilitiesPayload(browser: Capabilities): CapabilitiesPayload {
+export interface DeviceInfo {
+  tier: 'low' | 'medium' | 'high'
+  batchMax: number
+  residentInputPixels: number
+  deviceMemory?: number
+  hardwareConcurrency?: number
+}
+
+export function buildCapabilitiesPayload(browser: Capabilities, device?: DeviceInfo): CapabilitiesPayload {
   return {
     apiVersion: API_VERSION,
     tool: 'batch-image-collage',
@@ -59,6 +67,7 @@ export function buildCapabilitiesPayload(browser: Capabilities): CapabilitiesPay
       ...(preset.height === undefined ? {} : { height: preset.height }),
       category: preset.category,
     })),
+    ...(device ? { device } : {}),
     browser: {
       offscreenCanvas: browser.offscreenCanvas,
       fileSystemAccess: browser.fileSystemAccess,

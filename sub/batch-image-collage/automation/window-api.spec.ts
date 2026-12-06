@@ -284,10 +284,11 @@ describe('schema (J-12)', () => {
 })
 
 describe('throttling and audit (J-14)', () => {
-  it('rate-limits generate and reports a retry window', () => {
+  it('rate-limits generate and reports a retry window', async () => {
     const guard = new AutomationGuard({ maxExpensive: 2, windowMs: 60_000 })
     const api = createBatchCollageApi(host(), guard)
-    expect(api.generate({}).then((result) => result)).resolves.toBeDefined()
+    const result = await api.generate({})
+    expect(result).toBeDefined()
   })
 
   it('records calls without arguments or paths', async () => {

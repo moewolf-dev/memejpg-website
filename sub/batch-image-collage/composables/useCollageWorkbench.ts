@@ -8,7 +8,15 @@
 
 import { computed, onScopeDispose, reactive, ref, shallowRef, watch } from 'vue'
 
-import { MAX_BATCH_COUNT, MAX_EDGE, MAX_PIXELS } from '../core/limits'
+import {
+  MAX_BATCH_COUNT,
+  MAX_EDGE,
+  MAX_PIXELS,
+  detectDeviceTier,
+  tierProfile,
+  type DeviceProbe,
+  type DeviceTier,
+} from '../core/limits'
 import { listLayouts } from '../core/layouts'
 import { captureFrames } from '../browser/canvas-frames'
 import { paintCollage, type CollageContext, type RenderImage } from '../core/render/collage'
@@ -59,6 +67,18 @@ export type RunStatus = 'idle' | 'running' | 'succeeded' | 'failed' | 'cancelled
 
 export function useCollageWorkbench() {
   const capabilities = probeCapabilities()
+
+  /**
+   * Device tier (§11.4). `detectDeviceTier` existed with unit tests but was never
+   * called from the app, so a 2 GB phone was treated exactly like a workstation.
+   * Unknown platforms (Safari, Firefox) start at `low` on purpose.
+   */
+  const deviceProbe: DeviceProbe = {
+    deviceMemory: typeof navigator !== 'undefined' ? (navigator as unknown as { deviceMemory?: number }).deviceMemory : undefined,
+    hardwareConcurrency: typeof navigator !== 'undefined' ? navigator.hardwareConcurrency : undefined,
+  }
+  const deviceTier: DeviceTier = detectDeviceTier(deviceProbe)
+  const deviceProfile = tierProfile(deviceTier)
   const canvasEnvironment = createCanvasEnvironment()
   const download = createDownloadAdapter()
 
@@ -148,7 +168,13 @@ export function useCollageWorkbench() {
     })),
   )
   const presets = computed(() => listPresets({ p0Only: true }))
-  const limits = { maxEdge: MAX_EDGE, maxPixels: MAX_PIXELS, batchMax: MAX_BATCH_COUNT }
+  const limits = {
+    maxEdge: MAX_EDGE,
+    maxPixels: MAX_PIXELS,
+    // Low-end devices queue fewer outputs; the output ceiling itself is unchanged.
+    batchMax: Math.max(1, Math.min(MAX_BATCH_COUNT, deviceProfile.batchCount)),
+    tier: deviceTier,
+  }
   const canGenerate = computed(
     () => candidates.value.length > 0 && status.value !== 'running' && !inspecting.value,
   )
@@ -375,7 +401,7 @@ export function useCollageWorkbench() {
             quality: overrides.quality ?? quality.value,
           },
           allowDuplicate: config.allowDuplicate,
-          tier: capabilities.summary.tier === 'modern' ? 'high' : capabilities.summary.tier === 'limited' ? 'medium' : 'low',
+          tier: deviceTier,
         },
         {
           decode: decodeAdapter,
@@ -955,8 +981,19 @@ export function useCollageWorkbench() {
 
   function applyConfig(input: unknown): { config: CollageConfig; warnings: ConfigWarning[] } {
     const normalized = normalizeConfig(input)
+    const warnings = [...normalized.warnings]
+
+    // The batch cap is device-dependent (tier profile), so it is enforced here rather
+    // than in the generic schema: a share link built on a workstation may ask for more
+    // outputs than a 2 GB phone should queue.
+    const count = Math.max(1, Math.min(normalized.config.count, limits.batchMax))
+    if (count !== normalized.config.count) {
+      normalized.config = { ...normalized.config, count }
+      warnings.push({ field: 'count', reason: 'tier-batch-cap' })
+    }
+
     Object.assign(config, normalized.config)
-    return { config: normalized.config, warnings: normalized.warnings }
+    return { config: normalized.config, warnings }
   }
 
   /** Snapshot for the automation API; undefined when the id does not match. */
@@ -1014,6 +1051,7 @@ export function useCollageWorkbench() {
     layouts,
     presets,
     limits,
+    device: { tier: deviceTier, profile: deviceProfile, probe: deviceProbe },
     canGenerate,
     canDownload,
     paused,
