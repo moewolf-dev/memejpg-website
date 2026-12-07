@@ -62,6 +62,13 @@ test.describe('tool page visuals', () => {
     test(`tool page in ${locale}`, async ({ page }) => {
       await page.goto(`/tools/batch-image-collage?lang=${locale}`)
       await expect(page.getByTestId('collage-file-input')).toBeAttached()
+      // The icon font and the async preset picker both settle after first paint; a
+      // screenshot taken before them captured the page mid-transition (doubled text).
+      await page.waitForFunction(() => document.fonts.status === 'loaded')
+      await expect(page.getByTestId('collage-preset-search')).toBeVisible()
+      await page.evaluate(
+        () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+      )
       // Locale-agnostic check: main.ts sets <html lang> from `?lang=`, which is the
       // contract the sitemap's hreflang variants rely on.
       await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${locale}`))

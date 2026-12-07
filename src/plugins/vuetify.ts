@@ -1,6 +1,7 @@
 import { createVuetify } from 'vuetify'
 import 'vuetify/styles'
-import '@mdi/font/css/materialdesignicons.css'
+// Subset icon font (scripts/subset-icons.mjs): 6 kB instead of the 394 kB full font.
+import '../assets/icons/mdi-subset.css'
 
 export default createVuetify({
   theme: {

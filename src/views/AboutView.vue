@@ -182,7 +182,7 @@ const toolsDetail = ref([
     nameKey: 'about.toolsDetail.imageCompressor.name',
     descriptionKey: 'about.toolsDetail.imageCompressor.description',
     featuresKey: 'about.toolsDetail.imageCompressor.features',
-    icon: 'mdi-compress',
+    icon: 'mdi-arrow-collapse-down',
     status: 'Available',
     url: 'https://compress.memejpg.com/',
   },
