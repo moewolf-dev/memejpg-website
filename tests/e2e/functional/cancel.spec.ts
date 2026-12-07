@@ -31,43 +31,23 @@ test('cancelling a batch keeps the outputs that already finished', async ({ page
   ])
   await expect(page.getByText('6 images ready')).toBeVisible()
 
-  // Three large outputs: each takes long enough that a cancel can land between them.
+  // Eight 1600² outputs: the first finishes quickly, the rest keep the cancel button
+  // alive long enough that the click always lands. The previous version raced a
+  // three-output batch and had to swallow the case where cancel was already gone.
   await page.evaluate(() => {
     const api = (window as unknown as {
       memejpgBatchCollage?: { v1?: { configure?: (patch: unknown) => unknown } }
     }).memejpgBatchCollage?.v1
-    api?.configure?.({ output: { width: 4096, height: 4096 }, count: 3, layoutId: 'shape-heart' })
+    api?.configure?.({ output: { width: 1600, height: 1600 }, count: 8, layoutId: 'shape-heart' })
   })
 
   await page.getByTestId('collage-generate').click()
 
-  // Wait for the first finished output, then cancel in the next tick.
+  // Wait for the first finished output, then cancel in the next window.
   await expect(page.getByTestId('collage-download')).toBeVisible({ timeout: 120_000 })
   const cancel = page.getByTestId('collage-cancel')
-  const couldCancel = await cancel.isVisible().catch(() => false)
-  if (!couldCancel) {
-    // The batch completed before the cancel button was reachable.
-    await expect(page.getByTestId('collage-task-stage')).toContainText('Done')
-    console.log('[cancel] batch finished before the cancel button was reachable')
-    test.info().annotations.push({ type: 'cancel', description: 'batch finished before cancel; window not exercised' })
-    return
-  }
-
-  console.log('[cancel] cancelling between outputs')
-  // Bounded: the button disappears as soon as the batch finishes, and an unbounded
-  // click would then wait for the whole test timeout.
-  const cancelled = await cancel
-    .click({ timeout: 10_000 })
-    .then(() => true)
-    .catch(() => false)
-
-  if (!cancelled) {
-    console.log('[cancel] button vanished before the click landed; batch finished first')
-    test.info().annotations.push({ type: 'cancel', description: 'button vanished before click' })
-    await expect(page.getByTestId('collage-task-stage')).toContainText('Done', { timeout: 120_000 })
-    return
-  }
-
+  await expect(cancel).toBeVisible({ timeout: 30_000 })
+  await cancel.click()
   await expect(page.getByTestId('collage-task-stage')).toContainText(/Cancel/i, { timeout: 60_000 })
 
   // The finished output survives the cancel, and the UI does not claim success.

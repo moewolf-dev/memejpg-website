@@ -19,7 +19,7 @@
     "test:unit:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test && node scripts/check-e2e-summary.mjs",
-    "check": "run-s type-check lint i18n:check test:unit check:bundle",
+    "check": "run-s type-check lint i18n:check test:unit check:hygiene check:bundle",
     "fixtures": "node scripts/make-test-images.mjs",
     "test:e2e:install": "playwright install chromium firefox webkit",
     "verify:dist": "node scripts/verify-dist.mjs",
@@ -31,7 +31,8 @@
     "type-check:app": "vue-tsc --build",
     "check:e2e": "node scripts/check-e2e-summary.mjs",
     "check:live": "node scripts/check-live.mjs",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "check:hygiene": "node scripts/check-test-hygiene.mjs"
   },
   "dependencies": {
     "@mdi/font": "^7.4.47",

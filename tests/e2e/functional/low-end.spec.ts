@@ -77,6 +77,9 @@ test.describe('low-end device', () => {
     const cancel = page.getByTestId('collage-cancel')
     await expect(cancel).toBeVisible({ timeout: 30_000 })
 
+    // allow-silent: on a two-image batch the button can vanish between the visibility
+    // check and the click; the assertion below accepts either outcome, which is the
+    // point of this test (no deadlock on a single-worker tier).
     await cancel.click({ timeout: 10_000 }).catch(() => undefined)
 
     // A two-image batch can finish between the click and the assertion. What this

@@ -113,3 +113,26 @@ test.describe('analytics hygiene', () => {
     await expect(page.getByTestId('collage-file-input')).toBeAttached()
   })
 })
+
+test.describe('shared configuration links', () => {
+  test('a link restores animation and the filename template', async ({ page }) => {
+    // Written by encodeConfig: animation on/apng/15fps/5s/loop 3/reshuffle + template.
+    const link =
+      '/tools/batch-image-collage?a=1%2Capng%2C15%2C5000%2C3%2Creshuffle&nm=x-%7Bindex%7D&l=nine-grid&w=1200&h=900'
+    await page.goto(link, { waitUntil: 'domcontentloaded' })
+    await expect.poll(async () => page.evaluate(() => Boolean(window.memejpgBatchCollage?.v1))).toBe(true)
+
+    const config = await page.evaluate(() => {
+      const result = window.memejpgBatchCollage!.v1.getConfig()
+      return result.ok ? (result.value as unknown as { animation: { enabled: boolean; format: string; fps: number }; naming: { pattern: string } }) : null
+    })
+    expect(config?.animation).toMatchObject({ enabled: true, format: 'apng', fps: 15 })
+    expect(config?.naming.pattern).toBe('x-{index}')
+
+    // The UI must agree with the config, not just the API.
+    await expect(page.getByTestId('collage-naming').locator('input')).toHaveValue('x-{index}')
+    // The switch wrapper carries the test id; the checkbox is the inner input.
+    await expect(page.getByTestId('collage-animate').locator('input')).toBeChecked()
+    await expect(page.getByTestId('collage-animate-format')).toBeVisible()
+  })
+})

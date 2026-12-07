@@ -37,9 +37,7 @@ function firstDifference(a: Buffer, b: Buffer): number {
 
 test.describe('byte-level determinism (L2)', () => {
   for (const format of FORMATS) {
-    test(`${format.label} output is byte-identical across two runs`, async ({ page, browserName }) => {
-      test.skip(browserName === 'webkit' && format.label === 'WebP', 'WebKit cannot encode WebP')
-
+    test(`${format.label} output is byte-identical across two runs`, async ({ page }) => {
       await page.goto('/tools/batch-image-collage')
       await page.getByTestId('collage-file-input').setInputFiles([
         fixture('solid-red-64x48.png'),
@@ -51,9 +49,20 @@ test.describe('byte-level determinism (L2)', () => {
       // A fixed layout and format; the seed comes from the (unchanged) config.
       await page.getByTestId('collage-layout-select').click()
       await page.getByRole('option', { name: 'Nine grid' }).click()
-      // The UI only offers formats the platform can actually encode.
+      // The UI only offers formats the platform can actually encode. If a format is
+      // missing, assert that the capability report agrees — otherwise it is a bug, not
+      // a platform limitation (a skip here used to hide exactly that).
       const chosen = await chooseFormat(page, format.option)
-      test.skip(!chosen, `${format.label} is not encodable on this platform`)
+      if (!chosen) {
+        const encodable = await page.evaluate((label) => {
+          const caps = window.memejpgBatchCollage!.v1.capabilities()
+          if (!caps.ok) return null
+          const mimes = (caps.value as unknown as { output: { mimes: string[] } }).output.mimes
+          return mimes.includes(`image/${label.toLowerCase()}`)
+        }, format.label)
+        expect(encodable, `${format.label} is missing from the menu but reported as encodable`).toBe(false)
+        return
+      }
 
       const first = await generateAndReadBytes(page)
       const second = await generateAndReadBytes(page)
@@ -79,17 +88,22 @@ test.describe('byte-level determinism (L2)', () => {
  * option instead of counting options (which raced on Firefox).
  */
 async function chooseFormat(page: import('@playwright/test').Page, label: string): Promise<boolean> {
-  await page.keyboard.press('Escape').catch(() => undefined)
+  // Close any menu left open by a previous step, then assert it is gone: pressing
+  // Escape "just in case" hid failures instead of preventing them.
+  const listbox = page.getByRole('listbox')
+  if (await listbox.isVisible()) {
+    await page.keyboard.press('Escape')
+    await expect(listbox).toBeHidden()
+  }
+
   await page.getByTestId('collage-format').click()
-
+  // Wait for the menu itself: counting options immediately after the click raced the
+  // open animation and made every format look unsupported.
+  await expect(page.getByRole('listbox')).toBeVisible()
   const option = page.getByRole('option', { name: label })
-  const appeared = await option
-    .waitFor({ state: 'visible', timeout: 5_000 })
-    .then(() => true)
-    .catch(() => false)
-
-  if (!appeared) {
-    await page.keyboard.press('Escape').catch(() => undefined)
+  if ((await option.count()) === 0) {
+    // allow-silent: the caller decides what to do when this platform cannot encode it.
+    await page.keyboard.press('Escape')
     return false
   }
 

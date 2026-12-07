@@ -85,12 +85,13 @@ test('writes results into MemeJPG-Collage/<date>/<job>/', async ({ page }) => {
   ])
   await expect(page.getByText('2 images ready')).toBeVisible()
 
-  // Two outputs so the destination is exercised more than once.
+  // Two outputs so the destination is exercised more than once, and a filename
+  // template so the directory write is checked against the same naming as downloads.
   await page.evaluate(() => {
     const api = (window as unknown as {
       memejpgBatchCollage?: { v1?: { configure?: (patch: unknown) => unknown } }
     }).memejpgBatchCollage?.v1
-    api?.configure?.({ count: 2 })
+    api?.configure?.({ count: 2, naming: { pattern: 'dir-{index}-{width}x{height}' } })
   })
 
   await page.getByTestId('collage-generate').click()
@@ -110,6 +111,8 @@ test('writes results into MemeJPG-Collage/<date>/<job>/', async ({ page }) => {
   expect(writes).toHaveLength(2)
   for (const write of writes) {
     expect(write.path.startsWith(`MemeJPG-Collage/${today}/${jobId}/`), write.path).toBe(true)
+    // The template applies here too, not only to browser downloads.
+    expect(write.path, write.path).toMatch(/\/dir-00[12]-1080x1080\.png$/)
     expect(write.bytes).toBeGreaterThan(0)
   }
   // Distinct names: the writer must not overwrite its own output.
