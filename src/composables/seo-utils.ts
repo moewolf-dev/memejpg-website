@@ -34,6 +34,8 @@ export const SHARE_PARAM_KEYS = [
   'sa',
   'bg',
   'lp',
+  'a',
+  'nm',
 ] as const
 
 /** Only the language switch is meaningful in a canonical URL. */

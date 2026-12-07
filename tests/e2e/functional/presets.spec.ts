@@ -68,3 +68,46 @@ test.describe('preset picker', () => {
     await expect(page.getByRole('option')).toHaveCount(0)
   })
 })
+
+test.describe('preset and size stay in sync', () => {
+  const output = (page: import('@playwright/test').Page) =>
+    page.evaluate(() => {
+      const current = window.memejpgBatchCollage!.v1.getConfig()
+      return current.ok ? (current.value as unknown as { output: { width: number; height: number; presetId?: string } }).output : null
+    })
+
+  test('choosing a saved size applies its width and height', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByTestId('collage-save-preset-name')).toBeVisible()
+
+    // Save 777x555, then move to another size and pick the saved one again.
+    await page.evaluate(() => window.memejpgBatchCollage!.v1.configure({ output: { width: 777, height: 555 } }))
+    await page.getByTestId('collage-save-preset-name').locator('input').fill('Probe 777')
+    await page.getByTestId('collage-save-preset').click()
+    await expect.poll(async () => (await output(page))?.width).toBe(777)
+
+    await page.evaluate(() => window.memejpgBatchCollage!.v1.configure({ output: { width: 1200, height: 900 } }))
+    await expect.poll(async () => (await output(page))?.width).toBe(1200)
+
+    await page.getByTestId('collage-preset-search').locator('input').fill('probe')
+    await expect(page.getByTestId('collage-preset-search')).toBeVisible()
+    await page.waitForTimeout(300)
+    await page.getByTestId('collage-preset-select').click()
+    await page.getByRole('option').first().click()
+
+    await expect.poll(async () => (await output(page))?.width, { timeout: 10_000 }).toBe(777)
+    expect((await output(page))?.height).toBe(555)
+  })
+
+  test('editing the width drops the preset, so provenance cannot lie', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByTestId('collage-preset-search')).toBeVisible()
+
+    await page.getByTestId('collage-preset-select').click()
+    await page.getByTestId('collage-preset-option-ig-feed').click()
+    await expect.poll(async () => (await output(page))?.presetId).toBe('ig-feed')
+
+    await page.getByTestId('collage-width').locator('input').fill('1000')
+    await expect.poll(async () => (await output(page))?.presetId).toBeUndefined()
+  })
+})

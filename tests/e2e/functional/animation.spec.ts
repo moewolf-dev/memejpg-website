@@ -177,3 +177,56 @@ test.describe('apng export', () => {
     expect(bytes.includes(Buffer.from('IEND', 'ascii'))).toBe(true)
   })
 })
+
+test.describe('animated export respects the rest of the configuration', () => {
+  test('the filename template and slot pin apply to the animated file', async ({ page }) => {
+    await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByTestId('collage-drop-zone')).toBeVisible()
+    await page.getByTestId('collage-file-input').setInputFiles([
+      fixture('solid-red-64x48.png'),
+      fixture('solid-green-48x64.png'),
+      fixture('solid-blue-64x64.png'),
+    ])
+    await expect(page.getByText('3 images ready')).toBeVisible()
+
+    await page.evaluate(() => {
+      const api = (window as unknown as { memejpgBatchCollage?: { v1?: { configure?: (p: unknown) => unknown } } })
+        .memejpgBatchCollage?.v1
+      api?.configure?.({
+        output: { width: 96, height: 96 },
+        animation: { enabled: true, format: 'gif', fps: 5, durationMs: 1000 },
+        naming: { pattern: 'anim-{index}-{width}x{height}' },
+      })
+    })
+
+    const generate = async () => {
+      const downloadPromise = page.waitForEvent('download', { timeout: 120_000 })
+      await page.getByTestId('collage-generate').click()
+      await expect(page.getByTestId('collage-task-stage')).toContainText('Done', { timeout: 120_000 })
+      await page.getByTestId('collage-download').click()
+      const download = await downloadPromise
+      const stream = await download.createReadStream()
+      const chunks: Buffer[] = []
+      for await (const chunk of stream) chunks.push(Buffer.from(chunk))
+      return { name: download.suggestedFilename(), bytes: Buffer.concat(chunks) }
+    }
+
+    const before = await generate()
+    expect(before.name).toBe('anim-001-96x96.gif')
+
+    // Pin slot 0 to another image; the animated bytes must change too.
+    await page.getByTestId('collage-slot-0').click()
+    await expect(page.getByTestId('collage-slot-menu')).toBeVisible()
+    const target = await page.evaluate(() => {
+      const items = [...document.querySelectorAll('[data-testid^="collage-slot-choice-"]')]
+      return items.find((item) => item.getAttribute('data-current') !== 'true')?.getAttribute('data-testid') ?? null
+    })
+    expect(target).toBeTruthy()
+    await page.getByTestId(target!).click()
+    await page.waitForTimeout(600)
+
+    const after = await generate()
+    expect(after.name).toBe('anim-001-96x96.gif')
+    expect(after.bytes.equals(before.bytes)).toBe(false)
+  })
+})

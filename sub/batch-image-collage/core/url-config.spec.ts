@@ -150,3 +150,46 @@ describe('stripConfigParams', () => {
     expect(stripConfigParams(buildShareQuery(customisedConfig()))).toBe('')
   })
 })
+
+describe('share link covers the newer settings', () => {
+  it('round-trips animation settings', () => {
+    const config = createDefaultConfig({
+      animation: { enabled: true, format: 'apng', fps: 15, durationMs: 5000, loop: 3, motion: 'reshuffle' },
+    })
+    const decoded = decodeConfig(buildShareQuery(config)).config
+    expect(decoded.animation).toEqual({
+      enabled: true,
+      format: 'apng',
+      fps: 15,
+      durationMs: 5000,
+      loop: 3,
+      motion: 'reshuffle',
+    })
+  })
+
+  it('round-trips the filename template', () => {
+    const config = createDefaultConfig({ naming: { pattern: '{date}-{index}-{width}x{height}' } })
+    expect(decodeConfig(buildShareQuery(config)).config.naming.pattern).toBe('{date}-{index}-{width}x{height}')
+  })
+
+  it('keeps default settings out of the link', () => {
+    const query = encodeConfig(createDefaultConfig())
+    expect(query).not.toContain('a=')
+    expect(query).not.toContain('nm=')
+  })
+
+  it('still decodes a link written before these fields existed', () => {
+    const legacy = 'v=2&l=nine-grid&w=1200&h=900'
+    const decoded = decodeConfig(legacy).config
+    expect(decoded.layoutId).toBe('nine-grid')
+    expect(decoded.animation.enabled).toBe(false)
+    expect(decoded.naming.pattern).toBe('{preset}-{layout}-{index}-{width}x{height}')
+  })
+
+  it('clamps a hostile animation payload instead of throwing', () => {
+    const decoded = decodeConfig('v=2&a=1,gif,999999,-5,999,wat').config
+    expect(decoded.animation.fps).toBeLessThanOrEqual(30)
+    expect(decoded.animation.durationMs).toBeLessThanOrEqual(10_000)
+    expect(decoded.animation.motion).toBe('slide')
+  })
+})

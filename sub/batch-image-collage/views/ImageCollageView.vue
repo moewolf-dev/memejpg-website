@@ -230,8 +230,11 @@
           <PresetPicker
             v-model="presetId"
             :presets="workbench.presets.value"
+            :custom="customPresets.presets.value"
             :width="config.output.width"
             :height="config.output.height"
+            @save-preset="saveCustomPreset($event)"
+            @remove-preset="customPresets.remove($event)"
           />
 
           <div v-if="seedAffectsLayout" class="d-flex align-center ga-2 mb-2" data-testid="collage-seed-controls">
@@ -265,6 +268,7 @@
               variant="outlined"
               hide-details
               hide-spin-buttons
+              data-testid="collage-width"
             />
             <v-text-field
               v-model.number="heightModel"
@@ -275,6 +279,7 @@
               variant="outlined"
               hide-details
               hide-spin-buttons
+              data-testid="collage-height"
             />
           </div>
 
@@ -700,6 +705,8 @@ import LayoutThumb from '../components/LayoutThumb.vue'
 import { useLayoutPreferences } from '../composables/useLayoutPreferences'
 import { collectDroppedFiles } from '../browser/drop'
 import { formatFileName, validatePattern } from '../core/naming'
+import { presetSize } from '../data/platform-presets'
+import { useCustomPresets } from '../composables/useCustomPresets'
 import { ErrorCollector } from '../core/observability'
 import { installWindowApi } from '../automation/window-api'
 import { buildCapabilitiesPayload } from '../automation/payload'
@@ -783,7 +790,34 @@ const installedApi = installWindowApi({
 })
 
 const folderInput = ref<HTMLInputElement | null>(null)
-const presetId = ref<string | undefined>(config.output.presetId)
+/**
+ * The selected preset is derived from the config, not a parallel ref: a stale local
+ * value let the dropdown show one preset while `config.output` held another size (that
+ * is how "pick my custom size" ended up doing nothing).
+ */
+const customPresets = useCustomPresets()
+
+const presetId = computed<string | undefined>({
+  get: () => config.output.presetId,
+  set: (id) => {
+    if (!id) return
+    // Platform presets and user-saved sizes both resolve here, so the dropdown and
+    // `config.output` can never disagree about which size is selected.
+    const platform = presetSize(id)
+    if (platform) {
+      workbench.applyPreset(id)
+      return
+    }
+    const custom = customPresets.presets.value.find((entry) => entry.id === id)
+    if (custom) workbench.applySize(custom.id, custom.width, custom.height)
+  },
+})
+
+/** Saves the current size and selects it. */
+function saveCustomPreset(payload: { name: string; width: number; height: number }): void {
+  const entry = customPresets.add(payload.name, payload.width, payload.height)
+  if (entry) workbench.applySize(entry.id, entry.width, entry.height)
+}
 
 const layoutPreferences = useLayoutPreferences()
 
@@ -924,10 +958,6 @@ const backgroundColorModel = computed({
   set: (value: string) => {
     config.background = { kind: 'solid', color: value }
   },
-})
-
-watch(presetId, (id) => {
-  if (id) workbench.applyPreset(id)
 })
 
 // Live preview (F-01): debounced inside the workbench, so dragging a slider

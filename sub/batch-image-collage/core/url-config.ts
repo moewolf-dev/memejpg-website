@@ -12,7 +12,7 @@
  */
 
 import type { BackgroundSpec, CollageConfig, LayoutParamValue } from '../types/config'
-import { createDefaultConfig, DEFAULT_STYLE } from '../types/config'
+import { createDefaultConfig, DEFAULT_ANIMATION, DEFAULT_NAMING, DEFAULT_STYLE } from '../types/config'
 import { normalizeConfig, type ConfigWarning } from './config-schema'
 import { checkSize } from './limits'
 import { formatSeed, normalizeSeed } from './random'
@@ -41,6 +41,8 @@ export const SHARE_KEYS = [
   'sa',
   'bg',
   'lp',
+  'a',
+  'nm',
 ] as const
 
 const DEFAULT = createDefaultConfig()
@@ -175,6 +177,24 @@ export function encodeConfig(config: CollageConfig): string {
 
   push('bg', encodeBackground(config.background))
 
+  // Animation: `on/off,format,fps,duration,loop,motion`, all optional after the flag.
+  const anim = config.animation
+  if (
+    anim.enabled ||
+    anim.format !== DEFAULT_ANIMATION.format ||
+    anim.fps !== DEFAULT_ANIMATION.fps ||
+    anim.durationMs !== DEFAULT_ANIMATION.durationMs ||
+    anim.loop !== DEFAULT_ANIMATION.loop ||
+    anim.motion !== DEFAULT_ANIMATION.motion
+  ) {
+    push(
+      'a',
+      [anim.enabled ? 1 : 0, anim.format, anim.fps, anim.durationMs, anim.loop, anim.motion].join(','),
+    )
+  }
+
+  if (config.naming.pattern !== DEFAULT_NAMING.pattern) push('nm', config.naming.pattern)
+
   const base = parts.join('&')
   const layoutParams = encodeLayoutParams(config.layoutParams)
   if (!layoutParams) return base
@@ -265,6 +285,22 @@ export function decodeConfig(query: string | URLSearchParams): DecodeResult {
       warnings.push({ field: 'sa', reason: 'malformed-safe-area' })
     }
   }
+
+  const animationRaw = params.get('a')
+  if (animationRaw) {
+    const [enabled, format, fps, duration, loop, motion] = animationRaw.split(',')
+    partial.animation = {
+      enabled: enabled === '1',
+      format: format === 'apng' ? 'apng' : 'gif',
+      fps: Number(fps),
+      durationMs: Number(duration),
+      loop: Number(loop),
+      motion: motion === 'reshuffle' ? 'reshuffle' : 'slide',
+    }
+  }
+
+  const namingRaw = params.get('nm')
+  if (namingRaw) partial.naming = { pattern: namingRaw }
 
   const background = decodeBackground(params.get('bg'), warnings)
   if (background) partial.background = background

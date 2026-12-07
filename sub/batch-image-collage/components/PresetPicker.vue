@@ -10,27 +10,36 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { PlatformPreset } from '../data/platform-presets'
-import { useCustomPresets } from '../composables/useCustomPresets'
+import type { CustomPreset } from '../composables/useCustomPresets'
 
 const presetId = defineModel<string | undefined>({ default: undefined })
-const props = defineProps<{ presets: PlatformPreset[]; width: number; height: number }>()
+const props = defineProps<{
+  presets: PlatformPreset[]
+  /** User-saved sizes live in the view so the selection setter can resolve them. */
+  custom: CustomPreset[]
+  width: number
+  height: number
+}>()
+const emit = defineEmits<{
+  savePreset: [{ name: string; width: number; height: number }]
+  removePreset: [string]
+}>()
 
 const { t } = useI18n()
 const search = ref('')
-const custom = useCustomPresets()
 const saveOpen = ref(false)
 const saveName = ref('')
 const savedHint = ref(false)
 
 /** Saves the current size under a name; it then appears under "My sizes". */
 function saveCustomSize(width: number, height: number): void {
-  const entry = custom.add(saveName.value, width, height)
-  if (!entry) return
+  const name = saveName.value.trim()
+  if (name === '') return
+  emit('savePreset', { name, width, height })
   saveOpen.value = false
   saveName.value = ''
   savedHint.value = true
   setTimeout(() => (savedHint.value = false), 2000)
-  presetId.value = entry.id
 }
 
 const specLabel = (specification: PlatformPreset['specification']) => t(`collage.output.spec.${specification}`)
@@ -46,7 +55,7 @@ interface PresetItem {
 }
 
 const customItems = computed<PresetItem[]>(() =>
-  custom.presets.value.map((preset) => ({
+  props.custom.map((preset) => ({
     value: preset.id,
     title: `${preset.name} · ${preset.width}×${preset.height}`,
     subtitle: t('collage.output.customSize'),
@@ -111,11 +120,13 @@ onMounted(() => {
   syncComboboxLabel()
   void nextTick(syncComboboxLabel)
 })
-const customId = computed(() => custom.presets.value.find((preset) => preset.id === presetId.value)?.id ?? '')
+const customId = computed(() => props.custom.find((preset) => preset.id === presetId.value)?.id ?? '')
+
+
 
 function deleteCustom(): void {
   if (!customId.value) return
-  custom.remove(customId.value)
+  emit('removePreset', customId.value)
   presetId.value = undefined
 }
 </script>

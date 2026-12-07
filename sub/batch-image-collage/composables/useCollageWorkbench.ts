@@ -34,6 +34,7 @@ import { planAnimation } from '../core/animation/plan'
 import { computeProgress } from '../tasks/progress'
 import { frameSeed, resolveMotion, slideCandidates } from '../core/animation/frames'
 import { applySlotOverrides } from '../core/slot-overrides'
+import { formatFileName } from '../core/naming'
 import { getLayout } from '../core/layouts'
 import type { CollageConfig } from '../types/config'
 import {
@@ -346,17 +347,28 @@ export function useCollageWorkbench() {
     progress.value = null
   }
 
+  /**
+   * Applies a size from any source — platform preset or a user-saved one.
+   *
+   * The earlier version resolved ids against `PLATFORM_PRESETS` only, so picking a
+   * custom size changed the dropdown but not the output. The size now comes from the
+   * caller and is clamped like any other output.
+   */
+  function applySize(id: string | undefined, width: number, height: number): void {
+    const w = Math.max(1, Math.min(MAX_EDGE, Math.round(width)))
+    const h = Math.max(1, Math.min(MAX_EDGE, Math.round(height)))
+    config.output = { ...(id ? { presetId: id } : {}), width: w, height: h }
+  }
+
   function applyPreset(id: string): void {
     const size = presetSize(id)
     if (!size) return
     config.output = { ...size, presetId: id }
   }
 
+  /** Manual width/height edits drop the preset: the size no longer matches it. */
   function setCustomSize(width: number, height: number): void {
-    config.output = {
-      width: Math.max(1, Math.min(MAX_EDGE, Math.round(width))),
-      height: Math.max(1, Math.min(MAX_EDGE, Math.round(height))),
-    }
+    applySize(undefined, width, height)
   }
 
   async function generate(overrides: { mime?: string; quality?: number } = {}): Promise<void> {
@@ -565,6 +577,14 @@ export function useCollageWorkbench() {
       const plan0 = planInputs(measuredCandidates, baseSlots, { allowDuplicate: true })
       if (plan0.entries.length === 0) throw new Error('no images to place')
 
+      // The animated export must honour the same slot pins as the still export,
+      // otherwise the preview and the GIF/APNG disagree.
+      const animatedEntries = applySlotOverrides(
+        plan0.entries,
+        slotOverrides.value,
+        new Set(measuredCandidates.map((candidate) => candidate.id)),
+      )
+
       const sources = buildSources(files.value, candidates.value, headers.value)
       const decodeAdapter = createDecoder(sources, {
         ...createRealDecodeAdapters(canvasEnvironment),
@@ -574,7 +594,7 @@ export function useCollageWorkbench() {
       // Decode once: every frame reuses the same bitmaps, which is also what keeps
       // peak memory at "one frame + decoded images" instead of one set per frame.
       const images: RenderImage[] = []
-      for (const entry of plan0.entries) {
+      for (const entry of animatedEntries) {
         const decoded = await decodeAdapter({
           candidateId: entry.candidateId,
           targetWidth: entry.targetWidth,
@@ -685,7 +705,17 @@ export function useCollageWorkbench() {
           // APNG is served as `image/png`: that is what every decoder expects, and
           // browsers otherwise disagree about the download extension (Firefox derives
           // `.apng` from the MIME type while Chromium keeps `.png`).
-          name: `memejpg-collage-${id}.${animated ? 'png' : 'gif'}`,
+          name: formatFileName(config.naming.pattern, {
+            job: id,
+            index: 1,
+            total: 1,
+            width: config.output.width,
+            height: config.output.height,
+            preset: config.output.presetId,
+            layout: config.layoutId,
+            date: new Date(),
+            extension: animated ? 'png' : 'gif',
+          }),
           mime: animated ? 'image/png' : 'image/gif',
           bytes,
           width: config.output.width,
@@ -1106,6 +1136,7 @@ export function useCollageWorkbench() {
     addFiles,
     reset,
     applyPreset,
+    applySize,
     setCustomSize,
     generate,
     cancel,
