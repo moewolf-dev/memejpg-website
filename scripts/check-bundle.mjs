@@ -94,6 +94,17 @@ console.log(
     `total ${total.toFixed(1)} kB (budget ${BUDGETS.total})`,
 )
 
+// A single oversized font is how 394 kB of icons once slipped in: the gzip budget
+// covered JS and CSS but said nothing about assets.
+const FONT_BUDGET_KB = 32
+for (const name of readdirSync(DIST)) {
+  if (!name.endsWith('.woff2')) continue
+  const sizeKb = statSync(path.join(DIST, name)).size / 1024
+  if (sizeKb > FONT_BUDGET_KB) {
+    problems.push(`font ${name} is ${sizeKb.toFixed(1)} kB (budget ${FONT_BUDGET_KB} kB)`)
+  }
+}
+
 if (problems.length > 0) {
   console.error('check-bundle: FAILED')
   for (const problem of problems) console.error(`  - ${problem}`)
