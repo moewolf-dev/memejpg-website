@@ -69,6 +69,7 @@
 
           <v-card-actions class="justify-center pb-4">
             <v-btn
+              v-if="tool.url !== 'https://colortone.memejpg.com'"
               :href="tool.url"
               target="_blank"
               color="primary"
@@ -77,6 +78,9 @@
             >
               {{ $t('about.tools.tryNow') }}
             </v-btn>
+            <v-chip v-else color="surface-variant" variant="flat">
+              {{ $t('tools.comingSoon') }}
+            </v-chip>
           </v-card-actions>
         </v-card>
       </v-col>

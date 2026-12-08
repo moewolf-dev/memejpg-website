@@ -65,7 +65,7 @@
            <p class="text-body-1 text-medium-emphasis">{{ $t('home.professionalTools') }}</p>
         </v-col>
 
-        <v-col v-for="tool in tools" :key="tool.id" cols="12" sm="6" md="4" lg="3">
+        <v-col v-for="tool in tools.filter((entry) => entry.available !== false)" :key="tool.id" cols="12" sm="6" md="4" lg="3">
           <a :href="tool.url" target="_blank" class="text-decoration-none">
             <v-card class="glass-card h-100 pa-4" variant="flat">
                 <div class="d-flex align-center mb-4">
