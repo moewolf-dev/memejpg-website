@@ -28,7 +28,7 @@
             :target="link.external ? (link.target || '_blank') : undefined"
             variant="text"
             rounded="xl"
-            class="mx-1 text-grey-darken-2 font-weight-medium text-capitalize"
+            class="mx-1 text-grey-darken-2 font-weight-medium text-none"
             :class="{ 'text-primary font-weight-bold': $route.path === link.path }"
           >
             {{ $t(link.name) }}
