@@ -19,9 +19,12 @@ const ALLOWED_WORDS = new Set([
   // Partner sites and product names: proper nouns, not translated.
   'Graphock', 'MoeIcons', 'MonkeyKnows', 'Poy8',
 ])
+// Legal pages are English-only by decision (D-36 in the plan). Translating a legal
+// document is a commitment we are not making, so the copy stays in one language and
+// `tests/e2e/functional/legal.spec.ts` pins that behaviour for every locale.
 const ALLOWED_FILES = new Map([
-  ['src/views/PrivacyView.vue', 'long-form legal copy: needs a dedicated translation pass'],
-  ['src/views/TermsView.vue', 'long-form legal copy: needs a dedicated translation pass'],
+  ['src/views/PrivacyView.vue', 'English-only by decision D-36'],
+  ['src/views/TermsView.vue', 'English-only by decision D-36'],
 ])
 
 const TEXT_NODE = />\s*([A-Za-z][A-Za-z0-9 ,.'’&/:%-]{3,})\s*</g
