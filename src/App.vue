@@ -172,7 +172,7 @@
           </v-col>
 
           <v-col cols="12" md="3">
-            <h4 class="text-subtitle-2 font-weight-bold mb-4 text-high-emphasis">{{ $t('ui.onlineTools') }}</h4>
+            <h4 class="text-subtitle-2 font-weight-bold mb-4 text-high-emphasis">{{ $t('nav.onlineTools') }}</h4>
             <div class="d-flex flex-wrap" style="gap: 12px; row-gap: 8px;">
               <component
                 :is="tool.route ? 'router-link' : 'a'"

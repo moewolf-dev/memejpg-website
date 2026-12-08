@@ -10,8 +10,8 @@ const en = {
   clientAuth: {
     redirecting: 'Redirecting to App...',
     wait: 'Please wait while we log you in to the MemeJPG App.',
-    openagain: 'Open MemeJPG Again',
-    directlink: 'Direct deep link',
+    openAgain: 'Open MemeJPG Again',
+    directLink: 'Direct deep link',
   },
 
   nav: {
@@ -583,8 +583,8 @@ const zh = {
   clientAuth: {
     redirecting: '正在跳转到应用…',
     wait: '正在为你登录 MemeJPG 应用，请稍候。',
-    openagain: '再次打开 MemeJPG',
-    directlink: '直接深链',
+    openAgain: '再次打开 MemeJPG',
+    directLink: '直接深链',
   },
 
   nav: {
@@ -1126,8 +1126,8 @@ const ja = {
   clientAuth: {
     redirecting: 'アプリへ移動中…',
     wait: 'MemeJPG アプリにログインしています。しばらくお待ちください。',
-    openagain: 'MemeJPG をもう一度開く',
-    directlink: '直接ディープリンク',
+    openAgain: 'MemeJPG をもう一度開く',
+    directLink: '直接ディープリンク',
   },
 
   nav: {
@@ -1685,8 +1685,8 @@ const es = {
   clientAuth: {
     redirecting: 'Redirigiendo a la app…',
     wait: 'Espera mientras iniciamos sesión en la app MemeJPG.',
-    openagain: 'Abrir MemeJPG de nuevo',
-    directlink: 'Enlace directo',
+    openAgain: 'Abrir MemeJPG de nuevo',
+    directLink: 'Enlace directo',
   },
 
   nav: {
@@ -2241,8 +2241,8 @@ const nl = {
   clientAuth: {
     redirecting: 'Doorsturen naar de app…',
     wait: 'Even geduld terwijl we je aanmelden bij de MemeJPG-app.',
-    openagain: 'MemeJPG opnieuw openen',
-    directlink: 'Directe deep link',
+    openAgain: 'MemeJPG opnieuw openen',
+    directLink: 'Directe deep link',
   },
 
   nav: {
@@ -2797,8 +2797,8 @@ const ko = {
   clientAuth: {
     redirecting: '앱으로 이동 중…',
     wait: 'MemeJPG 앱에 로그인하는 중입니다. 잠시만 기다려 주세요.',
-    openagain: 'MemeJPG 다시 열기',
-    directlink: '직접 딥링크',
+    openAgain: 'MemeJPG 다시 열기',
+    directLink: '직접 딥링크',
   },
 
   nav: {
@@ -3348,8 +3348,8 @@ const fr = {
   clientAuth: {
     redirecting: 'Redirection vers l’application…',
     wait: 'Patientez pendant la connexion à l’application MemeJPG.',
-    openagain: 'Rouvrir MemeJPG',
-    directlink: 'Lien direct',
+    openAgain: 'Rouvrir MemeJPG',
+    directLink: 'Lien direct',
   },
 
   nav: {
@@ -3905,8 +3905,8 @@ const de = {
   clientAuth: {
     redirecting: 'Weiterleitung zur App…',
     wait: 'Bitte warten, während wir dich bei der MemeJPG-App anmelden.',
-    openagain: 'MemeJPG erneut öffnen',
-    directlink: 'Direkter Deep-Link',
+    openAgain: 'MemeJPG erneut öffnen',
+    directLink: 'Direkter Deep-Link',
   },
 
   nav: {

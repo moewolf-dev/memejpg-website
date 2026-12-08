@@ -1,0 +1,55 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import path from 'node:path'
+
+import { describe, expect, it } from 'vitest'
+
+import { messages } from '../../src/plugins/i18n'
+import { collageMessages } from '../../sub/batch-image-collage/i18n'
+
+/**
+ * Every `$t('...')` / `t('...')` key must exist.
+ *
+ * The i18n parity tests compare dictionaries with each other; they cannot see a typo
+ * in the template. `$t('ui.onlineTools')` shipped once and rendered the raw key in the
+ * footer, which no test caught.
+ */
+
+const ROOTS = ['src', 'sub']
+
+function walk(directory: string, out: string[] = []): string[] {
+  for (const entry of readdirSync(directory)) {
+    if (entry === 'node_modules' || entry.startsWith('.')) continue
+    const full = path.join(directory, entry)
+    if (statSync(full).isDirectory()) walk(full, out)
+    else if (/\.(vue|ts)$/.test(entry) && !entry.endsWith('.spec.ts')) out.push(full)
+  }
+  return out
+}
+
+function keyExists(tree: Record<string, unknown>, key: string): boolean {
+  return key.split('.').reduce<unknown>((node, segment) => {
+    if (typeof node !== 'object' || node === null) return undefined
+    return (node as Record<string, unknown>)[segment]
+  }, tree) !== undefined
+}
+
+const files = ROOTS.flatMap((root) => walk(path.join(process.cwd(), root)))
+const site = messages.en as unknown as Record<string, unknown>
+const tool = collageMessages.en as Record<string, unknown>
+
+describe('i18n key usage', () => {
+  it('resolves every static key used in a template or script', () => {
+    const missing: string[] = []
+    for (const file of files) {
+      const source = readFileSync(file, 'utf8')
+      // `(?<![\w$])t(` excludes createElement('script'), meta('link'), etc.
+      for (const match of source.matchAll(/(?<![\w$])\$?t\(\s*'([a-zA-Z][\w.]*)'/g)) {
+        const key = match[1]
+        if (!keyExists(site, key) && !keyExists(tool, key)) {
+          missing.push(`${path.relative(process.cwd(), file)}: ${key}`)
+        }
+      }
+    }
+    expect(missing).toEqual([])
+  })
+})
