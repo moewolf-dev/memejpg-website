@@ -9,7 +9,12 @@
  * - values that are still English in a non-English locale (allowlist below).
  */
 
+import { readdirSync, readFileSync } from 'node:fs'
+
 import { COLLAGE_LOCALES, collageMessages } from '../sub/batch-image-collage/i18n/messages.ts'
+
+const SITE_LOCALES_DIR = new URL('../src/locales/', import.meta.url)
+const SITE_LOCALES = ['en', 'zh', 'ja', 'es', 'nl', 'ko', 'fr', 'de']
 
 /** Brand and format names legitimately stay as-is in every locale. */
 const LEFT_OVER_ALLOWLIST = new Set([
@@ -40,6 +45,13 @@ const COGNATE_ALLOWLIST = new Set([
   'de:collage.input.sortModes.name', // Name
 ])
 
+/** Values that are correct as-is in every locale: brands, platforms, chip names. */
+const SITE_ALLOWED_VALUES = new Set([
+  'GitHub', 'Twitter', 'Windows', 'macOS', 'Linux', 'Apple Silicon', 'Apple Silicon (M1/M2/M3)', 'ARM64', 'Intel', 'x64',
+  // True cognates (the word really is spelled the same in that language).
+  'Blog', 'Status', 'Product', 'Version', 'Portable', 'Universal', 'Actions', 'Home',
+])
+
 const PLACEHOLDER = /\{(\w+)\}/g
 
 function flatten(value, prefix = '', out = new Map()) {
@@ -58,47 +70,85 @@ function placeholders(text) {
 }
 
 const problems = []
+
+/** Same parity rules for any { locale: tree } dictionary. */
+function checkDictionary(label, locales, trees) {
+  const reference = flatten(trees.en)
+  if (reference.size === 0) problems.push(`${label}: en has no message keys`)
+
+  for (const locale of locales) {
+    if (!trees[locale]) {
+      problems.push(`${label}: missing locale "${locale}"`)
+      continue
+    }
+    const flat = flatten(trees[locale])
+
+    for (const key of reference.keys()) {
+      if (!flat.has(key)) problems.push(`${label}/${locale}: missing key "${key}"`)
+    }
+    for (const key of flat.keys()) {
+      if (!reference.has(key)) problems.push(`${label}/${locale}: extra key "${key}"`)
+    }
+
+    for (const [key, text] of flat) {
+      if (text.trim() === '') {
+        problems.push(`${label}/${locale}: empty value for "${key}"`)
+        continue
+      }
+      const expected = placeholders(reference.get(key) ?? '')
+      const actual = placeholders(text)
+      if (expected.size !== actual.size || [...expected].some((name) => !actual.has(name))) {
+        problems.push(
+          `${label}/${locale}: placeholder mismatch for "${key}" (expected ${[...expected].join(', ') || 'none'}, got ${[...actual].join(', ') || 'none'})`,
+        )
+      }
+      const cognate = COGNATE_ALLOWLIST.has(`${locale}:${key}`)
+      if (
+        locale !== 'en' &&
+        !cognate &&
+        LEFT_OVER_ALLOWLIST.has(text.trim()) === false &&
+        SITE_ALLOWED_VALUES.has(text.trim()) === false
+      ) {
+        const english = reference.get(key)
+        if (english !== undefined && text === english && /[A-Za-z]/.test(text) && text.length > 3) {
+          problems.push(`${label}/${locale}: "${key}" is still the English text`)
+        }
+      }
+    }
+  }
+  return reference.size
+}
+
 const reference = flatten(collageMessages.en)
 
 if (reference.size === 0) problems.push('en has no message keys')
 
-for (const locale of COLLAGE_LOCALES) {
-  if (!collageMessages[locale]) {
-    problems.push(`missing locale: ${locale}`)
+checkDictionary('tool', COLLAGE_LOCALES, collageMessages)
+
+// --- site dictionaries: one file per language, checked for the same things ---------
+const siteFiles = readdirSync(SITE_LOCALES_DIR)
+  .filter((name) => name.endsWith('.ts'))
+  .map((name) => name.replace(/\.ts$/, ''))
+
+const unexpectedFiles = siteFiles.filter((name) => !SITE_LOCALES.includes(name))
+for (const name of unexpectedFiles) {
+  problems.push(`site: src/locales/${name}.ts is not a supported locale`)
+}
+
+const siteTrees = {}
+for (const locale of SITE_LOCALES) {
+  if (!siteFiles.includes(locale)) {
+    problems.push(`site: src/locales/${locale}.ts is missing`)
     continue
   }
-  const flat = flatten(collageMessages[locale])
-
-  for (const key of reference.keys()) {
-    if (!flat.has(key)) problems.push(`${locale}: missing key "${key}"`)
-  }
-  for (const key of flat.keys()) {
-    if (!reference.has(key)) problems.push(`${locale}: extra key "${key}"`)
-  }
-
-  for (const [key, text] of flat) {
-    if (text.trim() === '') {
-      problems.push(`${locale}: empty value for "${key}"`)
-      continue
-    }
-    const expected = placeholders(reference.get(key) ?? '')
-    const actual = placeholders(text)
-    if (expected.size !== actual.size || [...expected].some((name) => !actual.has(name))) {
-      problems.push(
-        `${locale}: placeholder mismatch for "${key}" (expected ${[...expected].join(', ') || 'none'}, got ${[...actual].join(', ') || 'none'})`,
-      )
-    }
-    const cognate = COGNATE_ALLOWLIST.has(`${locale}:${key}`)
-    if (locale !== 'en' && !cognate && LEFT_OVER_ALLOWLIST.has(text.trim()) === false) {
-      const english = reference.get(key)
-      // Only flag exact copies of the English string; partial matches are fine
-      // (many short labels are legitimately identical across languages).
-      if (english !== undefined && text === english && /[A-Za-z]/.test(text) && text.length > 3) {
-        problems.push(`${locale}: "${key}" is still the English text`)
-      }
-    }
-  }
+  const source = readFileSync(new URL(`${locale}.ts`, SITE_LOCALES_DIR), 'utf8')
+  // A locale file must be data only: no imports, no other locale's tree.
+  if (/from\s+['"]/.test(source)) problems.push(`site/${locale}: locale files must not import (found an import)`)
+  if (!/export default \{/.test(source)) problems.push(`site/${locale}: expected a single default-exported object`)
+  siteTrees[locale] = (await import(new URL(`${locale}.ts`, SITE_LOCALES_DIR).href)).default
 }
+
+const siteKeys = checkDictionary('site', SITE_LOCALES, siteTrees)
 
 if (problems.length > 0) {
   console.error(`i18n check failed (${problems.length} problem${problems.length === 1 ? '' : 's'}):`)
@@ -107,5 +157,5 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `i18n check: OK — ${COLLAGE_LOCALES.length} locales × ${reference.size} keys, placeholders consistent`,
+  `i18n check: OK — tool ${COLLAGE_LOCALES.length} locales × ${reference.size} keys; site ${SITE_LOCALES.length} files × ${siteKeys} keys`,
 )
