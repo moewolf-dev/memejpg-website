@@ -111,3 +111,25 @@ test.describe('preset and size stay in sync', () => {
     await expect.poll(async () => (await output(page))?.presetId).toBeUndefined()
   })
 })
+
+test('recently used sizes come first and survive a reload', async ({ page }) => {
+  await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByTestId('collage-preset-search')).toBeVisible()
+
+  await page.getByTestId('collage-preset-select').click()
+  await page.getByTestId('collage-preset-option-x-post').click()
+  await expect
+    .poll(async () =>
+      page.evaluate(() => {
+        const config = window.memejpgBatchCollage!.v1.getConfig()
+        return config.ok ? (config.value as unknown as { output: { presetId?: string } }).output.presetId : null
+      }),
+    )
+    .toBe('x-post')
+
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await expect(page.getByTestId('collage-preset-search')).toBeVisible()
+  await page.getByTestId('collage-preset-search').locator('input').fill('recently')
+  await page.getByTestId('collage-preset-select').click()
+  await expect(page.getByRole('option').first()).toContainText('X')
+})

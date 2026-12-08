@@ -231,6 +231,7 @@
             v-model="presetId"
             :presets="workbench.presets.value"
             :custom="customPresets.presets.value"
+            :recent="recentPresets.ids.value"
             :width="config.output.width"
             :height="config.output.height"
             @save-preset="saveCustomPreset($event)"
@@ -706,7 +707,8 @@ import { useLayoutPreferences } from '../composables/useLayoutPreferences'
 import { collectDroppedFiles } from '../browser/drop'
 import { formatFileName, validatePattern } from '../core/naming'
 import { presetSize } from '../data/platform-presets'
-import { useCustomPresets } from '../composables/useCustomPresets'
+import { safeStorage, useCustomPresets } from '../composables/useCustomPresets'
+import { useRecentPresets } from '../composables/useRecentPresets'
 import { ErrorCollector } from '../core/observability'
 import { installWindowApi } from '../automation/window-api'
 import { buildCapabilitiesPayload } from '../automation/payload'
@@ -796,6 +798,7 @@ const folderInput = ref<HTMLInputElement | null>(null)
  * is how "pick my custom size" ended up doing nothing).
  */
 const customPresets = useCustomPresets()
+const recentPresets = useRecentPresets(safeStorage())
 
 const presetId = computed<string | undefined>({
   get: () => config.output.presetId,
@@ -806,6 +809,7 @@ const presetId = computed<string | undefined>({
     const platform = presetSize(id)
     if (platform) {
       workbench.applyPreset(id)
+      recentPresets.remember(id)
       return
     }
     const custom = customPresets.presets.value.find((entry) => entry.id === id)

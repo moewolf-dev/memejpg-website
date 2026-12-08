@@ -2,15 +2,15 @@
   <v-container class="fill-height d-flex justify-center align-center">
     <div class="text-center">
       <v-progress-circular indeterminate color="primary" class="mb-4"></v-progress-circular>
-      <div class="text-h6">Redirecting to App...</div>
+      <div class="text-h6">{{ $t('clientAuth.redirecting') }}</div>
       <div class="text-caption text-medium-emphasis">
-        Please wait while we log you in to the MemeJPG App.
+        {{ $t('clientAuth.wait') }}
       </div>
       <v-btn class="mt-4" color="primary" variant="text" @click="openDeepLinkNow">
-        Open MemeJPG Again
+        {{ $t('clientAuth.openAgain') }}
       </v-btn>
       <div class="text-caption text-medium-emphasis mt-2">
-        <a :href="deepLinkHref">Direct deep link</a>
+        <a :href="deepLinkHref">{{ $t('clientAuth.directLink') }}</a>
       </div>
     </div>
   </v-container>

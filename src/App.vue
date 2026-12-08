@@ -143,21 +143,21 @@
           </v-col>
 
           <v-col cols="6" md="2">
-            <h4 class="text-subtitle-2 font-weight-bold mb-4 text-high-emphasis">Product</h4>
+            <h4 class="text-subtitle-2 font-weight-bold mb-4 text-high-emphasis">{{ $t('ui.product') }}</h4>
             <div class="d-flex flex-column gap-2">
-              <router-link to="/" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">Tools</router-link>
+              <router-link to="/" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">{{ $t('ui.tools') }}</router-link>
               <router-link to="/download" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">{{ $t('nav.download') }}</router-link>
-              <router-link to="/pricing" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">Pricing</router-link>
+              <router-link to="/pricing" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">{{ $t('ui.pricing') }}</router-link>
             </div>
           </v-col>
 
           <v-col cols="6" md="2">
-             <h4 class="text-subtitle-2 font-weight-bold mb-4 text-high-emphasis">Resources</h4>
+             <h4 class="text-subtitle-2 font-weight-bold mb-4 text-high-emphasis">{{ $t('ui.resources') }}</h4>
             <div class="d-flex flex-column gap-2">
-              <a :href="blogPath" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">Blog</a>
-              <router-link to="/about" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">About Us</router-link>
-              <router-link to="/privacy" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">Privacy Policy</router-link>
-              <router-link to="/terms" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">Terms of Service</router-link>
+              <a :href="blogPath" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">{{ $t('ui.blog') }}</a>
+              <router-link to="/about" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">{{ $t('ui.aboutUs') }}</router-link>
+              <router-link to="/privacy" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">{{ $t('ui.privacy') }}</router-link>
+              <router-link to="/terms" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">{{ $t('ui.terms') }}</router-link>
             </div>
           </v-col>
 
@@ -172,7 +172,7 @@
           </v-col>
 
           <v-col cols="12" md="3">
-            <h4 class="text-subtitle-2 font-weight-bold mb-4 text-high-emphasis">Online Tools</h4>
+            <h4 class="text-subtitle-2 font-weight-bold mb-4 text-high-emphasis">{{ $t('ui.onlineTools') }}</h4>
             <div class="d-flex flex-wrap" style="gap: 12px; row-gap: 8px;">
               <component
                 :is="tool.route ? 'router-link' : 'a'"
@@ -292,9 +292,9 @@ const blogPath = typeof window !== 'undefined' ? `${window.location.origin}/blog
 
 const navigation = [
   { name: 'nav.home', path: '/' },
-  { name: 'OnlineTools', path: '/tools' },
+  { name: 'nav.onlineTools', path: '/tools' },
   { name: 'nav.download', path: '/download' },
-  { name: 'Pricing', path: '/pricing' },
+  { name: 'nav.pricing', path: '/pricing' },
   { name: 'nav.about', path: '/about' },
   { name: 'nav.blog', path: blogPath, external: true, target: '_self' },
 ]

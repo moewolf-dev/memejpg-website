@@ -64,7 +64,7 @@
       </v-form>
 
       <div class="text-center my-4">
-        <div class="text-caption text-medium-emphasis mb-2">Or continue with</div>
+        <div class="text-caption text-medium-emphasis mb-2">{{ $t('auth.orContinueWith') }}</div>
         <div class="d-flex justify-center gap-2">
           <v-btn color="black" variant="outlined" @click="startOAuth('github')">
             <v-icon start>mdi-github</v-icon>

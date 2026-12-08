@@ -115,7 +115,7 @@
             <v-col v-if="groupFilesByPlatform(version.files).unknown.length > 0" cols="12" md="4">
               <div class="mb-2 d-flex align-center">
                 <v-icon icon="mdi-download" size="20" class="mr-2" color="grey"></v-icon>
-                <span class="text-subtitle-2 font-weight-bold">Other</span>
+                <span class="text-subtitle-2 font-weight-bold">{{ $t('ui.other') }}</span>
               </div>
               <div class="d-flex flex-column gap-2">
                 <v-btn

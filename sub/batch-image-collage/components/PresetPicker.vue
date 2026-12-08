@@ -17,6 +17,8 @@ const props = defineProps<{
   presets: PlatformPreset[]
   /** User-saved sizes live in the view so the selection setter can resolve them. */
   custom: CustomPreset[]
+  /** Recently used platform preset ids, newest first. */
+  recent: string[]
   width: number
   height: number
 }>()
@@ -64,8 +66,22 @@ const customItems = computed<PresetItem[]>(() =>
   })),
 )
 
+const recentItems = computed<PresetItem[]>(() => {
+  const used = props.recent
+    .map((id) => props.presets.find((preset) => preset.id === id))
+    .filter((preset): preset is PlatformPreset => Boolean(preset))
+  return used.map((preset) => ({
+    value: preset.id,
+    title: `${preset.platform} · ${preset.width}×${preset.height ?? '—'}`,
+    subtitle: t('collage.output.recentlyUsed'),
+    haystack: `${preset.platform} ${preset.width}x${preset.height} ${t('collage.output.recentlyUsed')}`.toLowerCase(),
+    platform: t('collage.output.recentlyUsed'),
+  }))
+})
+
 const items = computed<PresetItem[]>(() => [
   ...customItems.value,
+  ...recentItems.value,
   ...props.presets.map((preset) => ({
     value: preset.id,
     title: `${preset.platform} · ${preset.width}×${preset.height ?? '—'}`,

@@ -58,7 +58,7 @@
             <v-card-text>
               <div class="d-flex align-center justify-space-between flex-wrap" style="gap: 12px;">
                 <div class="d-flex align-center" style="gap: 10px;">
-                  <v-chip v-if="planLoading" size="small" variant="outlined">Loading</v-chip>
+                  <v-chip v-if="planLoading" size="small" variant="outlined">{{ $t('ui.loading') }}</v-chip>
                   <v-chip
                     v-else
                     :color="plan === 'pro' ? 'primary' : 'grey'"
@@ -100,10 +100,10 @@
               <v-table v-if="orders.length" density="comfortable">
                 <thead>
                   <tr>
-                    <th class="text-left">Status</th>
-                    <th class="text-right">Amount</th>
-                    <th class="text-left">Currency</th>
-                    <th class="text-left">Created</th>
+                    <th class="text-left">{{ $t('ui.status') }}</th>
+                    <th class="text-right">{{ $t('ui.amount') }}</th>
+                    <th class="text-left">{{ $t('ui.currency') }}</th>
+                    <th class="text-left">{{ $t('ui.created') }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -132,8 +132,8 @@
               </v-table>
 
               <div v-else class="text-body-2 text-medium-emphasis">
-                <span v-if="ordersLoading">Loading orders...</span>
-                <span v-else>No payments yet.</span>
+                <span v-if="ordersLoading">{{ $t('ui.loadingOrders') }}</span>
+                <span v-else>{{ $t('ui.noPayments') }}</span>
               </div>
             </v-card-text>
           </v-card>

@@ -47,7 +47,7 @@ async function copyContract(): Promise<void> {
       </v-card-title>
       <v-card-subtitle class="pb-2">
         {{ t('collage.automation.note') }}
-        <span class="text-caption d-block mt-1" data-testid="collage-build-id">build: {{ buildId }}</span>
+        <span class="text-caption d-block mt-1" data-testid="collage-build-id">{{ t('collage.automation.build') }}: {{ buildId }}</span>
       </v-card-subtitle>
       <v-card-text>
         <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ t('collage.automation.capabilities') }}</h3>
@@ -57,16 +57,16 @@ async function copyContract(): Promise<void> {
         <v-table density="compact">
           <thead>
             <tr>
-              <th>Method</th>
-              <th>Kind</th>
-              <th>Retryable</th>
+              <th>{{ t('collage.automation.method') }}</th>
+              <th>{{ t('collage.automation.kind') }}</th>
+              <th>{{ t('collage.automation.retryable') }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="method in methods" :key="method.name">
               <td><code>{{ method.name }}</code></td>
               <td>{{ method.kind }}</td>
-              <td>{{ method.retryable ? 'yes' : 'no' }}</td>
+              <td>{{ method.retryable ? t('collage.automation.yes') : t('collage.automation.no') }}</td>
             </tr>
           </tbody>
         </v-table>

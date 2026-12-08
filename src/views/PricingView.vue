@@ -79,7 +79,7 @@ async function onBuyPro() {
     <v-container>
       <v-row justify="center" class="mb-10">
         <v-col cols="12" md="10" lg="8" class="text-center">
-          <h1 class="text-h3 font-weight-black mb-3 text-high-emphasis font-modern">Pricing</h1>
+          <h1 class="text-h3 font-weight-black mb-3 text-high-emphasis font-modern">{{ $t('ui.pricing') }}</h1>
           <p class="text-body-1 text-medium-emphasis">
             Choose a plan that fits your workflow. Pro is a one-time purchase.
           </p>
@@ -91,7 +91,7 @@ async function onBuyPro() {
           <v-card class="glass-card pa-6 h-100" variant="flat">
             <div class="d-flex align-center justify-space-between mb-4">
               <h2 class="text-h5 font-weight-bold text-high-emphasis font-modern mb-0">Free</h2>
-              <v-chip size="small" variant="outlined">Current</v-chip>
+              <v-chip size="small" variant="outlined">{{ $t('ui.current') }}</v-chip>
             </div>
 
             <div class="text-h4 font-weight-black mb-4 text-high-emphasis">$0</div>
@@ -110,7 +110,7 @@ async function onBuyPro() {
           <v-card class="glass-card pa-6 h-100" variant="flat">
             <div class="d-flex align-center justify-space-between mb-4">
               <h2 class="text-h5 font-weight-bold text-high-emphasis font-modern mb-0">Pro</h2>
-              <v-chip color="primary" size="small" variant="flat" class="font-weight-bold">One-time</v-chip>
+              <v-chip color="primary" size="small" variant="flat" class="font-weight-bold">{{ $t('ui.oneTime') }}</v-chip>
             </div>
 
             <div class="d-flex align-end mb-4" style="gap: 10px;">
@@ -149,13 +149,13 @@ async function onBuyPro() {
         <v-col cols="12" md="10" lg="8">
           <v-card class="glass-card" variant="flat">
             <div class="pa-6 pb-2">
-              <h3 class="text-h6 font-weight-bold text-high-emphasis font-modern mb-0">Feature comparison</h3>
+              <h3 class="text-h6 font-weight-bold text-high-emphasis font-modern mb-0">{{ $t('ui.featureComparison') }}</h3>
             </div>
 
             <v-table>
               <thead>
                 <tr>
-                  <th class="text-left">Feature</th>
+                  <th class="text-left">{{ $t('ui.feature') }}</th>
                   <th class="text-center">Free</th>
                   <th class="text-center">Pro</th>
                 </tr>
