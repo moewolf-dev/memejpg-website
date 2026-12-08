@@ -149,14 +149,14 @@ export const tools = [
         descriptionKey: 'tools.colorTone.description',
         icon: 'mdi-palette',
         url: 'https://colortone.memejpg.com',
-        available: true,
+        available: false,
     },
     {
         id: 20,
         nameKey: 'tools.redEnvelope.name',
         descriptionKey: 'tools.redEnvelope.description',
         icon: 'mdi-email-newsletter',
-        url: 'https://redenvelope.memejpg.com',
+        url: 'https://red.memejpg.com',
         available: true,
     },
     {
