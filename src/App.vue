@@ -176,7 +176,7 @@
             <div class="d-flex flex-wrap" style="gap: 12px; row-gap: 8px;">
               <component
                 :is="tool.route ? 'router-link' : 'a'"
-                v-for="tool in tools"
+                v-for="tool in tools.filter((entry) => entry.available !== false)"
                 :key="tool.id"
                 :to="tool.route"
                 :href="tool.route ? undefined : tool.url"
