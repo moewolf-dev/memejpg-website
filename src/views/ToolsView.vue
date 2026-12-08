@@ -14,11 +14,12 @@
     <v-row>
       <v-col v-for="tool in tools" :key="tool.id" cols="12" sm="6" md="4" lg="3">
         <component
-          :is="tool.route ? 'router-link' : 'a'"
-          :to="tool.route"
-          :href="tool.route ? undefined : tool.url"
-          :target="tool.route ? undefined : '_blank'"
+          :is="!tool.available ? 'div' : tool.route ? 'router-link' : 'a'"
+          :to="tool.available && tool.route ? tool.route : undefined"
+          :href="tool.available && !tool.route ? tool.url : undefined"
+          :target="tool.available && !tool.route ? '_blank' : undefined"
           class="text-decoration-none"
+          :aria-disabled="tool.available ? undefined : 'true'"
         >
           <v-card class="glass-card h-100 pa-4" variant="flat">
             <div class="d-flex align-center mb-4">
