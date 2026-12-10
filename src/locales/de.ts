@@ -40,6 +40,10 @@ export default {
     newApp: 'Neu: Mac App Verfügbar',
   },
   tools: {
+    collage: {
+      name: 'Stapel-Bildcollage-Ersteller',
+      description: 'Kombiniere viele Bilder zu einem social-media-fertigen Bild – komplett im Browser.',
+    },
     sorryCard: {
       name: 'Entschuldigungskarte',
       description: 'Erstellen Sie herzliche Entschuldigungskarten für jeden Anlass.',

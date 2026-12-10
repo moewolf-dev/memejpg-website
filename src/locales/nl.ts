@@ -40,6 +40,10 @@ export default {
     newApp: 'Nieuw: Mac App Beschikbaar',
   },
   tools: {
+    collage: {
+      name: 'Batch-collagemaker',
+      description: 'Combineer veel afbeeldingen tot één socialmedia-klare afbeelding, volledig in je browser.',
+    },
     sorryCard: {
       name: 'Verontschuldigingskaart',
       description: 'Maak oprechte verontschuldigingskaarten voor elke gelegenheid.',

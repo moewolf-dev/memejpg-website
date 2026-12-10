@@ -100,6 +100,10 @@ export default {
     professionalTools: 'プロフェッショナルグレードのツール、完全無料。',
   },
   tools: {
+    collage: {
+      name: '画像一括コラージュメーカー',
+      description: '複数の画像を1枚のSNS向け画像にまとめます。すべてブラウザ内で処理します。',
+    },
     sorryCard: {
       name: 'お詫びカード',
       description: 'あらゆる場合に心こもったお詫びカードを作成します。',

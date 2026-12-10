@@ -161,8 +161,8 @@ export const tools = [
     },
     {
         id: 21,
-        nameKey: 'collage.title',
-        descriptionKey: 'collage.subtitle',
+        nameKey: 'tools.collage.name',
+        descriptionKey: 'tools.collage.description',
         icon: 'mdi-view-grid-plus',
         // Served from this site (sub/batch-image-collage), not a subdomain.
         route: '/tools/batch-image-collage',

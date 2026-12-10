@@ -40,6 +40,10 @@ export default {
     newApp: '새로운 기능: Mac 앱 사용 가능',
   },
   tools: {
+    collage: {
+      name: '일괄 이미지 콜라주 만들기',
+      description: '여러 이미지를 소셜 미디어용 한 장으로 합칩니다. 모두 브라우저에서 처리됩니다.',
+    },
     sorryCard: {
       name: '사과 카드',
       description: '모든 경우에 진심 어린 사과 카드를 만드세요.',

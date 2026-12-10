@@ -100,6 +100,10 @@ export default {
     professionalTools: 'Professional grade tools, completely free.',
   },
   'tools': {
+    collage: {
+      name: 'Batch Image Collage Maker',
+      description: 'Combine many pictures into one social-media-ready image, entirely in your browser.',
+    },
     sorryCard: {
       name: 'Apology Card',
       description: 'Create heartfelt apology cards for any occasion.',

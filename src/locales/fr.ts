@@ -40,6 +40,10 @@ export default {
     newApp: 'Nouveau : Application Mac Disponible',
   },
   tools: {
+    collage: {
+      name: 'Créateur de collages par lots',
+      description: 'Combinez plusieurs images en une seule prête pour les réseaux sociaux, entièrement dans votre navigateur.',
+    },
     sorryCard: {
       name: "Carte d'Excuses",
       description: "Créez des cartes d'excuses sincères pour toute occasion.",

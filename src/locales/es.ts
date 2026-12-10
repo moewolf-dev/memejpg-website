@@ -40,6 +40,10 @@ export default {
     newApp: 'Nuevo: Aplicación Mac Disponible',
   },
   tools: {
+    collage: {
+      name: 'Creador de collages por lotes',
+      description: 'Combina muchas imágenes en una sola lista para redes sociales, todo en tu navegador.',
+    },
     sorryCard: {
       name: 'Tarjeta de Disculpas',
       description: 'Crea tarjetas de disculpas sinceras para cualquier ocasión.',

@@ -100,6 +100,10 @@ export default {
     professionalTools: '专业级工具，完全免费。',
   },
   tools: {
+    collage: {
+      name: '批量图片拼接器',
+      description: '把多张图片拼成一张适合社交平台发布的图，全程在浏览器本地完成。',
+    },
     sorryCard: {
       name: '道歉卡',
       description: '为任何场合创建真挚的道歉卡。',
