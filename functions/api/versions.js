@@ -1,21 +1,33 @@
 export async function onRequest(context) {
-    const GITHUB_REPO = "yyh0808/memejpg-app";
+    const GITHUB_REPO = "moewolf-dev/memejpg-app";
     const GITHUB_API_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=100`;
     const cache = caches.default;
     const cacheKey = new Request(GITHUB_API_URL, { method: "GET" });
 
-    const buildHeaders = () => {
+    const buildHeaders = (withToken = true) => {
         const headers = {
             "Accept": "application/vnd.github.v3+json",
             "User-Agent": "MemeJPG-Website"
         };
 
-        const token = context?.env?.GITHUB_TOKEN;
+        const token = withToken ? context?.env?.GITHUB_TOKEN : null;
         if (token) {
             headers.Authorization = `Bearer ${token}`;
         }
 
         return headers;
+    };
+
+    const fetchReleases = async () => {
+        const primary = await fetch(GITHUB_API_URL, { headers: buildHeaders() });
+        if (primary.ok) return primary;
+
+        // A stale or revoked token must not break the endpoint: retry anonymously.
+        if (context?.env?.GITHUB_TOKEN && (primary.status === 401 || primary.status === 403)) {
+            return fetch(GITHUB_API_URL, { headers: buildHeaders(false) });
+        }
+
+        return primary;
     };
 
     const normalizeReleases = (releases) => {
@@ -64,7 +76,7 @@ export async function onRequest(context) {
         if (cached) {
             context.waitUntil((async () => {
                 try {
-                    const response = await fetch(GITHUB_API_URL, { headers: buildHeaders() });
+                    const response = await fetchReleases();
                     if (response.ok) {
                         const releases = await response.json();
                         const payload = normalizeReleases(releases);
@@ -84,7 +96,7 @@ export async function onRequest(context) {
             return cached;
         }
 
-        const response = await fetch(GITHUB_API_URL, { headers: buildHeaders() });
+        const response = await fetchReleases();
         if (!response.ok) {
             throw new Error(`GitHub API error: ${response.status} ${response.statusText}`);
         }
@@ -100,7 +112,7 @@ export async function onRequest(context) {
 
         await cache.put(cacheKey, result.clone());
         return result;
-    } catch {
+    } catch (error) {
         const cached = await cache.match(cacheKey);
         if (cached) {
             return cached;
@@ -109,7 +121,7 @@ export async function onRequest(context) {
         return new Response(JSON.stringify({
             latest: null,
             versions: [],
-            error: e.message
+            error: error instanceof Error ? error.message : String(error)
         }), {
             status: 200,
             headers: {

@@ -1,6 +1,6 @@
 export async function onRequest(context) {
     const { request } = context;
-    const GITHUB_REPO = "yyh0808/memejpg-app";
+    const GITHUB_REPO = "moewolf-dev/memejpg-app";
     const GITHUB_API_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases`;
 
     // Basic security: Check Referer to prevent hotlinking

@@ -32,7 +32,7 @@ const parseAsset = (file: { key: string; url?: string }): DownloadFile | null =>
     const [, , version, platform, , arch, extension] = match5
     return {
       name: filename,
-      url: file.url || `https://github.com/yyh0808/memejpg-app/releases/download/v${version}/${filename}`,
+      url: file.url || `https://github.com/moewolf-dev/memejpg-app/releases/download/v${version}/${filename}`,
       platform: platform.toLowerCase(),
       arch: arch.toLowerCase(),
       format: extension.toLowerCase(),
@@ -46,7 +46,7 @@ const parseAsset = (file: { key: string; url?: string }): DownloadFile | null =>
     const platform = inferPlatformFromExt(extension)
     return {
       name: filename,
-      url: file.url || `https://github.com/yyh0808/memejpg-app/releases/download/v${version}/${filename}`,
+      url: file.url || `https://github.com/moewolf-dev/memejpg-app/releases/download/v${version}/${filename}`,
       platform,
       arch: arch.toLowerCase(),
       format: extension.toLowerCase(),
@@ -69,7 +69,7 @@ const parseAsset = (file: { key: string; url?: string }): DownloadFile | null =>
 
     return {
       name: filename,
-      url: file.url || `https://github.com/yyh0808/memejpg-app/releases/download/v${version}/${filename}`,
+      url: file.url || `https://github.com/moewolf-dev/memejpg-app/releases/download/v${version}/${filename}`,
       platform,
       arch,
       format: extension.toLowerCase(),
@@ -312,7 +312,7 @@ onMounted(async () => {
             {{ $t('download.designedFor') }}
           </p>
           <v-btn
-            href="https://github.com/yyh0808/memejpg-app/releases"
+            href="https://github.com/moewolf-dev/memejpg-app/releases"
             target="_blank"
             variant="text"
             color="primary"
