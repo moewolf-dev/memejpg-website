@@ -17,8 +17,8 @@
 
 | 项目 | 仓库 | 构建命令 | 输出目录 | Node |
 | --- | --- | --- | --- | --- |
-| 官网 `memejpg.com` | `yyh0808/memejpg-website` | `npm run build` | `dist` | `NODE_VERSION=24` |
-| 博客 `blog.memejpg.com` | `yyh0808/memejpg` | `npm run build`（Hexo） | `public` | 待确认 |
+| 官网 `memejpg.com` | `moewolf-dev/memejpg-website` | `npm run build` | `dist` | `NODE_VERSION=24` |
+| 博客 `blog.memejpg.com` | `moewolf-dev/memejpg` | `npm run build`（Hexo） | `public` | 待确认 |
 
 **两者配置不可互换。** 把 Hexo 的 `public` 套到官网会发布一个空目录；反之亦然。
 

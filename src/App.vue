@@ -300,7 +300,7 @@ const navigation = [
 ]
 
 const socialIcons = [
-  { name: 'GitHub', icon: 'mdi-github', url: 'https://github.com/yyh0808/memejpg-website' },
+  { name: 'GitHub', icon: 'mdi-github', url: 'https://github.com/moewolf-dev/memejpg-website' },
   { name: 'Twitter', icon: 'mdi-twitter', url: 'https://x.com/moewolf_design' },
 ]
 </script>
