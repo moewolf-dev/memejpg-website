@@ -127,6 +127,39 @@ const getFormatIcon = (format: string) => {
   return icons[format.toLowerCase()] || 'mdi-download'
 }
 
+// Search engines cannot render the SPA, so the release metadata is also published as
+// JSON-LD and a meta description for the download page.
+const injectStructuredData = (version: string | null, files: DownloadFile[]) => {
+  if (typeof document === 'undefined' || !version) return
+
+  document.querySelector('script[data-release-jsonld]')?.remove()
+  const script = document.createElement('script')
+  script.type = 'application/ld+json'
+  script.setAttribute('data-release-jsonld', 'true')
+  script.textContent = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'MemeJPG',
+    applicationCategory: 'MultimediaApplication',
+    operatingSystem: 'macOS, Windows, Linux',
+    softwareVersion: version,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    downloadUrl: files.filter((file) => file.url && file.url !== '#').map((file) => file.url),
+  })
+  document.head.appendChild(script)
+
+  let meta = document.querySelector('meta[name="description"]')
+  if (!meta) {
+    meta = document.createElement('meta')
+    meta.setAttribute('name', 'description')
+    document.head.appendChild(meta)
+  }
+  meta.setAttribute(
+    'content',
+    `Download MemeJPG ${version} for macOS, Windows and Linux. Free image tools that run entirely in your browser.`,
+  )
+}
+
 onMounted(async () => {
   try {
     const res = await fetch('/api/versions')
@@ -142,6 +175,7 @@ onMounted(async () => {
             .filter((f: DownloadFile | null) => f !== null) as DownloadFile[]
         }
       }
+      injectStructuredData(latestVersion.value, downloads.value)
     }
   } catch (e) {
     console.warn("Could not fetch latest version", e)
@@ -274,6 +308,7 @@ onMounted(async () => {
             <div class="d-flex align-center mb-4">
               <v-icon size="32" color="primary" class="mr-3">mdi-linux</v-icon>
               <h2 class="text-h4 font-weight-bold text-high-emphasis font-modern">{{ $t('download.platforms.linux') }}</h2>
+              <v-chip size="small" variant="tonal" color="warning" class="ml-3">{{ $t('download.requirements') }}</v-chip>
             </div>
 
             <v-row v-if="linuxDownloads.length > 0">

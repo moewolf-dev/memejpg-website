@@ -171,6 +171,7 @@ export default {
     friendlyLinks: 'Freundliche Links',
   },
   download: {
+    requirements: 'Erfordert Ubuntu 24.04 oder neuer (webkit2gtk-4.1).',
     title: 'MemeJPG herunterladen',
     subtitle: 'Für Windows, macOS und Linux verfügbar',
     platforms: {

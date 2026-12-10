@@ -40,6 +40,7 @@ export default {
     newApp: '新功能：Mac 客户端可用',
   },
   download: {
+    requirements: '需要 Ubuntu 24.04 或更高版本（webkit2gtk-4.1）。',
     title: '下载 MemeJPG',
     subtitle: '适用于 Windows、macOS 和 Linux',
     platforms: {

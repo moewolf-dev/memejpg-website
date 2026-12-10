@@ -168,6 +168,7 @@ export default {
     friendlyLinks: '친구 링크',
   },
   download: {
+    requirements: 'Ubuntu 24.04 이상이 필요합니다(webkit2gtk-4.1).',
     title: 'MemeJPG 다운로드',
     subtitle: 'Windows, macOS, Linux 지원',
     platforms: {

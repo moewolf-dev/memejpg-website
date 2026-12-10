@@ -58,6 +58,23 @@ async function staticChecks() {
     expect(false, `/sw.js → ${sw.status} (${contentType || 'no content-type'})`)
   }
 
+  // The download page and its release API are part of the product surface.
+  expect(sitemap.text.includes('https://memejpg.com/download'), 'sitemap.xml has no /download entry')
+
+  const download = await fetchText(`${base}/download`)
+  expect(download.status === 200, `/download → ${download.status}`)
+
+  const releases = await fetchText(`${base}/api/versions`)
+  expect(releases.status === 200, `/api/versions → ${releases.status}`)
+  try {
+    const payload = JSON.parse(releases.text)
+    expect(Array.isArray(payload.versions), '/api/versions has no versions array')
+    const source = releases.headers.get('x-release-source') ?? 'github'
+    notes.push(`releases: source ${source}, latest ${payload.latest?.version ?? 'none'}`)
+  } catch {
+    problems.push('/api/versions did not return JSON')
+  }
+
   // SPA fallback must still work, whatever else changed.
   const fallback = await fetchText(`${base}/tools/definitely-missing-${Date.now()}`)
   expect(fallback.status === 200, `SPA fallback → ${fallback.status}, expected 200`)

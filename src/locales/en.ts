@@ -40,6 +40,7 @@ export default {
     newApp: 'New: Mac App Available',
   },
   download: {
+    requirements: 'Requires Ubuntu 24.04 or newer (webkit2gtk-4.1).',
     title: 'Download MemeJPG',
     subtitle: 'Available for Windows, macOS, and Linux',
     platforms: {

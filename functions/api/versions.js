@@ -1,150 +1,78 @@
-export async function onRequest(context) {
-    const GITHUB_REPO = "moewolf-dev/memejpg-app";
-    const GITHUB_API_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=100`;
-    const cache = caches.default;
-    const cacheKey = new Request(GITHUB_API_URL, { method: "GET" });
+const RELEASE_API = 'https://api.memejpg.com'
 
-    const buildHeaders = (withToken = true) => {
-        const headers = {
-            "Accept": "application/vnd.github.v3+json",
-            "User-Agent": "MemeJPG-Website"
-        };
+function json(body, maxAge = 60) {
+  return new Response(JSON.stringify(body), {
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': `public, max-age=${maxAge}`,
+      'X-Release-Source': 'r2',
+    },
+  })
+}
 
-        const token = withToken ? context?.env?.GITHUB_TOKEN : null;
-        if (token) {
-            headers.Authorization = `Bearer ${token}`;
-        }
+function toAsset(file) {
+  const url = file.url.startsWith('http') ? file.url : `${RELEASE_API}${file.url}`
+  const name = decodeURIComponent(url.split('/').pop() ?? '')
+  return { key: name, size: file.size, url, platform: file.platform, arch: file.arch }
+}
 
-        return headers;
-    };
-
-    // `usedToken` surfaces in the response headers so the deployment can be checked
-    // without reading the secret: "token" means GitHub accepted GITHUB_TOKEN,
-    // "anonymous" means the token is missing or rejected and we fell back.
-    let usedToken = false;
-
-    const fetchReleases = async () => {
-        const hasToken = Boolean(context?.env?.GITHUB_TOKEN);
-        const primary = await fetch(GITHUB_API_URL, { headers: buildHeaders() });
-        if (primary.ok) {
-            usedToken = hasToken;
-            return primary;
-        }
-
-        // A stale or revoked token must not break the endpoint: retry anonymously.
-        if (hasToken && (primary.status === 401 || primary.status === 403)) {
-            usedToken = false;
-            return fetch(GITHUB_API_URL, { headers: buildHeaders(false) });
-        }
-
-        usedToken = false;
-        return primary;
-    };
-
-    const withAuthHeader = (response) => {
-        const headers = new Headers(response.headers);
-        headers.set("X-GitHub-Auth", usedToken ? "token" : "anonymous");
-        return new Response(response.body, { status: response.status, headers });
-    };
-
-    const normalizeReleases = (releases) => {
-        const versions = {};
-
-        for (const release of releases || []) {
-            const versionMatch = release.tag_name?.match(/v?(\d+\.\d+\.\d+)/);
-            if (!versionMatch) continue;
-
-            const version = versionMatch[1];
-            const files = [];
-
-            for (const asset of release.assets || []) {
-                const name = asset.name.toLowerCase();
-
-                if (name.includes("source") || name.endsWith(".yml") || name.endsWith(".yaml")) {
-                    continue;
-                }
-
-                files.push({
-                    key: asset.name,
-                    size: asset.size,
-                    url: asset.browser_download_url
-                });
-            }
-
-            versions[version] = {
-                version: version,
-                files: files,
-                date: release.published_at || release.created_at
-            };
-        }
-
-        const versionList = Object.values(versions).sort((a, b) => {
-            return b.version.localeCompare(a.version, undefined, { numeric: true, sensitivity: "base" });
-        });
-
-        return {
-            latest: versionList.length > 0 ? versionList[0] : null,
-            versions: versionList
-        };
-    };
-
-    try {
-        const cached = await cache.match(cacheKey);
-        if (cached) {
-            context.waitUntil((async () => {
-                try {
-                    const response = await fetchReleases();
-                    if (response.ok) {
-                        const releases = await response.json();
-                        const payload = normalizeReleases(releases);
-                        const fresh = withAuthHeader(new Response(JSON.stringify(payload), {
-                            headers: {
-                                "Content-Type": "application/json",
-                                "Cache-Control": "public, max-age=300"
-                            }
-                        }));
-                        await cache.put(cacheKey, fresh.clone());
-                    }
-                } catch {
-                    // Silent background refresh failures.
-                }
-            })());
-
-            return cached;
-        }
-
-        const response = await fetchReleases();
-        if (!response.ok) {
-            throw new Error(`GitHub API error: ${response.status} ${response.statusText}`);
-        }
-
-        const releases = await response.json();
-        const payload = normalizeReleases(releases);
-        const result = withAuthHeader(new Response(JSON.stringify(payload), {
-            headers: {
-                "Content-Type": "application/json",
-                "Cache-Control": "public, max-age=300"
-            }
-        }));
-
-        await cache.put(cacheKey, result.clone());
-        return result;
-    } catch (error) {
-        const cached = await cache.match(cacheKey);
-        if (cached) {
-            return cached;
-        }
-
-        return new Response(JSON.stringify({
-            latest: null,
-            versions: [],
-            error: error instanceof Error ? error.message : String(error)
-        }), {
-            status: 200,
-            headers: {
-                "Content-Type": "application/json",
-                "Cache-Control": "no-store"
-            }
-        });
+/**
+ * Release list for the download page.
+ *
+ * R2 through the Worker is the source of truth. GitHub Releases remain a read-only
+ * fallback for the transition window, so a Worker incident cannot empty the page.
+ */
+export async function onRequest() {
+  try {
+    const response = await fetch(`${RELEASE_API}/releases/latest?channel=stable`, {
+      headers: { Accept: 'application/json' },
+    })
+    if (response.ok) {
+      const data = await response.json()
+      const files = (data.files ?? []).map(toAsset)
+      if (files.length > 0) {
+        return json({
+          latest: {
+            version: data.version,
+            releasedAt: data.releasedAt,
+            notes: data.notes ?? '',
+            files,
+          },
+          versions: [{ version: data.version }],
+        })
+      }
     }
+  } catch (error) {
+    console.warn('release api unavailable, falling back to github', error)
+  }
+
+  return githubFallback()
+}
+
+async function githubFallback() {
+  const repository = 'moewolf-dev/memejpg-app'
+  try {
+    const response = await fetch(`https://api.github.com/repos/${repository}/releases?per_page=20`, {
+      headers: {
+        Accept: 'application/vnd.github.v3+json',
+        'User-Agent': 'MemeJPG-Website',
+      },
+    })
+    if (!response.ok) {
+      return json({ latest: null, versions: [] }, 30)
+    }
+    const releases = await response.json()
+    const versions = releases.map((release) => ({
+      version: release.tag_name.replace(/^v/, ''),
+      date: release.published_at,
+    }))
+    const latest = releases[0]
+    const files = (latest?.assets ?? [])
+      .filter((asset) => !/\.(ya?ml|sig|txt)$/i.test(asset.name))
+      .map((asset) => ({ key: asset.name, size: asset.size, url: asset.browser_download_url }))
+
+    return json({ latest: latest ? { version: latest.tag_name.replace(/^v/, ''), files } : null, versions })
+  } catch {
+    return json({ latest: null, versions: [] }, 30)
+  }
 }

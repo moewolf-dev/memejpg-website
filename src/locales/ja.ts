@@ -40,6 +40,7 @@ export default {
     newApp: '新着: Macアプリが利用可能',
   },
   download: {
+    requirements: 'Ubuntu 24.04 以降が必要です（webkit2gtk-4.1）。',
     title: 'MemeJPG をダウンロード',
     subtitle: 'Windows、macOS、Linux に対応',
     platforms: {
