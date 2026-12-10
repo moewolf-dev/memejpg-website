@@ -18,16 +18,33 @@ export async function onRequest(context) {
         return headers;
     };
 
+    // `usedToken` surfaces in the response headers so the deployment can be checked
+    // without reading the secret: "token" means GitHub accepted GITHUB_TOKEN,
+    // "anonymous" means the token is missing or rejected and we fell back.
+    let usedToken = false;
+
     const fetchReleases = async () => {
+        const hasToken = Boolean(context?.env?.GITHUB_TOKEN);
         const primary = await fetch(GITHUB_API_URL, { headers: buildHeaders() });
-        if (primary.ok) return primary;
+        if (primary.ok) {
+            usedToken = hasToken;
+            return primary;
+        }
 
         // A stale or revoked token must not break the endpoint: retry anonymously.
-        if (context?.env?.GITHUB_TOKEN && (primary.status === 401 || primary.status === 403)) {
+        if (hasToken && (primary.status === 401 || primary.status === 403)) {
+            usedToken = false;
             return fetch(GITHUB_API_URL, { headers: buildHeaders(false) });
         }
 
+        usedToken = false;
         return primary;
+    };
+
+    const withAuthHeader = (response) => {
+        const headers = new Headers(response.headers);
+        headers.set("X-GitHub-Auth", usedToken ? "token" : "anonymous");
+        return new Response(response.body, { status: response.status, headers });
     };
 
     const normalizeReleases = (releases) => {
@@ -80,12 +97,12 @@ export async function onRequest(context) {
                     if (response.ok) {
                         const releases = await response.json();
                         const payload = normalizeReleases(releases);
-                        const fresh = new Response(JSON.stringify(payload), {
+                        const fresh = withAuthHeader(new Response(JSON.stringify(payload), {
                             headers: {
                                 "Content-Type": "application/json",
                                 "Cache-Control": "public, max-age=300"
                             }
-                        });
+                        }));
                         await cache.put(cacheKey, fresh.clone());
                     }
                 } catch {
@@ -103,12 +120,12 @@ export async function onRequest(context) {
 
         const releases = await response.json();
         const payload = normalizeReleases(releases);
-        const result = new Response(JSON.stringify(payload), {
+        const result = withAuthHeader(new Response(JSON.stringify(payload), {
             headers: {
                 "Content-Type": "application/json",
                 "Cache-Control": "public, max-age=300"
             }
-        });
+        }));
 
         await cache.put(cacheKey, result.clone());
         return result;
