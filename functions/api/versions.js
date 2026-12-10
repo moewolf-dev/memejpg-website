@@ -1,11 +1,11 @@
 const RELEASE_API = 'https://api.memejpg.com'
 
-function json(body, maxAge = 60) {
+function json(body, maxAge = 60, source = 'r2') {
   return new Response(JSON.stringify(body), {
     headers: {
       'Content-Type': 'application/json',
       'Cache-Control': `public, max-age=${maxAge}`,
-      'X-Release-Source': 'r2',
+      'X-Release-Source': source,
     },
   })
 }
@@ -22,7 +22,7 @@ function toAsset(file) {
  * R2 through the Worker is the source of truth. GitHub Releases remain a read-only
  * fallback for the transition window, so a Worker incident cannot empty the page.
  */
-export async function onRequest() {
+export async function onRequest(context) {
   try {
     const response = await fetch(`${RELEASE_API}/releases/latest?channel=stable`, {
       headers: { Accept: 'application/json' },
@@ -46,20 +46,22 @@ export async function onRequest() {
     console.warn('release api unavailable, falling back to github', error)
   }
 
-  return githubFallback()
+  return githubFallback(context)
 }
 
-async function githubFallback() {
+async function githubFallback(context) {
   const repository = 'moewolf-dev/memejpg-app'
+  const token = context?.env?.GITHUB_TOKEN
   try {
     const response = await fetch(`https://api.github.com/repos/${repository}/releases?per_page=20`, {
       headers: {
         Accept: 'application/vnd.github.v3+json',
         'User-Agent': 'MemeJPG-Website',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
     })
     if (!response.ok) {
-      return json({ latest: null, versions: [] }, 30)
+      return json({ latest: null, versions: [] }, 30, 'github')
     }
     const releases = await response.json()
     const versions = releases.map((release) => ({
@@ -71,8 +73,8 @@ async function githubFallback() {
       .filter((asset) => !/\.(ya?ml|sig|txt)$/i.test(asset.name))
       .map((asset) => ({ key: asset.name, size: asset.size, url: asset.browser_download_url }))
 
-    return json({ latest: latest ? { version: latest.tag_name.replace(/^v/, ''), files } : null, versions })
+    return json({ latest: latest ? { version: latest.tag_name.replace(/^v/, ''), files } : null, versions }, 60, 'github')
   } catch {
-    return json({ latest: null, versions: [] }, 30)
+    return json({ latest: null, versions: [] }, 30, 'github')
   }
 }
