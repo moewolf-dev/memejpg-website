@@ -1,7 +1,7 @@
 export async function onRequest(context) {
   const { request, env, params } = context
 
-  const workerApiUrl = env.WORKER_API_URL || 'https://memejpg-worker-api.memejpg.workers.dev'
+  const workerApiUrl = env.WORKER_API_URL || 'https://api.memejpg.com'
 
   const path = params.path ? params.path.join('/') : ''
   const targetUrl = `${workerApiUrl}/payment/${path}`

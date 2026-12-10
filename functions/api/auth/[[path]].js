@@ -6,7 +6,7 @@ export async function onRequest(context) {
 
   // Get the Worker API URL from environment variable
   // Set this in Cloudflare Pages settings: WORKER_API_URL = https://your-worker.workers.dev
-  const workerApiUrl = env.WORKER_API_URL || 'https://memejpg-worker-api.memejpg.workers.dev'
+  const workerApiUrl = env.WORKER_API_URL || 'https://api.memejpg.com'
 
   // Build the target URL
   const path = params.path ? params.path.join('/') : ''
