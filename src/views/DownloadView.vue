@@ -171,7 +171,23 @@ onMounted(async () => {
         // Parse all files from the latest release
         if (data.latest.files && Array.isArray(data.latest.files)) {
           downloads.value = data.latest.files
-            .map((file: { key: string; url?: string }) => parseAsset({ key: file.key, url: file.url }))
+            .filter((file: { format?: string }) => file.format !== 'updater')
+            .map(
+              (file: { key: string; url?: string; platform?: string; arch?: string; format?: string }) => {
+                // The release manifest already knows platform/arch/format; only fall back
+                // to parsing the file name for older payloads.
+                if (file.platform && file.format) {
+                  return {
+                    name: file.key,
+                    url: file.url ?? '',
+                    platform: file.platform,
+                    arch: file.arch ?? 'x64',
+                    format: file.format,
+                  }
+                }
+                return parseAsset({ key: file.key, url: file.url })
+              },
+            )
             .filter((f: DownloadFile | null) => f !== null) as DownloadFile[]
         }
       }

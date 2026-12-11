@@ -13,7 +13,7 @@ function json(body, maxAge = 60, source = 'r2') {
 function toAsset(file) {
   const url = file.url.startsWith('http') ? file.url : `${RELEASE_API}${file.url}`
   const name = decodeURIComponent(url.split('/').pop() ?? '')
-  return { key: name, size: file.size, url, platform: file.platform, arch: file.arch }
+  return { key: name, size: file.size, url, platform: file.platform, arch: file.arch, format: file.format }
 }
 
 /**
