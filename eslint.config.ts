@@ -25,6 +25,10 @@ export default defineConfigWithVueTs(
     // Hexo theme sources and their generated output are third-party code.
     'blog/**',
     'public/blog/**',
+    // Color Tone Editor is a separately built static app copied into the site.
+    'public/tools/color-tone/**',
+    // Local Cloudflare Pages dev bundle created by `wrangler pages dev`.
+    '.wrangler/**',
   ]),
 
   pluginVue.configs['flat/essential'],

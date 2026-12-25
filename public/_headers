@@ -6,6 +6,10 @@
   Cache-Control: no-cache, no-store, must-revalidate
   Service-Worker-Allowed: /
 
+/tools/color-tone/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+  Service-Worker-Allowed: /tools/color-tone/
+
 # Hashed build output is immutable by construction.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

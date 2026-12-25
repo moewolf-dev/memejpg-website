@@ -34,11 +34,25 @@ requireFile(
 )
 requireFile('sw.js', (text) => text.includes('memejpg-collage-'), 'dist/sw.js looks wrong')
 requireFile('sw-manifest.json', (text) => text.includes('assets/index-'), 'dist/sw-manifest.json has no assets')
+requireFile(
+  'tools/color-tone/index.html',
+  (text) => text.includes('/tools/color-tone/assets/'),
+  'dist/tools/color-tone/index.html is missing its base-prefixed assets',
+)
 
 requireFile(
   'sitemap.xml',
   (text) => text.includes('/tools/batch-image-collage'),
   'dist/sitemap.xml is missing the collage tool entry',
+)
+requireFile(
+  'sitemap.xml',
+  (text) =>
+    text.includes('/tools/document-photo-resizer') &&
+    text.includes('/tools/social-avatar-maker') &&
+    text.includes('/tools/color-tone') &&
+    text.includes('/docs'),
+  'dist/sitemap.xml is missing an in-site image tool or docs entry',
 )
 
 const index = path.join(dist, 'index.html')

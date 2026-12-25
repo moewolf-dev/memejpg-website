@@ -1,5 +1,5 @@
 ---
-title: Online Image Resize Tool - Modify Image Dimensions Instantly
+title: Online Image Resize Tool - Resize Images to Exact Dimensions in Your Browser
 date: 2024-12-19 11:30:00
 categories:
   - Online Tools
@@ -10,47 +10,38 @@ tags:
   - Image Editing
   - Online Tool
   - Photo Processing
-cover: /images/resize-tool-cover.jpg
 ---
 
-Transform your images to any size with our powerful online image resize tool at resize.memejpg.com - modify image dimensions instantly without quality loss.
+Resize one or many images to exact pixel dimensions, with Contain, Cover or Stretch modes and common social presets. Raster formats keep their type; GIF and SVG become a static PNG. Everything happens in your browser.
 
 <!-- more -->
 
 ## English
 
-**Visit the tool: [resize.memejpg.com](https://resize.memejpg.com)**
+**Tool: [resize.memejpg.com](https://resize.memejpg.com)**
 
-### What is the Image Resize Tool?
+### What it does
 
-The Image Resize Tool is a professional-grade online solution that allows you to modify image dimensions quickly and efficiently. Whether you need to resize photos for social media, web optimization, printing, or any other purpose, our tool provides precise control over image dimensions while maintaining optimal quality.
+Resizes one or many images to exact width × height values in your browser. Choose a preset or set your own dimensions, pick how the image fits the target, and download each result or one ZIP.
 
-### Key Features
+### Key features
 
-**Precise Dimension Control**: Set exact width and height values in pixels, or use percentage-based scaling to resize your images to the perfect dimensions for your needs.
+- **Exact dimensions** — width and height from 1 to 10000 px, plus presets such as Instagram, Facebook, X/Twitter, YouTube, HD, Avatar and Web Thumbnail.
+- **Three fit modes** — Contain (fit inside and pad), Cover (fill and crop), Stretch (exact size, may distort).
+- **Quality control** — 10–100 % for JPEG and WebP; PNG is lossless.
+- **Lock aspect ratio** — optional, while editing the target width and height.
+- **Batch, ZIP and cancel** — process several files, download all as ZIP, and stop after the current image.
 
-**Quality Preservation**: Our advanced algorithms ensure that your resized images maintain the highest possible quality, minimizing artifacts and preserving image clarity.
+### How to use
 
-**Multiple Format Support**: Work with various image formats including JPEG, PNG, GIF, WebP, and more. The tool automatically handles format conversion when needed.
+1. Drop images or click the upload area and choose files.
+2. Enter width and height, or select a preset, and choose a resize mode.
+3. Optionally set quality and lock aspect ratio.
+4. Press **Resize Images**, then download a result or **Download All**.
 
-**Batch Processing**: Resize multiple images simultaneously, saving time when working with large collections of photos or graphics.
+### Privacy and limits
 
-**Aspect Ratio Options**: Choose to maintain original proportions or freely adjust dimensions. Lock aspect ratio to prevent distortion or unlock for creative freedom.
-
-### Why Choose Our Resize Tool?
-
-Professional image resizing requires more than simple scaling. Our tool uses sophisticated resampling algorithms that analyze image content to produce the best possible results. Whether you're preparing images for web use, social media platforms, or print materials, the tool ensures your images look crisp and professional at any size.
-
-The tool is particularly valuable for web developers, graphic designers, social media managers, and content creators who need reliable, high-quality image resizing capabilities.
-
-### How to Use
-
-1. Visit resize.memejpg.com
-2. Upload your image or drag and drop files
-3. Set your desired dimensions (width x height)
-4. Choose aspect ratio settings
-5. Select output format if needed
-6. Click resize and download your optimized image
+Images stay on your device — resizing uses the browser canvas and nothing is uploaded. Inputs are JPEG, PNG, GIF, WebP and SVG. PNG, JPEG and WebP outputs keep that format; GIF and SVG become a static PNG (first frame for GIF), so animation is not preserved. Small images are upscaled, and the quality slider has no effect on PNG. Processing is sequential and very large images depend on device memory. Results live in memory until the page is closed or reloaded.
 
 **Tool URL: [resize.memejpg.com](https://resize.memejpg.com)**
 
@@ -58,38 +49,30 @@ The tool is particularly valuable for web developers, graphic designers, social 
 
 ## 中文
 
-**访问工具：[resize.memejpg.com](https://resize.memejpg.com)**
+**工具：[resize.memejpg.com](https://resize.memejpg.com)**
 
-### 什么是图片尺寸修改工具？
+### 工具简介
 
-图片尺寸修改工具是一个专业级的在线解决方案，允许您快速高效地修改图片尺寸。无论您需要为社交媒体、网页优化、打印或任何其他目的调整照片大小，我们的工具都能提供对图片尺寸的精确控制，同时保持最佳质量。
+在浏览器中把一张或多张图片调整为精确的宽 × 高。可以选择预设或自定义尺寸，决定图片如何适配目标，然后逐张下载或导出一个 ZIP。
 
-### 核心功能特点
+### 主要功能
 
-**精确尺寸控制**：以像素为单位设置确切的宽度和高度值，或使用基于百分比的缩放将图片调整到您需要的完美尺寸。
-
-**质量保持**：我们的先进算法确保调整大小后的图片保持尽可能高的质量，最大限度地减少伪影并保持图像清晰度。
-
-**多格式支持**：支持各种图片格式，包括JPEG、PNG、GIF、WebP等。工具在需要时自动处理格式转换。
-
-**批量处理**：同时调整多张图片的大小，在处理大量照片或图形集合时节省时间。
-
-**宽高比选项**：选择保持原始比例或自由调整尺寸。锁定宽高比以防止失真，或解锁以获得创作自由。
-
-### 为什么选择我们的调整工具？
-
-专业的图片尺寸调整需要的不仅仅是简单的缩放。我们的工具使用复杂的重采样算法来分析图像内容，以产生最佳的可能结果。无论您是为网页使用、社交媒体平台还是印刷材料准备图片，该工具都能确保您的图片在任何尺寸下都看起来清晰专业。
-
-该工具对于网页开发人员、平面设计师、社交媒体管理员和需要可靠、高质量图片调整功能的内容创作者特别有价值。
+- **精确尺寸**：宽高范围 1–10000 px，并提供 Instagram、Facebook、X/Twitter、YouTube、HD、头像、网页缩略图等预设。
+- **三种适配模式**：Contain（完整放入并补边）、Cover（铺满并裁切）、Stretch（精确尺寸，可能变形）。
+- **质量控制**：JPEG 和 WebP 可选 10–100%；PNG 为无损格式。
+- **锁定宽高比**：编辑目标宽高时可选保留比例。
+- **批量、ZIP 与取消**：处理多个文件、打包下载，并在当前图片完成后停止。
 
 ### 使用方法
 
-1. 访问 resize.memejpg.com
-2. 上传您的图片或拖放文件
-3. 设置您想要的尺寸（宽度 x 高度）
-4. 选择宽高比设置
-5. 如需要选择输出格式
-6. 点击调整大小并下载您的优化图片
+1. 拖入图片，或点击上传区域选择文件。
+2. 输入宽高或选择预设，并选择适配模式。
+3. 可选：设置质量、锁定宽高比。
+4. 点击 **Resize Images**，然后下载结果或 **Download All**。
+
+### 隐私与限制
+
+图片不会离开设备，缩放由浏览器画布完成，不上传任何内容。支持 JPEG、PNG、GIF、WebP、SVG 输入。PNG、JPEG、WebP 保持原格式输出；GIF 和 SVG 会变为静态 PNG（GIF 取首帧），动画不会保留。小图会被放大，质量滑块对 PNG 无效。处理逐张进行，超大图片取决于设备内存。结果只存在内存中，关闭或刷新页面即消失。
 
 **工具地址：[resize.memejpg.com](https://resize.memejpg.com)**
 
@@ -97,41 +80,184 @@ The tool is particularly valuable for web developers, graphic designers, social 
 
 ## 日本語
 
-**ツールにアクセス：[resize.memejpg.com](https://resize.memejpg.com)**
+**ツール：[resize.memejpg.com](https://resize.memejpg.com)**
 
-### 画像リサイズツールとは？
+### 概要
 
-画像リサイズツールは、画像の寸法を迅速かつ効率的に変更できるプロフェッショナルグレードのオンラインソリューションです。ソーシャルメディア、ウェブ最適化、印刷、またはその他の目的で写真のサイズを変更する必要がある場合、私たちのツールは最適な品質を維持しながら画像寸法の正確な制御を提供します。
+1 枚または複数の画像を、ブラウザ内で正確な幅 × 高さにリサイズします。プリセットか独自のサイズを選び、収め方を決めて、1 件ずつまたは ZIP でダウンロードできます。
 
-### 主要機能
+### 主な機能
 
-**精密な寸法制御**：ピクセル単位で正確な幅と高さの値を設定するか、パーセンテージベースのスケーリングを使用して、ニーズに合った完璧な寸法に画像をリサイズします。
+- **正確なサイズ**：幅と高さを 1〜10000 px で指定。Instagram、Facebook、X/Twitter、YouTube、HD、アバター、Web サムネイルのプリセットも用意。
+- **3 つのフィットモード**：Contain（収めて余白を補う）、Cover（埋めて切り取る）、Stretch（指定サイズで、ゆがむ場合あり）。
+- **画質**：JPEG と WebP は 10〜100%。PNG は可逆です。
+- **縦横比を固定**：目標の幅・高さを編集するときに任意で有効化。
+- **バッチ・ZIP・キャンセル**：複数ファイルを処理し、ZIP で一括保存、現在の画像の後に停止できます。
 
-**品質保持**：私たちの高度なアルゴリズムは、リサイズされた画像が可能な限り高い品質を維持し、アーティファクトを最小限に抑え、画像の鮮明さを保持することを保証します。
+### 使い方
 
-**複数フォーマットサポート**：JPEG、PNG、GIF、WebPなど、様々な画像フォーマットで作業できます。ツールは必要に応じて自動的にフォーマット変換を処理します。
+1. 画像をドロップするか、アップロード領域をクリックしてファイルを選択します。
+2. 幅と高さを入力するかプリセットを選び、リサイズモードを決めます。
+3. 必要なら画質と縦横比の固定を設定します。
+4. **Resize Images** を押し、結果または **Download All** をダウンロードします。
 
-**バッチ処理**：複数の画像を同時にリサイズし、大量の写真やグラフィックのコレクションを扱う際の時間を節約します。
+### プライバシーと制限
 
-**アスペクト比オプション**：元の比率を維持するか、自由に寸法を調整するかを選択できます。歪みを防ぐためにアスペクト比をロックするか、創造的な自由のためにロックを解除します。
+画像は端末内に留まり、ブラウザのキャンバスで縮小・拡大するためアップロードはありません。入力は JPEG、PNG、GIF、WebP、SVG です。PNG・JPEG・WebP はその形式で出力され、GIF と SVG は静止 PNG になります（GIF は先頭フレーム）。アニメーションは保持されません。小さい画像は拡大され、画質スライダーは PNG に効きません。処理は 1 枚ずつで、大きな画像は端末のメモリに依存します。結果はメモリ内のみで、ページを閉じるか更新すると消えます。
 
-### なぜ私たちのリサイズツールを選ぶのか？
-
-プロフェッショナルな画像リサイズには、単純なスケーリング以上のものが必要です。私たちのツールは、画像コンテンツを分析して最良の結果を生み出す洗練されたリサンプリングアルゴリズムを使用しています。ウェブ使用、ソーシャルメディアプラットフォーム、または印刷材料用の画像を準備する場合、ツールはあらゆるサイズで画像が鮮明でプロフェッショナルに見えることを保証します。
-
-このツールは、信頼性が高く高品質な画像リサイズ機能を必要とするウェブ開発者、グラフィックデザイナー、ソーシャルメディアマネージャー、コンテンツクリエイターにとって特に価値があります。
-
-### 使用方法
-
-1. resize.memejpg.com にアクセス
-2. 画像をアップロードまたはファイルをドラッグアンドドロップ
-3. 希望する寸法を設定（幅 x 高さ）
-4. アスペクト比設定を選択
-5. 必要に応じて出力フォーマットを選択
-6. リサイズをクリックして最適化された画像をダウンロード
-
-**ツールURL：[resize.memejpg.com](https://resize.memejpg.com)**
+**ツール URL：[resize.memejpg.com](https://resize.memejpg.com)**
 
 ---
 
-*Tags: #ImageResize #DimensionModification #ImageEditing #OnlineTool #PhotoProcessing #图片调整 #尺寸修改 #图像编辑 #画像リサイズ #寸法変更 #画像編集*
+## Español
+
+**Herramienta: [resize.memejpg.com](https://resize.memejpg.com)**
+
+### Qué hace
+
+Redimensiona una o varias imágenes a valores exactos de ancho × alto en tu navegador. Elige un ajuste predefinido o tus propias dimensiones, decide cómo encaja la imagen y descarga cada resultado o un ZIP.
+
+### Funciones principales
+
+- **Dimensiones exactas** — ancho y alto de 1 a 10000 px, con ajustes como Instagram, Facebook, X/Twitter, YouTube, HD, Avatar y Web Thumbnail.
+- **Tres modos de ajuste** — Contain (cabe dentro con relleno), Cover (llena y recorta), Stretch (tamaño exacto, puede distorsionar).
+- **Control de calidad** — 10–100 % para JPEG y WebP; PNG es sin pérdida.
+- **Bloquear proporción** — opcional al editar el ancho y alto de destino.
+- **Lotes, ZIP y cancelar** — procesa varios archivos, descarga todo en ZIP y detén tras la imagen actual.
+
+### Cómo se usa
+
+1. Arrastra imágenes o haz clic en el área de carga y elige archivos.
+2. Introduce ancho y alto, o selecciona un ajuste, y elige el modo.
+3. Opcionalmente fija la calidad y bloquea la proporción.
+4. Pulsa **Resize Images** y descarga un resultado o **Download All**.
+
+### Privacidad y límites
+
+Las imágenes se quedan en tu dispositivo: el cambio de tamaño usa el lienzo del navegador y no se sube nada. Las entradas son JPEG, PNG, GIF, WebP y SVG. Las salidas PNG, JPEG y WebP conservan su formato; GIF y SVG pasan a ser un PNG estático (primer fotograma para GIF), así que la animación se pierde. Las imágenes pequeñas se amplían y el control de calidad no afecta a PNG. El procesamiento es secuencial y las imágenes muy grandes dependen de la memoria. Los resultados solo viven en memoria hasta cerrar o recargar.
+
+**URL de la herramienta: [resize.memejpg.com](https://resize.memejpg.com)**
+
+---
+
+## Nederlands
+
+**Tool: [resize.memejpg.com](https://resize.memejpg.com)**
+
+### Wat het doet
+
+Wijzigt de afmetingen van één of meer afbeeldingen naar exacte breedte × hoogte in je browser. Kies een voorinstelling of eigen maten, bepaal hoe de afbeelding in het doel past en download elk resultaat of één ZIP.
+
+### Belangrijkste functies
+
+- **Exacte afmetingen** — breedte en hoogte van 1 tot 10000 px, met presets zoals Instagram, Facebook, X/Twitter, YouTube, HD, Avatar en Web Thumbnail.
+- **Drie pasmodi** — Contain (past binnen en vult aan), Cover (vult en snijdt bij), Stretch (exacte maat, kan vervormen).
+- **Kwaliteitsregeling** — 10–100 % voor JPEG en WebP; PNG is lossless.
+- **Beeldverhouding vergrendelen** — optioneel bij het bewerken van de doelbreedte en -hoogte.
+- **Batch, ZIP en annuleren** — verwerk meerdere bestanden, download alles als ZIP en stop na de huidige afbeelding.
+
+### Zo gebruik je het
+
+1. Sleep afbeeldingen of klik op het uploadvak en kies bestanden.
+2. Voer breedte en hoogte in of kies een preset, en selecteer een modus.
+3. Stel optioneel de kwaliteit in en vergrendel de verhouding.
+4. Klik op **Resize Images** en download een resultaat of **Download All**.
+
+### Privacy en beperkingen
+
+Afbeeldingen blijven op je apparaat: het schalen gebeurt op het browsercanvas en er wordt niets geüpload. Invoer is JPEG, PNG, GIF, WebP en SVG. PNG, JPEG en WebP behouden hun formaat; GIF en SVG worden een statische PNG (eerste frame voor GIF), dus animatie blijft niet behouden. Kleine afbeeldingen worden vergroot en de kwaliteitsregelaar heeft geen effect op PNG. De verwerking is sequentieel en zeer grote afbeeldingen hangen af van het geheugen. Resultaten staan alleen in het geheugen tot de pagina wordt gesloten of vernieuwd.
+
+**Tool-URL: [resize.memejpg.com](https://resize.memejpg.com)**
+
+---
+
+## 한국어
+
+**도구: [resize.memejpg.com](https://resize.memejpg.com)**
+
+### 기능 소개
+
+한 장 또는 여러 장의 이미지를 브라우저에서 정확한 가로 × 세로 크기로 조정합니다. 프리셋이나 직접 입력으로 크기를 정하고, 이미지가 대상을 채우는 방식을 고른 뒤 각각 또는 ZIP으로 내려받습니다.
+
+### 주요 기능
+
+- **정확한 크기** — 너비와 높이 1–10000 px, Instagram, Facebook, X/Twitter, YouTube, HD, 아바타, 웹 썸네일 프리셋 제공.
+- **세 가지 맞춤 모드** — Contain(안에 맞추고 여백 채움), Cover(채우고 자름), Stretch(정확한 크기, 왜곡될 수 있음).
+- **품질 조정** — JPEG와 WebP는 10–100%; PNG는 무손실입니다.
+- **가로세로 비율 고정** — 대상 너비와 높이를 편집할 때 선택적으로 사용합니다.
+- **일괄 처리, ZIP, 취소** — 여러 파일을 처리하고 ZIP으로 모두 받으며 현재 이미지가 끝난 뒤 중지합니다.
+
+### 사용 방법
+
+1. 이미지를 끌어다 놓거나 업로드 영역을 클릭해 파일을 고릅니다.
+2. 너비와 높이를 입력하거나 프리셋을 고르고 모드를 선택합니다.
+3. 필요하면 품질과 비율 고정을 설정합니다.
+4. **Resize Images**를 누르고 결과 또는 **Download All**을 내려받습니다.
+
+### 개인정보 보호 및 제한
+
+이미지는 기기에 남아 있으며 브라우저 캔버스로 크기를 바꾸므로 업로드가 없습니다. 입력은 JPEG, PNG, GIF, WebP, SVG입니다. PNG, JPEG, WebP는 그 형식으로 출력되고 GIF와 SVG는 정적 PNG로 바뀝니다(GIF는 첫 프레임). 애니메이션은 유지되지 않습니다. 작은 이미지는 확대되며 품질 슬라이더는 PNG에 영향이 없습니다. 처리 순서는 한 장씩이며 아주 큰 이미지는 기기 메모리에 좌우됩니다. 결과는 메모리에만 있어 페이지를 닫거나 새로고침하면 사라집니다.
+
+**도구 URL: [resize.memejpg.com](https://resize.memejpg.com)**
+
+---
+
+## Français
+
+**Outil : [resize.memejpg.com](https://resize.memejpg.com)**
+
+### Ce que fait l'outil
+
+Redimensionne une ou plusieurs images à des valeurs exactes de largeur × hauteur dans votre navigateur. Choisissez un préréglage ou vos propres dimensions, décidez comment l'image s'adapte, puis téléchargez chaque résultat ou un ZIP.
+
+### Fonctionnalités principales
+
+- **Dimensions exactes** — largeur et hauteur de 1 à 10000 px, avec des préréglages Instagram, Facebook, X/Twitter, YouTube, HD, Avatar et Web Thumbnail.
+- **Trois modes** — Contain (tient à l'intérieur avec marge), Cover (remplit et recadre), Stretch (taille exacte, peut déformer).
+- **Contrôle de qualité** — 10–100 % pour JPEG et WebP ; PNG est sans perte.
+- **Verrouiller les proportions** — en option pendant la saisie de la largeur et de la hauteur.
+- **Lot, ZIP et annulation** — traitez plusieurs fichiers, téléchargez tout en ZIP et arrêtez après l'image en cours.
+
+### Comment l'utiliser
+
+1. Déposez des images ou cliquez sur la zone d'import et choisissez des fichiers.
+2. Saisissez largeur et hauteur ou choisissez un préréglage, puis un mode.
+3. Réglez éventuellement la qualité et verrouillez les proportions.
+4. Cliquez sur **Resize Images**, puis téléchargez un résultat ou **Download All**.
+
+### Confidentialité et limites
+
+Les images restent sur votre appareil : le redimensionnement utilise le canvas du navigateur et rien n'est envoyé. Les entrées sont JPEG, PNG, GIF, WebP et SVG. Les sorties PNG, JPEG et WebP gardent leur format ; GIF et SVG deviennent un PNG statique (première image pour GIF), l'animation n'est donc pas conservée. Les petites images sont agrandies et le curseur de qualité n'agit pas sur PNG. Le traitement est séquentiel et les très grandes images dépendent de la mémoire. Les résultats ne vivent en mémoire que jusqu'à la fermeture ou au rechargement.
+
+**URL de l'outil : [resize.memejpg.com](https://resize.memejpg.com)**
+
+---
+
+## Deutsch
+
+**Tool: [resize.memejpg.com](https://resize.memejpg.com)**
+
+### Was das Tool macht
+
+Ändert die Größe einer oder mehrerer Bilder im Browser auf exakte Breite × Höhe. Wähle eine Voreinstellung oder eigene Maße, bestimme die Passart und lade jedes Ergebnis oder ein ZIP herunter.
+
+### Hauptfunktionen
+
+- **Exakte Maße** – Breite und Höhe von 1 bis 10000 px, mit Voreinstellungen für Instagram, Facebook, X/Twitter, YouTube, HD, Avatar und Web Thumbnail.
+- **Drei Anpassungsmodi** – Contain (passt hinein und füllt auf), Cover (füllt und schneidet zu), Stretch (exakte Größe, kann verzerren).
+- **Qualitätsregelung** – 10–100 % für JPEG und WebP; PNG ist verlustfrei.
+- **Seitenverhältnis sperren** – optional beim Bearbeiten von Zielbreite und -höhe.
+- **Stapel, ZIP und Abbrechen** – verarbeite mehrere Dateien, lade alles als ZIP herunter und stoppe nach dem aktuellen Bild.
+
+### So funktioniert's
+
+1. Ziehe Bilder hinein oder klicke auf den Uploadbereich und wähle Dateien.
+2. Trage Breite und Höhe ein oder wähle eine Voreinstellung und einen Modus.
+3. Stelle optional Qualität ein und sperre das Seitenverhältnis.
+4. Klicke auf **Resize Images** und lade ein Ergebnis oder **Download All** herunter.
+
+### Datenschutz und Grenzen
+
+Bilder bleiben auf deinem Gerät: Die Skalierung läuft über das Browser-Canvas, nichts wird hochgeladen. Eingaben sind JPEG, PNG, GIF, WebP und SVG. PNG-, JPEG- und WebP-Ausgaben behalten ihr Format; GIF und SVG werden ein statisches PNG (bei GIF der erste Frame), Animationen bleiben also nicht erhalten. Kleine Bilder werden vergrößert und der Qualitätsregler wirkt nicht auf PNG. Die Verarbeitung läuft nacheinander und sehr große Bilder hängen vom Speicher ab. Ergebnisse stehen nur im Speicher bis zum Schließen oder Neuladen.
+
+**Tool-URL: [resize.memejpg.com](https://resize.memejpg.com)**

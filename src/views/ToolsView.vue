@@ -14,10 +14,9 @@
     <v-row>
       <v-col v-for="tool in tools" :key="tool.id" cols="12" sm="6" md="4" lg="3">
         <component
-          :is="!tool.available ? 'div' : tool.route ? 'router-link' : 'a'"
+          :is="!tool.available ? 'div' : tool.route ? RouterLink : 'a'"
           :to="tool.available && tool.route ? tool.route : undefined"
-          :href="tool.available && !tool.route ? tool.url : undefined"
-          :target="tool.available && !tool.route ? '_blank' : undefined"
+          v-bind="tool.available && !tool.route ? { href: tool.url, target: '_blank', rel: 'noopener' } : {}"
           class="text-decoration-none"
           :aria-disabled="tool.available ? undefined : 'true'"
         >
@@ -48,6 +47,8 @@
 </template>
 
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
+
 import { tools } from '../data/tools'
 </script>
 

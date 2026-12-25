@@ -45,10 +45,30 @@ Tools served from this site (rather than a subdomain) live under `sub/` and are
 routed at `/tools/<slug>`:
 
 - `/tools/batch-image-collage` → `sub/batch-image-collage`
+- `/tools/document-photo-resizer` → `sub/document-photo-resizer`
+- `/tools/social-avatar-maker` → `sub/social-avatar-maker`
+- `/tools/color-tone` → prebuilt `public/tools/color-tone/` bundle (source in
+  `../memejpg-sub-project/color-tone-website`; hash-routed static app)
+- `/docs` → user-facing help hub for the in-browser tools
+
+The two image-fit tools share the renderer and automation helpers in
+`sub/image-fit-tools/`. Their per-tool README/MCP files document the public page
+API (`window.memejpgDocumentPhoto.v1` and `window.memejpgSocialAvatar.v1`).
 
 Each tool owns its registry, tests and documentation; see
 [sub/batch-image-collage/MCP.md](./sub/batch-image-collage/MCP.md) for the
 automation contract.
+
+The Color Tone Editor is built with its own Vite config, base
+`/tools/color-tone/`, then copied to `public/tools/color-tone/`. It registers a
+worker scoped only to `/tools/color-tone/` and has its own API
+(`window.memejpgColorTone.v1`). Rebuild it before refreshing that static copy:
+
+```bash
+cd ../memejpg-sub-project/color-tone-website && npm run build
+rm -rf ../../memejpg-website/public/tools/color-tone
+cp -R dist ../../memejpg-website/public/tools/color-tone
+```
 
 ## 🏗️ Development Setup
 

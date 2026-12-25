@@ -26,6 +26,8 @@ export default {
     home: 'Accueil',
     about: 'À propos',
     blog: 'Blog',
+    docs: 'Documentation',
+    openMenu: 'Ouvrir le menu',
     slogan: "Outils d'Image Simples",
     theme: {
       light: 'Mode Clair',
@@ -44,6 +46,14 @@ export default {
       name: 'Créateur de collages par lots',
       description: 'Combinez plusieurs images en une seule prête pour les réseaux sociaux, entièrement dans votre navigateur.',
     },
+    documentPhotoResizer: {
+      name: 'Redimensionneur de photos d’identité',
+      description: 'Convertissez vos photos aux formats 1, 2,5 et 3 pouces, passeport et visa. Export par lot en PNG ou JPG, traité localement.',
+    },
+    socialAvatarMaker: {
+      name: 'Créateur d’avatars pour réseaux sociaux',
+      description: 'Recadrez toute image en photo de profil carrée pour les réseaux sociaux. Export par lot en PNG ou JPG, traité localement.',
+    },
     sorryCard: {
       name: "Carte d'Excuses",
       description: "Créez des cartes d'excuses sincères pour toute occasion.",
@@ -60,7 +70,7 @@ export default {
     backgroundRemover: {
       name: "Suppresseur d'Arrière-plan",
       description:
-        "Supprimez automatiquement les arrière-plans des images par lots en utilisant une technologie IA avancée. Parfait pour les photos de produits, les portraits et la création d'images transparentes.",
+        "Supprimez les arrière-plans clairs ou sombres de plusieurs images grâce à un filtre de luminance et de contours dans votre navigateur. Idéal pour les photos produit et graphiques simples ; les scènes complexes peuvent nécessiter une retouche manuelle.",
     },
     fontCompressor: {
       name: 'Compresseur de Polices',
@@ -90,12 +100,12 @@ export default {
     imageBeautifier: {
       name: "Embellisseur d'Images",
       description:
-        'Améliorez et embellissez plusieurs images avec des filtres IA. Améliorez la qualité des photos, ajustez les couleurs et appliquez des effets professionnels.',
+        'Éclaircissez et lissez une photo avec des réglages de blanchiment et de flou. Une image à la fois, sortie jusqu’à 800×600, traitée dans votre navigateur.',
     },
     privateDomainTrafficGenerator: {
       name: "Générateur d'Images de Trafic de Domaine Privé",
       description:
-        'Obfuscation intelligente de texte pour générer des images résistantes à la détection pour la conversion de trafic de domaine privé. Créez des visuels attrayants qui contournent les filtres de contenu.',
+        'Transformez un texte court en images décoratives mêlant texte et emojis, en trois tailles fixes, avec densité réglable et couleurs aléatoires. Jusqu’à 200 caractères.',
     },
     businessCardGenerator: {
       name: 'Générateur de Cartes de Visite',
@@ -133,8 +143,8 @@ export default {
         'Créez des cartes de membre pour les clubs, organisations et entreprises. Concevez des cartes de membre professionnelles avec des informations sur les membres.',
     },
     colorTone: {
-      name: 'Générateur de Palette de Couleurs',
-      description: 'Extrayez de belles palettes de couleurs d\'images ou générez de nouvelles combinaisons de couleurs pour vos designs.',
+      name: 'Éditeur de tonalité',
+      description: 'Ajustez la tonalité de vos photos avec dix réglages et dix préréglages, prévisualisez en direct et exportez par lot en JPEG ou ZIP dans votre navigateur.',
     },
     redEnvelope: {
       name: 'Générateur de Couverture d\'Enveloppe Rouge',
@@ -326,221 +336,7 @@ export default {
       email: 'Nous Écrire',
       twitter: 'Twitter',
     },
-    toolsDetail: {
-      backgroundRemover: {
-        name: 'Suppresseur d\'Arrière-plan',
-        description: 'Supprimez automatiquement les arrière-plans de plusieurs images par lots en utilisant une technologie IA avancée.',
-        features: [
-          'Traitement par lots pour plusieurs images',
-          'Suppression d\'arrière-plan alimentée par IA',
-          'Sortie PNG transparente de haute qualité',
-          'Support de divers formats d\'images',
-          'Aucune édition manuelle requise',
-        ],
-      },
-      fontCompressor: {
-        name: 'Compresseur de Polices',
-        description: 'Optimisez les tailles de fichiers de polices pour un chargement web plus rapide tout en maintenant la qualité et la lisibilité du texte.',
-        features: [
-          'Réduction significative de la taille des fichiers',
-          'Maintient la qualité et la lisibilité de la police',
-          'Support de plusieurs formats de polices',
-          'Optimisation des performances web',
-          'Traitement par lots de polices',
-        ],
-      },
-      imageRenamer: {
-        name: 'Renommeur d\'Images',
-        description: 'Renommez efficacement plusieurs images à la fois avec des modèles et règles de nommage personnalisables.',
-        features: [
-          'Renommage par lots pour plusieurs fichiers',
-          'Modèles de nommage personnalisables',
-          'Options de préfixe et de suffixe',
-          'Numérotation séquentielle',
-          'Aperçu avant d\'appliquer les modifications',
-        ],
-      },
-      imageResizer: {
-        name: 'Redimensionneur et Recadreur d\'Images',
-        description: 'Redimensionnez et recadrez plusieurs images à des dimensions spécifiques tout en maintenant la qualité et les ratios d\'aspect.',
-        features: [
-          'Redimensionnement et recadrage par lots',
-          'Paramètres de dimensions personnalisés',
-          'Préservation du ratio d\'aspect',
-          'Plusieurs formats de sortie',
-          'Optimisation de la qualité',
-        ],
-      },
-      imageCompressor: {
-        name: 'Compresseur d\'Images',
-        description: 'Compressez plusieurs images simultanément pour réduire les tailles de fichiers sans compromettre la qualité visuelle.',
-        features: [
-          'Traitement de compression par lots',
-          'Options sans perte et avec perte',
-          'Réduction significative de la taille',
-          'Préservation de la qualité',
-          'Support de plusieurs formats',
-        ],
-      },
-      icoConverter: {
-        name: 'Convertisseur ICO',
-        description: 'Convertissez les images au format ICO pour créer des favicons et des icônes Windows avec plusieurs variantes de taille.',
-        features: [
-          'Génération de plusieurs tailles ICO',
-          'Support de création de favicon',
-          'Conversion de haute qualité',
-          'Compatibilité avec les icônes Windows',
-          'Capacité de traitement par lots',
-        ],
-      },
-      imageBeautifier: {
-        name: 'Embellisseur d\'Images',
-        description: 'Améliorez et embellissez plusieurs images en utilisant des filtres IA avancés et des algorithmes d\'amélioration.',
-        features: [
-          'Amélioration d\'images alimentée par IA',
-          'Traitement d\'embellissement par lots',
-          'Plusieurs options de filtres',
-          'Correction et optimisation des couleurs',
-          'Amélioration automatique de la qualité',
-          'Ajustement de la luminosité et du contraste',
-        ],
-      },
-      privateDomainTrafficGenerator: {
-        name: 'Générateur d\'Images de Trafic de Domaine Privé',
-        description: 'Technologie d\'obfuscation de texte intelligente pour générer des images résistantes à la détection pour la conversion de trafic de domaine privé. Créez des visuels attrayants qui contournent les filtres de contenu.',
-        features: [
-          'Algorithmes d\'obfuscation de texte intelligents',
-          'Génération d\'images résistantes à la détection',
-          'Technologie de contournement des filtres de contenu',
-          'Optimisation du trafic de domaine privé',
-          'Conception visuelle axée sur la conversion',
-          'Génération de motifs anti-détection',
-        ],
-      },
-      businessCardGenerator: {
-        name: 'Générateur de Cartes de Visite',
-        description: 'Créez des cartes de visite professionnelles avec des modèles et designs personnalisables. Parfait pour le réseautage, les réunions d\'affaires et le branding professionnel.',
-        features: [
-          'Modèles de cartes de visite professionnels',
-          'Champs d\'informations de contact personnalisables',
-          'Plusieurs thèmes et couleurs de design',
-          'Sortie de haute qualité prête pour l\'impression',
-          'Intégration de QR code pour les cartes numériques',
-          'Aperçu et téléchargement instantanés',
-        ],
-      },
-      sorryCard: {
-        name: 'Générateur de Cartes d\'Excuses',
-        description: 'Créez des cartes d\'excuses sincères pour des situations personnelles et professionnelles. Exprimez un véritable remords avec des cartes magnifiquement conçues.',
-        features: [
-          'Modèles de cartes d\'excuses sincères',
-          'Messages d\'excuses personnalisables',
-          'Thèmes personnels et professionnels',
-          'Éléments de design émotionnels',
-          'Plusieurs formats de cartes disponibles',
-          'Options de personnalisation faciles',
-        ],
-      },
-      greetingCard: {
-        name: 'Générateur de Cartes de Vœux',
-        description: 'Générez des cartes de vœux personnalisées pour les vacances, les célébrations et les occasions spéciales. Créez des cartes mémorables avec des messages et designs personnalisés.',
-        features: [
-          'Modèles de cartes de vacances et saisonniers',
-          'Messages de vœux personnalisables',
-          'Éléments de design festifs',
-          'Plusieurs catégories d\'occasions',
-          'Capacités d\'intégration de photos',
-          'Options de partage imprimé et numérique',
-        ],
-      },
-      birthdayCard: {
-        name: 'Générateur de Cartes d\'Anniversaire',
-        description: 'Concevez des cartes d\'anniversaire amusantes et personnalisées pour les amis, la famille et les collègues. Créez des souhaits d\'anniversaire uniques avec des designs personnalisés.',
-        features: [
-          'Thèmes d\'anniversaire adaptés à l\'âge',
-          'Messages d\'anniversaire personnalisables',
-          'Éléments de design amusants et colorés',
-          'Téléchargement et intégration de photos',
-          'Plusieurs options de taille de carte',
-          'Téléchargement et partage instantanés',
-        ],
-      },
-      qrCodeGenerator: {
-        name: 'Générateur de QR Code',
-        description: 'Générez des QR codes pour diverses utilisations, notamment des URL, du texte, des informations de contact, des identifiants WiFi, etc. Créez des codes scannables pour les interactions numériques modernes.',
-        features: [
-          'Plusieurs types de données QR code',
-          'QR codes URL, texte et contact',
-          'QR codes WiFi et réseaux sociaux',
-          'Design et couleurs personnalisables',
-          'Formats de sortie haute résolution',
-          'Génération de QR codes par lots',
-        ],
-      },
-      bookmarkGenerator: {
-        name: 'Générateur de Signets',
-        description: 'Créez de beaux signets pour les amateurs de lecture et les étudiants. Concevez des signets personnalisés avec des citations, des images et des mises en page personnalisées.',
-        features: [
-          'Thèmes éducatifs et littéraires',
-          'Designs de signets personnalisables',
-          'Intégration de citations et d\'images',
-          'Plusieurs tailles de signets',
-          'Sortie PDF prête pour l\'impression',
-          'Formats adaptés au laminage',
-        ],
-      },
-      invitationGenerator: {
-        name: 'Générateur d\'Invitations',
-        description: 'Générez des invitations élégantes pour des événements, des fêtes, des mariages et des occasions spéciales. Créez des invitations professionnelles avec des modèles personnalisables.',
-        features: [
-          'Modèles d\'invitation spécifiques aux événements',
-          'Designs de mariage et de fête',
-          'Intégration d\'informations RSVP',
-          'Personnalisation de date et heure',
-          'Plusieurs formats d\'invitation',
-          'Options numériques et prêtes pour l\'impression',
-        ],
-      },
-      giftCardGenerator: {
-        name: 'Générateur de Cartes Cadeaux',
-        description: 'Créez des cartes cadeaux attrayantes pour les entreprises, les occasions spéciales et les cadeaux personnels. Concevez des cartes cadeaux personnalisées avec divers thèmes et montants.',
-        features: [
-          'Cartes cadeaux professionnelles et personnelles',
-          'Plusieurs options de montant',
-          'Designs saisonniers et thématiques',
-          'Fonctionnalités de sécurité et codes',
-          'Intégration de codes-barres et QR codes',
-          'Options de branding professionnel',
-        ],
-      },
-      serviceCardGenerator: {
-        name: 'Générateur de Cartes de Service',
-        description: 'Générez des cartes de service professionnelles pour le support après-vente, le service client et la communication d\'affaires. Créez des cartes informatives avec des détails de contact.',
-        features: [
-          'Modèles de cartes de service professionnels',
-          'Champs d\'informations de contact',
-          'Zones de description de service',
-          'Intégration de branding d\'entreprise',
-          'Plusieurs formats de cartes',
-          'Thèmes de support client',
-          'Fonctionnalités de date d\'expiration',
-          'Designs de cartes professionnels',
-        ],
-      },
-      membershipCardGenerator: {
-        name: 'Générateur de Cartes de Membre',
-        description: 'Créez des cartes de membre pour les clubs, organisations, salles de sport et entreprises. Concevez des cartes de membre professionnelles avec des informations sur les membres et des avantages.',
-        features: [
-          'Modèles de clubs et organisations',
-          'Champs d\'informations sur les membres',
-          'Listes d\'avantages des membres',
-          'Intégration de codes-barres et ID',
-          'Fonctionnalités de date d\'expiration',
-          'Designs de cartes professionnels',
-        ],
-      },
     },
-  },
 
   ui: {
     product: 'Produit',

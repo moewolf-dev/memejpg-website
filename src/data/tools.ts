@@ -148,8 +148,9 @@ export const tools = [
         nameKey: 'tools.colorTone.name',
         descriptionKey: 'tools.colorTone.description',
         icon: 'mdi-palette',
-        url: 'https://colortone.memejpg.com',
-        available: false,
+        // Color Tone Editor is shipped as a static in-site app under /tools/color-tone.
+        url: '/tools/color-tone',
+        available: true,
     },
     {
         id: 20,
@@ -166,6 +167,22 @@ export const tools = [
         icon: 'mdi-view-grid-plus',
         // Served from this site (sub/batch-image-collage), not a subdomain.
         route: '/tools/batch-image-collage',
+        available: true,
+    },
+    {
+        id: 22,
+        nameKey: 'tools.documentPhotoResizer.name',
+        descriptionKey: 'tools.documentPhotoResizer.description',
+        icon: 'mdi-card-account-details',
+        route: '/tools/document-photo-resizer',
+        available: true,
+    },
+    {
+        id: 23,
+        nameKey: 'tools.socialAvatarMaker.name',
+        descriptionKey: 'tools.socialAvatarMaker.description',
+        icon: 'mdi-account-circle',
+        route: '/tools/social-avatar-maker',
         available: true,
     },
 ]

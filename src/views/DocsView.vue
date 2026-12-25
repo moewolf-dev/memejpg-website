@@ -1,0 +1,176 @@
+<template>
+  <v-container class="py-10 docs-page" data-testid="docs-page">
+    <header class="mb-8">
+      <v-chip color="primary" variant="tonal" size="small" class="mb-3">{{ $t('docs.updated') }}</v-chip>
+      <h1 class="text-h3 font-weight-bold text-high-emphasis font-modern mb-3">{{ $t('docs.title') }}</h1>
+      <p class="text-body-1 text-medium-emphasis mb-5" style="max-width: 760px">{{ $t('docs.subtitle') }}</p>
+      <v-text-field
+        v-model="query"
+        :label="$t('docs.search')"
+        prepend-inner-icon="mdi-magnify"
+        clearable
+        variant="outlined"
+        density="comfortable"
+        hide-details
+        style="max-width: 520px"
+        data-testid="docs-search"
+      />
+    </header>
+
+    <section class="mb-10" aria-labelledby="docs-in-site-title">
+      <h2 id="docs-in-site-title" class="text-h5 font-weight-bold mb-4">{{ $t('docs.inSiteTitle') }}</h2>
+      <v-row>
+        <v-col
+          v-for="guide in visibleGuides"
+          :id="guide.slug"
+          :key="guide.slug"
+          cols="12"
+          lg="4"
+          md="6"
+        >
+          <v-card
+            variant="flat"
+            class="glass-card pa-5 h-100 d-flex flex-column docs-guide"
+            :data-testid="`docs-guide-${guide.slug}`"
+          >
+            <h3 class="text-h6 font-weight-bold text-high-emphasis mb-2">{{ $t(`${guide.key}.title`) }}</h3>
+            <p class="text-body-2 text-medium-emphasis mb-4">{{ $t(`${guide.key}.summary`) }}</p>
+
+            <h4 class="text-subtitle-2 font-weight-bold mb-2">{{ $t('docs.steps') }}</h4>
+            <ol class="docs-list text-body-2 mb-4">
+              <li v-for="step in 4" :key="step">{{ $t(`${guide.key}.step${step}`) }}</li>
+            </ol>
+
+            <h4 class="text-subtitle-2 font-weight-bold mb-2">{{ $t('docs.tips') }}</h4>
+            <ul class="docs-list text-body-2 mb-5">
+              <li v-for="tip in 2" :key="tip">{{ $t(`${guide.key}.tip${tip}`) }}</li>
+            </ul>
+
+            <v-spacer />
+            <v-btn
+              color="primary"
+              variant="tonal"
+              :to="guide.route"
+              :data-testid="`docs-open-${guide.slug}`"
+            >
+              {{ $t('docs.openTool') }}
+              <v-icon end icon="mdi-arrow-right" />
+            </v-btn>
+          </v-card>
+        </v-col>
+      </v-row>
+    </section>
+
+    <section aria-labelledby="docs-more-title">
+      <h2 id="docs-more-title" class="text-h5 font-weight-bold mb-2">{{ $t('docs.moreTitle') }}</h2>
+      <p class="text-body-2 text-medium-emphasis mb-4">{{ $t('docs.moreSubtitle') }}</p>
+      <v-row>
+        <v-col v-for="tool in visibleMoreTools" :key="tool.id" cols="12" sm="6" md="4" lg="3">
+          <a :href="tool.url" target="_blank" rel="noopener noreferrer" class="text-decoration-none d-block h-100">
+            <v-card variant="flat" class="glass-card pa-4 h-100 docs-tool-card">
+              <div class="d-flex align-center ga-3 mb-2">
+                <div class="rounded-lg pa-2 bg-surface-variant text-primary">
+                  <v-icon size="22">{{ tool.icon }}</v-icon>
+                </div>
+                <h3 class="text-subtitle-1 font-weight-bold text-high-emphasis">{{ $t(tool.nameKey) }}</h3>
+              </div>
+              <p class="text-body-2 text-medium-emphasis mb-3">{{ $t(tool.descriptionKey) }}</p>
+              <span class="text-caption text-primary font-weight-bold">
+                {{ $t('docs.openTool') }}
+                <v-icon size="14" icon="mdi-open-in-new" />
+              </span>
+            </v-card>
+          </a>
+        </v-col>
+      </v-row>
+    </section>
+
+    <p v-if="noResults" class="text-body-2 text-medium-emphasis mt-6" data-testid="docs-no-results">
+      {{ $t('docs.noResults') }}
+    </p>
+  </v-container>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import '../docs/i18n'
+import { tools } from '../data/tools'
+
+interface GuideDefinition {
+  slug: string
+  route: string
+  key: string
+}
+
+const guides: GuideDefinition[] = [
+  { slug: 'batch-image-collage', route: '/tools/batch-image-collage', key: 'docs.collage' },
+  { slug: 'document-photo-resizer', route: '/tools/document-photo-resizer', key: 'docs.document' },
+  { slug: 'social-avatar-maker', route: '/tools/social-avatar-maker', key: 'docs.avatar' },
+]
+
+const { t } = useI18n()
+const query = ref('')
+
+function matches(parts: string[]): boolean {
+  const needle = query.value.trim().toLowerCase()
+  if (needle === '') return true
+  return parts.some((part) => part.toLowerCase().includes(needle))
+}
+
+const visibleGuides = computed(() =>
+  guides.filter((guide) =>
+    matches([
+      t(`${guide.key}.title`),
+      t(`${guide.key}.summary`),
+      ...Array.from({ length: 4 }, (_, index) => t(`${guide.key}.step${index + 1}`)),
+      ...Array.from({ length: 2 }, (_, index) => t(`${guide.key}.tip${index + 1}`)),
+    ]),
+  ),
+)
+
+const moreTools = tools.filter((tool) => tool.available && !tool.route && tool.url)
+const visibleMoreTools = computed(() =>
+  moreTools.filter((tool) => matches([t(tool.nameKey), t(tool.descriptionKey)])),
+)
+const noResults = computed(() => visibleGuides.value.length === 0 && visibleMoreTools.value.length === 0)
+
+onMounted(() => {
+  const id = window.location.hash.replace(/^#/, '')
+  if (!id) return
+  window.requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }))
+})
+</script>
+
+<style scoped>
+.docs-page {
+  max-width: 1320px;
+  scroll-margin-top: 90px;
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.docs-guide {
+  scroll-margin-top: 92px;
+}
+
+.docs-list {
+  display: grid;
+  gap: 7px;
+  padding-left: 20px;
+}
+
+.docs-tool-card {
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.docs-tool-card:hover {
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.14);
+  border-color: rgba(0, 0, 0, 0.16);
+}
+</style>

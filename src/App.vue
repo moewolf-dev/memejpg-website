@@ -19,7 +19,7 @@
         </router-link>
 
         <!-- Desktop Navigation -->
-        <div class="d-none d-md-flex align-center">
+        <div class="d-none d-xl-flex align-center">
           <v-btn
             v-for="link in navigation"
             :key="link.name"
@@ -39,6 +39,18 @@
 
         <!-- Right Side Actions -->
         <div class="d-flex align-center">
+          <v-btn
+            icon
+            variant="text"
+            color="medium-emphasis"
+            class="d-flex d-xl-none"
+            :aria-label="$t('nav.openMenu')"
+            data-testid="mobile-menu-open"
+            @click="drawer = true"
+          >
+            <v-icon icon="mdi-menu" />
+          </v-btn>
+
           <LanguageSwitcher />
 
           <!-- Theme Toggle -->
@@ -82,12 +94,12 @@
               </v-list>
             </v-menu>
           </template>
-          <template v-else>
+          <div v-else class="d-none d-xl-flex align-center">
             <v-btn
               to="/login"
               variant="text"
               density="comfortable"
-              class="hidden-sm-and-down ml-2"
+              class="ml-2"
               rounded="xl"
             >
               {{ $t('auth.login.title') }}
@@ -96,17 +108,48 @@
               to="/register"
               variant="text"
               density="comfortable"
-              class="hidden-sm-and-down ml-1"
+              class="ml-1"
               rounded="xl"
             >
               {{ $t('auth.register.title') }}
             </v-btn>
-          </template>
-
-          <!-- Mobile Menu Button (TODO: Implement full drawer if needed, for now just simple) -->
+          </div>
         </div>
       </v-container>
     </v-app-bar>
+
+    <v-navigation-drawer v-model="drawer" temporary location="right" width="300">
+      <v-list density="comfortable" nav>
+        <v-list-item
+          v-for="link in navigation"
+          :key="link.name"
+          :to="link.external ? undefined : link.path"
+          :href="link.external ? link.path : undefined"
+          :target="link.external ? (link.target || '_blank') : undefined"
+          :active="$route.path === link.path"
+          @click="drawer = false"
+        >
+          <v-list-item-title>{{ $t(link.name) }}</v-list-item-title>
+        </v-list-item>
+      </v-list>
+      <v-divider class="my-2" />
+      <v-list v-if="!userStore.isLoggedIn" density="comfortable" nav>
+        <v-list-item to="/login" @click="drawer = false">
+          <v-list-item-title>{{ $t('auth.login.title') }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item to="/register" @click="drawer = false">
+          <v-list-item-title>{{ $t('auth.register.title') }}</v-list-item-title>
+        </v-list-item>
+      </v-list>
+      <v-list v-else density="comfortable" nav>
+        <v-list-item to="/profile" @click="drawer = false">
+          <v-list-item-title>{{ $t('auth.profile.title') }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item @click="userStore.logout(); drawer = false">
+          <v-list-item-title>{{ $t('auth.logout') }}</v-list-item-title>
+        </v-list-item>
+      </v-list>
+    </v-navigation-drawer>
 
     <v-main>
       <RouterView />
@@ -155,6 +198,7 @@
              <h4 class="text-subtitle-2 font-weight-bold mb-4 text-high-emphasis">{{ $t('ui.resources') }}</h4>
             <div class="d-flex flex-column gap-2">
               <a :href="blogPath" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">{{ $t('ui.blog') }}</a>
+              <router-link to="/docs" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">{{ $t('nav.docs') }}</router-link>
               <router-link to="/about" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">{{ $t('ui.aboutUs') }}</router-link>
               <router-link to="/privacy" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">{{ $t('ui.privacy') }}</router-link>
               <router-link to="/terms" class="text-body-2 text-medium-emphasis text-decoration-none hover:text-primary mb-2">{{ $t('ui.terms') }}</router-link>
@@ -175,12 +219,11 @@
             <h4 class="text-subtitle-2 font-weight-bold mb-4 text-high-emphasis">{{ $t('nav.onlineTools') }}</h4>
             <div class="d-flex flex-wrap" style="gap: 12px; row-gap: 8px;">
               <component
-                :is="tool.route ? 'router-link' : 'a'"
+                :is="tool.route ? RouterLink : 'a'"
                 v-for="tool in tools.filter((entry) => entry.available !== false)"
                 :key="tool.id"
                 :to="tool.route"
-                :href="tool.route ? undefined : tool.url"
-                :target="tool.route ? undefined : '_blank'"
+                v-bind="tool.route ? {} : { href: tool.url, target: '_blank', rel: 'noopener' }"
                 class="text-caption text-medium-emphasis text-decoration-none hover:text-primary"
                 style="min-width: 140px;"
               >
@@ -218,7 +261,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { RouterView } from 'vue-router'
+import { RouterLink, RouterView } from 'vue-router'
 import { useTheme } from 'vuetify'
 import LanguageSwitcher from './components/LanguageSwitcher.vue'
 import { useSEO } from './composables/useSEO'
@@ -293,11 +336,13 @@ const blogPath = typeof window !== 'undefined' ? `${window.location.origin}/blog
 const navigation = [
   { name: 'nav.home', path: '/' },
   { name: 'nav.onlineTools', path: '/tools' },
+  { name: 'nav.docs', path: '/docs' },
   { name: 'nav.download', path: '/download' },
   { name: 'nav.pricing', path: '/pricing' },
   { name: 'nav.about', path: '/about' },
   { name: 'nav.blog', path: blogPath, external: true, target: '_self' },
 ]
+const drawer = ref(false)
 
 const socialIcons = [
   { name: 'GitHub', icon: 'mdi-github', url: 'https://github.com/moewolf-dev/memejpg-website' },

@@ -174,3 +174,6 @@ blob-report
 # explicitly, while keeping generated blog output ignored.
 !public/
 public/blog
+
+# Local Cloudflare Pages dev bundle
+.wrangler/

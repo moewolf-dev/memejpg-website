@@ -39,7 +39,7 @@
         <h2 class="text-h3 font-weight-bold text-center mb-8">{{ $t('about.tools.title') }}</h2>
       </v-col>
 
-      <v-col v-for="tool in toolsDetail" :key="tool.nameKey" cols="12" md="6" class="mb-8">
+      <v-col v-for="tool in tools" :key="tool.id" cols="12" md="6" class="mb-8">
         <v-card elevation="2" class="h-100">
           <v-card-item>
             <div class="d-flex align-center mb-4">
@@ -49,12 +49,12 @@
               <div>
                 <v-card-title class="pa-0">{{ $t(tool.nameKey) }}</v-card-title>
                 <v-chip
-                  :color="tool.status === 'Available' ? 'success' : 'warning'"
+                  :color="tool.available ? 'success' : 'warning'"
                   size="small"
                   variant="flat"
                 >
                   {{
-                    tool.status === 'Available'
+                    tool.available
                       ? $t('about.tools.available')
                       : $t('about.tools.comingSoon')
                   }}
@@ -69,9 +69,9 @@
 
           <v-card-actions class="justify-center pb-4">
             <v-btn
-              v-if="tool.url !== 'https://colortone.memejpg.com'"
-              :href="tool.url"
-              target="_blank"
+              v-if="tool.available"
+              :to="tool.route"
+              v-bind="tool.route ? {} : { href: tool.url, target: '_blank', rel: 'noopener' }"
               color="primary"
               variant="elevated"
               prepend-icon="mdi-open-in-new"
@@ -146,155 +146,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useSEO } from '@/composables/useSEO'
-
-const toolsDetail = ref([
-  {
-    nameKey: 'about.toolsDetail.backgroundRemover.name',
-    descriptionKey: 'about.toolsDetail.backgroundRemover.description',
-    featuresKey: 'about.toolsDetail.backgroundRemover.features',
-    icon: 'mdi-image-filter-hdr',
-    status: 'Available',
-    url: 'https://removebg.memejpg.com/',
-  },
-  {
-    nameKey: 'about.toolsDetail.fontCompressor.name',
-    descriptionKey: 'about.toolsDetail.fontCompressor.description',
-    featuresKey: 'about.toolsDetail.fontCompressor.features',
-    icon: 'mdi-format-font',
-    status: 'Available',
-    url: 'https://fontcompressor.memejpg.com/',
-  },
-  {
-    nameKey: 'about.toolsDetail.imageRenamer.name',
-    descriptionKey: 'about.toolsDetail.imageRenamer.description',
-    featuresKey: 'about.toolsDetail.imageRenamer.features',
-    icon: 'mdi-rename-box',
-    status: 'Available',
-    url: 'https://rename.memejpg.com/',
-  },
-  {
-    nameKey: 'about.toolsDetail.imageResizer.name',
-    descriptionKey: 'about.toolsDetail.imageResizer.description',
-    featuresKey: 'about.toolsDetail.imageResizer.features',
-    icon: 'mdi-resize',
-    status: 'Available',
-    url: 'https://resize.memejpg.com/',
-  },
-  {
-    nameKey: 'about.toolsDetail.imageCompressor.name',
-    descriptionKey: 'about.toolsDetail.imageCompressor.description',
-    featuresKey: 'about.toolsDetail.imageCompressor.features',
-    icon: 'mdi-arrow-collapse-down',
-    status: 'Available',
-    url: 'https://compress.memejpg.com/',
-  },
-  {
-    nameKey: 'about.toolsDetail.icoConverter.name',
-    descriptionKey: 'about.toolsDetail.icoConverter.description',
-    featuresKey: 'about.toolsDetail.icoConverter.features',
-    icon: 'mdi-file-image',
-    status: 'Available',
-    url: 'https://ico.memejpg.com/',
-  },
-  {
-    nameKey: 'about.toolsDetail.imageBeautifier.name',
-    descriptionKey: 'about.toolsDetail.imageBeautifier.description',
-    featuresKey: 'about.toolsDetail.imageBeautifier.features',
-    icon: 'mdi-auto-fix',
-    status: 'Available',
-    url: 'https://beauty.memejpg.com/',
-  },
-  {
-    nameKey: 'about.toolsDetail.privateDomainTrafficGenerator.name',
-    descriptionKey: 'about.toolsDetail.privateDomainTrafficGenerator.description',
-    featuresKey: 'about.toolsDetail.privateDomainTrafficGenerator.features',
-    icon: 'mdi-chart-line',
-    status: 'Available',
-    url: 'https://siyu.memejpg.com/',
-  },
-  {
-    nameKey: 'about.toolsDetail.businessCardGenerator.name',
-    descriptionKey: 'about.toolsDetail.businessCardGenerator.description',
-    featuresKey: 'about.toolsDetail.businessCardGenerator.features',
-    icon: 'mdi-card-account-details',
-    status: 'Available',
-    url: 'https://card.memejpg.com/',
-  },
-  {
-    nameKey: 'about.toolsDetail.sorryCard.name',
-    descriptionKey: 'about.toolsDetail.sorryCard.description',
-    featuresKey: 'about.toolsDetail.sorryCard.features',
-    icon: 'mdi-emoticon-sad',
-    status: 'Available',
-    url: 'https://sorry.memejpg.com/',
-  },
-  {
-    nameKey: 'about.toolsDetail.greetingCard.name',
-    descriptionKey: 'about.toolsDetail.greetingCard.description',
-    featuresKey: 'about.toolsDetail.greetingCard.features',
-    icon: 'mdi-cards-heart',
-    status: 'Available',
-    url: 'https://greeting.memejpg.com/',
-  },
-  {
-    nameKey: 'about.toolsDetail.birthdayCard.name',
-    descriptionKey: 'about.toolsDetail.birthdayCard.description',
-    featuresKey: 'about.toolsDetail.birthdayCard.features',
-    icon: 'mdi-cake-variant',
-    status: 'Available',
-    url: 'https://birthday.memejpg.com/',
-  },
-  {
-    nameKey: 'about.toolsDetail.qrCodeGenerator.name',
-    descriptionKey: 'about.toolsDetail.qrCodeGenerator.description',
-    featuresKey: 'about.toolsDetail.qrCodeGenerator.features',
-    icon: 'mdi-qrcode',
-    status: 'Available',
-    url: 'https://qr.memejpg.com/',
-  },
-  {
-    nameKey: 'about.toolsDetail.bookmarkGenerator.name',
-    descriptionKey: 'about.toolsDetail.bookmarkGenerator.description',
-    featuresKey: 'about.toolsDetail.bookmarkGenerator.features',
-    icon: 'mdi-bookmark',
-    status: 'Available',
-    url: 'https://bookmark.memejpg.com/',
-  },
-  {
-    nameKey: 'about.toolsDetail.invitationGenerator.name',
-    descriptionKey: 'about.toolsDetail.invitationGenerator.description',
-    featuresKey: 'about.toolsDetail.invitationGenerator.features',
-    icon: 'mdi-email-outline',
-    status: 'Available',
-    url: 'https://invitation.memejpg.com/',
-  },
-  {
-    nameKey: 'about.toolsDetail.giftCardGenerator.name',
-    descriptionKey: 'about.toolsDetail.giftCardGenerator.description',
-    featuresKey: 'about.toolsDetail.giftCardGenerator.features',
-    icon: 'mdi-gift',
-    status: 'Available',
-    url: 'https://gift.memejpg.com/',
-  },
-  {
-    nameKey: 'about.toolsDetail.serviceCardGenerator.name',
-    descriptionKey: 'about.toolsDetail.serviceCardGenerator.description',
-    featuresKey: 'about.toolsDetail.serviceCardGenerator.features',
-    icon: 'mdi-cog',
-    status: 'Available',
-    url: 'https://sales.memejpg.com/',
-  },
-  {
-    nameKey: 'about.toolsDetail.membershipCardGenerator.name',
-    descriptionKey: 'about.toolsDetail.membershipCardGenerator.description',
-    featuresKey: 'about.toolsDetail.membershipCardGenerator.features',
-    icon: 'mdi-card-account-details-outline',
-    status: 'Available',
-    url: 'https://membership.memejpg.com/',
-  },
-])
+import { ref } from 'vue'
+import { tools } from '../data/tools'
 
 const values = ref([
   {
@@ -317,17 +170,6 @@ const values = ref([
   },
 ])
 
-const { updateSEO } = useSEO()
-
-onMounted(() => {
-  updateSEO({
-    title: 'About MemeJPG - Free Image Editing Tools | Privacy-First Browser Tools',
-    description:
-      "Learn about MemeJPG's mission to provide free, privacy-first image editing tools. Discover our browser-based solutions for background removal, image compression, and more.",
-    keywords:
-      'about memejpg, image editing tools, privacy-first tools, browser-based editing, free image tools, background remover, image compressor',
-  })
-})
 </script>
 
 <style scoped>

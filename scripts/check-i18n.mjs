@@ -12,6 +12,10 @@
 import { readdirSync, readFileSync } from 'node:fs'
 
 import { COLLAGE_LOCALES, collageMessages } from '../sub/batch-image-collage/i18n/messages.ts'
+import { IMAGE_FIT_LOCALES, imageFitMessages } from '../sub/image-fit-tools/i18n/messages.ts'
+import { DOCUMENT_PHOTO_LOCALES, documentPhotoMessages } from '../sub/document-photo-resizer/i18n/messages.ts'
+import { SOCIAL_AVATAR_LOCALES, socialAvatarMessages } from '../sub/social-avatar-maker/i18n/messages.ts'
+import { DOCS_LOCALES, docsMessages } from '../src/docs/messages.ts'
 
 const SITE_LOCALES_DIR = new URL('../src/locales/', import.meta.url)
 const SITE_LOCALES = ['en', 'zh', 'ja', 'es', 'nl', 'ko', 'fr', 'de']
@@ -43,7 +47,33 @@ const COGNATE_ALLOWLIST = new Set([
   'fr:collage.output.spec.source', // Source
   'es:collage.input.sortModes.natural', // Natural
   'de:collage.input.sortModes.name', // Name
+  // Product/technical labels intentionally kept as the English acronym/label.
+  'zh:imageFit.automation.open',
 ])
+
+/** Platform names are proper nouns, so they are identical in every locale. */
+const BRAND_VALUES = new Set([
+  'Instagram', 'Instagram HD', 'Facebook', 'X', 'LinkedIn', 'YouTube', 'TikTok',
+  'WhatsApp', 'Telegram', 'Discord', 'Pinterest', 'Reddit', 'Snapchat', 'Threads',
+  'WeChat', 'Weibo', 'Douyin', 'Bilibili', 'GitHub', 'Twitch', 'Bluesky', 'Spotify',
+])
+
+/**
+ * True when the only words left after removing placeholders/numbers/symbols are
+ * units or brands. Examples: "{width} × {height} mm", "35 × 45 mm (ICAO)".
+ */
+function isUnitOrBrandValue(value) {
+  const compact = value.trim()
+  if (BRAND_VALUES.has(compact)) return true
+  const tokens = compact
+    .replace(/\{\w+\}/g, ' ')
+    .replace(/[\p{P}\p{S}\d]/gu, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+  if (tokens.length === 0) return true
+  const units = new Set(['px', 'mm', 'dpi', 'ppi', 'ppp', 'icao', 'png', 'jpeg', 'webp', 'zip', 'mcp', 'api', 'hd'])
+  return tokens.every((token) => units.has(token.toLowerCase()) || BRAND_VALUES.has(token))
+}
 
 /** Values that are correct as-is in every locale: brands, platforms, chip names. */
 const SITE_ALLOWED_VALUES = new Set([
@@ -106,6 +136,7 @@ function checkDictionary(label, locales, trees) {
       if (
         locale !== 'en' &&
         !cognate &&
+        !isUnitOrBrandValue(text) &&
         LEFT_OVER_ALLOWLIST.has(text.trim()) === false &&
         SITE_ALLOWED_VALUES.has(text.trim()) === false
       ) {
@@ -119,11 +150,21 @@ function checkDictionary(label, locales, trees) {
   return reference.size
 }
 
-const reference = flatten(collageMessages.en)
+const toolDictionaries = [
+  ['collage', COLLAGE_LOCALES, collageMessages],
+  ['imageFit', IMAGE_FIT_LOCALES, imageFitMessages],
+  ['documentPhoto', DOCUMENT_PHOTO_LOCALES, documentPhotoMessages],
+  ['socialAvatar', SOCIAL_AVATAR_LOCALES, socialAvatarMessages],
+  ['docs', DOCS_LOCALES, docsMessages],
+]
 
-if (reference.size === 0) problems.push('en has no message keys')
-
-checkDictionary('tool', COLLAGE_LOCALES, collageMessages)
+const toolSummaries = []
+for (const [label, locales, trees] of toolDictionaries) {
+  const reference = flatten(trees.en)
+  if (reference.size === 0) problems.push(`${label}: en has no message keys`)
+  checkDictionary(`tool/${label}`, locales, trees)
+  toolSummaries.push(`${label} ${locales.length}×${reference.size}`)
+}
 
 // --- site dictionaries: one file per language, checked for the same things ---------
 const siteFiles = readdirSync(SITE_LOCALES_DIR)
@@ -157,5 +198,5 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `i18n check: OK — tool ${COLLAGE_LOCALES.length} locales × ${reference.size} keys; site ${SITE_LOCALES.length} files × ${siteKeys} keys`,
+  `i18n check: OK — tools [${toolSummaries.join(', ')}]; site ${SITE_LOCALES.length} files × ${siteKeys} keys`,
 )

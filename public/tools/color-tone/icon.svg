@@ -1,0 +1,45 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="512" height="512" rx="64" fill="#3B82F6"/>
+  
+  <!-- Camera Icon -->
+  <g transform="translate(128, 128)">
+    <!-- Camera Body -->
+    <rect x="32" y="64" width="192" height="128" rx="16" fill="white" opacity="0.9"/>
+    
+    <!-- Camera Lens -->
+    <circle cx="128" cy="128" r="48" fill="white"/>
+    <circle cx="128" cy="128" r="32" fill="#3B82F6"/>
+    <circle cx="128" cy="128" r="16" fill="white"/>
+    
+    <!-- Camera Flash -->
+    <rect x="48" y="48" width="16" height="16" rx="4" fill="white" opacity="0.8"/>
+    
+    <!-- Viewfinder -->
+    <rect x="176" y="48" width="32" height="16" rx="4" fill="white" opacity="0.8"/>
+    
+    <!-- Color Adjustment Indicators -->
+    <g transform="translate(32, 208)">
+      <!-- RGB Bars -->
+      <rect x="0" y="0" width="64" height="8" rx="4" fill="#EF4444" opacity="0.8"/>
+      <rect x="0" y="16" width="64" height="8" rx="4" fill="#10B981" opacity="0.8"/>
+      <rect x="0" y="32" width="64" height="8" rx="4" fill="#3B82F6" opacity="0.8"/>
+      
+      <!-- Sliders -->
+      <circle cx="48" cy="4" r="6" fill="white"/>
+      <circle cx="32" cy="20" r="6" fill="white"/>
+      <circle cx="40" cy="36" r="6" fill="white"/>
+    </g>
+    
+    <!-- Batch Processing Indicator -->
+    <g transform="translate(144, 208)">
+      <rect x="0" y="0" width="24" height="16" rx="2" fill="white" opacity="0.6"/>
+      <rect x="8" y="8" width="24" height="16" rx="2" fill="white" opacity="0.8"/>
+      <rect x="16" y="16" width="24" height="16" rx="2" fill="white"/>
+    </g>
+  </g>
+  
+  <!-- App Name -->
+  <text x="256" y="400" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="32" font-weight="bold">Memejpg</text>
+  <text x="256" y="440" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="16" opacity="0.8">Color Tone</text>
+</svg>

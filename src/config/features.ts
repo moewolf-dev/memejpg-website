@@ -8,13 +8,28 @@
 
 export interface FeatureEnvironment {
   VITE_COLLAGE_ENABLED?: string
+  VITE_DOCUMENT_PHOTO_ENABLED?: string
+  VITE_SOCIAL_AVATAR_ENABLED?: string
 }
 
-/** Enabled unless explicitly disabled; an unknown value keeps the default. */
-export function isCollageEnabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
-  const value = env.VITE_COLLAGE_ENABLED
+function flagEnabled(value: string | undefined): boolean {
   if (value === undefined || value === '') return true
   const normalized = String(value).trim().toLowerCase()
   if (normalized === 'false' || normalized === '0' || normalized === 'off') return false
   return true
+}
+
+/** Enabled unless explicitly disabled; an unknown value keeps the default. */
+export function isCollageEnabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
+  return flagEnabled(env.VITE_COLLAGE_ENABLED)
+}
+
+/** Rollback switch for the document photo resizer (same semantics as collage). */
+export function isDocumentPhotoEnabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
+  return flagEnabled(env.VITE_DOCUMENT_PHOTO_ENABLED)
+}
+
+/** Rollback switch for the social avatar maker. */
+export function isSocialAvatarEnabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
+  return flagEnabled(env.VITE_SOCIAL_AVATAR_ENABLED)
 }

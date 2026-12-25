@@ -1,0 +1,8 @@
+/*
+ * DocsView puts guide anchor ids on grid columns and has a fixed 70px app bar.
+ * The anchors are linked from the automation dialog (/docs#<slug>), so leave
+ * enough room above the target to keep the guide heading visible.
+ */
+html {
+  scroll-padding-top: 90px;
+}

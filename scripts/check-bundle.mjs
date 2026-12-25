@@ -32,7 +32,13 @@ const BUDGETS = {
   // Next structural step (recorded in the plan): load only the active locale's tool
   // messages instead of all eight.
   collage: 90,
-  total: 340,
+  // Two new lazy image-fit routes share one workbench chunk (29.5 kB gzip),
+  // their own locale/preset chunks are below 12 kB each, and the main bundle grew
+  // by ~1.5 kB for routes/SEO/tool cards. Raise the aggregate deliberately.
+  imageFitWorkbench: 45,
+  documentPhoto: 12,
+  socialAvatar: 12,
+  total: 380,
   // K-27 first paint: the HTML shell plus everything the first paint needs.
   html: 4,
   initial: 200,
@@ -53,16 +59,33 @@ const entries = files.map((name) => ({ name, kb: gzipKb(path.join(DIST, name)) }
 
 const main = entries.find((entry) => /^index-.*\.js$/.test(entry.name))
 const collage = entries.find((entry) => /^ImageCollageView-.*\.js$/.test(entry.name))
+const imageFitWorkbench = entries.find((entry) => /^ImageFitWorkbench-.*\.js$/.test(entry.name))
+const documentPhoto = entries.find((entry) => /^DocumentPhotoView-.*\.js$/.test(entry.name))
+const socialAvatar = entries.find((entry) => /^SocialAvatarView-.*\.js$/.test(entry.name))
 
 const problems = []
 if (!main) problems.push('main entry chunk not found (index-*.js)')
 if (!collage) problems.push('collage chunk not found (ImageCollageView-*.js)')
+if (!imageFitWorkbench) problems.push('image-fit workbench chunk not found (ImageFitWorkbench-*.js)')
+if (!documentPhoto) problems.push('document photo chunk not found (DocumentPhotoView-*.js)')
+if (!socialAvatar) problems.push('social avatar chunk not found (SocialAvatarView-*.js)')
 
 if (main && main.kb > BUDGETS.main) {
   problems.push(`main entry ${main.kb.toFixed(1)} kB gzip exceeds ${BUDGETS.main} kB`)
 }
 if (collage && collage.kb > BUDGETS.collage) {
   problems.push(`collage chunk ${collage.kb.toFixed(1)} kB gzip exceeds ${BUDGETS.collage} kB`)
+}
+if (imageFitWorkbench && imageFitWorkbench.kb > BUDGETS.imageFitWorkbench) {
+  problems.push(
+    `image-fit workbench ${imageFitWorkbench.kb.toFixed(1)} kB gzip exceeds ${BUDGETS.imageFitWorkbench} kB`,
+  )
+}
+if (documentPhoto && documentPhoto.kb > BUDGETS.documentPhoto) {
+  problems.push(`document photo chunk ${documentPhoto.kb.toFixed(1)} kB exceeds ${BUDGETS.documentPhoto} kB`)
+}
+if (socialAvatar && socialAvatar.kb > BUDGETS.socialAvatar) {
+  problems.push(`social avatar chunk ${socialAvatar.kb.toFixed(1)} kB exceeds ${BUDGETS.socialAvatar} kB`)
 }
 
 // The HTML shell is small but it blocks first paint, so it has its own budget.
@@ -89,6 +112,10 @@ if (initialKb > BUDGETS.initial) {
 console.log(
   `bundle: main ${main ? main.kb.toFixed(1) : '?'} kB gzip (budget ${BUDGETS.main}), ` +
     `collage ${collage ? collage.kb.toFixed(1) : '?'} kB gzip (budget ${BUDGETS.collage}), ` +
+    `image-fit workbench ${imageFitWorkbench ? imageFitWorkbench.kb.toFixed(1) : '?'} kB gzip ` +
+    `(budget ${BUDGETS.imageFitWorkbench}), ` +
+    `document ${documentPhoto ? documentPhoto.kb.toFixed(1) : '?'} kB / ` +
+    `avatar ${socialAvatar ? socialAvatar.kb.toFixed(1) : '?'} kB, ` +
     `initial ${initialKb.toFixed(1)} kB (budget ${BUDGETS.initial}), ` +
     `html ${htmlKb.toFixed(1)} kB (budget ${BUDGETS.html}), ` +
     `total ${total.toFixed(1)} kB (budget ${BUDGETS.total})`,

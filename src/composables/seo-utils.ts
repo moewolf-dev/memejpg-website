@@ -66,8 +66,8 @@ export function canonicalUrl({ baseUrl, pathname, search }: CanonicalInput): str
   return `${baseUrl}${path}${query === '' ? '' : `?${query}`}`
 }
 
-/** Languages the site publishes alternates for (see public/sitemap.xml). */
-export const HREFLANG_LOCALES = ['en', 'zh', 'ja'] as const
+/** Every locale in the shipped site dictionaries (mirrors public/sitemap.xml). */
+export const HREFLANG_LOCALES = ['en', 'zh', 'ja', 'es', 'nl', 'ko', 'fr', 'de'] as const
 
 export interface AlternateLink {
   hreflang: string

@@ -46,16 +46,26 @@ describe('share key parity', () => {
 })
 
 describe('alternateLinks', () => {
-  it('emits the indexed languages plus x-default', () => {
+  it('emits every supported language plus x-default', () => {
     const links = alternateLinks(BASE, '/tools/batch-image-collage')
-    expect(links.map((link) => link.hreflang)).toEqual(['en', 'zh', 'ja', 'x-default'])
+    expect(links.map((link) => link.hreflang)).toEqual([
+      'en',
+      'zh',
+      'ja',
+      'es',
+      'nl',
+      'ko',
+      'fr',
+      'de',
+      'x-default',
+    ])
     expect(links[1].href).toBe(`${BASE}/tools/batch-image-collage?lang=zh`)
-    expect(links[3].href).toBe(`${BASE}/tools/batch-image-collage`)
+    expect(links[8].href).toBe(`${BASE}/tools/batch-image-collage`)
   })
 
   it('handles the root path', () => {
     const links = alternateLinks(BASE, '/')
     expect(links[0].href).toBe(`${BASE}?lang=en`)
-    expect(links[3].href).toBe(BASE)
+    expect(links[8].href).toBe(BASE)
   })
 })

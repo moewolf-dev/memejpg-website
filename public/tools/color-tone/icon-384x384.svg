@@ -1,0 +1,11 @@
+
+<svg width="384" height="384" viewBox="0 0 384 384" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="384" height="384" rx="48" fill="#3B82F6"/>
+  <g transform="translate(96, 96)">
+    <rect x="24" y="48" width="144" height="96" rx="12" fill="white" opacity="0.9"/>
+    <circle cx="96" cy="96" r="36" fill="white"/>
+    <circle cx="96" cy="96" r="24" fill="#3B82F6"/>
+    <circle cx="96" cy="96" r="12" fill="white"/>
+  </g>
+  <text x="192" y="307.20000000000005" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="30.72" font-weight="bold">M</text>
+</svg>

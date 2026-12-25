@@ -25,7 +25,7 @@ export function useSEO() {
     en: {
       title: 'MemeJPG - Free Batch Image Editing Tools | Background Remover, Compressor & More',
       description: 'Free batch image editing tools. Remove backgrounds, compress images, rename files, resize photos, convert to ICO, beautify images, and compress fonts - all in your browser. Privacy-first, fast, and completely free.',
-      keywords: 'batch image editor, background remover, image compression, font compressor, image renamer, image resizer, ICO converter, image beautifier, AI enhancement, batch processing, free image tools, online image editor, privacy-first image tools, browser-based image editing',
+      keywords: 'batch image editor, background remover, image compression, font compressor, image renamer, image resizer, ICO converter, image beautifier, image enhancement, batch processing, free image tools, online image editor, privacy-first image tools, browser-based image editing',
       ogTitle: 'MemeJPG - Free Batch Image Editing Tools',
       ogDescription: 'Free batch image editing tools. Remove backgrounds, compress images, rename files, resize photos, convert to ICO, beautify images, and compress fonts - all in your browser.',
       ogImage: '/favicon.ico',
@@ -44,6 +44,46 @@ export function useSEO() {
       keywords: 'バッチ画像エディタ, 背景除去ツール, 画像圧縮, フォント圧縮ツール, 画像リネームツール, 画像リサイズツール, ICOコンバーター, 画像美化ツール, AI強化, バッチ処理, 無料画像ツール, オンライン画像エディタ, プライバシー第一画像ツール, ブラウザベース画像編集',
       ogTitle: 'MemeJPG - 無料バッチ画像編集ツール',
       ogDescription: '無料バッチ画像編集ツール。背景除去、画像圧縮、ファイルリネーム、写真リサイズ、ICO変換、画像美化、フォント圧縮 - すべてブラウザで完結。',
+      ogImage: '/favicon.ico',
+    },
+    es: {
+      title: 'MemeJPG - Herramientas gratuitas de edición de imágenes por lotes | Quitar fondos, comprimir y más',
+      description: 'Herramientas gratuitas para editar imágenes por lotes. Quita fondos, comprime imágenes, renombra archivos, cambia el tamaño de fotos, convierte a ICO, embellece imágenes y comprime fuentes, todo en tu navegador. Privado, rápido y completamente gratis.',
+      keywords: 'editor de imágenes por lotes, quitar fondo, compresión de imágenes, compresor de fuentes, renombrar imágenes, redimensionar fotos, convertidor ICO, embellecer imágenes, mejora con IA, procesamiento por lotes, herramientas de imagen gratis, editor de imágenes online',
+      ogTitle: 'MemeJPG - Herramientas gratuitas de edición de imágenes por lotes',
+      ogDescription: 'Herramientas gratuitas para editar imágenes por lotes. Quita fondos, comprime imágenes, renombra archivos, cambia tamaños, convierte a ICO, embellece fotos y comprime fuentes en tu navegador.',
+      ogImage: '/favicon.ico',
+    },
+    nl: {
+      title: 'MemeJPG - Gratis batch-bewerkingstools voor afbeeldingen | Achtergrond verwijderen, comprimeren en meer',
+      description: "Gratis tools om afbeeldingen in batches te bewerken. Verwijder achtergronden, comprimeer afbeeldingen, hernoem bestanden, wijzig fotoformaten, converteer naar ICO, verbeter foto's en comprimeer lettertypen — allemaal in je browser. Privacyvriendelijk, snel en volledig gratis.",
+      keywords: "batch-afbeeldingseditor, achtergrond verwijderen, afbeeldingen comprimeren, lettertypecompressie, afbeeldingen hernoemen, foto's verkleinen, ICO-converter, foto's verbeteren, beeldverbetering, batchverwerking, gratis beeldtools, online afbeeldingseditor, privacyvriendelijke tools",
+      ogTitle: 'MemeJPG - Gratis batch-bewerkingstools voor afbeeldingen',
+      ogDescription: "Gratis afbeeldingen in batches bewerken. Verwijder achtergronden, comprimeer afbeeldingen, hernoem bestanden, wijzig formaten, converteer naar ICO, verbeter foto's en comprimeer lettertypen in je browser.",
+      ogImage: '/favicon.ico',
+    },
+    ko: {
+      title: 'MemeJPG - 무료 일괄 이미지 편집 도구 | 배경 제거, 압축 등',
+      description: '무료 일괄 이미지 편집 도구입니다. 배경 제거, 이미지 압축, 파일 이름 변경, 사진 크기 조정, ICO 변환, 사진 보정, 글꼴 압축을 모두 브라우저에서 처리합니다. 개인정보 보호, 빠른 처리, 완전 무료.',
+      keywords: '일괄 이미지 편집기, 배경 제거, 이미지 압축, 글꼴 압축기, 이미지 이름 변경, 사진 크기 조정, ICO 변환기, 사진 보정, 이미지 개선, 일괄 처리, 무료 이미지 도구, 온라인 이미지 편집기, 개인정보 보호 이미지 도구',
+      ogTitle: 'MemeJPG - 무료 일괄 이미지 편집 도구',
+      ogDescription: '무료 일괄 이미지 편집 도구입니다. 배경 제거, 이미지 압축, 이름 변경, 크기 조정, ICO 변환, 사진 보정, 글꼴 압축을 브라우저에서 처리합니다.',
+      ogImage: '/favicon.ico',
+    },
+    fr: {
+      title: 'MemeJPG - Outils gratuits d’édition d’images par lots | Supprimer l’arrière-plan, compresser et plus',
+      description: 'Outils gratuits d’édition d’images par lots. Supprimez des arrière-plans, compressez des images, renommez des fichiers, redimensionnez des photos, convertissez en ICO, embellissez des images et compressez des polices — le tout dans votre navigateur. Confidentialité, rapidité et gratuité totale.',
+      keywords: 'éditeur d’images par lots, supprimer l’arrière-plan, compression d’images, compresseur de polices, renommer des images, redimensionner des photos, convertisseur ICO, embellir une image, amélioration IA, traitement par lots, outils d’image gratuits, éditeur d’images en ligne',
+      ogTitle: 'MemeJPG - Outils gratuits d’édition d’images par lots',
+      ogDescription: 'Outils gratuits d’édition d’images par lots. Supprimez des arrière-plans, compressez des images, renommez des fichiers, redimensionnez des photos, convertissez en ICO, embellissez des images et compressez des polices dans votre navigateur.',
+      ogImage: '/favicon.ico',
+    },
+    de: {
+      title: 'MemeJPG - Kostenlose Stapelwerkzeuge für Bilder | Hintergrund entfernen, komprimieren und mehr',
+      description: 'Kostenlose Werkzeuge für die Stapelbearbeitung von Bildern. Entferne Hintergründe, komprimiere Bilder, benenne Dateien um, ändere Bildgrößen, konvertiere in ICO, verschönere Fotos und komprimiere Schriften – alles in deinem Browser. Datenschutzfreundlich, schnell und völlig kostenlos.',
+      keywords: 'Stapel-Bildeditor, Hintergrund entfernen, Bildkomprimierung, Schriftkomprimierung, Bilder umbenennen, Fotos verkleinern, ICO-Konverter, Bilder verschönern, KI-Verbesserung, Stapelverarbeitung, kostenlose Bildwerkzeuge, Online-Bildeditor, datenschutzfreundliche Bildwerkzeuge',
+      ogTitle: 'MemeJPG - Kostenlose Stapelwerkzeuge für Bilder',
+      ogDescription: 'Kostenlose Werkzeuge für die Stapelbearbeitung von Bildern. Entferne Hintergründe, komprimiere Bilder, benenne Dateien um, ändere Größen, konvertiere in ICO, verschönere Fotos und komprimiere Schriften in deinem Browser.',
       ogImage: '/favicon.ico',
     },
   }
@@ -79,7 +119,7 @@ export function useSEO() {
 
   const updateSEO = (customData?: Partial<SEOData>) => {
     const currentLocale = locale.value as keyof typeof seoData
-    const data = { ...seoData[currentLocale], ...customData }
+    const data = { ...(seoData[currentLocale] ?? seoData.en), ...customData }
 
     // 更新页面标题
     document.title = data.title
@@ -143,6 +183,11 @@ export function useSEO() {
       en: 'en_US',
       zh: 'zh_CN',
       ja: 'ja_JP',
+      es: 'es_ES',
+      nl: 'nl_NL',
+      ko: 'ko_KR',
+      fr: 'fr_FR',
+      de: 'de_DE',
     }
     return localeMap[locale] || 'en_US'
   }
@@ -153,7 +198,7 @@ export function useSEO() {
   const updateStructuredData = (
     data: SEOData,
     locale: string,
-    options: { type?: 'WebSite' | 'SoftwareApplication'; name?: string; featureList?: string[] } = {},
+    options: { type?: 'WebSite' | 'SoftwareApplication'; name?: string; featureList?: string[]; url?: string } = {},
   ) => {
     // 移除现有的结构化数据
     const existingScript = document.querySelector('script[type="application/ld+json"]')
@@ -176,7 +221,7 @@ export function useSEO() {
           }
         : {}),
       description: data.description,
-      url: isApp ? 'https://memejpg.com/tools/batch-image-collage' : 'https://memejpg.com',
+      url: isApp ? (options.url ?? 'https://memejpg.com/tools/batch-image-collage') : 'https://memejpg.com',
       inLanguage: getHTMLLang(locale),
       ...(isApp
         ? {}
@@ -237,6 +282,48 @@ export function useSEO() {
           featureList: ['15 layouts', '20 platform presets', 'PNG/JPEG/WebP export', 'offline capable'],
         },
       )
+    } else if (route.name === 'document-photo-resizer' || route.name === 'social-avatar-maker') {
+      const isDocument = route.name === 'document-photo-resizer'
+      const name = t(isDocument ? 'tools.documentPhotoResizer.name' : 'tools.socialAvatarMaker.name')
+      const description = t(
+        isDocument ? 'tools.documentPhotoResizer.description' : 'tools.socialAvatarMaker.description',
+      )
+      const title = `${name} | MemeJPG`
+      updateSEO({
+        title,
+        description,
+        keywords: isDocument
+          ? 'document photo resizer, 1 inch photo, 2.5 inch photo, 3 inch photo, passport photo, visa photo, batch photo resize'
+          : 'social avatar maker, profile picture cropper, square avatar, instagram avatar, tiktok avatar, batch avatar resize',
+        ogTitle: title,
+        ogDescription: description,
+        twitterTitle: title,
+        twitterDescription: description,
+      })
+      updateStructuredData(
+        { title, description, keywords: '' },
+        String(locale.value),
+        {
+          type: 'SoftwareApplication',
+          name,
+          featureList: isDocument
+            ? ['1-inch, 2.5-inch and 3-inch photo sizes', 'Passport and visa presets', 'PNG/JPG batch export', 'MCP / agent API']
+            : ['Square social avatar presets', 'Batch crop and resize', 'PNG/JPG batch export', 'MCP / agent API'],
+          url: `https://memejpg.com${route.path}`,
+        },
+      )
+    } else if (route.name === 'about') {
+      const title = `${t('about.title')} | MemeJPG`
+      const description = t('about.subtitle')
+      updateSEO({
+        title,
+        description,
+        keywords: 'about memejpg, image editing tools, privacy-first tools, browser-based editing, free image tools',
+        ogTitle: title,
+        ogDescription: description,
+        twitterTitle: title,
+        twitterDescription: description,
+      })
     } else if (route.name === 'NotFound') {
       updateSEO({
         title: '404 - Page Not Found | MemeJPG',

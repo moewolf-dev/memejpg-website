@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
-import { isCollageEnabled } from '../config/features'
+import { isCollageEnabled, isDocumentPhotoEnabled, isSocialAvatarEnabled } from '../config/features'
 import HomeView from '../views/HomeView.vue'
 
 const router = createRouter({
@@ -38,6 +38,11 @@ const router = createRouter({
       path: '/history',
       name: 'history',
       component: () => import('../views/HistoryView.vue'),
+    },
+    {
+      path: '/docs',
+      name: 'docs',
+      component: () => import('../views/DocsView.vue'),
     },
     {
       path: '/privacy',
@@ -83,6 +88,24 @@ const router = createRouter({
             path: '/tools/batch-image-collage',
             name: 'batch-image-collage',
             component: () => import('../../sub/batch-image-collage/views/ImageCollageView.vue'),
+          },
+        ]
+      : []),
+    ...(isDocumentPhotoEnabled()
+      ? [
+          {
+            path: '/tools/document-photo-resizer',
+            name: 'document-photo-resizer',
+            component: () => import('../../sub/document-photo-resizer/views/DocumentPhotoView.vue'),
+          },
+        ]
+      : []),
+    ...(isSocialAvatarEnabled()
+      ? [
+          {
+            path: '/tools/social-avatar-maker',
+            name: 'social-avatar-maker',
+            component: () => import('../../sub/social-avatar-maker/views/SocialAvatarView.vue'),
           },
         ]
       : []),

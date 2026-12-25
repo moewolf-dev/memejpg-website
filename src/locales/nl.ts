@@ -26,6 +26,8 @@ export default {
     home: 'Home',
     about: 'Over',
     blog: 'Blog',
+    docs: 'Documentatie',
+    openMenu: 'Menu openen',
     slogan: 'Eenvoudige Afbeeldingstools',
     theme: {
       light: 'Lichte Modus',
@@ -44,6 +46,14 @@ export default {
       name: 'Batch-collagemaker',
       description: 'Combineer veel afbeeldingen tot één socialmedia-klare afbeelding, volledig in je browser.',
     },
+    documentPhotoResizer: {
+      name: 'Pasfoto-formaatwijziging',
+      description: "Zet foto's om naar 1 inch, 2,5 inch, 3 inch, paspoort- en visumformaten. Batch-export als PNG of JPG, lokaal verwerkt.",
+    },
+    socialAvatarMaker: {
+      name: "Maker voor sociale profielfoto's",
+      description: 'Snijd elke afbeelding bij tot vierkante profielfotoformaten voor sociale platforms. Batch-export als PNG of JPG, lokaal verwerkt.',
+    },
     sorryCard: {
       name: 'Verontschuldigingskaart',
       description: 'Maak oprechte verontschuldigingskaarten voor elke gelegenheid.',
@@ -60,7 +70,7 @@ export default {
     backgroundRemover: {
       name: 'Achtergrond Verwijderaar',
       description:
-        "Verwijder achtergronden van afbeeldingen in batches automatisch met geavanceerde AI-technologie. Perfect voor productfoto's, portretten en het maken van transparante afbeeldingen.",
+        "Verwijder lichte of donkere achtergronden uit meerdere afbeeldingen met een luminantie- en randfilter in je browser. Geschikt voor eenvoudige productfoto's en graphics; complexe scènes kunnen handmatige nabewerking nodig hebben.",
     },
     fontCompressor: {
       name: 'Lettertype Compressor',
@@ -90,12 +100,12 @@ export default {
     imageBeautifier: {
       name: 'Afbeelding Verfraaijer',
       description:
-        'Verbeter en verfraai meerdere afbeeldingen met AI-filters. Verbeter fotokwaliteit, pas kleuren aan en pas professionele effecten toe.',
+        'Maak één foto lichter en gladder met instelbare witbalans- en vervagingseffecten. Eén afbeelding per keer, uitvoer tot 800×600, lokaal in je browser verwerkt.',
     },
     privateDomainTrafficGenerator: {
       name: 'Privé Domein Verkeer Afbeelding Generator',
       description:
-        'Slimme tekst obfuscatie om detectie-resistente afbeeldingen te genereren voor privé domein verkeer conversie. Creëer aantrekkelijke visuals die inhoudsfilters omzeilen.',
+        'Zet korte tekst om in decoratieve tekst-en-emoji-afbeeldingen in drie vaste formaten, met instelbare dichtheid en willekeurige kleuren. Maximaal 200 tekens.',
     },
     businessCardGenerator: {
       name: 'Visitekaartje Generator',
@@ -133,8 +143,8 @@ export default {
         'Maak lidmaatschapkaarten voor clubs, organisaties en bedrijven. Ontwerp professionele lidmaatschapkaarten met lidinformatie.',
     },
     colorTone: {
-      name: 'Kleurenpalet Generator',
-      description: 'Extraheer mooie kleurenpaletten uit afbeeldingen of genereer nieuwe kleurencombinaties voor je ontwerpen.',
+      name: 'Kleurentoon-editor',
+      description: "Pas de kleurtoon van foto's aan met tien regelaars en tien presets, bekijk live en exporteer in batches als JPEG of ZIP in je browser.",
     },
     redEnvelope: {
       name: 'Rode Enveloppe Omslag Generator',
@@ -325,221 +335,7 @@ export default {
       email: 'E-mail Ons',
       twitter: 'Twitter',
     },
-    toolsDetail: {
-      backgroundRemover: {
-        name: 'Achtergrond Verwijderaar',
-        description: 'Verwijder automatisch achtergronden van meerdere afbeeldingen in batches met geavanceerde AI-technologie.',
-        features: [
-          'Batchverwerking voor meerdere afbeeldingen',
-          'AI-aangedreven achtergrondverwijdering',
-          'Hoogwaardige transparante PNG-uitvoer',
-          'Ondersteuning voor verschillende afbeeldingsformaten',
-          'Geen handmatige bewerking vereist',
-        ],
-      },
-      fontCompressor: {
-        name: 'Lettertype Compressor',
-        description: 'Optimaliseer lettertypebestandsgroottes voor snellere webladen terwijl tekstkwaliteit en leesbaarheid behouden blijven.',
-        features: [
-          'Aanzienlijke bestandsgroottevermindering',
-          'Behoudt lettertypekwaliteit en leesbaarheid',
-          'Ondersteuning voor meerdere lettertypeformaten',
-          'Webprestatie-optimalisatie',
-          'Batch lettertypeverwerking',
-        ],
-      },
-      imageRenamer: {
-        name: 'Afbeelding Herbenamer',
-        description: 'Hernoem efficiënt meerdere afbeeldingen tegelijk met aanpasbare naamgevingspatronen en regels.',
-        features: [
-          'Batch hernoemen voor meerdere bestanden',
-          'Aanpasbare naamgevingspatronen',
-          'Voorvoegsel en achtervoegsel opties',
-          'Sequentiële nummering',
-          'Voorvertoning voordat wijzigingen worden toegepast',
-        ],
-      },
-      imageResizer: {
-        name: 'Afbeelding Grootte Wijziger en Bijsnijder',
-        description: 'Wijzig de grootte en snijd meerdere afbeeldingen bij naar specifieke afmetingen terwijl kwaliteit en beeldverhoudingen behouden blijven.',
-        features: [
-          'Batch grootte wijzigen en bijsnijden',
-          'Aangepaste afmetingsinstellingen',
-          'Behoud van beeldverhouding',
-          'Meerdere uitvoerformaten',
-          'Kwaliteitsoptimalisatie',
-        ],
-      },
-      imageCompressor: {
-        name: 'Afbeelding Compressor',
-        description: 'Comprimeer meerdere afbeeldingen tegelijk om bestandsgroottes te verkleinen zonder visuele kwaliteit te verliezen.',
-        features: [
-          'Batch compressieverwerking',
-          'Verliesvrije en verliesgevende opties',
-          'Aanzienlijke groottevermindering',
-          'Kwaliteitsbehoud',
-          'Ondersteuning voor meerdere formaten',
-        ],
-      },
-      icoConverter: {
-        name: 'ICO-converter',
-        description: 'Converteer afbeeldingen naar ICO-formaat voor het maken van favicons en Windows-pictogrammen met meerdere groottevarianten.',
-        features: [
-          'Generatie van meerdere ICO-groottes',
-          'Ondersteuning voor favicon-aanmaak',
-          'Hoogwaardige conversie',
-          'Windows-pictogramcompatibiliteit',
-          'Batchverwerkingscapaciteit',
-        ],
-      },
-      imageBeautifier: {
-        name: 'Afbeelding Verfraaijer',
-        description: 'Verbeter en verfraai meerdere afbeeldingen met geavanceerde AI-filters en verbeteringsalgoritmen.',
-        features: [
-          'AI-aangedreven beeldverbetering',
-          'Batch verfraaiingsverwerking',
-          'Meerdere filteropties',
-          'Kleurcorrectie en optimalisatie',
-          'Automatische kwaliteitsverbetering',
-          'Helderheid en contrastaanpassing',
-        ],
-      },
-      privateDomainTrafficGenerator: {
-        name: 'Privé Domein Verkeer Afbeelding Generator',
-        description: 'Intelligente tekstobfuscatie technologie om detectie-resistente afbeeldingen te genereren voor privé domein verkeer conversie. Maak aantrekkelijke visuals die contentfilters omzeilen.',
-        features: [
-          'Intelligente tekstobfuscatie algoritmen',
-          'Detectie-resistente afbeeldingsgeneratie',
-          'Contentfilter omzeilingstechnologie',
-          'Privé domein verkeer optimalisatie',
-          'Conversie-gerichte visuele ontwerpen',
-          'Anti-detectie patroongeneratie',
-        ],
-      },
-      businessCardGenerator: {
-        name: 'Visitekaartje Generator',
-        description: 'Maak professionele visitekaartjes met aanpasbare sjablonen en ontwerpen. Perfect voor netwerken, zakelijke bijeenkomsten en professionele branding.',
-        features: [
-          'Professionele visitekaartje sjablonen',
-          'Aanpasbare contactinformatievelden',
-          'Meerdere ontwerpthema\'s en kleuren',
-          'Hoogwaardige printklare uitvoer',
-          'QR-code integratie voor digitale kaarten',
-          'Directe voorvertoning en download',
-        ],
-      },
-      sorryCard: {
-        name: 'Verontschuldigingskaart Generator',
-        description: 'Maak oprechte verontschuldigingskaarten voor persoonlijke en professionele situaties. Druk oprechte spijt uit met prachtig ontworpen kaarten.',
-        features: [
-          'Oprechte verontschuldigingskaart sjablonen',
-          'Aanpasbare verontschuldigingsberichten',
-          'Persoonlijke en professionele thema\'s',
-          'Emotionele ontwerpelementen',
-          'Meerdere kaartformaten beschikbaar',
-          'Eenvoudige personalisatie-opties',
-        ],
-      },
-      greetingCard: {
-        name: 'Wenskaart Generator',
-        description: 'Genereer gepersonaliseerde wenskaarten voor feestdagen, vieringen en speciale gelegenheden. Maak memorabele kaarten met aangepaste berichten en ontwerpen.',
-        features: [
-          'Feestdag en seizoensgebonden kaart sjablonen',
-          'Aanpasbare wensberichten',
-          'Feestelijke ontwerpelementen',
-          'Meerdere gelegenheidscategorieën',
-          'Foto-integratiemogelijkheden',
-          'Print- en digitale deelopties',
-        ],
-      },
-      birthdayCard: {
-        name: 'Verjaardagskaart Generator',
-        description: 'Ontwerp leuke en gepersonaliseerde verjaardagskaarten voor vrienden, familie en collega\'s. Maak unieke verjaardagswensen met aangepaste ontwerpen.',
-        features: [
-          'Leeftijdsgeschikte verjaardagsthemas',
-          'Aanpasbare verjaardagsberichten',
-          'Leuke en kleurrijke ontwerpelementen',
-          'Foto-upload en integratie',
-          'Meerdere kaartgrootte-opties',
-          'Directe download en delen',
-        ],
-      },
-      qrCodeGenerator: {
-        name: 'QR-codegenerator',
-        description: 'Genereer QR codes voor verschillende doeleinden, waaronder URL\'s, tekst, contactgegevens, WiFi-referenties en meer. Maak scanbare codes voor moderne digitale interacties.',
-        features: [
-          'Meerdere QR-code gegevenstypen',
-          'URL, tekst en contact QR codes',
-          'WiFi en sociale media QR codes',
-          'Aanpasbaar ontwerp en kleuren',
-          'Hoge resolutie uitvoerformaten',
-          'Batch QR-code generatie',
-        ],
-      },
-      bookmarkGenerator: {
-        name: 'Bladwijzer Generator',
-        description: 'Maak mooie bladwijzers voor leesliefhebbers en studenten. Ontwerp gepersonaliseerde bladwijzers met citaten, afbeeldingen en aangepaste lay-outs.',
-        features: [
-          'Educatieve en literaire thema\'s',
-          'Aanpasbare bladwijzer ontwerpen',
-          'Citaat en afbeeldingsintegratie',
-          'Meerdere bladwijzergroottes',
-          'Printklare PDF-uitvoer',
-          'Lamineer-vriendelijke formaten',
-        ],
-      },
-      invitationGenerator: {
-        name: 'Uitnodiging Generator',
-        description: 'Genereer elegante uitnodigingen voor evenementen, feesten, bruiloften en speciale gelegenheden. Maak professionele uitnodigingen met aanpasbare sjablonen.',
-        features: [
-          'Evenement-specifieke uitnodigingssjablonen',
-          'Bruiloft en feest ontwerpen',
-          'RSVP-informatie integratie',
-          'Datum en tijd aanpassing',
-          'Meerdere uitnodigingsformaten',
-          'Digitale en printklare opties',
-        ],
-      },
-      giftCardGenerator: {
-        name: 'Cadeaukaart Generator',
-        description: 'Maak aantrekkelijke cadeaukaarten voor bedrijven, speciale gelegenheden en persoonlijke geschenken. Ontwerp aangepaste cadeaukaarten met verschillende thema\'s en waarden.',
-        features: [
-          'Zakelijke en persoonlijke cadeaukaarten',
-          'Meerdere waarde-opties',
-          'Seizoensgebonden en thematische ontwerpen',
-          'Beveiligingsfuncties en codes',
-          'Barcode en QR-code integratie',
-          'Professionele branding-opties',
-        ],
-      },
-      serviceCardGenerator: {
-        name: 'Servicekaart Generator',
-        description: 'Genereer professionele servicekaarten voor after-sales ondersteuning, klantenservice en zakelijke communicatie. Maak informatieve kaarten met contactgegevens.',
-        features: [
-          'Professionele servicekaart sjablonen',
-          'Contactinformatievelden',
-          'Servicebeschrijvingsgebieden',
-          'Bedrijfsbranding integratie',
-          'Meerdere kaartformaten',
-          'Klantenservice thema\'s',
-          'Vervaldatum functies',
-          'Professionele kaartontwerpen',
-        ],
-      },
-      membershipCardGenerator: {
-        name: 'Lidmaatschapkaart Generator',
-        description: 'Maak lidmaatschapkaarten voor clubs, organisaties, sportscholen en bedrijven. Ontwerp professionele lidmaatschapkaarten met lidinformatie en voordelen.',
-        features: [
-          'Club en organisatie sjablonen',
-          'Lidinformatievelden',
-          'Lidvoordelen lijsten',
-          'Barcode en ID integratie',
-          'Vervaldatum functies',
-          'Professionele kaartontwerpen',
-        ],
-      },
     },
-  },
 
   ui: {
     product: 'Product',

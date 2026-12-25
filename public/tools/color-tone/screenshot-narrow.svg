@@ -1,0 +1,87 @@
+<svg width="375" height="812" viewBox="0 0 375 812" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="375" height="812" fill="#F9FAFB"/>
+  
+  <!-- Header -->
+  <rect width="375" height="80" fill="white"/>
+  <rect x="0" y="80" width="375" height="1" fill="#E5E7EB"/>
+  
+  <!-- Header Content -->
+  <text x="187.5" y="35" text-anchor="middle" fill="#111827" font-family="Arial, sans-serif" font-size="18" font-weight="bold">Memejpg</text>
+  <text x="187.5" y="55" text-anchor="middle" fill="#6B7280" font-family="Arial, sans-serif" font-size="12">Color Tone Editor</text>
+  
+  <!-- Main Content -->
+  <g transform="translate(16, 100)">
+    <!-- Upload Section -->
+    <rect width="343" height="200" rx="8" fill="white" stroke="#E5E7EB"/>
+    <text x="171.5" y="30" text-anchor="middle" fill="#374151" font-family="Arial, sans-serif" font-size="16" font-weight="600">Upload Images</text>
+    
+    <!-- Upload Area -->
+    <rect x="16" y="45" width="311" height="120" rx="8" fill="#F3F4F6" stroke="#D1D5DB" stroke-dasharray="6,6"/>
+    <g transform="translate(171.5, 105)">
+      <!-- Upload Icon -->
+      <circle r="20" fill="#3B82F6" opacity="0.1"/>
+      <path d="M-6,-3 L0,-9 L6,-3 M0,-9 L0,6" stroke="#3B82F6" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </g>
+    <text x="171.5" y="130" text-anchor="middle" fill="#6B7280" font-family="Arial, sans-serif" font-size="12">Drop images here</text>
+    <text x="171.5" y="145" text-anchor="middle" fill="#6B7280" font-family="Arial, sans-serif" font-size="12">or tap to browse</text>
+    
+    <!-- Controls Section -->
+    <rect y="220" width="343" height="300" rx="8" fill="white" stroke="#E5E7EB"/>
+    <text x="171.5" y="250" text-anchor="middle" fill="#374151" font-family="Arial, sans-serif" font-size="16" font-weight="600">Color Adjustments</text>
+    
+    <!-- Preset Buttons -->
+    <g transform="translate(16, 270)">
+      <rect width="100" height="32" rx="4" fill="#3B82F6"/>
+      <text x="50" y="21" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="12">Original</text>
+      
+      <rect x="110" width="100" height="32" rx="4" fill="#F3F4F6" stroke="#D1D5DB"/>
+      <text x="160" y="21" text-anchor="middle" fill="#374151" font-family="Arial, sans-serif" font-size="12">Vintage</text>
+      
+      <rect x="220" width="100" height="32" rx="4" fill="#F3F4F6" stroke="#D1D5DB"/>
+      <text x="270" y="21" text-anchor="middle" fill="#374151" font-family="Arial, sans-serif" font-size="12">Modern</text>
+    </g>
+    
+    <!-- Sliders -->
+    <g transform="translate(16, 330)">
+      <text y="16" fill="#6B7280" font-family="Arial, sans-serif" font-size="12">Brightness</text>
+      <rect x="80" y="8" width="240" height="4" rx="2" fill="#E5E7EB"/>
+      <rect x="80" y="8" width="120" height="4" rx="2" fill="#3B82F6"/>
+      <circle cx="200" cy="10" r="6" fill="#3B82F6"/>
+      
+      <text y="40" fill="#6B7280" font-family="Arial, sans-serif" font-size="12">Contrast</text>
+      <rect x="80" y="32" width="240" height="4" rx="2" fill="#E5E7EB"/>
+      <rect x="80" y="32" width="144" height="4" rx="2" fill="#3B82F6"/>
+      <circle cx="224" cy="34" r="6" fill="#3B82F6"/>
+      
+      <text y="64" fill="#6B7280" font-family="Arial, sans-serif" font-size="12">Saturation</text>
+      <rect x="80" y="56" width="240" height="4" rx="2" fill="#E5E7EB"/>
+      <rect x="80" y="56" width="96" height="4" rx="2" fill="#3B82F6"/>
+      <circle cx="176" cy="58" r="6" fill="#3B82F6"/>
+      
+      <text y="88" fill="#6B7280" font-family="Arial, sans-serif" font-size="12">Temperature</text>
+      <rect x="80" y="80" width="240" height="4" rx="2" fill="#E5E7EB"/>
+      <rect x="80" y="80" width="168" height="4" rx="2" fill="#F59E0B"/>
+      <circle cx="248" cy="82" r="6" fill="#F59E0B"/>
+    </g>
+    
+    <!-- Preview Section -->
+    <rect y="540" width="343" height="180" rx="8" fill="white" stroke="#E5E7EB"/>
+    <text x="171.5" y="570" text-anchor="middle" fill="#374151" font-family="Arial, sans-serif" font-size="16" font-weight="600">Preview</text>
+    
+    <!-- Preview Images -->
+    <g transform="translate(50, 590)">
+      <!-- Before -->
+      <rect width="120" height="80" rx="4" fill="#E5E7EB"/>
+      <text x="60" y="45" text-anchor="middle" fill="#6B7280" font-family="Arial, sans-serif" font-size="12">Original</text>
+      
+      <!-- After -->
+      <rect x="155" width="120" height="80" rx="4" fill="#FEF3C7"/>
+      <text x="215" y="45" text-anchor="middle" fill="#92400E" font-family="Arial, sans-serif" font-size="12">Processed</text>
+    </g>
+  </g>
+  
+  <!-- Process Button -->
+  <rect x="16" y="740" width="343" height="48" rx="8" fill="#3B82F6"/>
+  <text x="187.5" y="769" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="16" font-weight="600">Process Images</text>
+</svg>

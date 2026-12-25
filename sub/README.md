@@ -47,7 +47,10 @@ sub/<slug>/
 
 | 路径 | 路由 | 说明 |
 | --- | --- | --- |
-| `sub/batch-image-collage/` | `/tools/batch-image-collage` | 批量图片拼接器：15 种布局、20 个平台尺寸、PNG/JPEG/WebP、ZIP、离线、`window.memejpgBatchCollage.v1` |
+| `sub/batch-image-collage/` | `/tools/batch-image-collage` | 批量图片拼接器：30 种布局、59 个平台预设（50 active）、PNG/JPEG/WebP、ZIP、离线、`window.memejpgBatchCollage.v1` |
+| `sub/document-photo-resizer/` | `/tools/document-photo-resizer` | 证件照尺寸工具：1/2.5/3 寸、护照/签证/冲印预设、DPI、自定义毫米、PNG/JPEG、ZIP、`window.memejpgDocumentPhoto.v1` |
+| `sub/social-avatar-maker/` | `/tools/social-avatar-maker` | 社交平台头像工具：22 个平台方形预设、自定义尺寸、PNG/JPEG、透明补边、ZIP、`window.memejpgSocialAvatar.v1` |
+| `sub/image-fit-tools/` | （共享模块） | 上述两个工具共享的几何、配置、预置、渲染、任务和 MCP 页面 API |
 
 ## 上线前检查
 

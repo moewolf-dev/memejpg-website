@@ -26,6 +26,8 @@ export default {
     home: 'Startseite',
     about: 'Über uns',
     blog: 'Blog',
+    docs: 'Dokumentation',
+    openMenu: 'Menü öffnen',
     slogan: 'Einfache Bildtools',
     theme: {
       light: 'Hellmodus',
@@ -44,6 +46,14 @@ export default {
       name: 'Stapel-Bildcollage-Ersteller',
       description: 'Kombiniere viele Bilder zu einem social-media-fertigen Bild – komplett im Browser.',
     },
+    documentPhotoResizer: {
+      name: 'Passbild-Formatanpassung',
+      description: 'Wandle Fotos in 1, 2,5 oder 3 Zoll sowie Pass- und Visumgrößen um. Stapel-Export als PNG oder JPG, lokal verarbeitet.',
+    },
+    socialAvatarMaker: {
+      name: 'Social-Avatar-Anpassung',
+      description: 'Schneide jedes Bild auf quadratische Profilgrößen für soziale Plattformen zu. Stapel-Export als PNG oder JPG, lokal verarbeitet.',
+    },
     sorryCard: {
       name: 'Entschuldigungskarte',
       description: 'Erstellen Sie herzliche Entschuldigungskarten für jeden Anlass.',
@@ -60,7 +70,7 @@ export default {
     backgroundRemover: {
       name: 'Hintergrund-Entferner',
       description:
-        'Entfernen Sie automatisch Hintergründe von Bildern in Stapeln mit fortschrittlicher KI-Technologie. Perfekt für Produktfotos, Porträts und die Erstellung transparenter Bilder.',
+        'Entferne helle oder dunkle Hintergründe aus mehreren Bildern mit einem Helligkeits- und Kantenfilter im Browser. Geeignet für einfache Produktfotos und Grafiken; komplexe Szenen erfordern eventuell manuelle Nacharbeit.',
     },
     fontCompressor: {
       name: 'Schriftart-Kompressor',
@@ -90,12 +100,12 @@ export default {
     imageBeautifier: {
       name: 'Bild-Verschönerer',
       description:
-        'Verbessern und verschönern Sie mehrere Bilder mit KI-Filtern. Verbessern Sie Fotoqualität, passen Sie Farben an und wenden Sie professionelle Effekte an.',
+        'Helle ein Foto auf und glätte es mit einstellbaren Aufhellungs- und Weichzeichnungsreglern. Ein Bild auf einmal, Ausgabe bis 800×600, lokal im Browser verarbeitet.',
     },
     privateDomainTrafficGenerator: {
       name: 'Private Domain Traffic Bild-Generator',
       description:
-        'Intelligente Text-Verschleierung zur Generierung erkennungsresistenter Bilder für Private Domain Traffic Konversion. Erstellen Sie ansprechende Visuals, die Inhaltsfilter umgehen.',
+        'Wandle kurzen Text in dekorative Text-Emoji-Bilder in drei festen Größen um, mit einstellbarer Dichte und zufälligen Farben. Bis zu 200 Zeichen.',
     },
     businessCardGenerator: {
       name: 'Visitenkarten-Generator',
@@ -133,8 +143,8 @@ export default {
         'Erstellen Sie Mitgliedskarten für Clubs, Organisationen und Unternehmen. Entwerfen Sie professionelle Mitgliedskarten mit Mitgliedsinformationen.',
     },
     colorTone: {
-      name: 'Farbton-Generator',
-      description: 'Extrahieren Sie schöne Farbpaletten aus Bildern oder generieren Sie neue Farbkombinationen für Ihre Designs.',
+      name: 'Farbton-Editor',
+      description: 'Passe die Farbwirkung von Fotos mit zehn Reglern und zehn Presets an, sieh dir Änderungen live an und exportiere Stapel als JPEG oder ZIP im Browser.',
     },
     redEnvelope: {
       name: 'Rotes Umschlag-Deckblatt-Generator',
@@ -326,221 +336,7 @@ export default {
       email: 'E-Mail An Uns',
       twitter: 'Twitter',
     },
-    toolsDetail: {
-      backgroundRemover: {
-        name: 'Hintergrund-Entferner',
-        description: 'Entfernen Sie automatisch Hintergründe von mehreren Bildern in Stapeln mit fortschrittlicher KI-Technologie.',
-        features: [
-          'Stapelverarbeitung für mehrere Bilder',
-          'KI-gestützte Hintergrundentfernung',
-          'Hochwertige transparente PNG-Ausgabe',
-          'Unterstützung für verschiedene Bildformate',
-          'Keine manuelle Bearbeitung erforderlich',
-        ],
-      },
-      fontCompressor: {
-        name: 'Schriftart-Kompressor',
-        description: 'Optimieren Sie Schriftart-Dateigrößen für schnellere Web-Ladezeiten bei gleichzeitiger Beibehaltung der Textqualität und Lesbarkeit.',
-        features: [
-          'Erhebliche Dateigrößenreduzierung',
-          'Beibehaltung der Schriftqualität und Lesbarkeit',
-          'Unterstützung für mehrere Schriftformate',
-          'Web-Performance-Optimierung',
-          'Stapel-Schriftverarbeitung',
-        ],
-      },
-      imageRenamer: {
-        name: 'Bild-Umbenenner',
-        description: 'Benennen Sie mehrere Bilder gleichzeitig effizient mit anpassbaren Benennungsmustern und Regeln um.',
-        features: [
-          'Stapel-Umbenennung für mehrere Dateien',
-          'Anpassbare Benennungsmuster',
-          'Präfix- und Suffix-Optionen',
-          'Sequenzielle Nummerierung',
-          'Vorschau vor dem Anwenden von Änderungen',
-        ],
-      },
-      imageResizer: {
-        name: 'Bildgrößen-Änderer und Zuschneider',
-        description: 'Ändern Sie die Größe und schneiden Sie mehrere Bilder auf spezifische Abmessungen zu, während Qualität und Seitenverhältnisse beibehalten werden.',
-        features: [
-          'Stapel-Größenänderung und Zuschneiden',
-          'Benutzerdefinierte Abmessungseinstellungen',
-          'Seitenverhältnis-Erhaltung',
-          'Mehrere Ausgabeformate',
-          'Qualitätsoptimierung',
-        ],
-      },
-      imageCompressor: {
-        name: 'Bild-Kompressor',
-        description: 'Komprimieren Sie mehrere Bilder gleichzeitig, um Dateigrößen zu reduzieren, ohne die visuelle Qualität zu beeinträchtigen.',
-        features: [
-          'Stapel-Komprimierungsverarbeitung',
-          'Verlustfreie und verlustbehaftete Optionen',
-          'Erhebliche Größenreduzierung',
-          'Qualitätserhaltung',
-          'Unterstützung für mehrere Formate',
-        ],
-      },
-      icoConverter: {
-        name: 'ICO-Konverter',
-        description: 'Konvertieren Sie Bilder in das ICO-Format zur Erstellung von Favicons und Windows-Symbolen mit mehreren Größenvarianten.',
-        features: [
-          'Generierung mehrerer ICO-Größen',
-          'Unterstützung für Favicon-Erstellung',
-          'Hochwertige Konvertierung',
-          'Windows-Symbol-Kompatibilität',
-          'Stapelverarbeitungsfähigkeit',
-        ],
-      },
-      imageBeautifier: {
-        name: 'Bild-Verschönerer',
-        description: 'Verbessern und verschönern Sie mehrere Bilder mit fortschrittlichen KI-Filtern und Verbesserungsalgorithmen.',
-        features: [
-          'KI-gestützte Bildverbesserung',
-          'Stapel-Verschönerungsverarbeitung',
-          'Mehrere Filteroptionen',
-          'Farbkorrektur und Optimierung',
-          'Automatische Qualitätsverbesserung',
-          'Helligkeits- und Kontrastanpassung',
-        ],
-      },
-      privateDomainTrafficGenerator: {
-        name: 'Private Domain Traffic Bild-Generator',
-        description: 'Intelligente Text-Verschleierungstechnologie zur Generierung erkennungsresistenter Bilder für Private Domain Traffic-Konvertierung. Erstellen Sie ansprechende Visuals, die Inhaltsfilter umgehen.',
-        features: [
-          'Intelligente Text-Verschleierungsalgorithmen',
-          'Erkennungsresistente Bildgenerierung',
-          'Inhaltsfilter-Umgehungstechnologie',
-          'Private Domain Traffic-Optimierung',
-          'Konvertierungsorientiertes visuelles Design',
-          'Anti-Erkennungs-Mustergenerierung',
-        ],
-      },
-      businessCardGenerator: {
-        name: 'Visitenkarten-Generator',
-        description: 'Erstellen Sie professionelle Visitenkarten mit anpassbaren Vorlagen und Designs. Perfekt für Networking, Geschäftstreffen und professionelles Branding.',
-        features: [
-          'Professionelle Visitenkarten-Vorlagen',
-          'Anpassbare Kontaktinformationsfelder',
-          'Mehrere Design-Themen und Farben',
-          'Hochwertige druckfertige Ausgabe',
-          'QR-Code-Integration für digitale Karten',
-          'Sofortige Vorschau und Download',
-        ],
-      },
-      sorryCard: {
-        name: 'Entschuldigungskarten-Generator',
-        description: 'Erstellen Sie aufrichtige Entschuldigungskarten für persönliche und berufliche Situationen. Drücken Sie aufrichtige Reue mit wunderschön gestalteten Karten aus.',
-        features: [
-          'Aufrichtige Entschuldigungskarten-Vorlagen',
-          'Anpassbare Entschuldigungsnachrichten',
-          'Persönliche und berufliche Themen',
-          'Emotionale Designelemente',
-          'Mehrere Kartenformate verfügbar',
-          'Einfache Personalisierungsoptionen',
-        ],
-      },
-      greetingCard: {
-        name: 'Grußkarten-Generator',
-        description: 'Generieren Sie personalisierte Grußkarten für Feiertage, Feiern und besondere Anlässe. Erstellen Sie unvergessliche Karten mit benutzerdefinierten Nachrichten und Designs.',
-        features: [
-          'Feiertags- und saisonale Kartenvorlagen',
-          'Anpassbare Grußnachrichten',
-          'Festliche Designelemente',
-          'Mehrere Anlasskategorien',
-          'Foto-Integrationsfähigkeiten',
-          'Druck- und digitale Freigabeoptionen',
-        ],
-      },
-      birthdayCard: {
-        name: 'Geburtstagskarten-Generator',
-        description: 'Entwerfen Sie lustige und personalisierte Geburtstagskarten für Freunde, Familie und Kollegen. Erstellen Sie einzigartige Geburtstagswünsche mit benutzerdefinierten Designs.',
-        features: [
-          'Altersgerechte Geburtstagsthemen',
-          'Anpassbare Geburtstagsnachrichten',
-          'Lustige und bunte Designelemente',
-          'Foto-Upload und Integration',
-          'Mehrere Kartengrößen-Optionen',
-          'Sofortiger Download und Freigabe',
-        ],
-      },
-      qrCodeGenerator: {
-        name: 'QR-Code-Generator',
-        description: 'Generieren Sie QR-Codes für verschiedene Zwecke, einschließlich URLs, Text, Kontaktinformationen, WiFi-Anmeldedaten und mehr. Erstellen Sie scannbare Codes für moderne digitale Interaktionen.',
-        features: [
-          'Mehrere QR-Code-Datentypen',
-          'URL-, Text- und Kontakt-QR-Codes',
-          'WiFi- und Social-Media-QR-Codes',
-          'Anpassbares Design und Farben',
-          'Hochauflösende Ausgabeformate',
-          'Stapel-QR-Code-Generierung',
-        ],
-      },
-      bookmarkGenerator: {
-        name: 'Lesezeichen-Generator',
-        description: 'Erstellen Sie schöne Lesezeichen für Leseliebhaber und Studenten. Entwerfen Sie personalisierte Lesezeichen mit Zitaten, Bildern und benutzerdefinierten Layouts.',
-        features: [
-          'Bildungs- und literarische Themen',
-          'Anpassbare Lesezeichen-Designs',
-          'Zitat- und Bildintegration',
-          'Mehrere Lesezeichen-Größen',
-          'Druckfertige PDF-Ausgabe',
-          'Laminierfreundliche Formate',
-        ],
-      },
-      invitationGenerator: {
-        name: 'Einladungs-Generator',
-        description: 'Generieren Sie elegante Einladungen für Veranstaltungen, Partys, Hochzeiten und besondere Anlässe. Erstellen Sie professionelle Einladungen mit anpassbaren Vorlagen.',
-        features: [
-          'Veranstaltungsspezifische Einladungsvorlagen',
-          'Hochzeits- und Party-Designs',
-          'RSVP-Informationsintegration',
-          'Datum- und Zeit-Anpassung',
-          'Mehrere Einladungsformate',
-          'Digitale und druckfertige Optionen',
-        ],
-      },
-      giftCardGenerator: {
-        name: 'Geschenkkarten-Generator',
-        description: 'Erstellen Sie ansprechende Geschenkkarten für Unternehmen, besondere Anlässe und persönliche Geschenke. Entwerfen Sie benutzerdefinierte Geschenkkarten mit verschiedenen Themen und Werten.',
-        features: [
-          'Geschäftliche und persönliche Geschenkkarten',
-          'Mehrere Wertoptionen',
-          'Saisonale und thematische Designs',
-          'Sicherheitsfunktionen und Codes',
-          'Barcode- und QR-Code-Integration',
-          'Professionelle Branding-Optionen',
-        ],
-      },
-      serviceCardGenerator: {
-        name: 'Servicekarten-Generator',
-        description: 'Generieren Sie professionelle Servicekarten für After-Sales-Support, Kundenservice und Geschäftskommunikation. Erstellen Sie informative Karten mit Kontaktdaten.',
-        features: [
-          'Professionelle Servicekarten-Vorlagen',
-          'Kontaktinformationsfelder',
-          'Servicebeschreibungsbereiche',
-          'Unternehmens-Branding-Integration',
-          'Mehrere Kartenformate',
-          'Kundensupport-Themen',
-          'Ablaufdatum-Funktionen',
-          'Professionelle Karten-Designs',
-        ],
-      },
-      membershipCardGenerator: {
-        name: 'Mitgliedskarten-Generator',
-        description: 'Erstellen Sie Mitgliedskarten für Clubs, Organisationen, Fitnessstudios und Unternehmen. Entwerfen Sie professionelle Mitgliedskarten mit Mitgliedsinformationen und Vorteilen.',
-        features: [
-          'Club- und Organisationsvorlagen',
-          'Mitgliedsinformationsfelder',
-          'Mitgliedsvorteilslisten',
-          'Barcode- und ID-Integration',
-          'Ablaufdatum-Funktionen',
-          'Professionelle Karten-Designs',
-        ],
-      },
     },
-  },
 
   ui: {
     product: 'Produkt',

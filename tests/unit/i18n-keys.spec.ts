@@ -5,6 +5,10 @@ import { describe, expect, it } from 'vitest'
 
 import { messages } from '../../src/plugins/i18n'
 import { collageMessages } from '../../sub/batch-image-collage/i18n'
+import { imageFitMessages } from '../../sub/image-fit-tools/i18n'
+import { documentPhotoMessages } from '../../sub/document-photo-resizer/i18n/messages'
+import { socialAvatarMessages } from '../../sub/social-avatar-maker/i18n/messages'
+import { docsMessages } from '../../src/docs/messages'
 
 /**
  * Every `$t('...')` / `t('...')` key must exist.
@@ -36,6 +40,14 @@ function keyExists(tree: Record<string, unknown>, key: string): boolean {
 const files = ROOTS.flatMap((root) => walk(path.join(process.cwd(), root)))
 const site = messages.en as unknown as Record<string, unknown>
 const tool = collageMessages.en as Record<string, unknown>
+const dictionaries = [
+  site,
+  tool,
+  imageFitMessages.en as Record<string, unknown>,
+  documentPhotoMessages.en as Record<string, unknown>,
+  socialAvatarMessages.en as Record<string, unknown>,
+  docsMessages.en as Record<string, unknown>,
+]
 
 describe('i18n key usage', () => {
   it('resolves every static key used in a template or script', () => {
@@ -45,7 +57,7 @@ describe('i18n key usage', () => {
       // `(?<![\w$])t(` excludes createElement('script'), meta('link'), etc.
       for (const match of source.matchAll(/(?<![\w$])\$?t\(\s*'([a-zA-Z][\w.]*)'/g)) {
         const key = match[1]
-        if (!keyExists(site, key) && !keyExists(tool, key)) {
+        if (!dictionaries.some((dictionary) => keyExists(dictionary, key))) {
           missing.push(`${path.relative(process.cwd(), file)}: ${key}`)
         }
       }
