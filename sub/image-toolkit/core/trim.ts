@@ -134,7 +134,11 @@ export function trimBounds(
 }
 
 /** Copies a rectangle out of RGBA pixels into a new tightly sized buffer. */
-export function cropRgba(data: Uint8ClampedArray | Uint8Array, width: number, bounds: TrimBounds): Uint8ClampedArray {
+export function cropRgba(
+  data: Uint8ClampedArray | Uint8Array,
+  width: number,
+  bounds: Pick<TrimBounds, 'x' | 'y' | 'width' | 'height'>,
+): Uint8ClampedArray {
   const out = new Uint8ClampedArray(bounds.width * bounds.height * 4)
   for (let row = 0; row < bounds.height; row += 1) {
     const srcStart = ((bounds.y + row) * width + bounds.x) * 4

@@ -209,4 +209,28 @@ export const tools = [
         route: '/tools/image-diff',
         available: true,
     },
+    {
+        id: 27,
+        nameKey: 'tools.imageSizeReport.name',
+        descriptionKey: 'tools.imageSizeReport.description',
+        icon: 'mdi-file-image',
+        route: '/tools/image-size-report',
+        available: true,
+    },
+    {
+        id: 28,
+        nameKey: 'tools.nineGridSlice.name',
+        descriptionKey: 'tools.nineGridSlice.description',
+        icon: 'mdi-view-grid-plus',
+        route: '/tools/nine-grid-slice',
+        available: true,
+    },
+    {
+        id: 29,
+        nameKey: 'tools.colorblindSim.name',
+        descriptionKey: 'tools.colorblindSim.description',
+        icon: 'mdi-palette',
+        route: '/tools/colorblind-sim',
+        available: true,
+    },
 ]

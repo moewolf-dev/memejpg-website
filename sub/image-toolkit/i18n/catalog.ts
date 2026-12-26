@@ -50,4 +50,26 @@ export const IMAGE_TOOLKIT_CATALOG: FitCatalog = {
   'imageDiff.pad': row('Pad to larger canvas', '补到较大画布', '大きいキャンバスに余白追加', 'Rellenar al lienzo mayor', 'Opvullen tot groter doek', '큰 캔버스에 채우기', 'Compléter au plus grand canevas', 'Auf größere Fläche auffüllen'),
   'imageDiff.identical': row('No differences at this threshold.', '当前阈值下没有差异。', 'このしきい値では差分なし。', 'Sin diferencias con este umbral.', 'Geen verschillen bij deze drempel.', '이 임계값에서는 차이가 없습니다.', 'Aucune différence avec ce seuil.', 'Keine Unterschiede bei dieser Schwelle.'),
   'imageDiff.different': row('{diffPixels} of {totalPixels} pixels differ ({percent}%)', '{totalPixels} 个像素中 {diffPixels} 个不同（{percent}%）', '{totalPixels} 画素中 {diffPixels} 画素が差分（{percent}%）', '{diffPixels} de {totalPixels} píxeles difieren ({percent} %)', '{diffPixels} van {totalPixels} pixels verschillen ({percent}%)', '{totalPixels}개 픽셀 중 {diffPixels}개가 다름({percent}%)', '{diffPixels} pixels sur {totalPixels} diffèrent ({percent} %)', '{diffPixels} von {totalPixels} Pixeln unterscheiden sich ({percent} %)'),
+
+  'sizeReport.file': row('File', '文件', 'ファイル', 'Archivo', 'Bestand', '파일', 'Fichier', 'Datei'),
+  'sizeReport.format': row('Format', '格式', '形式', 'Formato', 'Formaat', '형식', 'Type', 'Typ'),
+  'sizeReport.size': row('Dimensions', '尺寸', 'サイズ', 'Tamaño', 'Afmetingen', '크기', 'Taille', 'Größe'),
+  'sizeReport.bytes': row('File size', '文件大小', 'ファイルサイズ', 'Tamaño del archivo', 'Bestandsgrootte', '파일 크기', 'Taille du fichier', 'Dateigröße'),
+  'sizeReport.exportCsv': row('Download CSV', '下载 CSV', 'CSV を保存', 'Descargar CSV', 'CSV downloaden', 'CSV 다운로드', 'Télécharger CSV', 'CSV herunterladen'),
+  'sizeReport.exportJson': row('Download JSON', '下载 JSON', 'JSON を保存', 'Descargar JSON', 'JSON downloaden', 'JSON 다운로드', 'Télécharger JSON', 'JSON herunterladen'),
+  'sizeReport.empty': row('Add images to build a size report.', '添加图片以生成尺寸清单。', '画像を追加してサイズ一覧を作成。', 'Añade imágenes para crear el informe.', 'Voeg afbeeldingen toe voor een grootteoverzicht.', '이미지를 추가해 크기 목록을 만드세요.', 'Ajoutez des images pour créer le rapport.', 'Füge Bilder hinzu, um eine Größenliste zu erstellen.'),
+
+  'slice.fit': row('Input fit', '适配方式', '画像の合わせ方', 'Ajuste de entrada', 'Passing', '맞춤 방식', 'Ajustement', 'Einpassung'),
+  'slice.cover': row('Crop to square', '居中裁成正方形', '中央を正方形に切り抜き', 'Recortar a cuadrado', 'Bijsnijden tot vierkant', '정사각형으로 자르기', 'Recadrer en carré', 'Auf Quadrat zuschneiden'),
+  'slice.contain': row('Fit with white background', '完整保留并补白边', '全体を白背景で正方形に', 'Ajustar con fondo blanco', 'Passend met witte achtergrond', '흰 배경으로 맞추기', 'Ajuster sur fond blanc', 'Mit weißem Hintergrund einpassen'),
+  'slice.format': row('Output format', '输出格式', '出力形式', 'Formato de salida', 'Uitvoerformaat', '출력 형식', 'Format de sortie', 'Ausgabeformat'),
+  'slice.summary': row('{count} tiles · {width} × {height} px', '{count} 张切片 · {width} × {height} 像素', '{count} 枚・{width} × {height} px', '{count} fichas · {width} × {height} px', '{count} tegels · {width} × {height} px', '{count}조각 · {width} × {height}px', '{count} tuiles · {width} × {height} px', '{count} Kacheln · {width} × {height} px'),
+
+  'colorblind.type': row('Simulation type', '模拟类型', 'シミュレーションの種類', 'Tipo de simulación', 'Simulatietype', '시뮬레이션 유형', 'Type de simulation', 'Simulationstyp'),
+  'colorblind.protanopia': row('Protanopia (red)', '红色盲（Protanopia）', '赤色盲（Protanopia）', 'Protanopía (rojo)', 'Protanopie (rood)', '적색맹 (Protanopia)', 'Protanopie (rouge)', 'Protanopie (Rot)'),
+  'colorblind.deuteranopia': row('Deuteranopia (green)', '绿色盲（Deuteranopia）', '緑色盲（Deuteranopia）', 'Deuteranopía (verde)', 'Deuteranopie (groen)', '녹색맹 (Deuteranopia)', 'Deutéranopie (vert)', 'Deuteranopie (Grün)'),
+  'colorblind.tritanopia': row('Tritanopia (blue)', '蓝色盲（Tritanopia）', '青色盲（Tritanopia）', 'Tritanopía (azul)', 'Tritanopie (blauw)', '청색맹 (Tritanopia)', 'Tritanopie (bleu)', 'Tritanopie (Blau)'),
+  'colorblind.achromatopsia': row('Achromatopsia (monochrome)', '全色盲（Achromatopsia）', '全色盲（Achromatopsia）', 'Acromatopsia (monocromo)', 'Achromatopsie (monochroom)', '전색맹 (Achromatopsia)', 'Achromatopsie (monochrome)', 'Achromatopsie (Monochrom)'),
+  'colorblind.anomalize': row('Mild form (anomalous)', '轻度（异常三色视觉）', '軽度（異常三色覚）', 'Forma leve (anómala)', 'Milde vorm (anomaal)', '경도 (이상 삼색형)', 'Forme légère (anomale)', 'Leichte Form (anomal)'),
+  'colorblind.notice': row('Simulation for accessibility review only — not a medical diagnosis.', '仅用于无障碍设计检查，不构成医疗诊断。', 'アクセシビリティ確認用のシミュレーションで、医療診断ではありません。', 'Simulación solo para revisión de accesibilidad; no es un diagnóstico médico.', 'Simulatie voor toegankelijkheidscontrole — geen medische diagnose.', '접근성 검토용 시뮬레이션이며 의료 진단이 아닙니다.', 'Simulation pour la vérification d’accessibilité uniquement — pas un diagnostic médical.', 'Simulation nur zur Barrierefreiheits-Prüfung – keine medizinische Diagnose.'),
 }

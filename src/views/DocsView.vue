@@ -117,6 +117,9 @@ const guides: GuideDefinition[] = [
   { slug: 'exif-cleaner', route: '/tools/exif-cleaner', key: 'exif-cleaner', titleKey: 'tools.exifCleaner.name', summaryKey: 'tools.exifCleaner.description' },
   { slug: 'trim-image-borders', route: '/tools/trim-image-borders', key: 'trim-image-borders', titleKey: 'tools.trimBorders.name', summaryKey: 'tools.trimBorders.description' },
   { slug: 'image-diff', route: '/tools/image-diff', key: 'image-diff', titleKey: 'tools.imageDiff.name', summaryKey: 'tools.imageDiff.description' },
+  { slug: 'image-size-report', route: '/tools/image-size-report', key: 'image-size-report', titleKey: 'tools.imageSizeReport.name', summaryKey: 'tools.imageSizeReport.description' },
+  { slug: 'nine-grid-slice', route: '/tools/nine-grid-slice', key: 'nine-grid-slice', titleKey: 'tools.nineGridSlice.name', summaryKey: 'tools.nineGridSlice.description' },
+  { slug: 'colorblind-sim', route: '/tools/colorblind-sim', key: 'colorblind-sim', titleKey: 'tools.colorblindSim.name', summaryKey: 'tools.colorblindSim.description' },
 ]
 
 const { t, te } = useI18n()

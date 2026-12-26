@@ -231,6 +231,18 @@
   width: 100%;
 }
 
+.tk-field select,
+.tk-select {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+}
+
 .tk-check {
   display: flex;
   align-items: flex-start;

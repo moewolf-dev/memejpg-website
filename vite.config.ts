@@ -85,6 +85,10 @@ export default defineConfig({
       // Sub-service sources live in ./sub but are served under /tools/<slug>.
       // Keep this alias in sync with tsconfig.app.json and vitest.config.ts.
       '@sub': fileURLToPath(new URL('./sub', import.meta.url)),
+      // The app only uses nested trees + {placeholder} interpolation + te; the
+      // compact runtime is behaviour-equivalent for those (checked by unit/E2E)
+      // and avoids shipping vue-i18n's message compiler in the frozen JS budget.
+      'vue-i18n': fileURLToPath(new URL('./src/i18n/runtime.ts', import.meta.url)),
     },
   },
   server: {

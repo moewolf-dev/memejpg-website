@@ -11,6 +11,7 @@
 | `VITE_COLLAGE_ENABLED` | 未设置 / `true` / `1` / `on` | 注册 `/tools/batch-image-collage` |
 | `VITE_COLLAGE_ENABLED` | `false` / `0` / `off` | 不注册该路由，访问落到 404 |
 | `VITE_IMAGE_TOOLKIT_ENABLED` | `false` / `0` / `off` | 不注册 B1 三个站内工具路由：`/tools/exif-cleaner`、`/tools/trim-image-borders`、`/tools/image-diff` |
+| `VITE_IMAGE_TOOLKIT_B2_ENABLED` | `false` / `0` / `off` | 不注册 B2 三个站内工具路由：`/tools/image-size-report`、`/tools/nine-grid-slice`、`/tools/colorblind-sim` |
 
 这是**不改代码的回滚路径**：在 Cloudflare Pages 设置里改变量 → 重新部署。若发现是构建产物本身的问题，再用部署历史一键回滚。
 

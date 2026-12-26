@@ -5,6 +5,9 @@ declare global {
     memejpgExifCleaner?: { apiVersion: string; v1: ToolkitApi }
     memejpgBorderTrimmer?: { apiVersion: string; v1: ToolkitApi }
     memejpgImageDiff?: { apiVersion: string; v1: ToolkitApi }
+    memejpgImageSizeReport?: { apiVersion: string; v1: ToolkitApi }
+    memejpgNineGridSlicer?: { apiVersion: string; v1: ToolkitApi }
+    memejpgColorblindSim?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

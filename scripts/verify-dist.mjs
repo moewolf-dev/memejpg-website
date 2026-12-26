@@ -54,6 +54,9 @@ requireFile(
     text.includes('/tools/exif-cleaner') &&
     text.includes('/tools/trim-image-borders') &&
     text.includes('/tools/image-diff') &&
+    text.includes('/tools/image-size-report') &&
+    text.includes('/tools/nine-grid-slice') &&
+    text.includes('/tools/colorblind-sim') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',
 )

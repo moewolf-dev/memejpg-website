@@ -66,6 +66,18 @@ export default {
       name: 'Bildvergleich-Heatmap',
       description: 'Pixelgenaue Differenz-Heatmap.',
     },
+    imageSizeReport: {
+      name: 'Bildgrößen-Bericht',
+      description: 'Größen und Bytewerte mehrerer Bilder erfassen und lokal als CSV oder JSON exportieren.',
+    },
+    nineGridSlice: {
+      name: 'Neun-Raster-Bildschneider',
+      description: 'Ein Bild in 9 Kacheln schneiden und lokal als ZIP herunterladen.',
+    },
+    colorblindSim: {
+      name: 'Farbsehsimulator',
+      description: 'Protanopie, Deuteranopie, Tritanopie und Achromatopsie lokal simulieren.',
+    },
     sorryCard: {
       name: 'Entschuldigungskarte',
       description: 'Erstellen Sie herzliche Entschuldigungskarten für jeden Anlass.',

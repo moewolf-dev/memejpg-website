@@ -11,6 +11,7 @@ export interface FeatureEnvironment {
   VITE_DOCUMENT_PHOTO_ENABLED?: string
   VITE_SOCIAL_AVATAR_ENABLED?: string
   VITE_IMAGE_TOOLKIT_ENABLED?: string
+  VITE_IMAGE_TOOLKIT_B2_ENABLED?: string
 }
 
 function flagEnabled(value: string | undefined): boolean {
@@ -38,4 +39,9 @@ export function isSocialAvatarEnabled(env: FeatureEnvironment = import.meta.env 
 /** Rollback switch for the B1 image-toolkit pages (EXIF cleaner, border trimmer, image diff). */
 export function isImageToolkitEnabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
   return flagEnabled(env.VITE_IMAGE_TOOLKIT_ENABLED)
+}
+
+/** Rollback switch for the B2 image-toolkit pages (size report, nine-grid slicer, colour-blind sim). */
+export function isImageToolkitB2Enabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
+  return flagEnabled(env.VITE_IMAGE_TOOLKIT_B2_ENABLED)
 }

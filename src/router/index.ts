@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import {
   isCollageEnabled,
   isDocumentPhotoEnabled,
+  isImageToolkitB2Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -132,6 +133,26 @@ const router = createRouter({
             path: '/tools/image-diff',
             name: 'image-diff',
             component: () => import('../../sub/image-diff/views/ImageDiffView.vue'),
+          },
+        ]
+      : []),
+    // B2 image toolkit pages (source: sub/image-size-report, sub/nine-grid-slice, sub/colorblind-sim).
+    ...(isImageToolkitB2Enabled()
+      ? [
+          {
+            path: '/tools/image-size-report',
+            name: 'image-size-report',
+            component: () => import('../../sub/image-size-report/views/ImageSizeReportView.vue'),
+          },
+          {
+            path: '/tools/nine-grid-slice',
+            name: 'nine-grid-slice',
+            component: () => import('../../sub/nine-grid-slice/views/NineGridSliceView.vue'),
+          },
+          {
+            path: '/tools/colorblind-sim',
+            name: 'colorblind-sim',
+            component: () => import('../../sub/colorblind-sim/views/ColorblindSimView.vue'),
           },
         ]
       : []),

@@ -312,11 +312,21 @@ export function useSEO() {
           url: `https://memejpg.com${route.path}`,
         },
       )
-    } else if (route.name === 'exif-cleaner' || route.name === 'trim-image-borders' || route.name === 'image-diff') {
+    } else if (
+      route.name === 'exif-cleaner' ||
+      route.name === 'trim-image-borders' ||
+      route.name === 'image-diff' ||
+      route.name === 'image-size-report' ||
+      route.name === 'nine-grid-slice' ||
+      route.name === 'colorblind-sim'
+    ) {
       const meta = {
         'exif-cleaner': ['exifCleaner', 'remove exif, remove gps, metadata cleaner, EXIF 隐私清理'],
         'trim-image-borders': ['trimBorders', 'trim border, autocrop, remove white border, 自动裁边'],
         'image-diff': ['imageDiff', 'image diff, compare images, diff heatmap, 图片对比'],
+        'image-size-report': ['imageSizeReport', 'image size report, image dimensions csv, batch image size, 图片尺寸清单'],
+        'nine-grid-slice': ['nineGridSlice', 'nine grid slice, 3x3 image splitter, instagram grid, 九宫格切图'],
+        'colorblind-sim': ['colorblindSim', 'color blindness simulator, deuteranopia, protanopia, tritanopia, 色觉模拟'],
       }[route.name]
       const name = t(`tools.${meta[0]}.name`)
       const description = t(`tools.${meta[0]}.description`)

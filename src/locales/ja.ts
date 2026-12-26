@@ -127,6 +127,18 @@ export default {
       name: '画像差分ヒートマップ',
       description: '1 画素ずつの差分ヒートマップ。',
     },
+    imageSizeReport: {
+      name: '画像サイズ一覧レポート',
+      description: '画像の寸法とバイト数を一括取得し、CSV または JSON でローカル出力。',
+    },
+    nineGridSlice: {
+      name: '九宮格スライサー',
+      description: '1 枚の画像を 3×3 の 9 枚に切り分け、ZIP でまとめてダウンロード。',
+    },
+    colorblindSim: {
+      name: '色覚シミュレーター',
+      description: '赤色盲・緑色盲・青色盲・全色盲の見え方をローカルで確認。',
+    },
     sorryCard: {
       name: 'お詫びカード',
       description: 'あらゆる場合に心こもったお詫びカードを作成します。',

@@ -66,6 +66,18 @@ export default {
       name: 'Mapa de calor de diferencias',
       description: 'Mapa de calor de diferencias.',
     },
+    imageSizeReport: {
+      name: 'Informe de tamaño de imágenes',
+      description: 'Obtén dimensiones y bytes de varias imágenes y exporta CSV o JSON en local.',
+    },
+    nineGridSlice: {
+      name: 'Cortador en cuadrícula de 9',
+      description: 'Divide una imagen en 9 fichas y descarga un ZIP local.',
+    },
+    colorblindSim: {
+      name: 'Simulador de daltonismo',
+      description: 'Simula protanopía, deuteranopía, tritanopía y acromatopsia en local.',
+    },
     sorryCard: {
       name: 'Tarjeta de Disculpas',
       description: 'Crea tarjetas de disculpas sinceras para cualquier ocasión.',

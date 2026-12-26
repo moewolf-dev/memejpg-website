@@ -127,6 +127,18 @@ export default {
       name: 'Image Diff Heatmap',
       description: 'Pixel-by-pixel diff heatmap.',
     },
+    imageSizeReport: {
+      name: 'Image Size Report',
+      description: 'Batch list image dimensions and byte sizes; export CSV or JSON locally.',
+    },
+    nineGridSlice: {
+      name: 'Nine-Grid Image Slicer',
+      description: 'Slice one image into 9 tiles and download them as a ZIP locally.',
+    },
+    colorblindSim: {
+      name: 'Color Blindness Simulator',
+      description: 'Preview protanopia, deuteranopia, tritanopia and achromatopsia locally.',
+    },
     sorryCard: {
       name: 'Apology Card',
       description: 'Create heartfelt apology cards for any occasion.',

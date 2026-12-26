@@ -66,6 +66,18 @@ export default {
       name: '이미지 차이 히트맵',
       description: '픽셀 단위 차이 히트맵.',
     },
+    imageSizeReport: {
+      name: '이미지 크기 목록',
+      description: '여러 이미지의 크기와 바이트 수를 읽고 CSV 또는 JSON으로 로컬 내보내기.',
+    },
+    nineGridSlice: {
+      name: '9칸 이미지 슬라이서',
+      description: '이미지 한 장을 9조각으로 잘라 ZIP으로 로컬 다운로드.',
+    },
+    colorblindSim: {
+      name: '색각 시뮬레이터',
+      description: '적색맹, 녹색맹, 청색맹, 전색맹을 로컬에서 미리보기.',
+    },
     sorryCard: {
       name: '사과 카드',
       description: '모든 경우에 진심 어린 사과 카드를 만드세요.',

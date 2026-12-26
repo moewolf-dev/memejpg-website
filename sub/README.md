@@ -53,8 +53,11 @@ sub/<slug>/
 | `sub/exif-cleaner/` | `/tools/exif-cleaner` | EXIF 隐私清理：JPEG 元数据查看、移除 GPS/全部 EXIF/IPTC/XMP、按方向摆正、元数据 JSON、`window.memejpgExifCleaner.v1` |
 | `sub/trim-image-borders/` | `/tools/trim-image-borders` | 自动裁边：透明边/纯色边框批量裁切，PNG/JPEG/ZIP，`window.memejpgBorderTrimmer.v1` |
 | `sub/image-diff/` | `/tools/image-diff` | 两图差异热图：逐像素对比、阈值/高亮色/补边，`window.memejpgImageDiff.v1` |
+| `sub/image-size-report/` | `/tools/image-size-report` | 图片尺寸清单：头部读取宽高/字节数、CSV/JSON 导出，`window.memejpgImageSizeReport.v1` |
+| `sub/nine-grid-slice/` | `/tools/nine-grid-slice` | 九宫格切图：居中裁方/补白边、9 张 PNG/JPEG 瓦片与 ZIP，`window.memejpgNineGridSlicer.v1` |
+| `sub/colorblind-sim/` | `/tools/colorblind-sim` | 色觉模拟：四种色觉类型与轻度混合，PNG/ZIP，`window.memejpgColorblindSim.v1` |
 | `sub/image-fit-tools/` | （共享模块） | 上述两个 image-fit 工具共享的几何、配置、预置、渲染、任务和 MCP 页面 API |
-| `sub/image-toolkit/` | （共享模块） | B1 三个图片工具共享的 EXIF/裁边/差异纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
+| `sub/image-toolkit/` | （共享模块） | B1/B2 六个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

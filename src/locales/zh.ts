@@ -127,6 +127,18 @@ export default {
       name: '两图差异热图',
       description: '逐像素差异热图。',
     },
+    imageSizeReport: {
+      name: '图片尺寸清单',
+      description: '批量读取图片尺寸与字节数，本地导出 CSV 或 JSON 清单。',
+    },
+    nineGridSlice: {
+      name: '九宫格切图工具',
+      description: '把一张图片切成 3×3 九宫格，本地打包 ZIP 下载。',
+    },
+    colorblindSim: {
+      name: '色觉模拟器',
+      description: '本地预览红色盲、绿色盲、蓝色盲与全色盲效果。',
+    },
     sorryCard: {
       name: '道歉卡',
       description: '为任何场合创建真挚的道歉卡。',

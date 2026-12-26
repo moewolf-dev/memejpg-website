@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isCollageEnabled, isImageToolkitEnabled } from '../../src/config/features'
+import { isCollageEnabled, isImageToolkitB2Enabled, isImageToolkitEnabled } from '../../src/config/features'
 
 describe('isCollageEnabled', () => {
   it('is enabled by default', () => {
@@ -31,5 +31,14 @@ describe('isImageToolkitEnabled', () => {
     expect(isImageToolkitEnabled({ VITE_IMAGE_TOOLKIT_ENABLED: 'off' })).toBe(false)
     expect(isImageToolkitEnabled({ VITE_IMAGE_TOOLKIT_ENABLED: 'false' })).toBe(false)
     expect(isImageToolkitEnabled({ VITE_IMAGE_TOOLKIT_ENABLED: 'maybe' })).toBe(true)
+  })
+})
+
+describe('isImageToolkitB2Enabled', () => {
+  it('is enabled by default and has a real off switch', () => {
+    expect(isImageToolkitB2Enabled({})).toBe(true)
+    expect(isImageToolkitB2Enabled({ VITE_IMAGE_TOOLKIT_B2_ENABLED: 'off' })).toBe(false)
+    expect(isImageToolkitB2Enabled({ VITE_IMAGE_TOOLKIT_B2_ENABLED: 'false' })).toBe(false)
+    expect(isImageToolkitB2Enabled({ VITE_IMAGE_TOOLKIT_B2_ENABLED: 'maybe' })).toBe(true)
   })
 })

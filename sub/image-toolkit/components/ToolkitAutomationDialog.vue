@@ -38,24 +38,41 @@ const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
 
 const example = computed(() => {
   const ns = `window.${props.namespace}.v1`
+  const run = (setup: string, click: string) =>
+    `${setup}\nconst started = await page.evaluate(() => ${ns}.process())\n` +
+    `const job = await page.evaluate((id) => ${ns}.getJob({ jobId: id }), started.value.jobId)\n` +
+    `await page.click('[data-testid="${click}"]')`
   if (props.tool === 'image-diff') {
-    return (
+    return run(
       `await page.setInputFiles('[data-testid="diff-file-a"]', ['./before.png'])\n` +
-      `await page.setInputFiles('[data-testid="diff-file-b"]', ['./after.png'])\n` +
-      `await page.evaluate(() => ${ns}.configure({ threshold: 0.1 }))\n` +
-      `const started = await page.evaluate(() => ${ns}.process())\n` +
-      `const job = await page.evaluate((id) => ${ns}.getJob({ jobId: id }), started.value.jobId)\n` +
-      `await page.click('[data-testid="diff-download"]')`
+        `await page.setInputFiles('[data-testid="diff-file-b"]', ['./after.png'])\n` +
+        `await page.evaluate(() => ${ns}.configure({ threshold: 0.1 }))`,
+      'diff-download',
+    )
+  }
+  if (props.tool === 'image-size-report') {
+    return run(`await page.setInputFiles('[data-testid="size-file-input"]', ['./photo.png'])`, 'size-export-json')
+  }
+  if (props.tool === 'nine-grid-slice') {
+    return run(
+      `await page.setInputFiles('[data-testid="slice-file-input"]', ['./square.png'])\n` +
+        `await page.evaluate(() => ${ns}.configure({ fit: 'cover', format: 'png' }))`,
+      'slice-download-zip',
+    )
+  }
+  if (props.tool === 'colorblind-sim') {
+    return run(
+      `await page.setInputFiles('[data-testid="color-file-input"]', ['./photo.png'])\n` +
+        `await page.evaluate(() => ${ns}.configure({ type: 'deuteranopia' }))`,
+      'color-download-0',
     )
   }
   const prefix = props.tool === 'exif-cleaner' ? 'exif' : 'trim'
   const config = props.tool === 'exif-cleaner' ? `{ mode: 'gps' }` : `{ mode: 'transparent', tolerance: 16 }`
-  return (
+  return run(
     `await page.setInputFiles('[data-testid="${prefix}-file-input"]', ['./photo.png'])\n` +
-    `await page.evaluate(() => ${ns}.configure(${config}))\n` +
-    `const started = await page.evaluate(() => ${ns}.process())\n` +
-    `const job = await page.evaluate((id) => ${ns}.getJob({ jobId: id }), started.value.jobId)\n` +
-    `await page.click('[data-testid="${prefix}-download-zip"]')`
+      `await page.evaluate(() => ${ns}.configure(${config}))`,
+    `${prefix}-download-zip`,
   )
 })
 

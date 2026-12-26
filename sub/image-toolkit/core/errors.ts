@@ -1,28 +1,8 @@
-export type ToolkitTool = 'exif' | 'trim' | 'diff'
+export type ToolkitTool = 'exif' | 'trim' | 'diff' | 'size' | 'slice' | 'color'
 
-export type ToolkitErrorCode =
-  | 'EXIF-1001'
-  | 'EXIF-1002'
-  | 'EXIF-1003'
-  | 'EXIF-1004'
-  | 'EXIF-1006'
-  | 'TRIM-1001'
-  | 'TRIM-1002'
-  | 'TRIM-1003'
-  | 'TRIM-1004'
-  | 'TRIM-1006'
-  | 'DIFF-1001'
-  | 'DIFF-1002'
-  | 'DIFF-1003'
-  | 'DIFF-1004'
-  | 'DIFF-1005'
-  | 'DIFF-1006'
-  | 'EXIF-429'
-  | 'TRIM-429'
-  | 'DIFF-429'
-  | 'EXIF-9001'
-  | 'TRIM-9001'
-  | 'DIFF-9001'
+type ToolkitErrorPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR'
+type ToolkitErrorSuffix = '1001' | '1002' | '1003' | '1004' | '1005' | '1006' | '429' | '9001'
+export type ToolkitErrorCode = `${ToolkitErrorPrefix}-${ToolkitErrorSuffix}`
 
 export class ToolkitError extends Error {
   readonly code: ToolkitErrorCode
@@ -35,28 +15,18 @@ export class ToolkitError extends Error {
 }
 
 export function errorMessageKey(code: string): string {
-  switch (code) {
-    case 'EXIF-1002':
-    case 'TRIM-1002':
-    case 'DIFF-1002':
+  switch (code.slice(code.indexOf('-') + 1)) {
+    case '1002':
       return 'imageToolkit.error.noPixels'
-    case 'EXIF-1003':
-    case 'TRIM-1003':
-    case 'DIFF-1003':
+    case '1003':
       return 'imageToolkit.error.unsupported'
-    case 'EXIF-1004':
-    case 'TRIM-1004':
-    case 'DIFF-1004':
+    case '1004':
       return 'imageToolkit.error.tooLarge'
-    case 'DIFF-1005':
+    case '1005':
       return 'imageToolkit.error.sizeMismatch'
-    case 'EXIF-1006':
-    case 'TRIM-1006':
-    case 'DIFF-1006':
+    case '1006':
       return 'imageToolkit.error.emptyFiles'
-    case 'EXIF-429':
-    case 'TRIM-429':
-    case 'DIFF-429':
+    case '429':
       return 'imageToolkit.error.busy'
     default:
       return 'imageToolkit.error.generic'
@@ -74,5 +44,5 @@ export function asToolkitError(error: unknown, tool: ToolkitTool): ToolkitError 
 }
 
 export function isImageToolkitErrorCode(code: unknown): code is ToolkitErrorCode {
-  return typeof code === 'string' && /^(EXIF|TRIM|DIFF)-\d+$/.test(code)
+  return typeof code === 'string' && /^(EXIF|TRIM|DIFF|SIZE|SLICE|COLOR)-\d+$/.test(code)
 }

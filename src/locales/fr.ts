@@ -66,6 +66,18 @@ export default {
       name: 'Carte thermique des différences',
       description: 'Carte thermique des différences.',
     },
+    imageSizeReport: {
+      name: 'Rapport de tailles d’images',
+      description: 'Lisez dimensions et poids de plusieurs images et exportez CSV ou JSON en local.',
+    },
+    nineGridSlice: {
+      name: 'Découpeur en grille 3×3',
+      description: 'Découpez une image en 9 tuiles et téléchargez un ZIP en local.',
+    },
+    colorblindSim: {
+      name: 'Simulateur de daltonisme',
+      description: 'Prévisualisez protanopie, deutéranopie, tritanopie et achromatopsie en local.',
+    },
     sorryCard: {
       name: "Carte d'Excuses",
       description: "Créez des cartes d'excuses sincères pour toute occasion.",

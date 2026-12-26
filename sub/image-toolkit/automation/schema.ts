@@ -2,8 +2,14 @@ import { MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_FILES, MAX_TOOLKI
 
 export const TOOLKIT_API_VERSION = '1.0'
 
-export type ToolkitApiTool = 'exif-cleaner' | 'trim-image-borders' | 'image-diff'
-export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF'
+export type ToolkitApiTool =
+  | 'exif-cleaner'
+  | 'trim-image-borders'
+  | 'image-diff'
+  | 'image-size-report'
+  | 'nine-grid-slice'
+  | 'colorblind-sim'
+export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR'
 
 export interface ToolkitMethodDescriptor {
   name: string
@@ -39,6 +45,23 @@ const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
       threshold: { type: 'number', minimum: 0, maximum: 1 },
       diffColor: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
       mismatch: { enum: ['reject', 'pad'] },
+    },
+    additionalProperties: false,
+  },
+  'image-size-report': { type: 'object', properties: {}, additionalProperties: false },
+  'nine-grid-slice': {
+    type: 'object',
+    properties: {
+      fit: { enum: ['cover', 'contain'] },
+      format: { enum: ['png', 'jpeg'] },
+    },
+    additionalProperties: false,
+  },
+  'colorblind-sim': {
+    type: 'object',
+    properties: {
+      type: { enum: ['protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia'] },
+      anomalize: { type: 'boolean' },
     },
     additionalProperties: false,
   },

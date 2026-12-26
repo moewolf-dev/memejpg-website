@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1 privacy acceptance: phase-separated request audit for the three first-batch
- * tools. Uses the plain Playwright test object (no third-party route blocking) so
+ * B1/B2 privacy acceptance: phase-separated request audit for the in-site image
+ * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
  *
@@ -333,9 +333,9 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('B1 image toolkit privacy audit (unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1 + B2, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
-    test.setTimeout(120_000)
+    test.setTimeout(180_000)
     const audit = createAudit(context, page)
     const nonce = randomBytes(4).toString('hex')
 
@@ -456,7 +456,80 @@ test.describe('B1 image toolkit privacy audit (unblocked requests)', () => {
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('image-diff', 'diff:nav', 'diff:process')
 
-    // 5. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 5. B2 image size report
+    audit.setPhase('size:nav')
+    await page.goto('/tools/image-size-report?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgImageSizeReport')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const sizeFile = `secret-size-${nonce}.png`
+    const sizePng = await canvasPng(page, 120, 80, 'transparent-border')
+    allMarkers.push(sizeFile, nonce)
+    allSources.push(sizePng)
+    audit.setPhase('size:process')
+    await page.getByTestId('size-file-input').setInputFiles({ name: sizeFile, mimeType: 'image/png', buffer: sizePng })
+    const sizeStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgImageSizeReport: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgImageSizeReport.v1.process(),
+    )
+    expect(sizeStarted.ok).toBe(true)
+    if (!sizeStarted.ok || !sizeStarted.value) return
+    await waitForJob(page, 'memejpgImageSizeReport', sizeStarted.value.jobId)
+    await clickDownload(page, 'size-export-csv')
+    await clickDownload(page, 'size-export-json')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('image-size-report', 'size:nav', 'size:process')
+
+    // 6. B2 nine-grid slicer
+    audit.setPhase('slice:nav')
+    await page.goto('/tools/nine-grid-slice?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgNineGridSlicer')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const sliceFile = `secret-slice-${nonce}.png`
+    const slicePng = await canvasPng(page, 90, 90, 'changed')
+    allMarkers.push(sliceFile, nonce)
+    allSources.push(slicePng)
+    audit.setPhase('slice:process')
+    await page.getByTestId('slice-file-input').setInputFiles({ name: sliceFile, mimeType: 'image/png', buffer: slicePng })
+    const sliceStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgNineGridSlicer: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgNineGridSlicer.v1.process(),
+    )
+    expect(sliceStarted.ok).toBe(true)
+    if (!sliceStarted.ok || !sliceStarted.value) return
+    await waitForJob(page, 'memejpgNineGridSlicer', sliceStarted.value.jobId)
+    await clickDownload(page, 'slice-download-zip')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('nine-grid-slice', 'slice:nav', 'slice:process')
+
+    // 7. B2 colour blindness simulator
+    audit.setPhase('color:nav')
+    await page.goto('/tools/colorblind-sim?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgColorblindSim')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const colorFile = `secret-color-${nonce}.png`
+    const colorPng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(colorFile, nonce)
+    allSources.push(colorPng)
+    audit.setPhase('color:process')
+    await page.getByTestId('color-file-input').setInputFiles({ name: colorFile, mimeType: 'image/png', buffer: colorPng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgColorblindSim: { v1: { configure(input: unknown): unknown } } }).memejpgColorblindSim.v1.configure({
+        type: 'protanopia',
+        anomalize: false,
+      }),
+    )
+    const colorStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgColorblindSim: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgColorblindSim.v1.process(),
+    )
+    expect(colorStarted.ok).toBe(true)
+    if (!colorStarted.ok || !colorStarted.value) return
+    await waitForJob(page, 'memejpgColorblindSim', colorStarted.value.jobId)
+    await clickDownload(page, 'color-download-0')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('colorblind-sim', 'color:nav', 'color:process')
+
+    // 8. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

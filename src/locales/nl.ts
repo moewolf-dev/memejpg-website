@@ -66,6 +66,18 @@ export default {
       name: 'Verschilheatmap van afbeeldingen',
       description: 'Verschilheatmap per pixel.',
     },
+    imageSizeReport: {
+      name: 'Afbeeldingsgrootterapport',
+      description: 'Lees afmetingen en bestandsgrootte van meerdere afbeeldingen en exporteer lokaal CSV of JSON.',
+    },
+    nineGridSlice: {
+      name: 'Negenvlak-slicer',
+      description: 'Snijd één afbeelding in 9 tegels en download lokaal een ZIP.',
+    },
+    colorblindSim: {
+      name: 'Kleurenblindheidssimulator',
+      description: 'Bekijk protanopie, deuteranopie, tritanopie en achromatopsie lokaal.',
+    },
     sorryCard: {
       name: 'Verontschuldigingskaart',
       description: 'Maak oprechte verontschuldigingskaarten voor elke gelegenheid.',

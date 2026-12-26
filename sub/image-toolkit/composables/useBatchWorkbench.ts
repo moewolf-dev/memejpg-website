@@ -1,6 +1,6 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
 
-import { ToolkitError, asToolkitError } from '../core/errors'
+import { ToolkitError, asToolkitError, type ToolkitTool } from '../core/errors'
 import { buildZipBlob, datedName, downloadBlob } from '../browser/image-io'
 import {
   installToolkitApi,
@@ -48,9 +48,18 @@ export interface BatchWorkbenchOptions<TEntry extends BatchEntry, TResult extend
   inspect?: () => unknown
 }
 
-function failureFrom(error: unknown, tool: 'exif' | 'trim'): BatchFailure {
+function failureFrom(error: unknown, tool: ToolkitTool): BatchFailure {
   const mapped = asToolkitError(error, tool)
   return { id: '', name: '', code: mapped.code, message: mapped.message }
+}
+
+const NAMESPACES: Record<ToolkitApiTool, Parameters<typeof installToolkitApi>[2]> = {
+  'exif-cleaner': 'memejpgExifCleaner',
+  'trim-image-borders': 'memejpgBorderTrimmer',
+  'image-diff': 'memejpgImageDiff',
+  'image-size-report': 'memejpgImageSizeReport',
+  'nine-grid-slice': 'memejpgNineGridSlicer',
+  'colorblind-sim': 'memejpgColorblindSim',
 }
 
 export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends BatchResultLike, TConfig>(
@@ -124,7 +133,7 @@ export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends Bat
         results.value = [...results.value, result]
         if (selectedResultId.value === null) selectedResultId.value = result.id
       } catch (error) {
-        const failure = failureFrom(error, options.prefix === 'EXIF' ? 'exif' : 'trim')
+        const failure = failureFrom(error, options.prefix.toLowerCase() as ToolkitTool)
         failures.value = [...failures.value, { ...failure, id: entry.id, name: entry.file.name }]
         lastError.value = { code: failure.code, message: failure.message }
       }
@@ -163,7 +172,7 @@ export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends Bat
     try {
       await startJob()
     } catch (error) {
-      const failure = failureFrom(error, options.prefix === 'EXIF' ? 'exif' : 'trim')
+      const failure = failureFrom(error, options.prefix.toLowerCase() as ToolkitTool)
       lastError.value = { code: failure.code, message: failure.message }
       status.value = 'failed'
     }
@@ -184,7 +193,7 @@ export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends Bat
       const blob = await buildZipBlob(results.value.map((result) => ({ name: result.name, blob: result.blob })))
       downloadBlob(blob, datedName(options.zipPrefix, 'zip'))
     } catch (error) {
-      const failure = failureFrom(error, options.prefix === 'EXIF' ? 'exif' : 'trim')
+      const failure = failureFrom(error, options.prefix.toLowerCase() as ToolkitTool)
       lastError.value = { code: failure.code, message: failure.message }
     }
   }
@@ -209,7 +218,7 @@ export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends Bat
       lastError: () => (lastError.value ? { ...lastError.value } : null),
     }
     if (options.inspect) host.inspect = options.inspect
-    installedApi = installToolkitApi(window, host, options.prefix === 'EXIF' ? 'memejpgExifCleaner' : 'memejpgBorderTrimmer')
+    installedApi = installToolkitApi(window, host, NAMESPACES[options.tool])
   }
 
   onMounted(installApi)
