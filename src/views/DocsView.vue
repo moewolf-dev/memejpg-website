@@ -33,18 +33,22 @@
             class="glass-card pa-5 h-100 d-flex flex-column docs-guide"
             :data-testid="`docs-guide-${guide.slug}`"
           >
-            <h3 class="text-h6 font-weight-bold text-high-emphasis mb-2">{{ $t(`${guide.key}.title`) }}</h3>
-            <p class="text-body-2 text-medium-emphasis mb-4">{{ $t(`${guide.key}.summary`) }}</p>
+            <h3 class="text-h6 font-weight-bold text-high-emphasis mb-2">{{ $t(guide.titleKey ?? `${guide.key}.title`) }}</h3>
+            <p class="text-body-2 text-medium-emphasis mb-4">{{ $t(guide.summaryKey ?? `${guide.key}.summary`) }}</p>
 
-            <h4 class="text-subtitle-2 font-weight-bold mb-2">{{ $t('docs.steps') }}</h4>
-            <ol class="docs-list text-body-2 mb-4">
-              <li v-for="step in 4" :key="step">{{ $t(`${guide.key}.step${step}`) }}</li>
-            </ol>
+            <template v-if="stepsFor(guide.key).length">
+              <h4 class="text-subtitle-2 font-weight-bold mb-2">{{ $t('docs.steps') }}</h4>
+              <ol class="docs-list text-body-2 mb-4">
+                <li v-for="stepKey in stepsFor(guide.key)" :key="stepKey">{{ $t(stepKey) }}</li>
+              </ol>
+            </template>
 
-            <h4 class="text-subtitle-2 font-weight-bold mb-2">{{ $t('docs.tips') }}</h4>
-            <ul class="docs-list text-body-2 mb-5">
-              <li v-for="tip in 2" :key="tip">{{ $t(`${guide.key}.tip${tip}`) }}</li>
-            </ul>
+            <template v-if="tipsFor(guide.key).length">
+              <h4 class="text-subtitle-2 font-weight-bold mb-2">{{ $t('docs.tips') }}</h4>
+              <ul class="docs-list text-body-2 mb-5">
+                <li v-for="tipKey in tipsFor(guide.key)" :key="tipKey">{{ $t(tipKey) }}</li>
+              </ul>
+            </template>
 
             <v-spacer />
             <v-btn
@@ -102,16 +106,29 @@ interface GuideDefinition {
   slug: string
   route: string
   key: string
+  titleKey?: string
+  summaryKey?: string
 }
 
 const guides: GuideDefinition[] = [
   { slug: 'batch-image-collage', route: '/tools/batch-image-collage', key: 'docs.collage' },
   { slug: 'document-photo-resizer', route: '/tools/document-photo-resizer', key: 'docs.document' },
   { slug: 'social-avatar-maker', route: '/tools/social-avatar-maker', key: 'docs.avatar' },
+  { slug: 'exif-cleaner', route: '/tools/exif-cleaner', key: 'exif-cleaner', titleKey: 'tools.exifCleaner.name', summaryKey: 'tools.exifCleaner.description' },
+  { slug: 'trim-image-borders', route: '/tools/trim-image-borders', key: 'trim-image-borders', titleKey: 'tools.trimBorders.name', summaryKey: 'tools.trimBorders.description' },
+  { slug: 'image-diff', route: '/tools/image-diff', key: 'image-diff', titleKey: 'tools.imageDiff.name', summaryKey: 'tools.imageDiff.description' },
 ]
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const query = ref('')
+
+function stepsFor(key: string): string[] {
+  return [1, 2, 3, 4].map((index) => `${key}.step${index}`).filter((stepKey) => te(stepKey))
+}
+
+function tipsFor(key: string): string[] {
+  return [1, 2].map((index) => `${key}.tip${index}`).filter((tipKey) => te(tipKey))
+}
 
 function matches(parts: string[]): boolean {
   const needle = query.value.trim().toLowerCase()
@@ -122,10 +139,10 @@ function matches(parts: string[]): boolean {
 const visibleGuides = computed(() =>
   guides.filter((guide) =>
     matches([
-      t(`${guide.key}.title`),
-      t(`${guide.key}.summary`),
-      ...Array.from({ length: 4 }, (_, index) => t(`${guide.key}.step${index + 1}`)),
-      ...Array.from({ length: 2 }, (_, index) => t(`${guide.key}.tip${index + 1}`)),
+      t(guide.titleKey ?? `${guide.key}.title`),
+      t(guide.summaryKey ?? `${guide.key}.summary`),
+      ...stepsFor(guide.key).map((key) => t(key)),
+      ...tipsFor(guide.key).map((key) => t(key)),
     ]),
   ),
 )

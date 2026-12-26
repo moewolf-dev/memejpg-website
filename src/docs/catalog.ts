@@ -355,4 +355,5 @@ export const DOCS_CATALOG: FitCatalog = {
     'PNG peut conserver des marges transparentes ; JPEG remplit toujours le fond. Maximum 4096 px par côté.',
     'PNG kann transparente Ränder behalten; JPEG füllt immer den Hintergrund. Maximal 4096 px pro Seite.',
   ),
+
 }

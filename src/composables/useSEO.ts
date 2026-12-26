@@ -312,6 +312,29 @@ export function useSEO() {
           url: `https://memejpg.com${route.path}`,
         },
       )
+    } else if (route.name === 'exif-cleaner' || route.name === 'trim-image-borders' || route.name === 'image-diff') {
+      const meta = {
+        'exif-cleaner': ['exifCleaner', 'remove exif, remove gps, metadata cleaner, EXIF 隐私清理'],
+        'trim-image-borders': ['trimBorders', 'trim border, autocrop, remove white border, 自动裁边'],
+        'image-diff': ['imageDiff', 'image diff, compare images, diff heatmap, 图片对比'],
+      }[route.name]
+      const name = t(`tools.${meta[0]}.name`)
+      const description = t(`tools.${meta[0]}.description`)
+      const title = `${name} | MemeJPG`
+      updateSEO({
+        title,
+        description,
+        keywords: meta[1],
+        ogTitle: title,
+        ogDescription: description,
+        twitterTitle: title,
+        twitterDescription: description,
+      })
+      updateStructuredData(
+        { title, description, keywords: '' },
+        String(locale.value),
+        { type: 'SoftwareApplication', name, featureList: ['Local-only browser tool', 'MCP / agent API'], url: `https://memejpg.com${route.path}` },
+      )
     } else if (route.name === 'about') {
       const title = `${t('about.title')} | MemeJPG`
       const description = t('about.subtitle')

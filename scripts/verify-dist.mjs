@@ -51,6 +51,9 @@ requireFile(
     text.includes('/tools/document-photo-resizer') &&
     text.includes('/tools/social-avatar-maker') &&
     text.includes('/tools/color-tone') &&
+    text.includes('/tools/exif-cleaner') &&
+    text.includes('/tools/trim-image-borders') &&
+    text.includes('/tools/image-diff') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',
 )

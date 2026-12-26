@@ -1,6 +1,11 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
-import { isCollageEnabled, isDocumentPhotoEnabled, isSocialAvatarEnabled } from '../config/features'
+import {
+  isCollageEnabled,
+  isDocumentPhotoEnabled,
+  isImageToolkitEnabled,
+  isSocialAvatarEnabled,
+} from '../config/features'
 import HomeView from '../views/HomeView.vue'
 
 const router = createRouter({
@@ -106,6 +111,27 @@ const router = createRouter({
             path: '/tools/social-avatar-maker',
             name: 'social-avatar-maker',
             component: () => import('../../sub/social-avatar-maker/views/SocialAvatarView.vue'),
+          },
+        ]
+      : []),
+    // B1 image toolkit pages (source: sub/exif-cleaner, sub/trim-image-borders, sub/image-diff).
+    // One build-time flag disables the whole batch as a no-code rollback path.
+    ...(isImageToolkitEnabled()
+      ? [
+          {
+            path: '/tools/exif-cleaner',
+            name: 'exif-cleaner',
+            component: () => import('../../sub/exif-cleaner/views/ExifCleanerView.vue'),
+          },
+          {
+            path: '/tools/trim-image-borders',
+            name: 'trim-image-borders',
+            component: () => import('../../sub/trim-image-borders/views/TrimBordersView.vue'),
+          },
+          {
+            path: '/tools/image-diff',
+            name: 'image-diff',
+            component: () => import('../../sub/image-diff/views/ImageDiffView.vue'),
           },
         ]
       : []),

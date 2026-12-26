@@ -54,6 +54,18 @@ export default {
       name: 'Creador de avatares para redes sociales',
       description: 'Recorta cualquier imagen a tamaños de perfil cuadrados para redes sociales. Exporta por lotes a PNG o JPG de forma local.',
     },
+    exifCleaner: {
+      name: 'Limpiador de privacidad EXIF',
+      description: 'Elimina metadatos EXIF/GPS en local.',
+    },
+    trimBorders: {
+      name: 'Recortar bordes de imagen',
+      description: 'Recorta bordes transparentes o lisos.',
+    },
+    imageDiff: {
+      name: 'Mapa de calor de diferencias',
+      description: 'Mapa de calor de diferencias.',
+    },
     sorryCard: {
       name: 'Tarjeta de Disculpas',
       description: 'Crea tarjetas de disculpas sinceras para cualquier ocasión.',

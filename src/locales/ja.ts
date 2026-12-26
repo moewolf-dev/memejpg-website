@@ -115,6 +115,18 @@ export default {
       name: 'SNS アバターサイズメーカー',
       description: '画像を SNS 向けの正方形プロフィールサイズに変換。PNG／JPG の一括出力に対応し、ブラウザー内で処理します。',
     },
+    exifCleaner: {
+      name: 'EXIF プライバシー消去ツール',
+      description: 'EXIF/GPS メタデータをローカル削除。',
+    },
+    trimBorders: {
+      name: '画像の余白自動トリム',
+      description: '透明・単色の余白を自動トリム。',
+    },
+    imageDiff: {
+      name: '画像差分ヒートマップ',
+      description: '1 画素ずつの差分ヒートマップ。',
+    },
     sorryCard: {
       name: 'お詫びカード',
       description: 'あらゆる場合に心こもったお詫びカードを作成します。',

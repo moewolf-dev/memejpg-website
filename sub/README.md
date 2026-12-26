@@ -50,7 +50,11 @@ sub/<slug>/
 | `sub/batch-image-collage/` | `/tools/batch-image-collage` | 批量图片拼接器：30 种布局、59 个平台预设（50 active）、PNG/JPEG/WebP、ZIP、离线、`window.memejpgBatchCollage.v1` |
 | `sub/document-photo-resizer/` | `/tools/document-photo-resizer` | 证件照尺寸工具：1/2.5/3 寸、护照/签证/冲印预设、DPI、自定义毫米、PNG/JPEG、ZIP、`window.memejpgDocumentPhoto.v1` |
 | `sub/social-avatar-maker/` | `/tools/social-avatar-maker` | 社交平台头像工具：22 个平台方形预设、自定义尺寸、PNG/JPEG、透明补边、ZIP、`window.memejpgSocialAvatar.v1` |
-| `sub/image-fit-tools/` | （共享模块） | 上述两个工具共享的几何、配置、预置、渲染、任务和 MCP 页面 API |
+| `sub/exif-cleaner/` | `/tools/exif-cleaner` | EXIF 隐私清理：JPEG 元数据查看、移除 GPS/全部 EXIF/IPTC/XMP、按方向摆正、元数据 JSON、`window.memejpgExifCleaner.v1` |
+| `sub/trim-image-borders/` | `/tools/trim-image-borders` | 自动裁边：透明边/纯色边框批量裁切，PNG/JPEG/ZIP，`window.memejpgBorderTrimmer.v1` |
+| `sub/image-diff/` | `/tools/image-diff` | 两图差异热图：逐像素对比、阈值/高亮色/补边，`window.memejpgImageDiff.v1` |
+| `sub/image-fit-tools/` | （共享模块） | 上述两个 image-fit 工具共享的几何、配置、预置、渲染、任务和 MCP 页面 API |
+| `sub/image-toolkit/` | （共享模块） | B1 三个图片工具共享的 EXIF/裁边/差异纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

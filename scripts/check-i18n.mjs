@@ -15,6 +15,7 @@ import { COLLAGE_LOCALES, collageMessages } from '../sub/batch-image-collage/i18
 import { IMAGE_FIT_LOCALES, imageFitMessages } from '../sub/image-fit-tools/i18n/messages.ts'
 import { DOCUMENT_PHOTO_LOCALES, documentPhotoMessages } from '../sub/document-photo-resizer/i18n/messages.ts'
 import { SOCIAL_AVATAR_LOCALES, socialAvatarMessages } from '../sub/social-avatar-maker/i18n/messages.ts'
+import { IMAGE_TOOLKIT_LOCALES, imageToolkitMessages } from '../sub/image-toolkit/i18n/messages.ts'
 import { DOCS_LOCALES, docsMessages } from '../src/docs/messages.ts'
 
 const SITE_LOCALES_DIR = new URL('../src/locales/', import.meta.url)
@@ -30,6 +31,12 @@ const LEFT_OVER_ALLOWLIST = new Set([
   'Playwright',
   'AI',
   'ZIP をダウンロード',
+  // Metadata acronyms that are intentionally identical in every language.
+  'EXIF',
+  'GPS',
+  'XMP',
+  'IPTC',
+  'ICC',
 ])
 
 /**
@@ -155,6 +162,7 @@ const toolDictionaries = [
   ['imageFit', IMAGE_FIT_LOCALES, imageFitMessages],
   ['documentPhoto', DOCUMENT_PHOTO_LOCALES, documentPhotoMessages],
   ['socialAvatar', SOCIAL_AVATAR_LOCALES, socialAvatarMessages],
+  ['imageToolkit', IMAGE_TOOLKIT_LOCALES, imageToolkitMessages],
   ['docs', DOCS_LOCALES, docsMessages],
 ]
 

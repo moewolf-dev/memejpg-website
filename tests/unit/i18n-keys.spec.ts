@@ -8,6 +8,7 @@ import { collageMessages } from '../../sub/batch-image-collage/i18n'
 import { imageFitMessages } from '../../sub/image-fit-tools/i18n'
 import { documentPhotoMessages } from '../../sub/document-photo-resizer/i18n/messages'
 import { socialAvatarMessages } from '../../sub/social-avatar-maker/i18n/messages'
+import { imageToolkitMessages } from '../../sub/image-toolkit/i18n/messages'
 import { docsMessages } from '../../src/docs/messages'
 
 /**
@@ -46,6 +47,7 @@ const dictionaries = [
   imageFitMessages.en as Record<string, unknown>,
   documentPhotoMessages.en as Record<string, unknown>,
   socialAvatarMessages.en as Record<string, unknown>,
+  imageToolkitMessages.en as Record<string, unknown>,
   docsMessages.en as Record<string, unknown>,
 ]
 

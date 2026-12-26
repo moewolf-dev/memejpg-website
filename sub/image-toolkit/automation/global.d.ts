@@ -1,0 +1,11 @@
+import type { ToolkitApi } from './window-api'
+
+declare global {
+  interface Window {
+    memejpgExifCleaner?: { apiVersion: string; v1: ToolkitApi }
+    memejpgBorderTrimmer?: { apiVersion: string; v1: ToolkitApi }
+    memejpgImageDiff?: { apiVersion: string; v1: ToolkitApi }
+  }
+}
+
+export {}

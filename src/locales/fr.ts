@@ -54,6 +54,18 @@ export default {
       name: 'Créateur d’avatars pour réseaux sociaux',
       description: 'Recadrez toute image en photo de profil carrée pour les réseaux sociaux. Export par lot en PNG ou JPG, traité localement.',
     },
+    exifCleaner: {
+      name: 'Nettoyeur de confidentialité EXIF',
+      description: 'Retirez les métadonnées EXIF/GPS en local.',
+    },
+    trimBorders: {
+      name: 'Rogner les bordures d’image',
+      description: 'Recadrez marges transparentes ou unies.',
+    },
+    imageDiff: {
+      name: 'Carte thermique des différences',
+      description: 'Carte thermique des différences.',
+    },
     sorryCard: {
       name: "Carte d'Excuses",
       description: "Créez des cartes d'excuses sincères pour toute occasion.",

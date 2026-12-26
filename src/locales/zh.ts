@@ -115,6 +115,18 @@ export default {
       name: '社交平台头像尺寸处理工具',
       description: '把任意图片导出为社交平台所需的正方形头像，支持批量导出 PNG 或 JPG，全程本地处理。',
     },
+    exifCleaner: {
+      name: 'EXIF 隐私清理工具',
+      description: '本地移除 EXIF/GPS 元数据。',
+    },
+    trimBorders: {
+      name: '自动裁边工具',
+      description: '自动裁切透明或纯色边框。',
+    },
+    imageDiff: {
+      name: '两图差异热图',
+      description: '逐像素差异热图。',
+    },
     sorryCard: {
       name: '道歉卡',
       description: '为任何场合创建真挚的道歉卡。',

@@ -185,4 +185,28 @@ export const tools = [
         route: '/tools/social-avatar-maker',
         available: true,
     },
+    {
+        id: 24,
+        nameKey: 'tools.exifCleaner.name',
+        descriptionKey: 'tools.exifCleaner.description',
+        icon: 'mdi-shield-lock',
+        route: '/tools/exif-cleaner',
+        available: true,
+    },
+    {
+        id: 25,
+        nameKey: 'tools.trimBorders.name',
+        descriptionKey: 'tools.trimBorders.description',
+        icon: 'mdi-crop',
+        route: '/tools/trim-image-borders',
+        available: true,
+    },
+    {
+        id: 26,
+        nameKey: 'tools.imageDiff.name',
+        descriptionKey: 'tools.imageDiff.description',
+        icon: 'mdi-compare',
+        route: '/tools/image-diff',
+        available: true,
+    },
 ]

@@ -54,6 +54,18 @@ export default {
       name: "Maker voor sociale profielfoto's",
       description: 'Snijd elke afbeelding bij tot vierkante profielfotoformaten voor sociale platforms. Batch-export als PNG of JPG, lokaal verwerkt.',
     },
+    exifCleaner: {
+      name: 'EXIF-privacyopschoner',
+      description: 'Verwijder EXIF/GPS lokaal.',
+    },
+    trimBorders: {
+      name: 'Bildranden automatisch bijsnijden',
+      description: 'Snijd transparante of effen randen bij.',
+    },
+    imageDiff: {
+      name: 'Verschilheatmap van afbeeldingen',
+      description: 'Verschilheatmap per pixel.',
+    },
     sorryCard: {
       name: 'Verontschuldigingskaart',
       description: 'Maak oprechte verontschuldigingskaarten voor elke gelegenheid.',

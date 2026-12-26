@@ -47,9 +47,20 @@ routed at `/tools/<slug>`:
 - `/tools/batch-image-collage` → `sub/batch-image-collage`
 - `/tools/document-photo-resizer` → `sub/document-photo-resizer`
 - `/tools/social-avatar-maker` → `sub/social-avatar-maker`
+- `/tools/exif-cleaner` → `sub/exif-cleaner` (JPEG EXIF/GPS privacy cleaner)
+- `/tools/trim-image-borders` → `sub/trim-image-borders` (transparent/uniform border trimmer)
+- `/tools/image-diff` → `sub/image-diff` (pixel diff heatmap)
 - `/tools/color-tone` → prebuilt `public/tools/color-tone/` bundle (source in
   `../memejpg-sub-project/color-tone-website`; hash-routed static app)
 - `/docs` → user-facing help hub for the in-browser tools
+
+The B1 tools share `sub/image-toolkit/` and can be rolled back without a code
+change with `VITE_IMAGE_TOOLKIT_ENABLED=false` (same semantics as the collage
+flag). The open-source candidate catalogue and verification evidence live in
+[`docs/OPEN-SOURCE-IMAGE-TOOLS-CATALOG.md`](./docs/OPEN-SOURCE-IMAGE-TOOLS-CATALOG.md)
+and [`docs/open-source-image-tools-catalog.json`](./docs/open-source-image-tools-catalog.json);
+batch progress is tracked in
+[`docs/OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./docs/OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md).
 
 The two image-fit tools share the renderer and automation helpers in
 `sub/image-fit-tools/`. Their per-tool README/MCP files document the public page

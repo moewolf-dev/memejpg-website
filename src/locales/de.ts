@@ -54,6 +54,18 @@ export default {
       name: 'Social-Avatar-Anpassung',
       description: 'Schneide jedes Bild auf quadratische Profilgrößen für soziale Plattformen zu. Stapel-Export als PNG oder JPG, lokal verarbeitet.',
     },
+    exifCleaner: {
+      name: 'EXIF-Datenschutz-Reiniger',
+      description: 'EXIF/GPS-Metadaten lokal entfernen.',
+    },
+    trimBorders: {
+      name: 'Bildränder automatisch zuschneiden',
+      description: 'Transparente oder einfarbige Ränder zuschneiden.',
+    },
+    imageDiff: {
+      name: 'Bildvergleich-Heatmap',
+      description: 'Pixelgenaue Differenz-Heatmap.',
+    },
     sorryCard: {
       name: 'Entschuldigungskarte',
       description: 'Erstellen Sie herzliche Entschuldigungskarten für jeden Anlass.',

@@ -115,6 +115,18 @@ export default {
       name: 'Social Avatar Maker',
       description: 'Crop any image to square profile sizes for social platforms. Batch export PNG or JPG locally.',
     },
+    exifCleaner: {
+      name: 'EXIF Privacy Cleaner',
+      description: 'Remove EXIF/GPS metadata locally.',
+    },
+    trimBorders: {
+      name: 'Trim Image Borders',
+      description: 'Auto-crop transparent or solid borders.',
+    },
+    imageDiff: {
+      name: 'Image Diff Heatmap',
+      description: 'Pixel-by-pixel diff heatmap.',
+    },
     sorryCard: {
       name: 'Apology Card',
       description: 'Create heartfelt apology cards for any occasion.',

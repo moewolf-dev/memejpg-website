@@ -54,6 +54,18 @@ export default {
       name: '소셜 아바타 크기 변환',
       description: '어떤 이미지든 소셜 플랫폼용 정사각형 프로필 크기로 자릅니다. PNG 또는 JPG로 일괄 내보내며 로컬에서 처리됩니다.',
     },
+    exifCleaner: {
+      name: 'EXIF 개인정보 정리 도구',
+      description: 'EXIF/GPS 메타데이터를 로컬에서 제거합니다.',
+    },
+    trimBorders: {
+      name: '이미지 테두리 자동 자르기',
+      description: '투명·단색 테두리를 자동으로 자릅니다.',
+    },
+    imageDiff: {
+      name: '이미지 차이 히트맵',
+      description: '픽셀 단위 차이 히트맵.',
+    },
     sorryCard: {
       name: '사과 카드',
       description: '모든 경우에 진심 어린 사과 카드를 만드세요.',
