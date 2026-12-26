@@ -40,19 +40,30 @@ function compactVuetifyDateAdapter(): Plugin {
   }
 }
 
-/** Drops unused Vuetify component trees (VChipGroup/VSlideGroup and VImg/VResponsive). */
+/** Replaces unused/heavy Vuetify component trees with lightweight markup-compatible shims. */
 function compactVuetifyUnused(): Plugin {
   const chipGroupShim = fileURLToPath(new URL('./src/shims/vuetify-chip-group.ts', import.meta.url))
   const imgShim = fileURLToPath(new URL('./src/shims/vuetify-img.ts', import.meta.url))
   const progressShim = fileURLToPath(new URL('./src/shims/vuetify-progress-circular.ts', import.meta.url))
+  const virtualScrollShim = fileURLToPath(new URL('./src/shims/vuetify-virtual-scroll.ts', import.meta.url))
+  const expansionShim = fileURLToPath(new URL('./src/shims/vuetify-expansion.ts', import.meta.url))
+  const listChildrenShim = fileURLToPath(new URL('./src/shims/vuetify-list-children.ts', import.meta.url))
+  const listShim = fileURLToPath(new URL('./src/shims/vuetify-list.ts', import.meta.url))
+  const selectionGroupShim = fileURLToPath(new URL('./src/shims/vuetify-selection-control-group.ts', import.meta.url))
   return {
     name: 'compact-vuetify-unused',
     enforce: 'pre',
     resolveId(source, importer) {
+      if (source.endsWith('/VExpansionPanel/index.js') || source === 'vuetify/components/VExpansionPanel') return expansionShim
       if (!importer?.includes('/vuetify/')) return null
       if (source.endsWith('/VChipGroup/VChipGroup.js')) return chipGroupShim
       if (source.endsWith('/VImg/index.js')) return imgShim
       if (source === './VProgressCircular.js' && importer.includes('/VProgressCircular/')) return progressShim
+      if (source.endsWith('/VVirtualScroll/index.js')) return virtualScrollShim
+      if (source === './VList.js' && importer.includes('/VList/')) return listShim
+      if (source === './VListItem.js' && importer.includes('/VList/')) return listShim
+      if (source === './VListChildren.js' && importer.includes('/VList/')) return listChildrenShim
+      if (source.endsWith('/VSelectionControlGroup/VSelectionControlGroup.js')) return selectionGroupShim
       return null
     },
   }
@@ -85,7 +96,7 @@ function compactVuetifyLoader(): Plugin {
 }
 
 const TOOLKIT_VIEW_PATH =
-  /\/sub\/(?:exif-cleaner|trim-image-borders|image-diff|image-size-report|nine-grid-slice|colorblind-sim|region-mosaic|palette-css|blurhash|icc-viewer|color-replace|animation-frames|extract-thumbnail|histogram-view|watermark|metadata-compare|unsharp-mask|chroma-key|exif-rename|long-image-slice|rgb-split|magic-format-detect|flatten-background|pixel-nearest)\//
+  /\/sub\/(?:exif-cleaner|trim-image-borders|image-diff|image-size-report|nine-grid-slice|colorblind-sim|region-mosaic|palette-css|blurhash|icc-viewer|color-replace|animation-frames|extract-thumbnail|histogram-view|watermark|metadata-compare|unsharp-mask|chroma-key|exif-rename|long-image-slice|rgb-split|magic-format-detect|flatten-background|pixel-nearest|circle-crop|threshold|color-picker-contrast)\//
 const SITE_PUBLIC_VIEW = /\/src\/views\/(?:AboutView|DownloadView|PricingView|ToolsView|HistoryView|PrivacyView|TermsView|NotFound|DocsView)\.vue/
 const SITE_AUTH_VIEW = /\/src\/views\/(?:LoginView|RegisterView|ProfileView|ForgotPasswordView|ClientAuthView)\.vue/
 const COLLAGE_ASYNC = /\/sub\/(?:batch-image-collage|image-fit-tools)\/components\/(?:AnimationSettings|AutomationDialog|DiagnosticsPanel|PresetPicker|ToolFaq)\.vue/
@@ -116,14 +127,16 @@ export default defineConfig({
             id === '\0vite/preload-helper.js' ||
             id === '\0plugin-vue:export-helper' ||
             /\/logo\.svg$/.test(id) ||
+            id.includes('/src/shims/') ||
+            id.endsWith('/sub/image-fit-tools/automation/schema.ts') ||
             /\/sub\/batch-image-collage\/browser\/(?:gif|apng)\.ts$/.test(id) ||
             SHARED_APP.test(id)
           ) {
             return 'vendor'
           }
-          if (COLLAGE_ASYNC.test(id)) return 'collage-async'
+          if (COLLAGE_ASYNC.test(id)) return 'vendor'
           if (SITE_PUBLIC_VIEW.test(id) || SITE_AUTH_VIEW.test(id)) return 'site-public'
-          // All 24 image-toolkit routes + shared toolkit code share one lazy chunk.
+          // All 27 image-toolkit routes + shared toolkit code share one lazy chunk.
           if (TOOLKIT_VIEW_PATH.test(id) || id.includes('/sub/image-toolkit/')) return 'toolkit-views'
           if (id.includes('/node_modules/vuetify/') || id.includes('/node_modules/@vue/') || id.includes('/node_modules/vue/')) return 'vendor'
           return undefined

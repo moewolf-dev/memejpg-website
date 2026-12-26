@@ -26,6 +26,9 @@ declare global {
     memejpgMagicFormatDetect?: { apiVersion: string; v1: ToolkitApi }
     memejpgFlattenBackground?: { apiVersion: string; v1: ToolkitApi }
     memejpgPixelNearest?: { apiVersion: string; v1: ToolkitApi }
+    memejpgCircleCrop?: { apiVersion: string; v1: ToolkitApi }
+    memejpgThreshold?: { apiVersion: string; v1: ToolkitApi }
+    memejpgColorPickerContrast?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

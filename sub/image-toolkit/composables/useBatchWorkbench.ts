@@ -78,6 +78,9 @@ const NAMESPACES: Record<ToolkitApiTool, Parameters<typeof installToolkitApi>[2]
   'magic-format-detect': 'memejpgMagicFormatDetect',
   'flatten-background': 'memejpgFlattenBackground',
   'pixel-nearest': 'memejpgPixelNearest',
+  'circle-crop': 'memejpgCircleCrop',
+  threshold: 'memejpgThreshold',
+  'color-picker-contrast': 'memejpgColorPickerContrast',
 }
 
 export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends BatchResultLike, TConfig>(

@@ -225,4 +225,20 @@ export const IMAGE_TOOLKIT_CATALOG: FitCatalog = {
   'pixel.factor': row('Factor ×{value}', '倍数 ×{value}', '倍率 ×{value}', 'Aumento ×{value}', 'Vergroting ×{value}', '배율 ×{value}', 'Facteur ×{value}', 'Faktor ×{value}'),
   'pixel.summary': row('×{factor}: {width}×{height} -> {outWidth}×{outHeight} · alpha kept', '×{factor}：{width}×{height} -> {outWidth}×{outHeight} · 保留 alpha', '×{factor}：{width}×{height} -> {outWidth}×{outHeight} · アルファ保持', '×{factor}: {width}×{height} -> {outWidth}×{outHeight} · alfa conservado', '×{factor}: {width}×{height} -> {outWidth}×{outHeight} · alpha behouden', '×{factor}: {width}×{height} -> {outWidth}×{outHeight} · 알파 보존', '×{factor} : {width}×{height} -> {outWidth}×{outHeight} · alpha conservé', '×{factor}: {width}×{height} -> {outWidth}×{outHeight} · Alpha erhalten'),
 
+  'crop.circle': row('Circle', '圆形', '円形', 'Círculo', 'Cirkel', '원형', 'Cercle', 'Kreis'),
+  'crop.rounded': row('Rounded', '圆角', '角丸', 'Redondeado', 'Afgerond', '둥근 모서리', 'Arrondi', 'Abgerundet'),
+
+  'threshold.manual': row('Manual', '手动', '手動', 'Fijo', 'Handmatig', '수동', 'Manuel', 'Manuell'),
+  'threshold.otsu': row('Otsu', 'Otsu 法', 'Otsu 法', 'Método Otsu', 'Otsu-methode', 'Otsu 방식', 'Méthode Otsu', 'Otsu-Verfahren'),
+  'threshold.value': row('Threshold {value}', '阈值 {value}', 'しきい値 {value}', 'Umbral {value}', 'Drempel {value}', '임계값 {value}', 'Seuil {value}', 'Schwelle {value}'),
+
+  'contrast.text': row('Text colour', '文字颜色', '文字色', 'Color de texto', 'Tekstkleur', '글자 색', 'Couleur du texte', 'Textfarbe'),
+  'contrast.background': row('Background', '背景', '背景', 'Fondo', 'Achtergrond', '배경', 'Arrière-plan', 'Hintergrund'),
+  'contrast.backdrop': row('Backdrop', '底色', '合成背景', 'Fondo base', 'Onderlaag', '합성 배경', 'Fond de composition', 'Hintergrundfläche'),
+  'contrast.normal': row('Normal text', '普通文字', '通常テキスト', 'Texto normal', 'Normale tekst', '일반 텍스트', 'Texte normal', 'Normaler Text'),
+  'contrast.large': row('Large text', '大字', '大きな文字', 'Texto grande', 'Grote tekst', '큰 글자', 'Grand texte', 'Großer Text'),
+  'contrast.pass': row('Pass', '通过', '合格', 'Cumple', 'Voldoet', '통과', 'Conforme', 'Besteht'),
+  'contrast.fail': row('Fail', '不通过', '不合格', 'No cumple', 'Voldoet niet', '미달', 'Non conforme', 'Durchgefallen'),
+  'contrast.copy': row('Copy', '复制', 'コピー', 'Copiar', 'Kopiëren', '복사', 'Copier', 'Kopieren'),
+
 }

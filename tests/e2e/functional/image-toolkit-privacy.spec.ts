@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7/B8 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7/B8/B9 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -345,7 +345,7 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8 + B9, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
     test.setTimeout(360_000)
     const audit = createAudit(context, page)
@@ -357,6 +357,7 @@ test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B
       audit.setPhase(`control:${label}`)
       await page.goto(path, { waitUntil: 'domcontentloaded' })
       await page.waitForTimeout(SETTLE_MS)
+      await settlePageInteractions(page)
       const originHost = hostOf(page.url())
       controlHosts.set(label, thirdPartyHosts(audit.inPhase(`control:${label}`), originHost))
     }
@@ -1049,7 +1050,85 @@ test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('pixel-nearest', 'pixel:nav', 'pixel:process')
 
-    // 25. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 25. B9 circle/rounded crop
+    audit.setPhase('crop:nav')
+    await page.goto('/tools/circle-crop?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgCircleCrop')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const cropFile = `secret-crop-${nonce}.png`
+    const cropPng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(cropFile, nonce)
+    allSources.push(cropPng)
+    audit.setPhase('crop:process')
+    await page.getByTestId('crop-file-input').setInputFiles({ name: cropFile, mimeType: 'image/png', buffer: cropPng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgCircleCrop: { v1: { configure(input: unknown): unknown } } }).memejpgCircleCrop.v1.configure({
+        shape: 'rounded',
+        radius: 20,
+        offsetX: 0,
+        offsetY: 0,
+      }),
+    )
+    const cropStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgCircleCrop: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgCircleCrop.v1.process(),
+    )
+    expect(cropStarted.ok).toBe(true)
+    if (!cropStarted.ok || !cropStarted.value) return
+    await waitForJob(page, 'memejpgCircleCrop', cropStarted.value.jobId)
+    await clickDownload(page, 'crop-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('circle-crop', 'crop:nav', 'crop:process')
+
+    // 26. B9 black/white threshold
+    audit.setPhase('threshold:nav')
+    await page.goto('/tools/threshold?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgThreshold')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const thresholdFile = `secret-threshold-${nonce}.png`
+    const thresholdPng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(thresholdFile, nonce)
+    allSources.push(thresholdPng)
+    audit.setPhase('threshold:process')
+    await page.getByTestId('threshold-file-input').setInputFiles({ name: thresholdFile, mimeType: 'image/png', buffer: thresholdPng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgThreshold: { v1: { configure(input: unknown): unknown } } }).memejpgThreshold.v1.configure({
+        mode: 'otsu',
+        threshold: 128,
+      }),
+    )
+    const thresholdStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgThreshold: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgThreshold.v1.process(),
+    )
+    expect(thresholdStarted.ok).toBe(true)
+    if (!thresholdStarted.ok || !thresholdStarted.value) return
+    await waitForJob(page, 'memejpgThreshold', thresholdStarted.value.jobId)
+    await clickDownload(page, 'threshold-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('threshold', 'threshold:nav', 'threshold:process')
+
+    // 27. B9 colour picker and contrast checker
+    audit.setPhase('contrast:nav')
+    await page.goto('/tools/color-picker-contrast?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgColorPickerContrast')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const contrastFile = `secret-contrast-${nonce}.png`
+    const contrastPng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(contrastFile, nonce)
+    allSources.push(contrastPng)
+    audit.setPhase('contrast:process')
+    await page.getByTestId('contrast-file-input').setInputFiles({ name: contrastFile, mimeType: 'image/png', buffer: contrastPng })
+    await expect(page.getByTestId('contrast-image')).toBeVisible()
+    await page.getByTestId('contrast-image').click({ position: { x: 10, y: 10 } })
+    await page.getByTestId('contrast-target-background').click()
+    await page.getByTestId('contrast-image').click({ position: { x: 20, y: 15 } })
+    await page.getByTestId('contrast-copy-ratio').click()
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('color-picker-contrast', 'contrast:nav', 'contrast:process')
+
+    // 28. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

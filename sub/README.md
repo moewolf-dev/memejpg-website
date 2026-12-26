@@ -74,8 +74,11 @@ sub/<slug>/
 | `sub/magic-format-detect/` | `/tools/magic-format-detect` | 文件签名格式识别：仅读前 4096 字节、扩展名/MIME 不一致提示、保守未识别、不执行/预览，`window.memejpgMagicFormatDetect.v1` |
 | `sub/flatten-background/` | `/tools/flatten-background` | 透明图合成纯色背景：逐像素 alpha 混合、真正不透明 PNG/JPEG，`window.memejpgFlattenBackground.v1` |
 | `sub/pixel-nearest/` | `/tools/pixel-nearest` | 像素画最近邻放大：整数倍 2–16、像素块原样复制、保留 alpha、净化 PNG，`window.memejpgPixelNearest.v1` |
+| `sub/circle-crop/` | `/tools/circle-crop` | 圆形/圆角裁切：真正透明 PNG、明确 X/Y 位置与半径、非头像模板，`window.memejpgCircleCrop.v1` |
+| `sub/threshold/` | `/tools/threshold` | 黑白阈值化：真实二值像素、手动阈值/可解释 Otsu、透明处理明确，`window.memejpgThreshold.v1` |
+| `sub/color-picker-contrast/` | `/tools/color-picker-contrast` | 取色器与无障碍对比度：本地取样两色、WCAG sRGB 相对亮度、普通/大字阈值、透明底色、可复制，`window.memejpgColorPickerContrast.v1` |
 | `sub/image-fit-tools/` | （共享模块） | 上述两个 image-fit 工具共享的几何、配置、预置、渲染、任务和 MCP 页面 API |
-| `sub/image-toolkit/` | （共享模块） | B1–B8 二十四个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
+| `sub/image-toolkit/` | （共享模块） | B1–B9 二十七个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

@@ -377,4 +377,28 @@ export const tools = [
         route: '/tools/pixel-nearest',
         available: true,
     },
+    {
+        id: 48,
+        nameKey: 'tools.circleCrop.name',
+        descriptionKey: 'tools.circleCrop.description',
+        icon: 'mdi-crop',
+        route: '/tools/circle-crop',
+        available: true,
+    },
+    {
+        id: 49,
+        nameKey: 'tools.threshold.name',
+        descriptionKey: 'tools.threshold.description',
+        icon: 'mdi-tune-variant',
+        route: '/tools/threshold',
+        available: true,
+    },
+    {
+        id: 50,
+        nameKey: 'tools.colorPickerContrast.name',
+        descriptionKey: 'tools.colorPickerContrast.description',
+        icon: 'mdi-palette',
+        route: '/tools/color-picker-contrast',
+        available: true,
+    },
 ]

@@ -27,7 +27,10 @@ export type ToolkitApiTool =
   | 'magic-format-detect'
   | 'flatten-background'
   | 'pixel-nearest'
-export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL'
+  | 'circle-crop'
+  | 'threshold'
+  | 'color-picker-contrast'
+export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST'
 
 export interface ToolkitMethodDescriptor {
   name: string
@@ -202,6 +205,34 @@ const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
     properties: { factor: { type: 'integer', minimum: 2, maximum: 16 } },
     additionalProperties: false,
   },
+  'circle-crop': {
+    type: 'object',
+    properties: {
+      shape: { enum: ['circle', 'rounded'] },
+      radius: { type: 'integer', minimum: 0, maximum: 50 },
+      offsetX: { type: 'integer', minimum: 0, maximum: 100 },
+      offsetY: { type: 'integer', minimum: 0, maximum: 100 },
+    },
+    additionalProperties: false,
+  },
+  threshold: {
+    type: 'object',
+    properties: {
+      mode: { enum: ['manual', 'otsu'] },
+      threshold: { type: 'integer', minimum: 0, maximum: 255 },
+    },
+    additionalProperties: false,
+  },
+  'color-picker-contrast': {
+    type: 'object',
+    properties: {
+      backdrop: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+      text: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+      background: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+      active: { enum: ['text', 'background'] },
+    },
+    additionalProperties: false,
+  },
 }
 
 export const toolkitLimits = {
@@ -238,7 +269,7 @@ export function toolkitMethods(tool: ToolkitApiTool): ToolkitMethodDescriptor[] 
       input: emptyInput,
     },
   ]
-  if (tool === 'exif-cleaner') {
+  if (tool === 'exif-cleaner' || tool === 'color-picker-contrast') {
     methods.push({
       name: 'inspect',
       kind: 'read',

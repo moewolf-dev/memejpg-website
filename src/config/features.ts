@@ -18,6 +18,7 @@ export interface FeatureEnvironment {
   VITE_IMAGE_TOOLKIT_B6_ENABLED?: string
   VITE_IMAGE_TOOLKIT_B7_ENABLED?: string
   VITE_IMAGE_TOOLKIT_B8_ENABLED?: string
+  VITE_IMAGE_TOOLKIT_B9_ENABLED?: string
 }
 
 function flagEnabled(value: string | undefined): boolean {
@@ -80,4 +81,9 @@ export function isImageToolkitB7Enabled(env: FeatureEnvironment = import.meta.en
 /** Rollback switch for the B8 image-toolkit pages (magic-byte detect, flatten background, pixel nearest). */
 export function isImageToolkitB8Enabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
   return flagEnabled(env.VITE_IMAGE_TOOLKIT_B8_ENABLED)
+}
+
+/** Rollback switch for the B9 image-toolkit pages (circle crop, threshold, colour picker contrast). */
+export function isImageToolkitB9Enabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
+  return flagEnabled(env.VITE_IMAGE_TOOLKIT_B9_ENABLED)
 }

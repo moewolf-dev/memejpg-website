@@ -138,6 +138,9 @@ const guides: GuideDefinition[] = [
   { slug: 'magic-format-detect', route: '/tools/magic-format-detect', key: 'magic-format-detect', titleKey: 'tools.magicFormatDetect.name', summaryKey: 'tools.magicFormatDetect.description' },
   { slug: 'flatten-background', route: '/tools/flatten-background', key: 'flatten-background', titleKey: 'tools.flattenBackground.name', summaryKey: 'tools.flattenBackground.description' },
   { slug: 'pixel-nearest', route: '/tools/pixel-nearest', key: 'pixel-nearest', titleKey: 'tools.pixelNearest.name', summaryKey: 'tools.pixelNearest.description' },
+  { slug: 'circle-crop', route: '/tools/circle-crop', key: 'circle-crop', titleKey: 'tools.circleCrop.name', summaryKey: 'tools.circleCrop.description' },
+  { slug: 'threshold', route: '/tools/threshold', key: 'threshold', titleKey: 'tools.threshold.name', summaryKey: 'tools.threshold.description' },
+  { slug: 'color-picker-contrast', route: '/tools/color-picker-contrast', key: 'color-picker-contrast', titleKey: 'tools.colorPickerContrast.name', summaryKey: 'tools.colorPickerContrast.description' },
 ]
 
 const { t, te } = useI18n()

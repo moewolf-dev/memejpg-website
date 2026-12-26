@@ -10,6 +10,7 @@ import {
   isImageToolkitB6Enabled,
   isImageToolkitB7Enabled,
   isImageToolkitB8Enabled,
+  isImageToolkitB9Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -279,6 +280,26 @@ const router = createRouter({
             path: '/tools/pixel-nearest',
             name: 'pixel-nearest',
             component: () => import('../../sub/pixel-nearest/views/PixelNearestView.vue'),
+          },
+        ]
+      : []),
+    // B9 image toolkit pages (source: sub/circle-crop, sub/threshold, sub/color-picker-contrast).
+    ...(isImageToolkitB9Enabled()
+      ? [
+          {
+            path: '/tools/circle-crop',
+            name: 'circle-crop',
+            component: () => import('../../sub/circle-crop/views/CircleCropView.vue'),
+          },
+          {
+            path: '/tools/threshold',
+            name: 'threshold',
+            component: () => import('../../sub/threshold/views/ThresholdView.vue'),
+          },
+          {
+            path: '/tools/color-picker-contrast',
+            name: 'color-picker-contrast',
+            component: () => import('../../sub/color-picker-contrast/views/ColorPickerContrastView.vue'),
           },
         ]
       : []),

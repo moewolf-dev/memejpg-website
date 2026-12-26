@@ -180,6 +180,26 @@ const example = computed(() => {
       'pixel-download',
     )
   }
+  if (props.tool === 'circle-crop') {
+    return run(
+      `await page.setInputFiles('[data-testid="crop-file-input"]', ['./photo.png'])\n` +
+        `await page.evaluate(() => ${ns}.configure({ shape: 'rounded', radius: 20 }))`,
+      'crop-download',
+    )
+  }
+  if (props.tool === 'threshold') {
+    return run(
+      `await page.setInputFiles('[data-testid="threshold-file-input"]', ['./photo.png'])\n` +
+        `await page.evaluate(() => ${ns}.configure({ mode: 'otsu' }))`,
+      'threshold-download',
+    )
+  }
+  if (props.tool === 'color-picker-contrast') {
+    return `await page.setInputFiles('[data-testid="contrast-file-input"]', ['./photo.png'])\n` +
+      `await page.click('[data-testid="contrast-image"]')\n` +
+      `const report = await page.evaluate(() => ${ns}.inspect())\n` +
+      `await page.click('[data-testid="contrast-copy-ratio"]')`
+  }
   const prefix = props.tool === 'exif-cleaner' ? 'exif' : 'trim'
   const config = props.tool === 'exif-cleaner' ? `{ mode: 'gps' }` : `{ mode: 'transparent', tolerance: 16 }`
   return run(

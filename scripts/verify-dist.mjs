@@ -75,6 +75,9 @@ requireFile(
     text.includes('/tools/magic-format-detect') &&
     text.includes('/tools/flatten-background') &&
     text.includes('/tools/pixel-nearest') &&
+    text.includes('/tools/circle-crop') &&
+    text.includes('/tools/threshold') &&
+    text.includes('/tools/color-picker-contrast') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',
 )
