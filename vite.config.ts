@@ -59,17 +59,7 @@ export default defineConfig({
     // Terser trims gzip versus esbuild while keeping runtime behaviour identical.
     minify: 'terser',
     terserOptions: {
-      compress: {
-        passes: 4,
-        toplevel: true,
-        unsafe: true,
-        unsafe_arrows: true,
-        unsafe_methods: true,
-        unsafe_math: true,
-        unsafe_comps: true,
-        hoist_vars: true,
-        reduce_funcs: true,
-      },
+      compress: { passes: 3, toplevel: true },
       mangle: { toplevel: true },
       format: { comments: false },
     },
