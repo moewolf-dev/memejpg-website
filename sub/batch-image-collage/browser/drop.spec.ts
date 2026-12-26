@@ -7,7 +7,9 @@ function fileEntry(name: string, size = 10): DroppedEntry {
     isFile: true,
     isDirectory: false,
     name,
-    file: (onSuccess) => onSuccess(new File(['x'.repeat(size)], name, { type: 'image/png' })),
+    // Fixed timestamp: two File objects created across a millisecond boundary would
+    // otherwise have different dedupe keys even though they represent the same drop item.
+    file: (onSuccess) => onSuccess(new File(['x'.repeat(size)], name, { type: 'image/png', lastModified: 0 })),
   }
 }
 
