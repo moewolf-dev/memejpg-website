@@ -567,14 +567,12 @@
               {{ progress.percent }}%
             </span>
           </div>
-          <v-progress-linear
-            :model-value="progress?.percent ?? 0"
-            :indeterminate="status === 'running' && progress?.percent === null"
-            color="primary"
-            height="6"
-            rounded
-            class="mb-4"
-          />
+          <div class="modern-progress mb-4" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="Math.round(progress?.percent ?? 0)">
+            <span
+              :class="{ indeterminate: status === 'running' && progress?.percent === null }"
+              :style="{ width: status === 'running' && progress?.percent === null ? undefined : `${progress?.percent ?? 0}%` }"
+            ></span>
+          </div>
 
           <v-alert v-if="error" type="error" variant="tonal" density="compact" class="mb-3">
             <div class="font-weight-bold">{{ $t('collage.error.title') }}</div>
@@ -635,14 +633,10 @@
           </p>
         </v-card>
 
-        <v-snackbar
-          :model-value="shareState === 'failed'"
-          color="error"
-          data-testid="collage-share-error"
-          @update:model-value="shareState = 'idle'"
-        >
+        <div v-if="shareState === 'failed'" class="modern-toast" role="alert" data-testid="collage-share-error">
           {{ $t('collage.action.shareFailed') }}
-        </v-snackbar>
+          <button type="button" aria-label="close" @click="shareState = 'idle'">×</button>
+        </div>
 
         <DiagnosticsPanel
           :job-id="jobId ?? ''"

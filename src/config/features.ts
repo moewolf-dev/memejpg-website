@@ -13,6 +13,7 @@ export interface FeatureEnvironment {
   VITE_IMAGE_TOOLKIT_ENABLED?: string
   VITE_IMAGE_TOOLKIT_B2_ENABLED?: string
   VITE_IMAGE_TOOLKIT_B3_ENABLED?: string
+  VITE_IMAGE_TOOLKIT_B4_ENABLED?: string
 }
 
 function flagEnabled(value: string | undefined): boolean {
@@ -50,4 +51,9 @@ export function isImageToolkitB2Enabled(env: FeatureEnvironment = import.meta.en
 /** Rollback switch for the B3 image-toolkit pages (region mosaic, palette CSS, BlurHash). */
 export function isImageToolkitB3Enabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
   return flagEnabled(env.VITE_IMAGE_TOOLKIT_B3_ENABLED)
+}
+
+/** Rollback switch for the B4 image-toolkit pages (ICC viewer, colour replace, animation frames). */
+export function isImageToolkitB4Enabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
+  return flagEnabled(env.VITE_IMAGE_TOOLKIT_B4_ENABLED)
 }

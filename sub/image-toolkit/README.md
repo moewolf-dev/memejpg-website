@@ -1,6 +1,6 @@
 # Image toolkit (shared module)
 
-Shared source for the B1, B2 and B3 in-site tools:
+Shared source for the B1–B4 in-site tools:
 
 - `sub/exif-cleaner/` → `/tools/exif-cleaner`
 - `sub/trim-image-borders/` → `/tools/trim-image-borders`
@@ -11,24 +11,28 @@ Shared source for the B1, B2 and B3 in-site tools:
 - `sub/region-mosaic/` → `/tools/region-mosaic`
 - `sub/palette-css/` → `/tools/palette-css`
 - `sub/blurhash/` → `/tools/blurhash`
+- `sub/icc-viewer/` → `/tools/icc-viewer`
+- `sub/color-replace/` → `/tools/color-replace`
+- `sub/animation-frames/` → `/tools/animation-frames`
 
-It is a source module, not a separate app. All nine routes ship in the main Vite
+It is a source module, not a separate app. All twelve routes ship in the main Vite
 build and Cloudflare Pages deployment. This module must not gain a `package.json`,
 `vite.config.*` or `wrangler.*` (see `sub/README.md`). B1 routes share the
 `VITE_IMAGE_TOOLKIT_ENABLED` rollback switch; B2 routes share
 `VITE_IMAGE_TOOLKIT_B2_ENABLED`; B3 routes share
-`VITE_IMAGE_TOOLKIT_B3_ENABLED`.
+`VITE_IMAGE_TOOLKIT_B3_ENABLED`; B4 routes share
+`VITE_IMAGE_TOOLKIT_B4_ENABLED`.
 
 ## Layers
 
 | Layer | Responsibility |
 | --- | --- |
-| `core/` | Pure JPEG/EXIF parsing and rewriting (`exif.ts`), trim bounds (`trim.ts`), compact RGBA pixel diff (`diff.ts`), header size probe/report (`size-report.ts`), nine-grid geometry (`slice.ts`), colour-blind simulation (`colorblind.ts`), region masking (`mosaic.ts`), palette extraction/OKLCH (`palette.ts`), BlurHash encode/decode (`blurhash.ts`), stable errors and config normalization |
+| `core/` | Pure JPEG/EXIF parsing and rewriting (`exif.ts`), trim bounds (`trim.ts`), compact RGBA pixel diff (`diff.ts`), header size probe/report (`size-report.ts`), nine-grid geometry (`slice.ts`), colour-blind simulation (`colorblind.ts`), region masking (`mosaic.ts`), palette extraction/OKLCH (`palette.ts`), BlurHash encode/decode (`blurhash.ts`), ICC header/tag/container parsing (`icc.ts`), tolerance colour replacement (`replace.ts`), GIF/APNG compositing and thumbnails (`gif.ts`, `apng.ts`, `animation.ts`), stable errors and config normalization |
 | `browser/` | Decode/encode via Canvas, file/ZIP download helpers, sequential pipelines |
 | `composables/` | Shared batch queue, job snapshots, cancellation and versioned page-API host |
 | `automation/` | Versioned page API (`window.*.v1`) and JSON-schema method descriptors |
 | `components/` | Shared MCP / Agent API dialog |
-| `i18n/` | Shared `imageToolkit.*` chrome plus `exifCleaner.*`, `trimBorders.*`, `imageDiff.*`, `sizeReport.*`, `slice.*`, `colorblind.*`, `mosaic.*`, `palette.*`, `blurhash.*` copy in 8 languages |
+| `i18n/` | Shared `imageToolkit.*` chrome plus `exifCleaner.*`, `trimBorders.*`, `imageDiff.*`, `sizeReport.*`, `slice.*`, `colorblind.*`, `mosaic.*`, `palette.*`, `blurhash.*`, `icc.*`, `replace.*`, `frames.*` copy in 8 languages |
 
 ## Processing decisions
 
@@ -68,6 +72,19 @@ build and Cloudflare Pages deployment. This module must not gain a `package.json
   4×3); large inputs are sampled at ≤64 px, the hash is shown/downloaded as `.txt`,
   and a decoded PNG preview (≤32 px edge) is rendered locally. Encoded fixtures match
   `blurhash@2.0.5`.
+- **ICC viewer (B4).** Read-only JPEG (multi-segment APP2), PNG `iCCP`
+  (browser `DecompressionStream('deflate')`) and WebP `ICCP` extraction; lenient
+  header/tag parsing reports truncation/warnings without crashing; 32 MB file and
+  1 MiB profile limits; never infers gamut coverage or colour accuracy from
+  approximate data.
+- **Colour replace (B4).** Per-pixel sRGB Euclidean distance threshold (tolerance
+  0–100% of √3×255) replaces the target RGB but preserves every pixel's alpha and
+  skips fully transparent pixels; flattened sanitized PNG output.
+- **Animation frames (B4).** Independent GIF87a/89a (LZW, palette, interlace,
+  disposal 0–3, transparency) and APNG (8-bit non-interlaced colour types 0/2/3/4/6,
+  dispose 0–2, blend 0/1, offsets/delays) compositing; outputs sanitized PNG frames
+  plus a ≤160 px first-frame thumbnail in a ZIP. Static PNG and other formats are
+  rejected; limits: 32 MB file, 100 frames, 4M px/frame, 32M total frame pixels.
 - **ZIP writer.** All toolkit/collage/image-fit archives use the shared store-only
   writer in `src/lib/zip-store.ts` (images are already compressed; no runtime fflate
   import), keeping the total JS budget below 380 kB gzip.
@@ -79,7 +96,8 @@ build and Cloudflare Pages deployment. This module must not gain a `package.json
 - Limits: 64 MB per file, 8192 px per edge, 16,777,216 pixels per image, 300 MB per
   ZIP. Exif: up to 50 files; trim: up to 20 files; diff: exactly 2 files; size report:
   up to 100 files (header-only); nine-grid: exactly 1 file; colour-blind: up to 20 files;
-  region mosaic: 1 file and at least 1 region; palette CSS: 1 file; BlurHash: 1 file.
+  region mosaic: 1 file and at least 1 region; palette CSS: 1 file; BlurHash: 1 file;
+  ICC viewer: 1 file (JPEG/PNG/WebP); colour replace: 1 file; animation frames: 1 GIF/APNG.
 - All three batches deliberately use compact first-party implementations (EXIF
   parser/rewriter, RGBA diff, masking, palette and BlurHash codecs) to stay inside the
   frozen 380 kB gzip JS budget. Upstream candidates and their pinned licenses are

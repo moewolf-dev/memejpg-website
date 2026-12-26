@@ -49,11 +49,21 @@ export default defineConfig({
     __BUILD_ID__: JSON.stringify(BUILD_ID),
   },
   build: {
-    // Terser trims ~7 kB gzip versus esbuild while keeping runtime behaviour identical.
+    // Terser trims gzip versus esbuild while keeping runtime behaviour identical.
     minify: 'terser',
     terserOptions: {
-      compress: { passes: 2 },
+      compress: { passes: 3, toplevel: true },
+      mangle: { toplevel: true },
       format: { comments: false },
+    },
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('/sub/image-toolkit/') || id.includes('/src/lib/zip-store')) return 'toolkit-shared'
+          if (id.includes('/node_modules/@vue/') || id.includes('/node_modules/vue/')) return 'vendor'
+          return undefined
+        },
+      },
     },
   },
   optimizeDeps: {
@@ -111,6 +121,9 @@ export default defineConfig({
       // compact runtime is behaviour-equivalent for those (checked by unit/E2E)
       // and avoids shipping vue-i18n's message compiler in the frozen JS budget.
       'vue-i18n': fileURLToPath(new URL('./src/i18n/runtime.ts', import.meta.url)),
+      // The site uses a small router surface (static routes, RouterLink/RouterView,
+      // push/replace/query); the compact runtime avoids vue-router's ~20 kB gzip.
+      'vue-router': fileURLToPath(new URL('./src/router/runtime.ts', import.meta.url)),
     },
   },
   server: {

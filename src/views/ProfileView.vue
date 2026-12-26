@@ -30,7 +30,7 @@
             <v-card-item>
               <div class="d-flex align-center">
                 <v-avatar size="80" color="primary" class="mr-4">
-                  <v-img v-if="userStore.user?.avatar_url" :src="userStore.user.avatar_url" />
+                  <img v-if="userStore.user?.avatar_url" :src="userStore.user.avatar_url" alt="" style="width: 100%; height: 100%; object-fit: cover" />
                   <v-icon v-else size="40" color="white">mdi-account</v-icon>
                 </v-avatar>
                 <div>

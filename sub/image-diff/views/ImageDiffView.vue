@@ -1,12 +1,6 @@
 <template>
   <main class="toolkit-page">
-    <header class="toolkit-head">
-      <h1>{{ $t('tools.imageDiff.name') }}</h1>
-      <p class="tk-muted">{{ $t('tools.imageDiff.description') }}</p>
-      <button type="button" class="tk-btn tk-btn-tonal" data-testid="diff-automation-open" @click="showApi = true">
-        {{ $t('imageToolkit.automationOpen') }}
-      </button>
-    </header>
+    <ToolkitHeader title-key="tools.imageDiff.name" description-key="tools.imageDiff.description" automation-test-id="diff-automation-open" @open="showApi = true" />
 
     <div class="toolkit-grid" style="margin-top: 18px">
       <div class="tk-col">
@@ -100,24 +94,15 @@
       </div>
 
       <div class="tk-col">
-        <section class="tk-card">
-          <div v-if="previewUrl" class="tk-preview">
-            <img :src="previewUrl" alt="" data-testid="diff-preview" />
-          </div>
-          <p v-else class="tk-muted" style="margin: 0">{{ '—' }}</p>
-        </section>
+        <ToolkitPreviewCard :url="previewUrl" test-id="diff-preview" />
 
-        <section class="tk-card">
-          <div class="tk-row" aria-live="polite" style="margin-bottom: 10px" data-testid="diff-status">
-            <span v-if="status !== 'idle'" class="tk-chip" :class="statusClass">{{ statusLabel }}</span>
+        <ToolkitStatusCard prefix="diff" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
+          <template #actions>
             <span style="flex: 1"></span>
             <button v-if="result" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="diff-download" @click="downloadResult">
               {{ $t('nav.download') }}
             </button>
-          </div>
-          <div v-if="lastError" class="tk-error" data-testid="diff-error">
-            <strong>{{ $t('imageToolkit.error.generic') }}</strong> {{ $t(errorMessageKey(lastError.code)) }}
-          </div>
+          </template>
           <div v-if="result" data-testid="diff-result">
             <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" data-testid="diff-summary">
               {{
@@ -132,7 +117,7 @@
             </p>
             <p v-if="result.padded" class="tk-chip warn" style="margin-bottom: 6px">{{ $t('imageDiff.pad') }}</p>
           </div>
-        </section>
+        </ToolkitStatusCard>
       </div>
     </div>
 
@@ -148,12 +133,14 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
 
 import '../../image-toolkit/toolkit.css'
 import '../../image-toolkit/i18n'
 import ToolkitAutomationDialog from '../../image-toolkit/components/ToolkitAutomationDialog.vue'
-import { ToolkitError, asToolkitError, errorMessageKey } from '../../image-toolkit/core/errors'
+import ToolkitHeader from '../../image-toolkit/components/ToolkitHeader.vue'
+import ToolkitPreviewCard from '../../image-toolkit/components/ToolkitPreviewCard.vue'
+import ToolkitStatusCard from '../../image-toolkit/components/ToolkitStatusCard.vue'
+import { ToolkitError, asToolkitError } from '../../image-toolkit/core/errors'
 import { DEFAULT_DIFF_CONFIG, normalizeDiffConfig, type DiffConfig } from '../../image-toolkit/core/diff'
 import {
   MAX_TOOLKIT_EDGE,
@@ -173,7 +160,6 @@ import {
 
 type JobStatus = 'idle' | 'running' | 'succeeded' | 'failed'
 
-const { t } = useI18n()
 const config = ref<DiffConfig>({ ...DEFAULT_DIFF_CONFIG })
 const inputA = ref<HTMLInputElement | null>(null)
 const inputB = ref<HTMLInputElement | null>(null)
@@ -194,8 +180,8 @@ let cancelJobId: string | null = null
 let installedApi: InstalledToolkitApi | null = null
 
 const isRunning = computed(() => status.value === 'running')
-const statusLabel = computed(() => status.value === 'idle' ? '' : t(`imageToolkit.status.${status.value === 'succeeded' ? 'done' : status.value}`))
-const statusClass = computed(() => (status.value === 'failed' ? 'warn' : status.value === 'succeeded' ? 'ok' : status.value === 'running' ? 'primary' : ''))
+const percent = computed(() => (result.value ? 100 : 0))
+const failures = computed(() => (lastError.value && status.value === 'failed' ? [{ id: 'diff', name: 'image-diff', ...lastError.value }] : []))
 
 watch(
   () => result.value?.blob,

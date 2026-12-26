@@ -223,7 +223,7 @@ onMounted(async () => {
         <v-col cols="12" md="10" lg="8" class="text-center">
           <div class="position-relative d-inline-block mb-6">
             <div class="position-absolute" style="top:50%; left:50%; transform:translate(-50%, -50%); width: 120px; height: 120px; background: radial-gradient(circle, rgba(0, 0, 0, 0.1) 0%, transparent 70%); filter: blur(20px);"></div>
-            <v-img src="/logo.svg" width="80" height="80" class="mx-auto position-relative"></v-img>
+            <img src="/logo.svg" alt="" width="80" height="80" class="mx-auto position-relative d-block" />
           </div>
 
           <h1 class="text-h3 font-weight-black mb-4 text-high-emphasis font-modern">

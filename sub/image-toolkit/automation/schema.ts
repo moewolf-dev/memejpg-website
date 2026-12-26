@@ -12,7 +12,10 @@ export type ToolkitApiTool =
   | 'region-mosaic'
   | 'palette-css'
   | 'blurhash'
-export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR'
+  | 'icc-viewer'
+  | 'color-replace'
+  | 'animation-frames'
+export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES'
 
 export interface ToolkitMethodDescriptor {
   name: string
@@ -104,6 +107,17 @@ const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
     },
     additionalProperties: false,
   },
+  'icc-viewer': { type: 'object', properties: {}, additionalProperties: false },
+  'color-replace': {
+    type: 'object',
+    properties: {
+      target: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+      replacement: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+      tolerance: { type: 'integer', minimum: 0, maximum: 100 },
+    },
+    additionalProperties: false,
+  },
+  'animation-frames': { type: 'object', properties: {}, additionalProperties: false },
 }
 
 export const toolkitLimits = {

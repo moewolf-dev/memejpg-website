@@ -1,52 +1,22 @@
 <template>
   <main class="toolkit-page">
-    <header class="toolkit-head">
-      <h1>{{ $t('tools.paletteCss.name') }}</h1>
-      <p class="tk-muted">{{ $t('tools.paletteCss.description') }}</p>
-      <button type="button" class="tk-btn tk-btn-tonal" data-testid="palette-automation-open" @click="showApi = true">
-        {{ $t('imageToolkit.automationOpen') }}
-      </button>
-    </header>
+    <ToolkitHeader title-key="tools.paletteCss.name" description-key="tools.paletteCss.description" automation-test-id="palette-automation-open" @open="showApi = true" />
 
     <div class="toolkit-grid" style="margin-top: 18px">
       <div class="tk-col">
-        <section class="tk-card">
-          <div class="tk-dropzone" data-testid="palette-drop-zone">
-            <p class="tk-muted">{{ $t('imageToolkit.inputHint') }}</p>
-            <div class="tk-row" style="justify-content: center">
-              <button type="button" class="tk-btn tk-btn-primary" @click="fileInput?.click()">{{ $t('imageToolkit.choose') }}</button>
-              <button v-if="entries.length" type="button" class="tk-btn tk-btn-text" :disabled="isRunning" data-testid="palette-clear-files" @click="clearFiles">
-                {{ $t('imageToolkit.clear') }}
-              </button>
-            </div>
-          </div>
-          <input
-            ref="fileInput"
-            class="d-none"
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.avif,.bmp"
-            data-testid="palette-file-input"
-            :aria-label="$t('imageToolkit.choose')"
-            @change="onPick"
-          />
-          <p v-if="entries.length" class="tk-muted" style="margin: 8px 0 0" data-testid="palette-file-count">
-            {{ $t('imageToolkit.count', { count: entries.length }) }}
-          </p>
-          <p v-if="lastAdd?.rejected" class="tk-error" style="margin-top: 8px">{{ $t('imageToolkit.error.unsupported') }}</p>
-          <div v-if="entries.length" class="tk-file-list" role="group">
-            <div v-for="entry in entries" :key="entry.id" class="tk-file-row" style="cursor: default" :data-testid="`palette-file-${entry.id}`">
-              <span class="tk-name">{{ entry.file.name }}</span>
-              <span class="tk-muted">{{ formatBytes(entry.file.size) }}</span>
-              <button type="button" class="tk-btn tk-btn-xs" :disabled="isRunning" :aria-label="$t('imageToolkit.remove', { name: entry.file.name })" @click="clearFiles">
-                ×
-              </button>
-            </div>
-          </div>
+        <ToolkitSingleFilePicker
+          prefix="palette"
+          accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.avif,.bmp"
+          :entries="entries"
+          :rejected="lastAdd?.rejected"
+          :is-running="isRunning"
+          @add="onPick"
+          @clear="clearFiles"
+        >
           <div v-if="sourceUrl" class="tk-preview" style="margin-top: 10px">
             <img :src="sourceUrl" alt="" data-testid="palette-source" />
           </div>
-          <p class="tk-muted" style="margin: 10px 0 0">{{ $t('features.privacy.description') }}</p>
-        </section>
+        </ToolkitSingleFilePicker>
 
         <section class="tk-card">
           <div class="tk-field">
@@ -65,18 +35,13 @@
       </div>
 
       <div class="tk-col">
-        <section class="tk-card">
-          <div class="tk-row" aria-live="polite" style="margin-bottom: 10px" data-testid="palette-status">
-            <span v-if="status !== 'idle'" class="tk-chip" :class="statusClass">{{ statusLabel }}</span>
+        <ToolkitStatusCard prefix="palette" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
+          <template #actions>
             <span style="flex: 1"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="palette-download-css" @click="downloadResult(selectedResult)">
               {{ $t('palette.download') }}
             </button>
-          </div>
-          <div v-if="isRunning" class="tk-progress"><span :style="{ width: `${percent}%` }"></span></div>
-          <div v-if="lastError" class="tk-error" data-testid="palette-error">
-            <strong>{{ $t('imageToolkit.error.generic') }}</strong> {{ $t(errorMessageKey(lastError.code)) }}
-          </div>
+          </template>
           <p v-if="!selectedResult" class="tk-muted" style="margin: 0">{{ $t('palette.empty') }}</p>
           <template v-else>
             <div data-testid="palette-swatches">
@@ -88,35 +53,24 @@
             </div>
             <pre class="palette-code" data-testid="palette-css">{{ selectedResult.css }}</pre>
           </template>
-          <div v-if="failures.length" style="margin-top: 10px" data-testid="palette-failures">
-            <div v-for="failure in failures" :key="failure.id" class="tk-failure">
-              <strong>{{ failure.name }}</strong> — {{ $t(errorMessageKey(failure.code)) }}
-            </div>
-          </div>
-        </section>
+        </ToolkitStatusCard>
       </div>
     </div>
 
-    <ToolkitAutomationDialog
-      v-model="showApi"
-      namespace="memejpgPaletteCss"
-      slug="palette-css"
-      tool="palette-css"
-      test-id-prefix="palette"
-    />
+    <ToolkitAutomationDialog v-model="showApi" namespace="memejpgPaletteCss" slug="palette-css" tool="palette-css" test-id-prefix="palette" />
   </main>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { onBeforeUnmount, ref, shallowRef } from 'vue'
 
 import '../../image-toolkit/toolkit.css'
 import '../../image-toolkit/i18n'
 import ToolkitAutomationDialog from '../../image-toolkit/components/ToolkitAutomationDialog.vue'
-import { errorMessageKey } from '../../image-toolkit/core/errors'
+import ToolkitHeader from '../../image-toolkit/components/ToolkitHeader.vue'
+import ToolkitSingleFilePicker from '../../image-toolkit/components/ToolkitSingleFilePicker.vue'
+import ToolkitStatusCard from '../../image-toolkit/components/ToolkitStatusCard.vue'
 import {
-  formatBytes,
   isSupportedRasterFile,
   MAX_TOOLKIT_EDGE,
   MAX_TOOLKIT_FILE_BYTES,
@@ -132,9 +86,7 @@ import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkb
 
 interface PaletteEntry { id: string; file: File }
 
-const { t } = useI18n()
 const config = ref({ ...DEFAULT_PALETTE_CONFIG })
-const fileInput = ref<HTMLInputElement | null>(null)
 const entries = shallowRef<PaletteEntry[]>([])
 const showApi = ref(false)
 const lastAdd = ref<{ rejected: number } | null>(null)
@@ -168,14 +120,10 @@ const { failures, selectedResult, status, percent, isRunning, lastError, clearRe
     }),
   })
 
-const statusLabel = computed(() => status.value === 'idle' ? '' : t(`imageToolkit.status.${status.value === 'succeeded' ? 'done' : status.value}`))
-const statusClass = computed(() => (status.value === 'failed' ? 'warn' : status.value === 'succeeded' ? 'ok' : status.value === 'running' ? 'primary' : ''))
-
 function releaseSource(): void {
   if (sourceUrl.value) URL.revokeObjectURL(sourceUrl.value)
   sourceUrl.value = ''
 }
-
 function clearFiles(): void {
   if (isRunning.value) return
   releaseSource()
@@ -183,11 +131,7 @@ function clearFiles(): void {
   lastAdd.value = null
   clearResults()
 }
-
-function onPick(event: Event): void {
-  const input = event.target as HTMLInputElement
-  const files = Array.from(input.files ?? [])
-  input.value = ''
+function onPick(files: File[]): void {
   if (isRunning.value || files.length === 0) return
   clearFiles()
   if (!isSupportedRasterFile(files[0])) {
@@ -199,6 +143,5 @@ function onPick(event: Event): void {
   sourceUrl.value = URL.createObjectURL(files[0])
   lastAdd.value = { rejected: Math.max(0, files.length - 1) }
 }
-
 onBeforeUnmount(releaseSource)
 </script>

@@ -5,6 +5,7 @@ import {
   isDocumentPhotoEnabled,
   isImageToolkitB2Enabled,
   isImageToolkitB3Enabled,
+  isImageToolkitB4Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -174,6 +175,26 @@ const router = createRouter({
             path: '/tools/blurhash',
             name: 'blurhash',
             component: () => import('../../sub/blurhash/views/BlurhashView.vue'),
+          },
+        ]
+      : []),
+    // B4 image toolkit pages (source: sub/icc-viewer, sub/color-replace, sub/animation-frames).
+    ...(isImageToolkitB4Enabled()
+      ? [
+          {
+            path: '/tools/icc-viewer',
+            name: 'icc-viewer',
+            component: () => import('../../sub/icc-viewer/views/IccViewerView.vue'),
+          },
+          {
+            path: '/tools/color-replace',
+            name: 'color-replace',
+            component: () => import('../../sub/color-replace/views/ColorReplaceView.vue'),
+          },
+          {
+            path: '/tools/animation-frames',
+            name: 'animation-frames',
+            component: () => import('../../sub/animation-frames/views/AnimationFramesView.vue'),
           },
         ]
       : []),

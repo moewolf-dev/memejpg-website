@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -140,6 +140,9 @@ function leakHits(entries: CapturedRequest[], frames: CapturedFrame[], markers: 
   return [...new Set(hits)]
 }
 
+function u32be(value: number): number[] {
+  return [(value >>> 24) & 0xff, (value >>> 16) & 0xff, (value >>> 8) & 0xff, value & 0xff]
+}
 function u16le(value: number): number[] {
   return [value & 0xff, (value >>> 8) & 0xff]
 }
@@ -333,9 +336,9 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1 + B2 + B3, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
-    test.setTimeout(180_000)
+    test.setTimeout(240_000)
     const audit = createAudit(context, page)
     const nonce = randomBytes(4).toString('hex')
 
@@ -614,7 +617,91 @@ test.describe('image toolkit privacy audit (B1 + B2 + B3, unblocked requests)', 
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('blurhash', 'blurhash:nav', 'blurhash:process')
 
-    // 11. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 11. B4 ICC viewer (minimal JPEG carrying an APP2 ICC profile marker)
+    audit.setPhase('icc:nav')
+    await page.goto('/tools/icc-viewer?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgIccViewer')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const iccMarker = `PRIVICC${nonce}`
+    const iccFile = `secret-icc-${nonce}.jpg`
+    const iccDesc = [...Buffer.from(iccMarker)].map((byte) => byte).concat(0)
+    const descTag = [...Buffer.from('desc'), 0, 0, 0, 0, ...u32be(iccDesc.length), ...iccDesc]
+    const iccHeader = Buffer.alloc(128)
+    iccHeader.set(Buffer.from([0, 0, 0, 132 + descTag.length]), 0)
+    iccHeader.set(Buffer.from('mntr'), 12)
+    iccHeader.set(Buffer.from('RGB '), 16)
+    iccHeader.set(Buffer.from('XYZ '), 20)
+    iccHeader.set(Buffer.from('acsp'), 36)
+    const iccProfile = Buffer.concat([iccHeader, Buffer.from([0, 0, 0, 1]), Buffer.from('desc'), Buffer.from(u32be(128 + 16)), Buffer.from(u32be(descTag.length)), Buffer.from(descTag)])
+    const iccPayload = Buffer.concat([Buffer.from('ICC_PROFILE\0', 'binary'), Buffer.from([1, 1]), iccProfile])
+    const iccJpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe2]), Buffer.from([(iccPayload.length + 2) >> 8, (iccPayload.length + 2) & 255]), iccPayload, Buffer.from([0xff, 0xd9])])
+    allMarkers.push(iccFile, iccMarker, nonce)
+    allSources.push(iccJpeg)
+    audit.setPhase('icc:process')
+    await page.getByTestId('icc-file-input').setInputFiles({ name: iccFile, mimeType: 'image/jpeg', buffer: iccJpeg })
+    const iccStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgIccViewer: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgIccViewer.v1.process(),
+    )
+    expect(iccStarted.ok).toBe(true)
+    if (!iccStarted.ok || !iccStarted.value) return
+    await waitForJob(page, 'memejpgIccViewer', iccStarted.value.jobId)
+    await clickDownload(page, 'icc-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('icc-viewer', 'icc:nav', 'icc:process')
+
+    // 12. B4 colour replace
+    audit.setPhase('replace:nav')
+    await page.goto('/tools/color-replace?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgColorReplace')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const replaceFile = `secret-replace-${nonce}.png`
+    const replacePng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(replaceFile, nonce)
+    allSources.push(replacePng)
+    audit.setPhase('replace:process')
+    await page.getByTestId('replace-file-input').setInputFiles({ name: replaceFile, mimeType: 'image/png', buffer: replacePng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgColorReplace: { v1: { configure(input: unknown): unknown } } }).memejpgColorReplace.v1.configure({
+        target: '#000000',
+        replacement: '#ff0000',
+        tolerance: 0,
+      }),
+    )
+    const replaceStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgColorReplace: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgColorReplace.v1.process(),
+    )
+    expect(replaceStarted.ok).toBe(true)
+    if (!replaceStarted.ok || !replaceStarted.value) return
+    await waitForJob(page, 'memejpgColorReplace', replaceStarted.value.jobId)
+    await clickDownload(page, 'replace-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('color-replace', 'replace:nav', 'replace:process')
+
+    // 13. B4 animation frames (tiny valid GIF)
+    audit.setPhase('frames:nav')
+    await page.goto('/tools/animation-frames?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgAnimationFrames')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const framesFile = `secret-frames-${nonce}.gif`
+    const framesGif = Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', 'base64')
+    allMarkers.push(framesFile, nonce)
+    allSources.push(framesGif)
+    audit.setPhase('frames:process')
+    await page.getByTestId('frames-file-input').setInputFiles({ name: framesFile, mimeType: 'image/gif', buffer: framesGif })
+    const framesStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgAnimationFrames: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgAnimationFrames.v1.process(),
+    )
+    expect(framesStarted.ok).toBe(true)
+    if (!framesStarted.ok || !framesStarted.value) return
+    await waitForJob(page, 'memejpgAnimationFrames', framesStarted.value.jobId)
+    await clickDownload(page, 'frames-download-zip')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('animation-frames', 'frames:nav', 'frames:process')
+
+    // 14. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

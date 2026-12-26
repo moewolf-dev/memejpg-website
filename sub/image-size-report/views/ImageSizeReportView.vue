@@ -1,12 +1,6 @@
 <template>
   <main class="toolkit-page">
-    <header class="toolkit-head">
-      <h1>{{ $t('tools.imageSizeReport.name') }}</h1>
-      <p class="tk-muted">{{ $t('tools.imageSizeReport.description') }}</p>
-      <button type="button" class="tk-btn tk-btn-tonal" data-testid="size-automation-open" @click="showApi = true">
-        {{ $t('imageToolkit.automationOpen') }}
-      </button>
-    </header>
+    <ToolkitHeader title-key="tools.imageSizeReport.name" description-key="tools.imageSizeReport.description" automation-test-id="size-automation-open" @open="showApi = true" />
 
     <div class="toolkit-grid" style="margin-top: 18px">
       <div class="tk-col">
@@ -65,9 +59,8 @@
       </div>
 
       <div class="tk-col">
-        <section class="tk-card">
-          <div class="tk-row" aria-live="polite" style="margin-bottom: 10px" data-testid="size-status">
-            <span v-if="status !== 'idle'" class="tk-chip" :class="statusClass">{{ statusLabel }}</span>
+        <ToolkitStatusCard prefix="size" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
+          <template #actions>
             <span v-if="total > 0" class="tk-muted">{{ $t('imageToolkit.progress', { completed, total }) }}</span>
             <span style="flex: 1"></span>
             <button v-if="rows.length" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="size-export-csv" @click="exportReport('csv')">
@@ -76,11 +69,7 @@
             <button v-if="rows.length" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="size-export-json" @click="exportReport('json')">
               {{ $t('sizeReport.exportJson') }}
             </button>
-          </div>
-          <div v-if="isRunning" class="tk-progress"><span :style="{ width: `${percent}%` }"></span></div>
-          <div v-if="lastError" class="tk-error" data-testid="size-error">
-            <strong>{{ $t('imageToolkit.error.generic') }}</strong> {{ $t(errorMessageKey(lastError.code)) }}
-          </div>
+          </template>
           <p v-if="!rows.length" class="tk-muted" style="margin: 0">{{ $t('sizeReport.empty') }}</p>
           <table v-else class="tk-tag-table" data-testid="size-report-table">
             <thead>
@@ -103,7 +92,7 @@
               </tr>
             </tbody>
           </table>
-        </section>
+        </ToolkitStatusCard>
       </div>
     </div>
 
@@ -119,14 +108,15 @@
 
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue'
-import { useI18n } from 'vue-i18n'
 
 import '../../image-toolkit/toolkit.css'
 import '../../image-toolkit/i18n'
 import ToolkitAutomationDialog from '../../image-toolkit/components/ToolkitAutomationDialog.vue'
+import ToolkitHeader from '../../image-toolkit/components/ToolkitHeader.vue'
+import ToolkitStatusCard from '../../image-toolkit/components/ToolkitStatusCard.vue'
 import { errorMessageKey } from '../../image-toolkit/core/errors'
 import { sizeReportCsv, sizeReportJson, type SizeReportRow } from '../../image-toolkit/core/size-report'
-import { datedName, downloadBlob, isSupportedRasterFile, MAX_TOOLKIT_FILE_BYTES } from '../../image-toolkit/browser/image-io'
+import { datedName, downloadBlob, formatBytes, isSupportedRasterFile, MAX_TOOLKIT_FILE_BYTES } from '../../image-toolkit/browser/image-io'
 import {
   DEFAULT_SIZE_CONFIG,
   MAX_SIZE_REPORT_FILES,
@@ -138,7 +128,6 @@ import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkb
 
 interface SizeEntry { id: string; file: File }
 
-const { t } = useI18n()
 const config = ref({ ...DEFAULT_SIZE_CONFIG })
 const fileInput = ref<HTMLInputElement | null>(null)
 const entries = shallowRef<SizeEntry[]>([])
@@ -170,8 +159,6 @@ const { results, failures, status, total, completed, percent, isRunning, lastErr
     }),
   })
 
-const statusLabel = computed(() => status.value === 'idle' ? '' : t(`imageToolkit.status.${status.value === 'succeeded' ? 'done' : status.value}`))
-const statusClass = computed(() => (status.value === 'failed' ? 'warn' : status.value === 'succeeded' ? 'ok' : status.value === 'running' ? 'primary' : ''))
 const rows = computed<SizeReportRow[]>(() =>
   entries.value.flatMap<SizeReportRow>((entry) => {
     const result = results.value.find((item) => item.id === entry.id)
@@ -180,12 +167,6 @@ const rows = computed<SizeReportRow[]>(() =>
     return failure ? { name: failure.name, format: '', width: null, height: null, bytes: entry.file.size, error: failure.code } : []
   }),
 )
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / 1024 / 1024).toFixed(2)} MB`
-}
 
 function addFiles(incoming: File[]): void {
   const next = [...entries.value]

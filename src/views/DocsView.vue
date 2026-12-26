@@ -123,6 +123,9 @@ const guides: GuideDefinition[] = [
   { slug: 'region-mosaic', route: '/tools/region-mosaic', key: 'region-mosaic', titleKey: 'tools.regionMosaic.name', summaryKey: 'tools.regionMosaic.description' },
   { slug: 'palette-css', route: '/tools/palette-css', key: 'palette-css', titleKey: 'tools.paletteCss.name', summaryKey: 'tools.paletteCss.description' },
   { slug: 'blurhash', route: '/tools/blurhash', key: 'blurhash', titleKey: 'tools.blurhash.name', summaryKey: 'tools.blurhash.description' },
+  { slug: 'icc-viewer', route: '/tools/icc-viewer', key: 'icc-viewer', titleKey: 'tools.iccViewer.name', summaryKey: 'tools.iccViewer.description' },
+  { slug: 'color-replace', route: '/tools/color-replace', key: 'color-replace', titleKey: 'tools.colorReplace.name', summaryKey: 'tools.colorReplace.description' },
+  { slug: 'animation-frames', route: '/tools/animation-frames', key: 'animation-frames', titleKey: 'tools.animationFrames.name', summaryKey: 'tools.animationFrames.description' },
 ]
 
 const { t, te } = useI18n()

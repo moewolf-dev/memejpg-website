@@ -257,4 +257,28 @@ export const tools = [
         route: '/tools/blurhash',
         available: true,
     },
+    {
+        id: 33,
+        nameKey: 'tools.iccViewer.name',
+        descriptionKey: 'tools.iccViewer.description',
+        icon: 'mdi-shield-check',
+        route: '/tools/icc-viewer',
+        available: true,
+    },
+    {
+        id: 34,
+        nameKey: 'tools.colorReplace.name',
+        descriptionKey: 'tools.colorReplace.description',
+        icon: 'mdi-auto-fix',
+        route: '/tools/color-replace',
+        available: true,
+    },
+    {
+        id: 35,
+        nameKey: 'tools.animationFrames.name',
+        descriptionKey: 'tools.animationFrames.description',
+        icon: 'mdi-image-multiple-outline',
+        route: '/tools/animation-frames',
+        available: true,
+    },
 ]

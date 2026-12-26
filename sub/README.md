@@ -59,8 +59,11 @@ sub/<slug>/
 | `sub/region-mosaic/` | `/tools/region-mosaic` | 图片选区遮挡：实色不透明遮挡（可靠）、马赛克/模糊（不安全警告）、扁平 PNG，`window.memejpgRegionMosaic.v1` |
 | `sub/palette-css/` | `/tools/palette-css` | 主色提取与 CSS 调色板：2–10 色、HEX/OKLCH 变量、`.css` 下载，`window.memejpgPaletteCss.v1` |
 | `sub/blurhash/` | `/tools/blurhash` | BlurHash 占位符：1–9 分量编码、文本/`.txt` 下载、页面内解码预览，`window.memejpgBlurhash.v1` |
+| `sub/icc-viewer/` | `/tools/icc-viewer` | ICC 色彩配置查看：JPEG/PNG/WebP 容器只读解析、限长与截断处理、JSON 报告，`window.memejpgIccViewer.v1` |
+| `sub/color-replace/` | `/tools/color-replace` | 指定颜色替换：sRGB 欧氏距离容差、保留透明度、扁平 PNG，`window.memejpgColorReplace.v1` |
+| `sub/animation-frames/` | `/tools/animation-frames` | 动图逐帧导出：GIF/APNG 合成、帧时长/透明度、首帧缩略图与 ZIP，`window.memejpgAnimationFrames.v1` |
 | `sub/image-fit-tools/` | （共享模块） | 上述两个 image-fit 工具共享的几何、配置、预置、渲染、任务和 MCP 页面 API |
-| `sub/image-toolkit/` | （共享模块） | B1/B2/B3 九个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
+| `sub/image-toolkit/` | （共享模块） | B1–B4 十二个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

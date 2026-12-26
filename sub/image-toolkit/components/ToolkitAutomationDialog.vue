@@ -88,6 +88,25 @@ const example = computed(() => {
       'blurhash-download-txt',
     )
   }
+  if (props.tool === 'icc-viewer') {
+    return run(
+      `await page.setInputFiles('[data-testid="icc-file-input"]', ['./photo.jpg'])`,
+      'icc-download',
+    )
+  }
+  if (props.tool === 'color-replace') {
+    return run(
+      `await page.setInputFiles('[data-testid="replace-file-input"]', ['./photo.png'])\n` +
+        `await page.evaluate(() => ${ns}.configure({ target: '#ff0000', replacement: '#00ff00', tolerance: 10 }))`,
+      'replace-download',
+    )
+  }
+  if (props.tool === 'animation-frames') {
+    return run(
+      `await page.setInputFiles('[data-testid="frames-file-input"]', ['./anim.gif'])`,
+      'frames-download-zip',
+    )
+  }
   const prefix = props.tool === 'exif-cleaner' ? 'exif' : 'trim'
   const config = props.tool === 'exif-cleaner' ? `{ mode: 'gps' }` : `{ mode: 'transparent', tolerance: 16 }`
   return run(

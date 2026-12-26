@@ -321,7 +321,10 @@ export function useSEO() {
       route.name === 'colorblind-sim' ||
       route.name === 'region-mosaic' ||
       route.name === 'palette-css' ||
-      route.name === 'blurhash'
+      route.name === 'blurhash' ||
+      route.name === 'icc-viewer' ||
+      route.name === 'color-replace' ||
+      route.name === 'animation-frames'
     ) {
       const meta = {
         'exif-cleaner': ['exifCleaner', 'remove exif, remove gps, metadata cleaner, EXIF 隐私清理'],
@@ -333,6 +336,9 @@ export function useSEO() {
         'region-mosaic': ['regionMosaic', 'redact image, mosaic privacy mask, hide image area, 图片打码'],
         'palette-css': ['paletteCss', 'color palette from image, dominant colors css, css variables, 主色提取'],
         blurhash: ['blurhash', 'blurhash generator, image placeholder, blurhash encode, BlurHash 占位符'],
+        'icc-viewer': ['iccViewer', 'icc profile viewer, colour profile, jpeg icc, png icc, 色彩配置查看'],
+        'color-replace': ['colorReplace', 'replace color, color tolerance, recolor image, 指定颜色替换'],
+        'animation-frames': ['animationFrames', 'gif frame extractor, apng frames, animation to png, 动图逐帧导出'],
       }[route.name]
       const name = t(`tools.${meta[0]}.name`)
       const description = t(`tools.${meta[0]}.description`)

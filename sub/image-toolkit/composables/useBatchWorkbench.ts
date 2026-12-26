@@ -63,6 +63,9 @@ const NAMESPACES: Record<ToolkitApiTool, Parameters<typeof installToolkitApi>[2]
   'region-mosaic': 'memejpgRegionMosaic',
   'palette-css': 'memejpgPaletteCss',
   blurhash: 'memejpgBlurhash',
+  'icc-viewer': 'memejpgIccViewer',
+  'color-replace': 'memejpgColorReplace',
+  'animation-frames': 'memejpgAnimationFrames',
 }
 
 export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends BatchResultLike, TConfig>(

@@ -475,15 +475,18 @@
             <h2 class="text-h6 font-weight-bold">{{ $t('imageFit.results.title') }}</h2>
             <span v-if="isRunning" class="text-caption">{{ percent }}%</span>
           </div>
-          <v-progress-linear
-            :model-value="percent"
-            :color="status === 'failed' ? 'error' : 'primary'"
-            height="6"
-            rounded
-            class="mb-3"
+          <div
+            class="modern-progress mb-3"
+            :class="{ error: status === 'failed' }"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            :aria-valuenow="Math.round(percent)"
             data-testid="imagefit-progress"
             :aria-label="$t('imageFit.results.title')"
-          />
+          >
+            <span :style="{ width: `${percent}%` }"></span>
+          </div>
           <p class="text-body-2 text-medium-emphasis mb-3" aria-live="polite" data-testid="imagefit-status">
             {{ statusMessage }}
           </p>

@@ -1,12 +1,6 @@
 <template>
   <main class="toolkit-page">
-    <header class="toolkit-head">
-      <h1>{{ $t('tools.colorblindSim.name') }}</h1>
-      <p class="tk-muted">{{ $t('tools.colorblindSim.description') }}</p>
-      <button type="button" class="tk-btn tk-btn-tonal" data-testid="color-automation-open" @click="showApi = true">
-        {{ $t('imageToolkit.automationOpen') }}
-      </button>
-    </header>
+    <ToolkitHeader title-key="tools.colorblindSim.name" description-key="tools.colorblindSim.description" automation-test-id="color-automation-open" @open="showApi = true" />
 
     <div class="toolkit-grid" style="margin-top: 18px">
       <div class="tk-col">
@@ -76,26 +70,16 @@
       </div>
 
       <div class="tk-col">
-        <section class="tk-card">
-          <div v-if="previewUrl" class="tk-preview">
-            <img :src="previewUrl" alt="" data-testid="color-preview" />
-          </div>
-          <p v-else class="tk-muted" style="margin: 0">{{ '—' }}</p>
-        </section>
+        <ToolkitPreviewCard :url="previewUrl" test-id="color-preview" />
 
-        <section class="tk-card">
-          <div class="tk-row" aria-live="polite" style="margin-bottom: 10px" data-testid="color-status">
-            <span v-if="status !== 'idle'" class="tk-chip" :class="statusClass">{{ statusLabel }}</span>
+        <ToolkitStatusCard prefix="color" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
+          <template #actions>
             <span v-if="total > 0" class="tk-muted">{{ $t('imageToolkit.progress', { completed, total }) }}</span>
             <span style="flex: 1"></span>
             <button v-if="results.length" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="color-download-zip" @click="downloadZip">
               {{ $t('imageToolkit.downloadZip') }}
             </button>
-          </div>
-          <div v-if="isRunning" class="tk-progress"><span :style="{ width: `${percent}%` }"></span></div>
-          <div v-if="lastError" class="tk-error" data-testid="color-error">
-            <strong>{{ $t('imageToolkit.error.generic') }}</strong> {{ $t(errorMessageKey(lastError.code)) }}
-          </div>
+          </template>
           <template v-if="results.length">
             <div v-for="(result, index) in results" :key="result.id" class="tk-result-row" :data-testid="`color-result-${index}`">
               <button
@@ -118,12 +102,7 @@
               </button>
             </div>
           </template>
-          <div v-if="failures.length" style="margin-top: 10px" data-testid="color-failures">
-            <div v-for="failure in failures" :key="failure.id" class="tk-failure">
-              <strong>{{ failure.name }}</strong> — {{ $t(errorMessageKey(failure.code)) }}
-            </div>
-          </div>
-        </section>
+        </ToolkitStatusCard>
       </div>
     </div>
 
@@ -138,14 +117,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, shallowRef } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { ref, shallowRef } from 'vue'
 
 import '../../image-toolkit/toolkit.css'
 import '../../image-toolkit/i18n'
 import ToolkitAutomationDialog from '../../image-toolkit/components/ToolkitAutomationDialog.vue'
-import { errorMessageKey } from '../../image-toolkit/core/errors'
-import { isSupportedRasterFile, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILES, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS } from '../../image-toolkit/browser/image-io'
+import ToolkitHeader from '../../image-toolkit/components/ToolkitHeader.vue'
+import ToolkitPreviewCard from '../../image-toolkit/components/ToolkitPreviewCard.vue'
+import ToolkitStatusCard from '../../image-toolkit/components/ToolkitStatusCard.vue'
+import { formatBytes, isSupportedRasterFile, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILES, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS } from '../../image-toolkit/browser/image-io'
 import {
   COLORBLIND_TYPES,
   DEFAULT_COLORBLIND_CONFIG,
@@ -157,7 +137,6 @@ import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkb
 
 interface ColorEntry { id: string; file: File }
 
-const { t } = useI18n()
 const config = ref({ ...DEFAULT_COLORBLIND_CONFIG })
 const fileInput = ref<HTMLInputElement | null>(null)
 const entries = shallowRef<ColorEntry[]>([])
@@ -190,15 +169,6 @@ const { results, failures, selectedResultId, status, total, completed, percent, 
       anomalize: true,
     }),
   })
-
-const statusLabel = computed(() => status.value === 'idle' ? '' : t(`imageToolkit.status.${status.value === 'succeeded' ? 'done' : status.value}`))
-const statusClass = computed(() => (status.value === 'failed' ? 'warn' : status.value === 'succeeded' ? 'ok' : status.value === 'running' ? 'primary' : ''))
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / 1024 / 1024).toFixed(2)} MB`
-}
 
 function addFiles(incoming: File[]): void {
   const next = [...entries.value]

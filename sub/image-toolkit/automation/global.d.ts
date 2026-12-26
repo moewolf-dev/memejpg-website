@@ -11,6 +11,9 @@ declare global {
     memejpgRegionMosaic?: { apiVersion: string; v1: ToolkitApi }
     memejpgPaletteCss?: { apiVersion: string; v1: ToolkitApi }
     memejpgBlurhash?: { apiVersion: string; v1: ToolkitApi }
+    memejpgIccViewer?: { apiVersion: string; v1: ToolkitApi }
+    memejpgColorReplace?: { apiVersion: string; v1: ToolkitApi }
+    memejpgAnimationFrames?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

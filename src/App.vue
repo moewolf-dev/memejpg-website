@@ -1,17 +1,19 @@
 <template>
-  <v-app class="font-modern">
+  <div :class="['v-application', 'v-layout', 'v-layout--full-height', 'v-locale--is-ltr', 'font-modern', themeClass]">
+    <div class="v-application__wrap">
     <!-- Modern Glass Navbar -->
-    <v-app-bar :elevation="0" class="glass-effect" height="70" fixed>
+    <header :class="['v-toolbar', 'v-toolbar--density-default', 'elevation-0', themeClass, 'v-locale--is-ltr', 'v-app-bar', 'glass-effect']" style="top: 0px; z-index: 1004; transform: translateY(0px); position: fixed; left: 0px; width: 100%">
+      <div class="v-toolbar__content" style="height: 70px">
       <v-container class="d-flex align-center py-0">
         <!-- Logo with Home Link -->
         <router-link to="/" class="d-flex align-center text-decoration-none mr-8">
-          <v-img
+          <img
             src="/logo.svg"
             alt="MemeJPG Logo"
             width="42"
             height="42"
-            class="mr-3 flex-shrink-0"
-          ></v-img>
+            class="mr-3 flex-shrink-0 d-block"
+          />
 
           <div class="d-flex flex-column">
             <h1 class="text-h6 font-weight-bold mb-0 text-high-emphasis font-modern">MemeJPG</h1>
@@ -115,52 +117,48 @@
           </div>
         </div>
       </v-container>
-    </v-app-bar>
+      </div>
+    </header>
 
-    <v-navigation-drawer v-model="drawer" temporary location="right" width="300">
-      <v-list density="comfortable" nav>
-        <v-list-item
-          v-for="link in navigation"
-          :key="link.name"
-          :to="link.external ? undefined : link.path"
-          :href="link.external ? link.path : undefined"
-          :target="link.external ? (link.target || '_blank') : undefined"
-          :active="$route.path === link.path"
-          @click="drawer = false"
-        >
-          <v-list-item-title>{{ $t(link.name) }}</v-list-item-title>
-        </v-list-item>
-      </v-list>
-      <v-divider class="my-2" />
-      <v-list v-if="!userStore.isLoggedIn" density="comfortable" nav>
-        <v-list-item to="/login" @click="drawer = false">
-          <v-list-item-title>{{ $t('auth.login.title') }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item to="/register" @click="drawer = false">
-          <v-list-item-title>{{ $t('auth.register.title') }}</v-list-item-title>
-        </v-list-item>
-      </v-list>
-      <v-list v-else density="comfortable" nav>
-        <v-list-item to="/profile" @click="drawer = false">
-          <v-list-item-title>{{ $t('auth.profile.title') }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item @click="userStore.logout(); drawer = false">
-          <v-list-item-title>{{ $t('auth.logout') }}</v-list-item-title>
-        </v-list-item>
-      </v-list>
-    </v-navigation-drawer>
+    <template v-if="drawer">
+      <div class="mobile-nav-backdrop" @click.self="drawer = false">
+        <nav class="mobile-nav-panel" :aria-label="$t('nav.openMenu')">
+          <component
+            :is="link.external ? 'a' : RouterLink"
+            v-for="link in navigation"
+            :key="link.name"
+            :to="link.external ? undefined : link.path"
+            :href="link.external ? link.path : undefined"
+            :target="link.external ? (link.target || '_blank') : undefined"
+            class="mobile-nav-link"
+            @click="drawer = false"
+          >
+            {{ $t(link.name) }}
+          </component>
+          <div class="mobile-nav-sep" />
+          <template v-if="!userStore.isLoggedIn">
+            <RouterLink to="/login" class="mobile-nav-link" @click="drawer = false">{{ $t('auth.login.title') }}</RouterLink>
+            <RouterLink to="/register" class="mobile-nav-link" @click="drawer = false">{{ $t('auth.register.title') }}</RouterLink>
+          </template>
+          <template v-else>
+            <RouterLink to="/profile" class="mobile-nav-link" @click="drawer = false">{{ $t('auth.profile.title') }}</RouterLink>
+            <button type="button" class="mobile-nav-link mobile-nav-button" @click="userStore.logout(); drawer = false">{{ $t('auth.logout') }}</button>
+          </template>
+        </nav>
+      </div>
+    </template>
 
-    <v-main>
+    <main class="v-main" style="--v-layout-left: 0px; --v-layout-right: 0px; --v-layout-top: 70px; --v-layout-bottom: 0px">
       <RouterView />
-    </v-main>
+    </main>
 
     <!-- Modern Footer -->
-    <v-footer class="bg-surface border-t pt-16 pb-8">
+    <footer :class="['v-footer', themeClass, 'bg-surface', 'border-t', 'pt-16', 'pb-8']" style="height: auto">
       <v-container>
         <v-row>
           <v-col cols="12" md="3" class="mb-8 mb-md-0">
             <div class="d-flex align-center mb-4">
-              <v-img src="/logo.svg" width="32" height="32" class="flex-grow-0 mr-2"></v-img>
+              <img src="/logo.svg" alt="" width="32" height="32" class="flex-grow-0 mr-2 d-block" />
               <span class="text-h6 font-weight-bold text-high-emphasis">MemeJPG</span>
             </div>
             <p class="text-body-2 text-medium-emphasis mb-6" style="max-width: 300px;">
@@ -253,8 +251,9 @@
           </div>
         </div>
       </v-container>
-    </v-footer>
-  </v-app>
+    </footer>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -274,6 +273,8 @@ useSEO()
 const theme = useTheme()
 // Theme mode: 'system' | 'light' | 'dark'
 const themeMode = ref<'system' | 'light' | 'dark'>('system')
+
+const themeClass = computed(() => (theme.global.name.value === 'dark' ? 'v-theme--dark' : 'v-theme--light'))
 
 const themeIcon = computed(() => {
   // If system, show what it IS currently (or auto icon? User said "no auto button", but we need a button to toggle)
@@ -349,6 +350,45 @@ const socialIcons = [
 </script>
 
 <style>
+.mobile-nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  background: rgba(0, 0, 0, 0.45);
+}
+.mobile-nav-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(300px, 86vw);
+  overflow-y: auto;
+  padding: 16px 12px;
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+  box-shadow: -8px 0 30px rgba(0, 0, 0, 0.25);
+}
+.mobile-nav-link {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mobile-nav-link:hover {
+  background: rgba(128, 128, 128, 0.12);
+}
+.mobile-nav-sep {
+  height: 1px;
+  margin: 8px 4px;
+  background: rgba(128, 128, 128, 0.25);
+}
 .theme-tooltip {
   background-color: rgb(var(--v-theme-surface)) !important;
   color: rgb(var(--v-theme-on-surface)) !important;

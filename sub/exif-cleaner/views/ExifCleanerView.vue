@@ -1,12 +1,6 @@
 <template>
   <main class="toolkit-page">
-    <header class="toolkit-head">
-      <h1>{{ $t('tools.exifCleaner.name') }}</h1>
-      <p class="tk-muted">{{ $t('tools.exifCleaner.description') }}</p>
-      <button type="button" class="tk-btn tk-btn-tonal" data-testid="exif-automation-open" @click="showApi = true">
-        {{ $t('imageToolkit.automationOpen') }}
-      </button>
-    </header>
+    <ToolkitHeader title-key="tools.exifCleaner.name" description-key="tools.exifCleaner.description" automation-test-id="exif-automation-open" @open="showApi = true" />
 
     <div class="toolkit-grid" style="margin-top: 18px">
       <div class="tk-col">
@@ -162,19 +156,14 @@
       </div>
 
       <div class="tk-col">
-        <section class="tk-card">
-          <div class="tk-row" aria-live="polite" style="margin-bottom: 10px" data-testid="exif-status">
-            <span v-if="status !== 'idle'" class="tk-chip" :class="statusClass">{{ statusLabel }}</span>
+        <ToolkitStatusCard prefix="exif" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
+          <template #actions>
             <span v-if="total > 0" class="tk-muted">{{ $t('imageToolkit.progress', { completed, total }) }}</span>
             <span style="flex: 1"></span>
             <button v-if="results.length" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="exif-download-zip" @click="downloadZip">
               {{ $t('imageToolkit.downloadZip') }}
             </button>
-          </div>
-          <div v-if="isRunning" class="tk-progress"><span :style="{ width: `${percent}%` }"></span></div>
-          <div v-if="lastError" class="tk-error" data-testid="exif-error">
-            <strong>{{ $t('imageToolkit.error.generic') }}</strong> {{ $t(errorMessageKey(lastError.code)) }}
-          </div>
+          </template>
           <template v-if="results.length">
             <div v-for="(result, index) in results" :key="result.id" class="tk-result-row" :data-testid="`exif-result-${index}`">
               <button
@@ -203,12 +192,7 @@
               </template>
             </div>
           </template>
-          <div v-if="failures.length" style="margin-top: 10px" data-testid="exif-failures">
-            <div v-for="failure in failures" :key="failure.id" class="tk-failure">
-              <strong>{{ failure.name }}</strong> — {{ $t(errorMessageKey(failure.code)) }}
-            </div>
-          </div>
-        </section>
+        </ToolkitStatusCard>
       </div>
     </div>
 
@@ -224,21 +208,20 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
-import { useI18n } from 'vue-i18n'
 
 import '../../image-toolkit/toolkit.css'
 import '../../image-toolkit/i18n'
 import ToolkitAutomationDialog from '../../image-toolkit/components/ToolkitAutomationDialog.vue'
-import { errorMessageKey } from '../../image-toolkit/core/errors'
+import ToolkitHeader from '../../image-toolkit/components/ToolkitHeader.vue'
+import ToolkitStatusCard from '../../image-toolkit/components/ToolkitStatusCard.vue'
 import { DEFAULT_EXIF_CONFIG, normalizeExifConfig, type ExifConfig, type ImageMetadata, type MetadataTag } from '../../image-toolkit/core/exif'
-import { MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS, downloadBlob, isJpegLike } from '../../image-toolkit/browser/image-io'
+import { MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS, downloadBlob, formatBytes, isJpegLike } from '../../image-toolkit/browser/image-io'
 import { MAX_EXIF_FILES, inspectExifFile, metadataJsonPayload, processExifFile, type ExifProcessedFile } from '../../image-toolkit/browser/exif-process'
 import { datedName } from '../../image-toolkit/browser/image-io'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface ExifEntry { id: string; file: File; metadata: ImageMetadata | null }
 
-const { t } = useI18n()
 const config = ref<ExifConfig>({ ...DEFAULT_EXIF_CONFIG })
 const fileInput = ref<HTMLInputElement | null>(null)
 const entries = shallowRef<ExifEntry[]>([])
@@ -305,14 +288,7 @@ const { results, failures, selectedResultId, status, total, completed, percent, 
     inspect: () => entries.value.map((entry) => ({ id: entry.id, name: entry.file.name, size: entry.file.size, type: entry.file.type, metadata: entry.metadata })),
   })
 
-const statusLabel = computed(() => status.value === 'idle' ? '' : t(`imageToolkit.status.${status.value === 'succeeded' ? 'done' : status.value}`))
-const statusClass = computed(() => (status.value === 'failed' ? 'warn' : status.value === 'succeeded' ? 'ok' : status.value === 'running' ? 'primary' : ''))
 
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / 1024 / 1024).toFixed(2)} MB`
-}
 
 function addFiles(incoming: File[]): void {
   const next = [...entries.value]
