@@ -8,6 +8,7 @@ import {
   isImageToolkitB4Enabled,
   isImageToolkitB5Enabled,
   isImageToolkitB6Enabled,
+  isImageToolkitB7Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -237,6 +238,26 @@ const router = createRouter({
             path: '/tools/chroma-key',
             name: 'chroma-key',
             component: () => import('../../sub/chroma-key/views/ChromaKeyView.vue'),
+          },
+        ]
+      : []),
+    // B7 image toolkit pages (source: sub/exif-rename, sub/long-image-slice, sub/rgb-split).
+    ...(isImageToolkitB7Enabled()
+      ? [
+          {
+            path: '/tools/exif-rename',
+            name: 'exif-rename',
+            component: () => import('../../sub/exif-rename/views/ExifRenameView.vue'),
+          },
+          {
+            path: '/tools/long-image-slice',
+            name: 'long-image-slice',
+            component: () => import('../../sub/long-image-slice/views/LongImageSliceView.vue'),
+          },
+          {
+            path: '/tools/rgb-split',
+            name: 'rgb-split',
+            component: () => import('../../sub/rgb-split/views/RgbSplitView.vue'),
           },
         ]
       : []),

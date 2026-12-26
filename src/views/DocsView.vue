@@ -132,6 +132,9 @@ const guides: GuideDefinition[] = [
   { slug: 'metadata-compare', route: '/tools/metadata-compare', key: 'metadata-compare', titleKey: 'tools.metadataCompare.name', summaryKey: 'tools.metadataCompare.description' },
   { slug: 'unsharp-mask', route: '/tools/unsharp-mask', key: 'unsharp-mask', titleKey: 'tools.unsharpMask.name', summaryKey: 'tools.unsharpMask.description' },
   { slug: 'chroma-key', route: '/tools/chroma-key', key: 'chroma-key', titleKey: 'tools.chromaKey.name', summaryKey: 'tools.chromaKey.description' },
+  { slug: 'exif-rename', route: '/tools/exif-rename', key: 'exif-rename', titleKey: 'tools.exifRename.name', summaryKey: 'tools.exifRename.description' },
+  { slug: 'long-image-slice', route: '/tools/long-image-slice', key: 'long-image-slice', titleKey: 'tools.longImageSlice.name', summaryKey: 'tools.longImageSlice.description' },
+  { slug: 'rgb-split', route: '/tools/rgb-split', key: 'rgb-split', titleKey: 'tools.rgbSplit.name', summaryKey: 'tools.rgbSplit.description' },
 ]
 
 const { t, te } = useI18n()

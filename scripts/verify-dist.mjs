@@ -69,6 +69,9 @@ requireFile(
     text.includes('/tools/metadata-compare') &&
     text.includes('/tools/unsharp-mask') &&
     text.includes('/tools/chroma-key') &&
+    text.includes('/tools/exif-rename') &&
+    text.includes('/tools/long-image-slice') &&
+    text.includes('/tools/rgb-split') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',
 )

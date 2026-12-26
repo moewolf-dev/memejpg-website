@@ -1,6 +1,6 @@
-export type ToolkitTool = 'exif' | 'trim' | 'diff' | 'size' | 'slice' | 'color' | 'mosaic' | 'palette' | 'blur' | 'icc' | 'replace' | 'frames' | 'thumb' | 'hist' | 'watermark' | 'meta' | 'usm' | 'chroma'
+export type ToolkitTool = 'exif' | 'trim' | 'diff' | 'size' | 'slice' | 'color' | 'mosaic' | 'palette' | 'blur' | 'icc' | 'replace' | 'frames' | 'thumb' | 'hist' | 'watermark' | 'meta' | 'usm' | 'chroma' | 'rename' | 'longslice' | 'rgb'
 
-type ToolkitErrorPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA'
+type ToolkitErrorPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB'
 type ToolkitErrorSuffix = '1001' | '1002' | '1003' | '1004' | '1005' | '1006' | '1007' | '1008' | '429' | '9001'
 export type ToolkitErrorCode = `${ToolkitErrorPrefix}-${ToolkitErrorSuffix}`
 

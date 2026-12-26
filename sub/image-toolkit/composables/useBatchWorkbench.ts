@@ -72,6 +72,9 @@ const NAMESPACES: Record<ToolkitApiTool, Parameters<typeof installToolkitApi>[2]
   'metadata-compare': 'memejpgMetadataCompare',
   'unsharp-mask': 'memejpgUnsharpMask',
   'chroma-key': 'memejpgChromaKey',
+  'exif-rename': 'memejpgExifRename',
+  'long-image-slice': 'memejpgLongImageSlice',
+  'rgb-split': 'memejpgRgbSplit',
 }
 
 export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends BatchResultLike, TConfig>(

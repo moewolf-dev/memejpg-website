@@ -45,7 +45,13 @@ export async function readFileBytes(file: File, maxBytes = MAX_TOOLKIT_FILE_BYTE
   }
 }
 
-export async function decodeFileToRgba(file: File, orientation: 'from-image' | 'none' = 'from-image'): Promise<DecodedRgba & { rawOrientation: boolean }> {
+export async function decodeFileToRgba(
+  file: File,
+  orientation: 'from-image' | 'none' = 'from-image',
+  limits?: { maxPixels?: number; maxEdge?: number },
+): Promise<DecodedRgba & { rawOrientation: boolean }> {
+  const maxPixels = limits?.maxPixels ?? MAX_TOOLKIT_PIXELS
+  const maxEdge = limits?.maxEdge ?? MAX_TOOLKIT_EDGE
   if (typeof createImageBitmap !== 'function') throw new ToolkitError('TRIM-1002', 'this browser cannot decode images')
   let bitmap: ImageBitmap
   let rawOrientation = false
@@ -61,8 +67,8 @@ export async function decodeFileToRgba(file: File, orientation: 'from-image' | '
   }
   try {
     if (bitmap.width < 1 || bitmap.height < 1) throw new ToolkitError('TRIM-1002', 'empty image')
-    if (bitmap.width * bitmap.height > MAX_TOOLKIT_PIXELS || Math.max(bitmap.width, bitmap.height) > MAX_TOOLKIT_EDGE) {
-      throw new ToolkitError('TRIM-1004', `image exceeds ${MAX_TOOLKIT_EDGE}px edge or ${MAX_TOOLKIT_PIXELS} pixels`)
+    if (bitmap.width * bitmap.height > maxPixels || Math.max(bitmap.width, bitmap.height) > maxEdge) {
+      throw new ToolkitError('TRIM-1004', `image exceeds ${maxEdge}px edge or ${maxPixels} pixels`)
     }
     const canvas = document.createElement('canvas')
     canvas.width = bitmap.width

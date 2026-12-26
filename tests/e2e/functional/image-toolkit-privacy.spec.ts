@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3/B4/B5/B6 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -323,10 +323,12 @@ async function waitForJob(page: Page, apiName: string, jobId: string): Promise<v
 async function settlePageInteractions(page: Page): Promise<void> {
   // Wait for delayed first-party analytics pageview/scroll beacons to finish while
   // still in the navigation phase (production Pages injects GA via GTM asynchronously).
+  // allow-silent: a networkidle timeout is expected when analytics keeps a connection open; scroll flush follows.
   await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => undefined)
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   await page.waitForTimeout(1_500)
   await page.evaluate(() => window.scrollTo(0, 0))
+  // allow-silent: same bounded quiet-window timeout; process-phase zero-request assertions still run.
   await page.waitForLoadState('networkidle', { timeout: 2000 }).catch(() => undefined)
   await page.waitForTimeout(500)
 }
@@ -340,7 +342,7 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
     test.setTimeout(360_000)
     const audit = createAudit(context, page)
@@ -880,7 +882,94 @@ test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6, unblock
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('chroma-key', 'chroma:nav', 'chroma:process')
 
-    // 19. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 19. B7 EXIF rename (two marked JPEG copies into a local ZIP)
+    audit.setPhase('rename:nav')
+    await page.goto('/tools/exif-rename?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgExifRename')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const renameFileA = `secret-rename-a-${nonce}.jpg`
+    const renameFileB = `secret-rename-b-${nonce}.jpg`
+    const renameMarkerA = buildMarkedExifTiff(nonce)
+    const renameMarkerB = buildMarkedExifTiff(nonce)
+    const renameXmpA = `PRIVXMPREN${nonce}`
+    const renameCommentA = `PRIVCOMREN${nonce}`
+    const renameJpegA = await canvasMarkedJpeg(page, renameMarkerA.tiff, renameXmpA, renameCommentA)
+    const renameJpegB = await canvasMarkedJpeg(page, renameMarkerB.tiff, `PRIVXMPRENB${nonce}`, `PRIVCOMRENB${nonce}`)
+    allMarkers.push(renameFileA, renameFileB, ...renameMarkerA.markers, renameXmpA, renameCommentA, nonce)
+    allSources.push(renameJpegA, renameJpegB)
+    audit.setPhase('rename:process')
+    await page.getByTestId('rename-file-input').setInputFiles([
+      { name: renameFileA, mimeType: 'image/jpeg', buffer: renameJpegA },
+      { name: renameFileB, mimeType: 'image/jpeg', buffer: renameJpegB },
+    ])
+    await page.evaluate(() =>
+      (window as unknown as { memejpgExifRename: { v1: { configure(input: unknown): unknown } } }).memejpgExifRename.v1.configure({
+        prefix: 'priv',
+        includeOriginalName: true,
+      }),
+    )
+    const renameStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgExifRename: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgExifRename.v1.process(),
+    )
+    expect(renameStarted.ok).toBe(true)
+    if (!renameStarted.ok || !renameStarted.value) return
+    await waitForJob(page, 'memejpgExifRename', renameStarted.value.jobId)
+    await clickDownload(page, 'rename-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('exif-rename', 'rename:nav', 'rename:process')
+
+    // 20. B7 long image slicer
+    audit.setPhase('longslice:nav')
+    await page.goto('/tools/long-image-slice?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgLongImageSlice')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const longFile = `secret-long-${nonce}.png`
+    const longPng = await canvasPng(page, 40, 300, 'changed')
+    allMarkers.push(longFile, nonce)
+    allSources.push(longPng)
+    audit.setPhase('longslice:process')
+    await page.getByTestId('longslice-file-input').setInputFiles({ name: longFile, mimeType: 'image/png', buffer: longPng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgLongImageSlice: { v1: { configure(input: unknown): unknown } } }).memejpgLongImageSlice.v1.configure({
+        height: 100,
+        format: 'png',
+      }),
+    )
+    const longStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgLongImageSlice: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgLongImageSlice.v1.process(),
+    )
+    expect(longStarted.ok).toBe(true)
+    if (!longStarted.ok || !longStarted.value) return
+    await waitForJob(page, 'memejpgLongImageSlice', longStarted.value.jobId)
+    await clickDownload(page, 'longslice-download-zip')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('long-image-slice', 'longslice:nav', 'longslice:process')
+
+    // 21. B7 RGB channel split
+    audit.setPhase('rgb:nav')
+    await page.goto('/tools/rgb-split?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgRgbSplit')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const rgbFile = `secret-rgb-${nonce}.png`
+    const rgbPng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(rgbFile, nonce)
+    allSources.push(rgbPng)
+    audit.setPhase('rgb:process')
+    await page.getByTestId('split-file-input').setInputFiles({ name: rgbFile, mimeType: 'image/png', buffer: rgbPng })
+    const rgbStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgRgbSplit: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgRgbSplit.v1.process(),
+    )
+    expect(rgbStarted.ok).toBe(true)
+    if (!rgbStarted.ok || !rgbStarted.value) return
+    await waitForJob(page, 'memejpgRgbSplit', rgbStarted.value.jobId)
+    await clickDownload(page, 'split-download-zip')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('rgb-split', 'rgb:nav', 'rgb:process')
+
+    // 22. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

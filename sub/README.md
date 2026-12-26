@@ -68,8 +68,11 @@ sub/<slug>/
 | `sub/metadata-compare/` | `/tools/metadata-compare` | 元数据对比：双图字段差异与 JSON 导出，默认隐藏 GPS/序列号，`window.memejpgMetadataCompare.v1` |
 | `sub/unsharp-mask/` | `/tools/unsharp-mask` | USM 锐化：高斯半径/强度/阈值、透明度感知、净化 PNG，`window.memejpgUnsharpMask.v1` |
 | `sub/chroma-key/` | `/tools/chroma-key` | 手动色键透明化：取样颜色/容差/硬边/柔边/去色溢、真正 alpha PNG，`window.memejpgChromaKey.v1` |
+| `sub/exif-rename/` | `/tools/exif-rename` | 按 EXIF 拍摄时间批量重命名：仅 ZIP 内副本、碰撞确定性处理、缺失/无时区不冒充拍摄时间，`window.memejpgExifRename.v1` |
+| `sub/long-image-slice/` | `/tools/long-image-slice` | 长图等宽分片：目标高度连续保宽分片与 ZIP、无丢行/重行、尾片，`window.memejpgLongImageSlice.v1` |
+| `sub/rgb-split/` | `/tools/rgb-split` | RGB 通道拆分：三张独立灰度 PNG、保留源 alpha、单张/ZIP，`window.memejpgRgbSplit.v1` |
 | `sub/image-fit-tools/` | （共享模块） | 上述两个 image-fit 工具共享的几何、配置、预置、渲染、任务和 MCP 页面 API |
-| `sub/image-toolkit/` | （共享模块） | B1–B6 十八个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
+| `sub/image-toolkit/` | （共享模块） | B1–B7 二十一个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

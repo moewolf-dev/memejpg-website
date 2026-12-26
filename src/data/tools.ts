@@ -329,4 +329,28 @@ export const tools = [
         route: '/tools/chroma-key',
         available: true,
     },
+    {
+        id: 42,
+        nameKey: 'tools.exifRename.name',
+        descriptionKey: 'tools.exifRename.description',
+        icon: 'mdi-rename-box',
+        route: '/tools/exif-rename',
+        available: true,
+    },
+    {
+        id: 43,
+        nameKey: 'tools.longImageSlice.name',
+        descriptionKey: 'tools.longImageSlice.description',
+        icon: 'mdi-crop',
+        route: '/tools/long-image-slice',
+        available: true,
+    },
+    {
+        id: 44,
+        nameKey: 'tools.rgbSplit.name',
+        descriptionKey: 'tools.rgbSplit.description',
+        icon: 'mdi-palette',
+        route: '/tools/rgb-split',
+        available: true,
+    },
 ]

@@ -20,6 +20,9 @@ declare global {
     memejpgMetadataCompare?: { apiVersion: string; v1: ToolkitApi }
     memejpgUnsharpMask?: { apiVersion: string; v1: ToolkitApi }
     memejpgChromaKey?: { apiVersion: string; v1: ToolkitApi }
+    memejpgExifRename?: { apiVersion: string; v1: ToolkitApi }
+    memejpgLongImageSlice?: { apiVersion: string; v1: ToolkitApi }
+    memejpgRgbSplit?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

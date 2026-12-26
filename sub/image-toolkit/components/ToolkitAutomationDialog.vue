@@ -146,6 +146,23 @@ const example = computed(() => {
       'chroma-download',
     )
   }
+  if (props.tool === 'exif-rename') {
+    return run(
+      `await page.setInputFiles('[data-testid="rename-file-input"]', ['./a.jpg', './b.jpg'])\n` +
+        `await page.evaluate(() => ${ns}.configure({ prefix: 'trip', includeOriginalName: true }))`,
+      'rename-download',
+    )
+  }
+  if (props.tool === 'long-image-slice') {
+    return run(
+      `await page.setInputFiles('[data-testid="longslice-file-input"]', ['./long.png'])\n` +
+        `await page.evaluate(() => ${ns}.configure({ height: 1000, format: 'png' }))`,
+      'longslice-download-zip',
+    )
+  }
+  if (props.tool === 'rgb-split') {
+    return run(`await page.setInputFiles('[data-testid="split-file-input"]', ['./photo.png'])`, 'split-download-zip')
+  }
   const prefix = props.tool === 'exif-cleaner' ? 'exif' : 'trim'
   const config = props.tool === 'exif-cleaner' ? `{ mode: 'gps' }` : `{ mode: 'transparent', tolerance: 16 }`
   return run(

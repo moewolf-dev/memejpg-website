@@ -330,7 +330,10 @@ export function useSEO() {
       route.name === 'watermark' ||
       route.name === 'metadata-compare' ||
       route.name === 'unsharp-mask' ||
-      route.name === 'chroma-key'
+      route.name === 'chroma-key' ||
+      route.name === 'exif-rename' ||
+      route.name === 'long-image-slice' ||
+      route.name === 'rgb-split'
     ) {
       const meta = {
         'exif-cleaner': ['exifCleaner', 'remove exif, remove gps, metadata cleaner, EXIF 隐私清理'],
@@ -351,6 +354,9 @@ export function useSEO() {
         'metadata-compare': ['metadataCompare', 'metadata compare, exif comparison, image metadata diff, 元数据对比'],
         'unsharp-mask': ['unsharpMask', 'unsharp mask, sharpen image, usm radius amount threshold, USM 锐化'],
         'chroma-key': ['chromaKey', 'chroma key, color key transparency, green screen removal, 手动色键透明化'],
+        'exif-rename': ['exifRename', 'batch rename exif date, photo rename, DateTimeOriginal, EXIF 时间批量重命名'],
+        'long-image-slice': ['longImageSlice', 'long screenshot slicer, split long image, tall image split, 长图等宽分片'],
+        'rgb-split': ['rgbSplit', 'rgb channel split, grayscale channels, channel extractor, RGB 通道拆分'],
       }[route.name]
       const name = t(`tools.${meta[0]}.name`)
       const description = t(`tools.${meta[0]}.description`)

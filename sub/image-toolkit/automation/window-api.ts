@@ -53,7 +53,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 function errorSuffix(prefix: string, error: unknown): { code: string; message: string } {
   const raw = error as { code?: unknown; message?: unknown }
-  const matched = typeof raw?.code === 'string' ? /^(?:EXIF|TRIM|DIFF|SIZE|SLICE|COLOR|MOSAIC|PALETTE|BLUR|ICC|REPLACE|FRAMES|THUMB|HIST|WATERMARK|META|USM|CHROMA)-(\d+)$/.exec(raw.code) : null
+  const matched = typeof raw?.code === 'string' ? /^(?:EXIF|TRIM|DIFF|SIZE|SLICE|COLOR|MOSAIC|PALETTE|BLUR|ICC|REPLACE|FRAMES|THUMB|HIST|WATERMARK|META|USM|CHROMA|RENAME|LONGSLICE|RGB)-(\d+)$/.exec(raw.code) : null
   const code = matched ? matched[1] : '9001'
   void prefix
   return { code, message: typeof raw?.message === 'string' ? raw.message : error instanceof Error ? error.message : String(error) }
@@ -188,7 +188,10 @@ export function installToolkitApi(
     | 'memejpgWatermark'
     | 'memejpgMetadataCompare'
     | 'memejpgUnsharpMask'
-    | 'memejpgChromaKey',
+    | 'memejpgChromaKey'
+    | 'memejpgExifRename'
+    | 'memejpgLongImageSlice'
+    | 'memejpgRgbSplit',
 ): InstalledToolkitApi {
   const api = createToolkitApi(host)
   const holder = { apiVersion: TOOLKIT_API_VERSION, v1: api }
