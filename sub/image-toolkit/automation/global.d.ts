@@ -29,6 +29,9 @@ declare global {
     memejpgCircleCrop?: { apiVersion: string; v1: ToolkitApi }
     memejpgThreshold?: { apiVersion: string; v1: ToolkitApi }
     memejpgColorPickerContrast?: { apiVersion: string; v1: ToolkitApi }
+    memejpgExifCopyright?: { apiVersion: string; v1: ToolkitApi }
+    memejpgBatchFlip?: { apiVersion: string; v1: ToolkitApi }
+    memejpgNormalMap?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

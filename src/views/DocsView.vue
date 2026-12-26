@@ -141,6 +141,9 @@ const guides: GuideDefinition[] = [
   { slug: 'circle-crop', route: '/tools/circle-crop', key: 'circle-crop', titleKey: 'tools.circleCrop.name', summaryKey: 'tools.circleCrop.description' },
   { slug: 'threshold', route: '/tools/threshold', key: 'threshold', titleKey: 'tools.threshold.name', summaryKey: 'tools.threshold.description' },
   { slug: 'color-picker-contrast', route: '/tools/color-picker-contrast', key: 'color-picker-contrast', titleKey: 'tools.colorPickerContrast.name', summaryKey: 'tools.colorPickerContrast.description' },
+  { slug: 'exif-copyright', route: '/tools/exif-copyright', key: 'exif-copyright', titleKey: 'tools.exifCopyright.name', summaryKey: 'tools.exifCopyright.description' },
+  { slug: 'batch-flip', route: '/tools/batch-flip', key: 'batch-flip', titleKey: 'tools.batchFlip.name', summaryKey: 'tools.batchFlip.description' },
+  { slug: 'normal-map', route: '/tools/normal-map', key: 'normal-map', titleKey: 'tools.normalMap.name', summaryKey: 'tools.normalMap.description' },
 ]
 
 const { t, te } = useI18n()

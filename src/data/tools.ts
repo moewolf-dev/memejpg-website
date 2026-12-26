@@ -401,4 +401,28 @@ export const tools = [
         route: '/tools/color-picker-contrast',
         available: true,
     },
+    {
+        id: 51,
+        nameKey: 'tools.exifCopyright.name',
+        descriptionKey: 'tools.exifCopyright.description',
+        icon: 'mdi-account-circle',
+        route: '/tools/exif-copyright',
+        available: true,
+    },
+    {
+        id: 52,
+        nameKey: 'tools.batchFlip.name',
+        descriptionKey: 'tools.batchFlip.description',
+        icon: 'mdi-compare',
+        route: '/tools/batch-flip',
+        available: true,
+    },
+    {
+        id: 53,
+        nameKey: 'tools.normalMap.name',
+        descriptionKey: 'tools.normalMap.description',
+        icon: 'mdi-image-edit',
+        route: '/tools/normal-map',
+        available: true,
+    },
 ]

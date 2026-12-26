@@ -200,6 +200,27 @@ const example = computed(() => {
       `const report = await page.evaluate(() => ${ns}.inspect())\n` +
       `await page.click('[data-testid="contrast-copy-ratio"]')`
   }
+  if (props.tool === 'exif-copyright') {
+    return run(
+      `await page.setInputFiles('[data-testid="copyright-file-input"]', ['./photo.jpg'])\n` +
+        `await page.evaluate(() => ${ns}.configure({ artist: 'Jane Doe', copyright: '© 2026 Jane Doe' }))`,
+      'copyright-download',
+    )
+  }
+  if (props.tool === 'batch-flip') {
+    return run(
+      `await page.setInputFiles('[data-testid="flip-file-input"]', ['./a.png', './b.png'])\n` +
+        `await page.evaluate(() => ${ns}.configure({ horizontal: true, vertical: false }))`,
+      'flip-download-zip',
+    )
+  }
+  if (props.tool === 'normal-map') {
+    return run(
+      `await page.setInputFiles('[data-testid="normal-file-input"]', ['./height.png'])\n` +
+        `await page.evaluate(() => ${ns}.configure({ strength: 5, boundary: 'clamp', green: 'opengl' }))`,
+      'normal-download',
+    )
+  }
   const prefix = props.tool === 'exif-cleaner' ? 'exif' : 'trim'
   const config = props.tool === 'exif-cleaner' ? `{ mode: 'gps' }` : `{ mode: 'transparent', tolerance: 16 }`
   return run(

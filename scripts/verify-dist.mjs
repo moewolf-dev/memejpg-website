@@ -78,6 +78,9 @@ requireFile(
     text.includes('/tools/circle-crop') &&
     text.includes('/tools/threshold') &&
     text.includes('/tools/color-picker-contrast') &&
+    text.includes('/tools/exif-copyright') &&
+    text.includes('/tools/batch-flip') &&
+    text.includes('/tools/normal-map') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',
 )

@@ -50,6 +50,9 @@ function compactVuetifyUnused(): Plugin {
   const listChildrenShim = fileURLToPath(new URL('./src/shims/vuetify-list-children.ts', import.meta.url))
   const listShim = fileURLToPath(new URL('./src/shims/vuetify-list.ts', import.meta.url))
   const selectionGroupShim = fileURLToPath(new URL('./src/shims/vuetify-selection-control-group.ts', import.meta.url))
+  const sliderShim = fileURLToPath(new URL('./src/shims/vuetify-slider.ts', import.meta.url))
+  const menuShim = fileURLToPath(new URL('./src/shims/vuetify-menu.ts', import.meta.url))
+  const dialogShim = fileURLToPath(new URL('./src/shims/vuetify-dialog.ts', import.meta.url))
   return {
     name: 'compact-vuetify-unused',
     enforce: 'pre',
@@ -64,6 +67,9 @@ function compactVuetifyUnused(): Plugin {
       if (source === './VListItem.js' && importer.includes('/VList/')) return listShim
       if (source === './VListChildren.js' && importer.includes('/VList/')) return listChildrenShim
       if (source.endsWith('/VSelectionControlGroup/VSelectionControlGroup.js')) return selectionGroupShim
+      if (source === './VSlider.js' && importer.includes('/VSlider/')) return sliderShim
+      if (source === './VMenu.js' && importer.includes('/VMenu/')) return menuShim
+      if (source === './VDialog.js' && importer.includes('/VDialog/')) return dialogShim
       return null
     },
   }
@@ -96,7 +102,7 @@ function compactVuetifyLoader(): Plugin {
 }
 
 const TOOLKIT_VIEW_PATH =
-  /\/sub\/(?:exif-cleaner|trim-image-borders|image-diff|image-size-report|nine-grid-slice|colorblind-sim|region-mosaic|palette-css|blurhash|icc-viewer|color-replace|animation-frames|extract-thumbnail|histogram-view|watermark|metadata-compare|unsharp-mask|chroma-key|exif-rename|long-image-slice|rgb-split|magic-format-detect|flatten-background|pixel-nearest|circle-crop|threshold|color-picker-contrast)\//
+  /\/sub\/(?:exif-cleaner|trim-image-borders|image-diff|image-size-report|nine-grid-slice|colorblind-sim|region-mosaic|palette-css|blurhash|icc-viewer|color-replace|animation-frames|extract-thumbnail|histogram-view|watermark|metadata-compare|unsharp-mask|chroma-key|exif-rename|long-image-slice|rgb-split|magic-format-detect|flatten-background|pixel-nearest|circle-crop|threshold|color-picker-contrast|exif-copyright|batch-flip|normal-map)\//
 const SITE_PUBLIC_VIEW = /\/src\/views\/(?:AboutView|DownloadView|PricingView|ToolsView|HistoryView|PrivacyView|TermsView|NotFound|DocsView)\.vue/
 const SITE_AUTH_VIEW = /\/src\/views\/(?:LoginView|RegisterView|ProfileView|ForgotPasswordView|ClientAuthView)\.vue/
 const COLLAGE_ASYNC = /\/sub\/(?:batch-image-collage|image-fit-tools)\/components\/(?:AnimationSettings|AutomationDialog|DiagnosticsPanel|PresetPicker|ToolFaq)\.vue/
@@ -136,7 +142,7 @@ export default defineConfig({
           }
           if (COLLAGE_ASYNC.test(id)) return 'vendor'
           if (SITE_PUBLIC_VIEW.test(id) || SITE_AUTH_VIEW.test(id)) return 'site-public'
-          // All 27 image-toolkit routes + shared toolkit code share one lazy chunk.
+          // All 30 image-toolkit routes + shared toolkit code share one lazy chunk.
           if (TOOLKIT_VIEW_PATH.test(id) || id.includes('/sub/image-toolkit/')) return 'toolkit-views'
           if (id.includes('/node_modules/vuetify/') || id.includes('/node_modules/@vue/') || id.includes('/node_modules/vue/')) return 'vendor'
           return undefined

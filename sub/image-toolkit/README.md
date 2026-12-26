@@ -1,6 +1,6 @@
 # Image toolkit (shared module)
 
-Shared source for the B1–B9 in-site tools:
+Shared source for the B1–B10 in-site tools:
 
 - `sub/exif-cleaner/` → `/tools/exif-cleaner`
 - `sub/trim-image-borders/` → `/tools/trim-image-borders`
@@ -29,8 +29,11 @@ Shared source for the B1–B9 in-site tools:
 - `sub/circle-crop/` → `/tools/circle-crop`
 - `sub/threshold/` → `/tools/threshold`
 - `sub/color-picker-contrast/` → `/tools/color-picker-contrast`
+- `sub/exif-copyright/` → `/tools/exif-copyright`
+- `sub/batch-flip/` → `/tools/batch-flip`
+- `sub/normal-map/` → `/tools/normal-map`
 
-It is a source module, not a separate app. All twenty-seven routes ship in the main Vite
+It is a source module, not a separate app. All thirty routes ship in the main Vite
 build and Cloudflare Pages deployment. This module must not gain a `package.json`,
 `vite.config.*` or `wrangler.*` (see `sub/README.md`). B1 routes share the
 `VITE_IMAGE_TOOLKIT_ENABLED` rollback switch; B2 routes share
@@ -41,9 +44,10 @@ build and Cloudflare Pages deployment. This module must not gain a `package.json
 `VITE_IMAGE_TOOLKIT_B6_ENABLED`; B7 routes share
 `VITE_IMAGE_TOOLKIT_B7_ENABLED`; B8 routes share
 `VITE_IMAGE_TOOLKIT_B8_ENABLED`; B9 routes share
-`VITE_IMAGE_TOOLKIT_B9_ENABLED`. All twenty-seven toolkit views are emitted as one
+`VITE_IMAGE_TOOLKIT_B9_ENABLED`; B10 routes share
+`VITE_IMAGE_TOOLKIT_B10_ENABLED`. All thirty toolkit views are emitted as one
 lazy `toolkit-views` chunk (still loaded only on a toolkit route) so the frozen
-total gzip budget does not pay per-chunk dictionary overhead twenty-seven times;
+total gzip budget does not pay per-chunk dictionary overhead thirty times;
 other small lazy families (site public/auth, Vuetify form fields, collage async
 panels) are likewise grouped into lazy chunks without changing route URLs or UI.
 
@@ -51,12 +55,12 @@ panels) are likewise grouped into lazy chunks without changing route URLs or UI.
 
 | Layer | Responsibility |
 | --- | --- |
-| `core/` | Pure JPEG/EXIF parsing and rewriting (`exif.ts`), trim bounds (`trim.ts`), compact RGBA pixel diff (`diff.ts`), header size probe/report (`size-report.ts`), nine-grid geometry (`slice.ts`), colour-blind simulation (`colorblind.ts`), region masking (`mosaic.ts`), palette extraction/OKLCH (`palette.ts`), BlurHash encode/decode (`blurhash.ts`), ICC header/tag/container parsing (`icc.ts`), tolerance colour replacement (`replace.ts`), GIF/APNG compositing and thumbnails (`gif.ts`, `apng.ts`, `animation.ts`), EXIF IFD1 thumbnail extraction (`exif.ts`), RGB/luminance histograms (`histogram.ts`), watermark config/placement (`watermark.ts`), metadata diff/redaction (`metadata-compare.ts`), USM sharpen (`unsharp.ts`), chroma key (`chroma.ts`), EXIF date rename plan (`exif-rename.ts`), long-image ranges (`long-slice.ts`), RGB channel split (`rgb-split.ts`), magic-byte signature detection (`magic-detect.ts`), solid-background flatten (`flatten.ts`), nearest-neighbor upscale (`pixel-nearest.ts`), circle/rounded crop (`circle-crop.ts`), binary threshold/Otsu (`threshold.ts`), sRGB contrast (`contrast.ts`), stable errors and config normalization |
+| `core/` | Pure JPEG/EXIF parsing and rewriting (`exif.ts`), trim bounds (`trim.ts`), compact RGBA pixel diff (`diff.ts`), header size probe/report (`size-report.ts`), nine-grid geometry (`slice.ts`), colour-blind simulation (`colorblind.ts`), region masking (`mosaic.ts`), palette extraction/OKLCH (`palette.ts`), BlurHash encode/decode (`blurhash.ts`), ICC header/tag/container parsing (`icc.ts`), tolerance colour replacement (`replace.ts`), GIF/APNG compositing and thumbnails (`gif.ts`, `apng.ts`, `animation.ts`), EXIF IFD1 thumbnail extraction (`exif.ts`), RGB/luminance histograms (`histogram.ts`), watermark config/placement (`watermark.ts`), metadata diff/redaction (`metadata-compare.ts`), USM sharpen (`unsharp.ts`), chroma key (`chroma.ts`), EXIF date rename plan (`exif-rename.ts`), long-image ranges (`long-slice.ts`), RGB channel split (`rgb-split.ts`), magic-byte signature detection (`magic-detect.ts`), solid-background flatten (`flatten.ts`), nearest-neighbor upscale (`pixel-nearest.ts`), circle/rounded crop (`circle-crop.ts`), binary threshold/Otsu (`threshold.ts`), sRGB contrast (`contrast.ts`), JPEG Artist/Copyright writer/verifier (`exif.ts`), exact RGBA flip (`flip.ts`), tangent-space normal map (`normal-map.ts`), stable errors and config normalization |
 | `browser/` | Decode/encode via Canvas, file/ZIP download helpers, sequential pipelines |
 | `composables/` | Shared batch queue, job snapshots, cancellation and versioned page-API host |
 | `automation/` | Versioned page API (`window.*.v1`) and JSON-schema method descriptors |
 | `components/` | Shared MCP / Agent API dialog |
-| `i18n/` | Shared `imageToolkit.*` chrome plus `exifCleaner.*`, `trimBorders.*`, `imageDiff.*`, `sizeReport.*`, `slice.*`, `colorblind.*`, `mosaic.*`, `palette.*`, `blurhash.*`, `icc.*`, `replace.*`, `frames.*`, `thumb.*`, `hist.*`, `watermark.*`, `meta.*`, `usm.*`, `chroma.*`, `rename.*`, `longslice.*`, `rgbsplit.*`, `magic.*`, `flatten.*`, `pixel.*`, `crop.*`, `threshold.*`, `contrast.*` copy in 8 languages |
+| `i18n/` | Shared `imageToolkit.*` chrome plus `exifCleaner.*`, `trimBorders.*`, `imageDiff.*`, `sizeReport.*`, `slice.*`, `colorblind.*`, `mosaic.*`, `palette.*`, `blurhash.*`, `icc.*`, `replace.*`, `frames.*`, `thumb.*`, `hist.*`, `watermark.*`, `meta.*`, `usm.*`, `chroma.*`, `rename.*`, `longslice.*`, `rgbsplit.*`, `magic.*`, `flatten.*`, `pixel.*`, `crop.*`, `threshold.*`, `contrast.*`, `copyright.*`, `flip.*`, `normal.*` copy in 8 languages |
 
 ## Processing decisions
 
@@ -171,6 +175,22 @@ panels) are likewise grouped into lazy chunks without changing route URLs or UI.
   transparent samples composite over an explicit backdrop; WCAG 2.x sRGB relative
   luminance ratio with normal (AA 4.5 / AAA 7) and large (AA 3 / AAA 4.5) thresholds;
   copy hex/ratio. No image output; limits 64 MB / 8192 px / 16.7 MP.
+- **EXIF Artist/Copyright writer (B10).** JPEG only (≤64 MB); writes only non-empty
+  Artist/Copyright (≤256 chars, UTF-8), appends a new IFD0 and keeps every original
+  TIFF byte/offset (GPS, EXIF sub-IFDs, IFD1 thumbnail, XMP, ICC, comments) and JPEG
+  scan data unchanged without re-encoding; reads back the output bytes to verify tags,
+  GPS, other metadata and non-EXIF bytes; rejects non-JPEG, corrupt EXIF, empty config
+  and APP1 > 65533 bytes. Not a privacy cleaner or metadata viewer.
+- **Batch flip/mirror (B10).** Up to 20 rasters (≤64 MB, ≤8192 px edge, ≤16.7 MP);
+  horizontal, vertical or both axes with exact RGBA/alpha copy (`dx = w-1-x`,
+  `dy = h-1-y`); sanitized PNG `*-flip.png` per image plus ZIP; directions are options
+  of one tool, not separate tools.
+- **Normal map generator (B10).** One raster height map (≤64 MB / 8192 px / 16.7 MP);
+  height = Rec.709 luma (alpha ignored); strength 1–20 (default 5), boundary
+  clamp/wrap, green OpenGL (Y up) or DirectX (Y down); central differences
+  `dx=(hR-hL)*strength`, `dy=(hD-hU)*strength`, `normalize(-dx, ±dy, 1)`; flat
+  height yields `(128,128,255)`; opaque sanitized PNG `*-normal.png`; not a generic
+  filter or edge detector.
 - **ZIP writer.** All toolkit/collage/image-fit archives use the shared store-only
   writer in `src/lib/zip-store.ts` (images are already compressed; no runtime fflate
   import), keeping the total JS budget below 380 kB gzip.
@@ -193,13 +213,15 @@ panels) are likewise grouped into lazy chunks without changing route URLs or UI.
   file (64 MB, reads 4096-byte header); flatten: 1 image (64 MB); pixel nearest:
   1 image (64 MB, integer factor 2–16, output ≤8192 px / 16.7 MP); circle crop:
   1 image (64 MB); threshold: 1 image (64 MB); colour contrast: 1 image (64 MB,
-  click sampling, no file output).
-- All nine batches deliberately use compact first-party implementations (EXIF
+  click sampling, no file output); EXIF copyright: 1 JPEG (64 MB, only Artist/Copyright);
+  batch flip: up to 20 images (64 MB each); normal map: 1 image (64 MB).
+- All ten batches deliberately use compact first-party implementations (EXIF
   parser/rewriter/thumbnail extractor, RGBA diff, masking, palette and BlurHash codecs,
   histogram, Canvas watermark compositor, metadata diff, USM core, chroma key, EXIF
   rename planner, long-image ranges, RGB channel splitter, magic-byte detector,
   flatten compositor, nearest-neighbor upscaler, circle/rounded mask, Otsu threshold,
-  sRGB contrast) to stay inside the frozen 380 kB gzip JS budget. Upstream candidates and their pinned licenses are recorded in
+  sRGB contrast, JPEG copyright writer/verifier, exact flip, tangent-space normal map)
+  to stay inside the frozen 380 kB gzip JS budget. Upstream candidates and their pinned licenses are recorded in
   `docs/open-source-image-tools-catalog.json` and distinguished from the independent
   implementations in `docs/OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md` and each tool's README;
   no upstream code was copied and none is imported at runtime.

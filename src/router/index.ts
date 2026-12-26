@@ -11,6 +11,7 @@ import {
   isImageToolkitB7Enabled,
   isImageToolkitB8Enabled,
   isImageToolkitB9Enabled,
+  isImageToolkitB10Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -300,6 +301,26 @@ const router = createRouter({
             path: '/tools/color-picker-contrast',
             name: 'color-picker-contrast',
             component: () => import('../../sub/color-picker-contrast/views/ColorPickerContrastView.vue'),
+          },
+        ]
+      : []),
+    // B10 image toolkit pages (source: sub/exif-copyright, sub/batch-flip, sub/normal-map).
+    ...(isImageToolkitB10Enabled()
+      ? [
+          {
+            path: '/tools/exif-copyright',
+            name: 'exif-copyright',
+            component: () => import('../../sub/exif-copyright/views/ExifCopyrightView.vue'),
+          },
+          {
+            path: '/tools/batch-flip',
+            name: 'batch-flip',
+            component: () => import('../../sub/batch-flip/views/BatchFlipView.vue'),
+          },
+          {
+            path: '/tools/normal-map',
+            name: 'normal-map',
+            component: () => import('../../sub/normal-map/views/NormalMapView.vue'),
           },
         ]
       : []),

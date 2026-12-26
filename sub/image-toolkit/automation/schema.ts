@@ -30,7 +30,10 @@ export type ToolkitApiTool =
   | 'circle-crop'
   | 'threshold'
   | 'color-picker-contrast'
-export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST'
+  | 'exif-copyright'
+  | 'batch-flip'
+  | 'normal-map'
+export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL'
 
 export interface ToolkitMethodDescriptor {
   name: string
@@ -230,6 +233,31 @@ const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
       text: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
       background: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
       active: { enum: ['text', 'background'] },
+    },
+    additionalProperties: false,
+  },
+  'exif-copyright': {
+    type: 'object',
+    properties: {
+      artist: { type: 'string', maxLength: 256 },
+      copyright: { type: 'string', maxLength: 256 },
+    },
+    additionalProperties: false,
+  },
+  'batch-flip': {
+    type: 'object',
+    properties: {
+      horizontal: { type: 'boolean' },
+      vertical: { type: 'boolean' },
+    },
+    additionalProperties: false,
+  },
+  'normal-map': {
+    type: 'object',
+    properties: {
+      strength: { type: 'integer', minimum: 1, maximum: 20 },
+      boundary: { enum: ['clamp', 'wrap'] },
+      green: { enum: ['opengl', 'directx'] },
     },
     additionalProperties: false,
   },

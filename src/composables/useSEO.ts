@@ -339,7 +339,10 @@ export function useSEO() {
       route.name === 'pixel-nearest' ||
       route.name === 'circle-crop' ||
       route.name === 'threshold' ||
-      route.name === 'color-picker-contrast'
+      route.name === 'color-picker-contrast' ||
+      route.name === 'exif-copyright' ||
+      route.name === 'batch-flip' ||
+      route.name === 'normal-map'
     ) {
       const meta = {
         'exif-cleaner': ['exifCleaner', 'remove exif, remove gps, metadata cleaner, EXIF 隐私清理'],
@@ -369,6 +372,9 @@ export function useSEO() {
         'circle-crop': ['circleCrop', 'circle crop, rounded corners, transparent png crop, 圆形圆角裁切'],
         threshold: ['threshold', 'black white threshold, otsu threshold, binary image, 黑白阈值化'],
         'color-picker-contrast': ['colorPickerContrast', 'color picker, wcag contrast checker, accessibility contrast, 取色器对比度'],
+        'exif-copyright': ['exifCopyright', 'write exif artist, copyright exif, jpeg metadata writer, 写入作者版权 EXIF'],
+        'batch-flip': ['batchFlip', 'flip image, mirror image, batch flip, 批量翻转镜像'],
+        'normal-map': ['normalMap', 'normal map generator, height to normal, tangent space normal, 法线贴图生成'],
       }[route.name]
       const name = t(`tools.${meta[0]}.name`)
       const description = t(`tools.${meta[0]}.description`)

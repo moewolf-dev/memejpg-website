@@ -119,6 +119,7 @@ interface RawEntry {
   type: number
   count: number
   valueBytes: Uint8Array
+  entryOffset: number
   child?: RawNode
   pointerType?: number
 }
@@ -163,7 +164,7 @@ function parseRawNode(bytes: Uint8Array, offset: number, little: boolean, depth:
       if (valueOffset + total > bytes.length) throw new Error('TIFF value offset out of range')
       valueBytes = bytes.subarray(valueOffset, valueOffset + total)
     }
-    const entry: RawEntry = { tag, type, count: itemCount, valueBytes }
+    const entry: RawEntry = { tag, type, count: itemCount, valueBytes, entryOffset: at }
     const isPointer = (tag === 0x8769 || tag === 0x8825 || tag === 0xa005) && (type === 4 || type === 13) && itemCount === 1
     if (isPointer) {
       const childOffset = u32(bytes, at + 8, little)
@@ -242,9 +243,7 @@ function asciiFromEntry(entry: RawEntry): string {
       break
     }
   }
-  let result = ''
-  for (let index = 0; index < end; index += 1) result += String.fromCharCode(bytes[index])
-  return result.trim()
+  return new TextDecoder('utf-8', { fatal: false }).decode(bytes.subarray(0, end)).trim()
 }
 
 function entryText(entry: RawEntry, little: boolean): string {
@@ -994,4 +993,234 @@ export function extractExifThumbnail(bytes: Uint8Array, maxBytes = MAX_THUMBNAIL
     offset,
     warnings: [],
   }
+}
+
+export interface CopyrightConfig {
+  artist: string
+  copyright: string
+}
+
+export const DEFAULT_COPYRIGHT_CONFIG: CopyrightConfig = { artist: '', copyright: '' }
+export const MAX_COPYRIGHT_TEXT = 256
+
+export function normalizeCopyrightConfig(
+  input: unknown,
+  base: CopyrightConfig = DEFAULT_COPYRIGHT_CONFIG,
+): { config: CopyrightConfig; warnings: ConfigWarning[] } {
+  const warnings: ConfigWarning[] = []
+  const config = { ...base }
+  if (input === undefined || input === null) return { config, warnings }
+  if (typeof input !== 'object' || Array.isArray(input)) {
+    warnings.push({ field: 'config', reason: 'expected-object' })
+    return { config, warnings }
+  }
+  const patch = input as Record<string, unknown>
+  for (const field of ['artist', 'copyright'] as const) {
+    if (patch[field] === undefined) continue
+    if (typeof patch[field] !== 'string') {
+      warnings.push({ field, reason: 'expected-string' })
+      continue
+    }
+    let value = patch[field].replace(/\0/g, '').trim()
+    const chars = Array.from(value)
+    if (chars.length > MAX_COPYRIGHT_TEXT) {
+      value = chars.slice(0, MAX_COPYRIGHT_TEXT).join('')
+      warnings.push({ field, reason: 'max-256' })
+    }
+    config[field] = value
+  }
+  return { config, warnings }
+}
+
+function encodeExifText(value: string): Uint8Array {
+  const bytes = new TextEncoder().encode(value)
+  const out = new Uint8Array(bytes.length + 1)
+  out.set(bytes)
+  return out
+}
+
+/** Appends a new IFD0 with updated ASCII tags; all original TIFF bytes/offsets stay valid. */
+export function writeTiffTextTags(tiff: Uint8Array, updates: Record<number, string>): Uint8Array {
+  const parsed = parseTiff(tiff)
+  const little = parsed.little
+  const updated = new Map<number, Uint8Array>()
+  for (const key of Object.keys(updates)) {
+    const tag = Number(key)
+    if (!Number.isInteger(tag)) continue
+    updated.set(tag, updates[tag] === '' ? new Uint8Array(0) : encodeExifText(updates[tag]))
+  }
+  type Descriptor = { tag: number; raw?: Uint8Array; value?: Uint8Array }
+  const descriptors: Descriptor[] = []
+  const seen = new Set<number>()
+  for (const entry of parsed.ifd0.entries) {
+    if (updated.has(entry.tag)) {
+      if (seen.has(entry.tag)) continue
+      seen.add(entry.tag)
+      const value = updated.get(entry.tag)!
+      if (value.length > 0) descriptors.push({ tag: entry.tag, value })
+    } else {
+      descriptors.push({ tag: entry.tag, raw: tiff.subarray(entry.entryOffset, entry.entryOffset + 12) })
+    }
+  }
+  for (const [tag, value] of updated) {
+    if (!seen.has(tag) && value.length > 0) descriptors.push({ tag, value })
+  }
+  descriptors.sort((a, b) => a.tag - b.tag)
+  const newIfdOffset = (tiff.length + 1) & ~1
+  const ifdSize = 2 + descriptors.length * 12 + 4
+  const out = new ByteWriter(newIfdOffset + ifdSize + 1024)
+  out.writeBytes(tiff)
+  out.align(2)
+  out.u16(descriptors.length, little)
+  const slots: Array<{ pos: number; data: Uint8Array }> = []
+  for (const descriptor of descriptors) {
+    if (descriptor.raw) {
+      out.writeBytes(descriptor.raw)
+      continue
+    }
+    const value = descriptor.value!
+    out.u16(descriptor.tag, little)
+    out.u16(2, little)
+    out.u32(value.length, little)
+    const pos = out.length
+    out.skip(4)
+    if (value.length <= 4) out.writeAt(pos, value)
+    else slots.push({ pos, data: value })
+  }
+  out.u32(parsed.ifd0.nextIfd, little)
+  for (const slot of slots) {
+    out.align(2)
+    const offset = out.length
+    out.writeBytes(slot.data)
+    out.u32At(slot.pos, offset, little)
+  }
+  out.u32At(4, newIfdOffset, little)
+  return out.toBytes()
+}
+
+export interface CopyrightVerification {
+  verified: boolean
+  artist: string | null
+  copyright: string | null
+  gpsPreserved: boolean
+  bytesOutsideExifUnchanged: boolean
+}
+
+function metadataTagValue(meta: ImageMetadata, key: string): string | null {
+  return meta.tags.find((tag) => tag.group === 'IFD0' && tag.key === key)?.value ?? null
+}
+
+function withoutExifSegment(bytes: Uint8Array): Uint8Array {
+  const jpeg = scanJpeg(bytes, true)
+  const exif = jpeg.segments.find((segment) => isExifSegment(bytes, segment))
+  if (!exif) return bytes
+  return concatBytes([bytes.subarray(0, exif.start), bytes.subarray(exif.end)])
+}
+
+function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false
+  for (let index = 0; index < a.length; index += 1) if (a[index] !== b[index]) return false
+  return true
+}
+
+/** Reads the output back and verifies tags, GPS/other metadata and unchanged non-EXIF bytes. */
+export function verifyJpegCopyright(original: Uint8Array, output: Uint8Array, config: CopyrightConfig): CopyrightVerification {
+  const before = parseImageMetadata(original, 'before.jpg', original.length)
+  const after = parseImageMetadata(output, 'after.jpg', output.length)
+  const beforeArtist = metadataTagValue(before, 'Artist')
+  const beforeCopyright = metadataTagValue(before, 'Copyright')
+  const artist = metadataTagValue(after, 'Artist')
+  const copyright = metadataTagValue(after, 'Copyright')
+  const artistMatch = config.artist ? artist === config.artist : artist === beforeArtist
+  const copyrightMatch = config.copyright ? copyright === config.copyright : copyright === beforeCopyright
+  const gpsPreserved = before.hasGps === after.hasGps && JSON.stringify(before.gps) === JSON.stringify(after.gps)
+  const otherTags = (meta: ImageMetadata) =>
+    meta.tags
+      .filter((tag) => !(tag.group === 'IFD0' && (tag.key === 'Artist' || tag.key === 'Copyright')))
+      .map((tag) => `${tag.group}:${tag.key}:${tag.value}`)
+      .sort()
+  const otherTagsPreserved = JSON.stringify(otherTags(before)) === JSON.stringify(otherTags(after))
+  const flagsPreserved =
+    (!before.hasExif || after.hasExif) &&
+    before.hasXmp === after.hasXmp &&
+    before.hasIptc === after.hasIptc &&
+    before.hasIcc === after.hasIcc &&
+    before.hasComments === after.hasComments &&
+    before.hasThumbnail === after.hasThumbnail &&
+    before.orientation === after.orientation &&
+    before.width === after.width &&
+    before.height === after.height
+  let bytesOutsideExifUnchanged = false
+  try {
+    bytesOutsideExifUnchanged = sameBytes(withoutExifSegment(original), withoutExifSegment(output))
+  } catch {
+    bytesOutsideExifUnchanged = false
+  }
+  return {
+    verified: artistMatch && copyrightMatch && gpsPreserved && otherTagsPreserved && flagsPreserved && bytesOutsideExifUnchanged,
+    artist,
+    copyright,
+    gpsPreserved,
+    bytesOutsideExifUnchanged,
+  }
+}
+
+export interface CopyrightWriteResult extends CopyrightVerification {
+  bytes: Uint8Array
+  artist: string
+  copyright: string
+}
+
+/** Writes only Artist/Copyright into JPEG EXIF without re-encoding pixels or dropping other metadata. */
+export function writeJpegCopyright(bytes: Uint8Array, rawConfig: unknown): CopyrightWriteResult {
+  const { config } = normalizeCopyrightConfig(rawConfig)
+  const updates: Record<number, string> = {}
+  if (config.artist) updates[0x013b] = config.artist
+  if (config.copyright) updates[0x8298] = config.copyright
+  if (Object.keys(updates).length === 0) throw new ToolkitError('COPYRIGHT-1001', 'enter Artist or Copyright')
+  if (sniffDeclaredFormat(bytes) !== 'jpeg') throw new ToolkitError('COPYRIGHT-1003', 'only JPEG files are supported')
+  let jpeg: JpegStructure
+  try {
+    jpeg = scanJpeg(bytes, true)
+  } catch {
+    throw new ToolkitError('COPYRIGHT-1002', 'invalid JPEG structure')
+  }
+  let output: Uint8Array
+  try {
+    const exif = jpeg.segments.find((segment) => isExifSegment(bytes, segment))
+    if (exif) {
+      const newTiff = writeTiffTextTags(bytes.subarray(exif.dataStart + 6, exif.dataEnd), updates)
+      const payloadLength = 6 + newTiff.length
+      if (payloadLength + 2 > 0xffff) throw new ToolkitError('COPYRIGHT-1004', 'EXIF block is too large')
+      const segment = new Uint8Array(4 + payloadLength)
+      segment[0] = 0xff
+      segment[1] = 0xe1
+      segment[2] = (payloadLength + 2) >> 8
+      segment[3] = (payloadLength + 2) & 0xff
+      segment.set([0x45, 0x78, 0x69, 0x66, 0, 0], 4)
+      segment.set(newTiff, 10)
+      output = concatBytes([bytes.subarray(0, exif.start), segment, bytes.subarray(exif.end)])
+    } else {
+      const base = new Uint8Array([0x49, 0x49, 42, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+      const newTiff = writeTiffTextTags(base, updates)
+      const payloadLength = 6 + newTiff.length
+      if (payloadLength + 2 > 0xffff) throw new ToolkitError('COPYRIGHT-1004', 'EXIF block is too large')
+      const segment = new Uint8Array(4 + payloadLength)
+      segment[0] = 0xff
+      segment[1] = 0xe1
+      segment[2] = (payloadLength + 2) >> 8
+      segment[3] = (payloadLength + 2) & 0xff
+      segment.set([0x45, 0x78, 0x69, 0x66, 0, 0], 4)
+      segment.set(newTiff, 10)
+      const first = jpeg.segments[0]
+      const insertAt = first && first.marker === 0xe0 && first.start === 2 ? first.end : 2
+      output = concatBytes([bytes.subarray(0, insertAt), segment, bytes.subarray(insertAt)])
+    }
+  } catch (error) {
+    if (error instanceof ToolkitError) throw error
+    throw new ToolkitError('COPYRIGHT-1002', 'EXIF could not be updated safely')
+  }
+  const verification = verifyJpegCopyright(bytes, output, config)
+  if (!verification.verified) throw new ToolkitError('COPYRIGHT-1002', 'metadata preservation verification failed')
+  return { ...verification, bytes: output, artist: config.artist, copyright: config.copyright }
 }

@@ -77,8 +77,11 @@ sub/<slug>/
 | `sub/circle-crop/` | `/tools/circle-crop` | 圆形/圆角裁切：真正透明 PNG、明确 X/Y 位置与半径、非头像模板，`window.memejpgCircleCrop.v1` |
 | `sub/threshold/` | `/tools/threshold` | 黑白阈值化：真实二值像素、手动阈值/可解释 Otsu、透明处理明确，`window.memejpgThreshold.v1` |
 | `sub/color-picker-contrast/` | `/tools/color-picker-contrast` | 取色器与无障碍对比度：本地取样两色、WCAG sRGB 相对亮度、普通/大字阈值、透明底色、可复制，`window.memejpgColorPickerContrast.v1` |
+| `sub/exif-copyright/` | `/tools/exif-copyright` | 写入作者与版权 EXIF：仅改 Artist/Copyright、保留 GPS 等全部其他元数据、字节回读验证、不重编码，`window.memejpgExifCopyright.v1` |
+| `sub/batch-flip/` | `/tools/batch-flip` | 批量翻转/镜像：水平/垂直/双向、逐像素 RGBA/alpha 原样复制、逐图 PNG 与 ZIP，`window.memejpgBatchFlip.v1` |
+| `sub/normal-map/` | `/tools/normal-map` | 法线贴图生成：高度图→切线空间法线、强度/边界/绿通道方向明确、平坦/坡度可验证，`window.memejpgNormalMap.v1` |
 | `sub/image-fit-tools/` | （共享模块） | 上述两个 image-fit 工具共享的几何、配置、预置、渲染、任务和 MCP 页面 API |
-| `sub/image-toolkit/` | （共享模块） | B1–B9 二十七个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
+| `sub/image-toolkit/` | （共享模块） | B1–B10 三十个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

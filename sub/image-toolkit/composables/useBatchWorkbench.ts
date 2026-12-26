@@ -81,6 +81,9 @@ const NAMESPACES: Record<ToolkitApiTool, Parameters<typeof installToolkitApi>[2]
   'circle-crop': 'memejpgCircleCrop',
   threshold: 'memejpgThreshold',
   'color-picker-contrast': 'memejpgColorPickerContrast',
+  'exif-copyright': 'memejpgExifCopyright',
+  'batch-flip': 'memejpgBatchFlip',
+  'normal-map': 'memejpgNormalMap',
 }
 
 export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends BatchResultLike, TConfig>(

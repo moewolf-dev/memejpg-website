@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7/B8/B9 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -345,7 +345,7 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8 + B9, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8 + B9 + B10, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
     test.setTimeout(360_000)
     const audit = createAudit(context, page)
@@ -1128,7 +1128,95 @@ test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('color-picker-contrast', 'contrast:nav', 'contrast:process')
 
-    // 28. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 28. B10 EXIF Artist/Copyright writer
+    audit.setPhase('copyright:nav')
+    await page.goto('/tools/exif-copyright?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgExifCopyright')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const copyrightFile = `secret-copyright-${nonce}.jpg`
+    const copyrightMarker = buildMarkedExifTiff(nonce)
+    const copyrightXmp = `PRIVXMPCOPY${nonce}`
+    const copyrightComment = `PRIVCOMCOPY${nonce}`
+    const copyrightJpeg = await canvasMarkedJpeg(page, copyrightMarker.tiff, copyrightXmp, copyrightComment)
+    allMarkers.push(copyrightFile, ...copyrightMarker.markers, copyrightXmp, copyrightComment, nonce)
+    allSources.push(copyrightJpeg)
+    audit.setPhase('copyright:process')
+    await page.getByTestId('copyright-file-input').setInputFiles({ name: copyrightFile, mimeType: 'image/jpeg', buffer: copyrightJpeg })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgExifCopyright: { v1: { configure(input: unknown): unknown } } }).memejpgExifCopyright.v1.configure({
+        artist: 'Privacy Author',
+        copyright: '© 2026 Privacy',
+      }),
+    )
+    const copyrightStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgExifCopyright: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgExifCopyright.v1.process(),
+    )
+    expect(copyrightStarted.ok).toBe(true)
+    if (!copyrightStarted.ok || !copyrightStarted.value) return
+    await waitForJob(page, 'memejpgExifCopyright', copyrightStarted.value.jobId)
+    await clickDownload(page, 'copyright-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('exif-copyright', 'copyright:nav', 'copyright:process')
+
+    // 29. B10 batch flip/mirror
+    audit.setPhase('flip:nav')
+    await page.goto('/tools/batch-flip?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgBatchFlip')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const flipFile = `secret-flip-${nonce}.png`
+    const flipPng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(flipFile, nonce)
+    allSources.push(flipPng)
+    audit.setPhase('flip:process')
+    await page.getByTestId('flip-file-input').setInputFiles({ name: flipFile, mimeType: 'image/png', buffer: flipPng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgBatchFlip: { v1: { configure(input: unknown): unknown } } }).memejpgBatchFlip.v1.configure({
+        horizontal: true,
+        vertical: false,
+      }),
+    )
+    const flipStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgBatchFlip: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgBatchFlip.v1.process(),
+    )
+    expect(flipStarted.ok).toBe(true)
+    if (!flipStarted.ok || !flipStarted.value) return
+    await waitForJob(page, 'memejpgBatchFlip', flipStarted.value.jobId)
+    await clickDownload(page, 'flip-download-zip')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('batch-flip', 'flip:nav', 'flip:process')
+
+    // 30. B10 normal map generator
+    audit.setPhase('normal:nav')
+    await page.goto('/tools/normal-map?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgNormalMap')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const normalFile = `secret-normal-${nonce}.png`
+    const normalPng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(normalFile, nonce)
+    allSources.push(normalPng)
+    audit.setPhase('normal:process')
+    await page.getByTestId('normal-file-input').setInputFiles({ name: normalFile, mimeType: 'image/png', buffer: normalPng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgNormalMap: { v1: { configure(input: unknown): unknown } } }).memejpgNormalMap.v1.configure({
+        strength: 5,
+        boundary: 'clamp',
+        green: 'opengl',
+      }),
+    )
+    const normalStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgNormalMap: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgNormalMap.v1.process(),
+    )
+    expect(normalStarted.ok).toBe(true)
+    if (!normalStarted.ok || !normalStarted.value) return
+    await waitForJob(page, 'memejpgNormalMap', normalStarted.value.jobId)
+    await clickDownload(page, 'normal-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('normal-map', 'normal:nav', 'normal:process')
+
+    // 31. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

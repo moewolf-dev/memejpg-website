@@ -19,6 +19,7 @@
 | `VITE_IMAGE_TOOLKIT_B7_ENABLED` | `false` / `0` / `off` | 不注册 B7 三个站内工具路由：`/tools/exif-rename`、`/tools/long-image-slice`、`/tools/rgb-split` |
 | `VITE_IMAGE_TOOLKIT_B8_ENABLED` | `false` / `0` / `off` | 不注册 B8 三个站内工具路由：`/tools/magic-format-detect`、`/tools/flatten-background`、`/tools/pixel-nearest` |
 | `VITE_IMAGE_TOOLKIT_B9_ENABLED` | `false` / `0` / `off` | 不注册 B9 三个站内工具路由：`/tools/circle-crop`、`/tools/threshold`、`/tools/color-picker-contrast` |
+| `VITE_IMAGE_TOOLKIT_B10_ENABLED` | `false` / `0` / `off` | 不注册 B10 三个站内工具路由：`/tools/exif-copyright`、`/tools/batch-flip`、`/tools/normal-map` |
 
 这是**不改代码的回滚路径**：在 Cloudflare Pages 设置里改变量 → 重新部署。若发现是构建产物本身的问题，再用部署历史一键回滚。
 

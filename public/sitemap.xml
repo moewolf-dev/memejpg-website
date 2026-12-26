@@ -529,4 +529,46 @@
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
+  <url>
+    <loc>https://memejpg.com/tools/exif-copyright</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://memejpg.com/tools/exif-copyright?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://memejpg.com/tools/exif-copyright?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://memejpg.com/tools/exif-copyright?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://memejpg.com/tools/exif-copyright?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://memejpg.com/tools/exif-copyright?lang=nl"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://memejpg.com/tools/exif-copyright?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://memejpg.com/tools/exif-copyright?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://memejpg.com/tools/exif-copyright?lang=de"/>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://memejpg.com/tools/batch-flip</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://memejpg.com/tools/batch-flip?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://memejpg.com/tools/batch-flip?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://memejpg.com/tools/batch-flip?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://memejpg.com/tools/batch-flip?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://memejpg.com/tools/batch-flip?lang=nl"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://memejpg.com/tools/batch-flip?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://memejpg.com/tools/batch-flip?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://memejpg.com/tools/batch-flip?lang=de"/>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://memejpg.com/tools/normal-map</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://memejpg.com/tools/normal-map?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://memejpg.com/tools/normal-map?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://memejpg.com/tools/normal-map?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://memejpg.com/tools/normal-map?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://memejpg.com/tools/normal-map?lang=nl"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://memejpg.com/tools/normal-map?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://memejpg.com/tools/normal-map?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://memejpg.com/tools/normal-map?lang=de"/>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
 </urlset>
