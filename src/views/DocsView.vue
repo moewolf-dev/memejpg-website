@@ -120,6 +120,9 @@ const guides: GuideDefinition[] = [
   { slug: 'image-size-report', route: '/tools/image-size-report', key: 'image-size-report', titleKey: 'tools.imageSizeReport.name', summaryKey: 'tools.imageSizeReport.description' },
   { slug: 'nine-grid-slice', route: '/tools/nine-grid-slice', key: 'nine-grid-slice', titleKey: 'tools.nineGridSlice.name', summaryKey: 'tools.nineGridSlice.description' },
   { slug: 'colorblind-sim', route: '/tools/colorblind-sim', key: 'colorblind-sim', titleKey: 'tools.colorblindSim.name', summaryKey: 'tools.colorblindSim.description' },
+  { slug: 'region-mosaic', route: '/tools/region-mosaic', key: 'region-mosaic', titleKey: 'tools.regionMosaic.name', summaryKey: 'tools.regionMosaic.description' },
+  { slug: 'palette-css', route: '/tools/palette-css', key: 'palette-css', titleKey: 'tools.paletteCss.name', summaryKey: 'tools.paletteCss.description' },
+  { slug: 'blurhash', route: '/tools/blurhash', key: 'blurhash', titleKey: 'tools.blurhash.name', summaryKey: 'tools.blurhash.description' },
 ]
 
 const { t, te } = useI18n()

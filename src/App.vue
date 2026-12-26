@@ -63,7 +63,6 @@
             @click="toggleTheme"
           >
              <v-icon>{{ themeIcon }}</v-icon>
-             <v-tooltip activator="parent" location="bottom" content-class="theme-tooltip">{{ $t(themeLabel) }}</v-tooltip>
           </v-btn>
 
           <!-- User Auth Section -->
@@ -250,7 +249,6 @@
                @click="toggleTheme"
              >
                <v-icon>{{ themeIcon }}</v-icon>
-               <v-tooltip activator="parent" location="top" content-class="theme-tooltip">{{ $t(themeLabel) }}</v-tooltip>
              </v-btn>
           </div>
         </div>

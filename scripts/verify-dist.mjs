@@ -57,6 +57,9 @@ requireFile(
     text.includes('/tools/image-size-report') &&
     text.includes('/tools/nine-grid-slice') &&
     text.includes('/tools/colorblind-sim') &&
+    text.includes('/tools/region-mosaic') &&
+    text.includes('/tools/palette-css') &&
+    text.includes('/tools/blurhash') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',
 )

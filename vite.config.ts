@@ -27,6 +27,19 @@ function serviceWorkerManifest(): Plugin {
   }
 }
 
+/** Avoid shipping Vuetify's unused date adapter (no date/calendar components are used). */
+function compactVuetifyDateAdapter(): Plugin {
+  const shim = fileURLToPath(new URL('./src/shims/vuetify-date-adapter.ts', import.meta.url))
+  return {
+    name: 'compact-vuetify-date-adapter',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      if (source === './adapters/vuetify.js' && importer?.endsWith('/vuetify/lib/composables/date/date.js')) return shim
+      return null
+    },
+  }
+}
+
 // https://vite.dev/config/
 // Stamped into the bundle so a production issue can be tied to a build (O-12).
 const BUILD_ID = `${new Date().toISOString().slice(0, 19)}Z-${process.env.GITHUB_SHA?.slice(0, 7) ?? 'local'}`
@@ -34,6 +47,14 @@ const BUILD_ID = `${new Date().toISOString().slice(0, 19)}Z-${process.env.GITHUB
 export default defineConfig({
   define: {
     __BUILD_ID__: JSON.stringify(BUILD_ID),
+  },
+  build: {
+    // Terser trims ~7 kB gzip versus esbuild while keeping runtime behaviour identical.
+    minify: 'terser',
+    terserOptions: {
+      compress: { passes: 2 },
+      format: { comments: false },
+    },
   },
   optimizeDeps: {
     // Vuetify auto-import resolves template tags to component subpaths after the
@@ -77,6 +98,7 @@ export default defineConfig({
     vue(),
     vueDevTools(),
     vuetify({ autoImport: true }),
+    compactVuetifyDateAdapter(),
     serviceWorkerManifest(),
   ],
   resolve: {

@@ -67,6 +67,27 @@ const example = computed(() => {
       'color-download-0',
     )
   }
+  if (props.tool === 'region-mosaic') {
+    return run(
+      `await page.setInputFiles('[data-testid="mosaic-file-input"]', ['./photo.png'])\n` +
+        `await page.evaluate(() => ${ns}.configure({ mode: 'solid', regions: [{ x: 10, y: 10, width: 60, height: 40 }] }))`,
+      'mosaic-download',
+    )
+  }
+  if (props.tool === 'palette-css') {
+    return run(
+      `await page.setInputFiles('[data-testid="palette-file-input"]', ['./photo.png'])\n` +
+        `await page.evaluate(() => ${ns}.configure({ count: 5 }))`,
+      'palette-download-css',
+    )
+  }
+  if (props.tool === 'blurhash') {
+    return run(
+      `await page.setInputFiles('[data-testid="blurhash-file-input"]', ['./photo.png'])\n` +
+        `await page.evaluate(() => ${ns}.configure({ componentX: 4, componentY: 3 }))`,
+      'blurhash-download-txt',
+    )
+  }
   const prefix = props.tool === 'exif-cleaner' ? 'exif' : 'trim'
   const config = props.tool === 'exif-cleaner' ? `{ mode: 'gps' }` : `{ mode: 'transparent', tolerance: 16 }`
   return run(

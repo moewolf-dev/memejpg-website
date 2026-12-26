@@ -8,6 +8,9 @@ declare global {
     memejpgImageSizeReport?: { apiVersion: string; v1: ToolkitApi }
     memejpgNineGridSlicer?: { apiVersion: string; v1: ToolkitApi }
     memejpgColorblindSim?: { apiVersion: string; v1: ToolkitApi }
+    memejpgRegionMosaic?: { apiVersion: string; v1: ToolkitApi }
+    memejpgPaletteCss?: { apiVersion: string; v1: ToolkitApi }
+    memejpgBlurhash?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

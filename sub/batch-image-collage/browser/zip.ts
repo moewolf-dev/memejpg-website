@@ -2,17 +2,15 @@
  * ZIP packaging (G-02 / G-14 / D-24).
  *
  * Images are already compressed, so entries are **stored** (level 0): deflating a
- * PNG costs CPU and saves nothing. fflate is used because it is small, has no
- * WASM and streams well.
+ * PNG costs CPU and saves nothing. Archives use the shared store-only ZIP writer.
  *
  * Guards before zipping: entry count, total bytes, and file names — a crafted
  * name must never be able to escape the archive root.
  */
 
-import { zip } from 'fflate'
-
 import type { EncodedFile } from '../tasks/executor'
 import { MAX_BATCH_COUNT } from '../core/limits'
+import { zipStore } from '../../../src/lib/zip-store'
 import { sanitiseSegment } from './filename'
 
 export const MAX_ZIP_BYTES = 300 * 1024 * 1024
@@ -58,7 +56,7 @@ export function assertZipBudget(files: Array<{ bytes: Uint8Array }>): void {
 }
 
 export interface ZipOptions {
-  /** Injected for tests; defaults to fflate's async zipper. */
+  /** Injected for tests; defaults to the shared store-only ZIP writer. */
   zipImpl?: (entries: Record<string, Uint8Array>) => Promise<Uint8Array>
 }
 
@@ -77,14 +75,7 @@ export async function createZip(
 
   const zipImpl =
     options.zipImpl ??
-    ((input: Record<string, Uint8Array>) =>
-      new Promise<Uint8Array>((resolve, reject) => {
-        // level 0 = store: PNG/JPEG are already compressed.
-        zip(input, { level: 0 }, (error, data) => {
-          if (error) reject(new ZipError(error.message))
-          else resolve(data)
-        })
-      }))
+    ((input: Record<string, Uint8Array>) => Promise.resolve(zipStore(input)))
   return zipImpl(entries)
 }
 

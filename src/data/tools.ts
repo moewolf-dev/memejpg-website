@@ -233,4 +233,28 @@ export const tools = [
         route: '/tools/colorblind-sim',
         available: true,
     },
+    {
+        id: 30,
+        nameKey: 'tools.regionMosaic.name',
+        descriptionKey: 'tools.regionMosaic.description',
+        icon: 'mdi-shield-lock',
+        route: '/tools/region-mosaic',
+        available: true,
+    },
+    {
+        id: 31,
+        nameKey: 'tools.paletteCss.name',
+        descriptionKey: 'tools.paletteCss.description',
+        icon: 'mdi-tune-variant',
+        route: '/tools/palette-css',
+        available: true,
+    },
+    {
+        id: 32,
+        nameKey: 'tools.blurhash.name',
+        descriptionKey: 'tools.blurhash.description',
+        icon: 'mdi-image-outline',
+        route: '/tools/blurhash',
+        available: true,
+    },
 ]

@@ -1,5 +1,4 @@
-import { zip } from 'fflate'
-
+import { zipStore } from '../../../src/lib/zip-store'
 import { ToolkitError } from '../core/errors'
 
 export const MAX_TOOLKIT_FILES = 20
@@ -158,13 +157,14 @@ export async function buildZipBlob(entries: Array<{ name: string; blob: Blob }>)
     const name = uniqueName(entry.name, used)
     files[name] = new Uint8Array(await entry.blob.arrayBuffer())
   }
-  const data = await new Promise<Uint8Array>((resolve, reject) => {
-    zip(files, { level: 0 }, (error, output) => {
-      if (error) reject(new ToolkitError('TRIM-9001', error.message))
-      else resolve(output)
-    })
-  })
+  const data = zipStore(files)
   return new Blob([data], { type: 'application/zip' })
+}
+
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / 1024 / 1024).toFixed(2)} MB`
 }
 
 export function datedName(prefix: string, extension: string, date = new Date()): string {

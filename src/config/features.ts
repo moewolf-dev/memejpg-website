@@ -12,6 +12,7 @@ export interface FeatureEnvironment {
   VITE_SOCIAL_AVATAR_ENABLED?: string
   VITE_IMAGE_TOOLKIT_ENABLED?: string
   VITE_IMAGE_TOOLKIT_B2_ENABLED?: string
+  VITE_IMAGE_TOOLKIT_B3_ENABLED?: string
 }
 
 function flagEnabled(value: string | undefined): boolean {
@@ -44,4 +45,9 @@ export function isImageToolkitEnabled(env: FeatureEnvironment = import.meta.env 
 /** Rollback switch for the B2 image-toolkit pages (size report, nine-grid slicer, colour-blind sim). */
 export function isImageToolkitB2Enabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
   return flagEnabled(env.VITE_IMAGE_TOOLKIT_B2_ENABLED)
+}
+
+/** Rollback switch for the B3 image-toolkit pages (region mosaic, palette CSS, BlurHash). */
+export function isImageToolkitB3Enabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
+  return flagEnabled(env.VITE_IMAGE_TOOLKIT_B3_ENABLED)
 }

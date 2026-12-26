@@ -9,8 +9,6 @@
  * - values that are still English in a non-English locale (allowlist below).
  */
 
-import { readdirSync, readFileSync } from 'node:fs'
-
 import { COLLAGE_LOCALES, collageMessages } from '../sub/batch-image-collage/i18n/messages.ts'
 import { IMAGE_FIT_LOCALES, imageFitMessages } from '../sub/image-fit-tools/i18n/messages.ts'
 import { DOCUMENT_PHOTO_LOCALES, documentPhotoMessages } from '../sub/document-photo-resizer/i18n/messages.ts'
@@ -18,7 +16,6 @@ import { SOCIAL_AVATAR_LOCALES, socialAvatarMessages } from '../sub/social-avata
 import { IMAGE_TOOLKIT_LOCALES, imageToolkitMessages } from '../sub/image-toolkit/i18n/messages.ts'
 import { DOCS_LOCALES, docsMessages } from '../src/docs/messages.ts'
 
-const SITE_LOCALES_DIR = new URL('../src/locales/', import.meta.url)
 const SITE_LOCALES = ['en', 'zh', 'ja', 'es', 'nl', 'ko', 'fr', 'de']
 
 /** Brand and format names legitimately stay as-is in every locale. */
@@ -174,29 +171,12 @@ for (const [label, locales, trees] of toolDictionaries) {
   toolSummaries.push(`${label} ${locales.length}×${reference.size}`)
 }
 
-// --- site dictionaries: one file per language, checked for the same things ---------
-const siteFiles = readdirSync(SITE_LOCALES_DIR)
-  .filter((name) => name.endsWith('.ts'))
-  .map((name) => name.replace(/\.ts$/, ''))
-
-const unexpectedFiles = siteFiles.filter((name) => !SITE_LOCALES.includes(name))
-for (const name of unexpectedFiles) {
-  problems.push(`site: src/locales/${name}.ts is not a supported locale`)
-}
-
-const siteTrees = {}
-for (const locale of SITE_LOCALES) {
-  if (!siteFiles.includes(locale)) {
-    problems.push(`site: src/locales/${locale}.ts is missing`)
-    continue
-  }
-  const source = readFileSync(new URL(`${locale}.ts`, SITE_LOCALES_DIR), 'utf8')
-  // A locale file must be data only: no imports, no other locale's tree.
-  if (/from\s+['"]/.test(source)) problems.push(`site/${locale}: locale files must not import (found an import)`)
-  if (!/export default \{/.test(source)) problems.push(`site/${locale}: expected a single default-exported object`)
-  siteTrees[locale] = (await import(new URL(`${locale}.ts`, SITE_LOCALES_DIR).href)).default
-}
-
+// --- site dictionaries: compact row catalog expanded for each locale -----------------
+const { SITE_CATALOG } = await import(new URL('../src/locales/catalog.ts', import.meta.url).href)
+const { expandFitCatalog } = await import(new URL('../sub/image-fit-tools/i18n/base.ts', import.meta.url).href)
+const siteTrees = Object.fromEntries(
+  SITE_LOCALES.map((locale) => [locale, expandFitCatalog(SITE_CATALOG, locale)]),
+)
 const siteKeys = checkDictionary('site', SITE_LOCALES, siteTrees)
 
 if (problems.length > 0) {
@@ -206,5 +186,5 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `i18n check: OK — tools [${toolSummaries.join(', ')}]; site ${SITE_LOCALES.length} files × ${siteKeys} keys`,
+  `i18n check: OK — tools [${toolSummaries.join(', ')}]; site ${SITE_LOCALES.length} locales × ${siteKeys} keys`,
 )

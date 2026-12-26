@@ -1,6 +1,5 @@
-import { zip } from 'fflate'
-
 import { FitError } from '../core/errors'
+import { zipStore } from '../../../src/lib/zip-store'
 import type { ProcessedFile } from '../core/types'
 
 export const MAX_ZIP_BYTES = 300 * 1024 * 1024
@@ -16,12 +15,7 @@ export async function buildZip(files: ProcessedFile[]): Promise<Blob> {
     if (entries[file.name]) throw new FitError('FIT-9001', `duplicate ZIP entry: ${file.name}`)
     entries[file.name] = new Uint8Array(await file.blob.arrayBuffer())
   }
-  const data = await new Promise<Uint8Array>((resolve, reject) => {
-    zip(entries, { level: 0 }, (error, output) => {
-      if (error) reject(new FitError('FIT-9001', error.message))
-      else resolve(output)
-    })
-  })
+  const data = zipStore(entries)
   return new Blob([data], { type: 'application/zip' })
 }
 

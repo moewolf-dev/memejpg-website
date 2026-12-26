@@ -4,6 +4,7 @@ import {
   isCollageEnabled,
   isDocumentPhotoEnabled,
   isImageToolkitB2Enabled,
+  isImageToolkitB3Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -153,6 +154,26 @@ const router = createRouter({
             path: '/tools/colorblind-sim',
             name: 'colorblind-sim',
             component: () => import('../../sub/colorblind-sim/views/ColorblindSimView.vue'),
+          },
+        ]
+      : []),
+    // B3 image toolkit pages (source: sub/region-mosaic, sub/palette-css, sub/blurhash).
+    ...(isImageToolkitB3Enabled()
+      ? [
+          {
+            path: '/tools/region-mosaic',
+            name: 'region-mosaic',
+            component: () => import('../../sub/region-mosaic/views/RegionMosaicView.vue'),
+          },
+          {
+            path: '/tools/palette-css',
+            name: 'palette-css',
+            component: () => import('../../sub/palette-css/views/PaletteCssView.vue'),
+          },
+          {
+            path: '/tools/blurhash',
+            name: 'blurhash',
+            component: () => import('../../sub/blurhash/views/BlurhashView.vue'),
           },
         ]
       : []),

@@ -9,7 +9,10 @@ export type ToolkitApiTool =
   | 'image-size-report'
   | 'nine-grid-slice'
   | 'colorblind-sim'
-export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR'
+  | 'region-mosaic'
+  | 'palette-css'
+  | 'blurhash'
+export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR'
 
 export interface ToolkitMethodDescriptor {
   name: string
@@ -62,6 +65,42 @@ const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
     properties: {
       type: { enum: ['protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia'] },
       anomalize: { type: 'boolean' },
+    },
+    additionalProperties: false,
+  },
+  'region-mosaic': {
+    type: 'object',
+    properties: {
+      mode: { enum: ['solid', 'pixelate', 'blur'] },
+      color: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+      strength: { type: 'integer', minimum: 2, maximum: 64 },
+      regions: {
+        type: 'array',
+        maxItems: 20,
+        items: {
+          type: 'object',
+          properties: {
+            x: { type: 'integer', minimum: 0 },
+            y: { type: 'integer', minimum: 0 },
+            width: { type: 'integer', minimum: 1 },
+            height: { type: 'integer', minimum: 1 },
+          },
+          required: ['x', 'y', 'width', 'height'],
+        },
+      },
+    },
+    additionalProperties: false,
+  },
+  'palette-css': {
+    type: 'object',
+    properties: { count: { type: 'integer', minimum: 2, maximum: 10 } },
+    additionalProperties: false,
+  },
+  blurhash: {
+    type: 'object',
+    properties: {
+      componentX: { type: 'integer', minimum: 1, maximum: 9 },
+      componentY: { type: 'integer', minimum: 1, maximum: 9 },
     },
     additionalProperties: false,
   },

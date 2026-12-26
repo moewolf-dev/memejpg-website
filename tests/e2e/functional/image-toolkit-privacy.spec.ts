@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -333,7 +333,7 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1 + B2, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1 + B2 + B3, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
     test.setTimeout(180_000)
     const audit = createAudit(context, page)
@@ -529,7 +529,92 @@ test.describe('image toolkit privacy audit (B1 + B2, unblocked requests)', () =>
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('colorblind-sim', 'color:nav', 'color:process')
 
-    // 8. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 8. B3 region mosaic (marked JPEG input; output is an opaque-masked flat PNG)
+    audit.setPhase('mosaic:nav')
+    await page.goto('/tools/region-mosaic?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgRegionMosaic')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const mosaicFile = `secret-mosaic-${nonce}.jpg`
+    const mosaicMarker = buildMarkedExifTiff(nonce)
+    const mosaicXmp = `PRIVXMPMOSAIC${nonce}`
+    const mosaicComment = `PRIVCOMMOSAIC${nonce}`
+    const mosaicJpeg = await canvasMarkedJpeg(page, mosaicMarker.tiff, mosaicXmp, mosaicComment)
+    allMarkers.push(mosaicFile, ...mosaicMarker.markers, mosaicXmp, mosaicComment, nonce)
+    allSources.push(mosaicJpeg)
+    audit.setPhase('mosaic:process')
+    await page.getByTestId('mosaic-file-input').setInputFiles({ name: mosaicFile, mimeType: 'image/jpeg', buffer: mosaicJpeg })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgRegionMosaic: { v1: { configure(input: unknown): unknown } } }).memejpgRegionMosaic.v1.configure({
+        mode: 'solid',
+        color: '#000000',
+        regions: [{ x: 0, y: 0, width: 2, height: 2 }],
+      }),
+    )
+    const mosaicStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgRegionMosaic: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgRegionMosaic.v1.process(),
+    )
+    expect(mosaicStarted.ok).toBe(true)
+    if (!mosaicStarted.ok || !mosaicStarted.value) return
+    await waitForJob(page, 'memejpgRegionMosaic', mosaicStarted.value.jobId)
+    await clickDownload(page, 'mosaic-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('region-mosaic', 'mosaic:nav', 'mosaic:process')
+
+    // 9. B3 palette CSS
+    audit.setPhase('palette:nav')
+    await page.goto('/tools/palette-css?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgPaletteCss')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const paletteFile = `secret-palette-${nonce}.png`
+    const palettePng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(paletteFile, nonce)
+    allSources.push(palettePng)
+    audit.setPhase('palette:process')
+    await page.getByTestId('palette-file-input').setInputFiles({ name: paletteFile, mimeType: 'image/png', buffer: palettePng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgPaletteCss: { v1: { configure(input: unknown): unknown } } }).memejpgPaletteCss.v1.configure({ count: 2 }),
+    )
+    const paletteStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgPaletteCss: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgPaletteCss.v1.process(),
+    )
+    expect(paletteStarted.ok).toBe(true)
+    if (!paletteStarted.ok || !paletteStarted.value) return
+    await waitForJob(page, 'memejpgPaletteCss', paletteStarted.value.jobId)
+    await clickDownload(page, 'palette-download-css')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('palette-css', 'palette:nav', 'palette:process')
+
+    // 10. B3 BlurHash
+    audit.setPhase('blurhash:nav')
+    await page.goto('/tools/blurhash?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgBlurhash')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const blurFile = `secret-blurhash-${nonce}.png`
+    const blurPng = await canvasPng(page, 16, 12, 'changed')
+    allMarkers.push(blurFile, nonce)
+    allSources.push(blurPng)
+    audit.setPhase('blurhash:process')
+    await page.getByTestId('blurhash-file-input').setInputFiles({ name: blurFile, mimeType: 'image/png', buffer: blurPng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgBlurhash: { v1: { configure(input: unknown): unknown } } }).memejpgBlurhash.v1.configure({
+        componentX: 4,
+        componentY: 3,
+      }),
+    )
+    const blurStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgBlurhash: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgBlurhash.v1.process(),
+    )
+    expect(blurStarted.ok).toBe(true)
+    if (!blurStarted.ok || !blurStarted.value) return
+    await waitForJob(page, 'memejpgBlurhash', blurStarted.value.jobId)
+    await clickDownload(page, 'blurhash-download-txt')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('blurhash', 'blurhash:nav', 'blurhash:process')
+
+    // 11. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

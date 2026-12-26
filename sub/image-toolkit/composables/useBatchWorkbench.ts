@@ -60,6 +60,9 @@ const NAMESPACES: Record<ToolkitApiTool, Parameters<typeof installToolkitApi>[2]
   'image-size-report': 'memejpgImageSizeReport',
   'nine-grid-slice': 'memejpgNineGridSlicer',
   'colorblind-sim': 'memejpgColorblindSim',
+  'region-mosaic': 'memejpgRegionMosaic',
+  'palette-css': 'memejpgPaletteCss',
+  blurhash: 'memejpgBlurhash',
 }
 
 export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends BatchResultLike, TConfig>(

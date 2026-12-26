@@ -1,43 +1,31 @@
 import { createI18n } from 'vue-i18n'
 
-import de from '../locales/de.ts'
-import en from '../locales/en.ts'
-import es from '../locales/es.ts'
-import fr from '../locales/fr.ts'
-import ja from '../locales/ja.ts'
-import ko from '../locales/ko.ts'
-import nl from '../locales/nl.ts'
-import zh from '../locales/zh.ts'
+import { FIT_LOCALES, expandFitCatalog, type FitLocale } from '../../sub/image-fit-tools/i18n/base.ts'
+import { SITE_CATALOG } from '../locales/catalog.ts'
 
 /**
  * Site i18n.
  *
- * Each language lives in its own file under `src/locales/`. This module only wires
- * them together; edit translations there, never here.
- *
- * `tests/unit/i18n-site.spec.ts` checks key parity, empty values and placeholders
- * across the eight files, and `check:hardcoded` stops new English literals from
- * appearing in templates.
+ * Copy is stored once in `src/locales/catalog.ts` in compact row format and expanded
+ * per locale here. `tests/unit/i18n-site.spec.ts` and `scripts/check-i18n.mjs` enforce
+ * key parity, placeholders and non-empty values across all eight locales.
  */
+export const messages = Object.fromEntries(
+  FIT_LOCALES.map((locale) => [locale, expandFitCatalog(SITE_CATALOG, locale)]),
+) as Record<FitLocale, Record<string, unknown>>
 
-export const messages = {
-  en,
-  zh,
-  ja,
-  es,
-  nl,
-  ko,
-  fr,
-  de,
-}
-
-export type SiteLocale = keyof typeof messages
+export type SiteLocale = FitLocale
 
 const i18n = createI18n({
   legacy: false,
   locale: 'en',
   fallbackLocale: 'en',
-  messages,
 })
+
+// The compact runtime expands flat dotted catalogue keys into nested trees. Merge
+// them after creation so TypeScript does not recurse into eight full dictionaries.
+for (const [locale, tree] of Object.entries(messages)) {
+  i18n.global.mergeLocaleMessage(locale, tree as never)
+}
 
 export default i18n
