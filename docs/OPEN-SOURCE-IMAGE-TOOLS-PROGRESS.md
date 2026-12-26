@@ -11,7 +11,7 @@ Kickoff: `docs/OPEN-SOURCE-IMAGE-TOOLS-KICKOFF-2026-12-26.md` (workspace) — ma
 | 2. Catalogue 100 unique features + machine JSON, verified upstreams | Done (pre-development) | Commit `d1a5103` — `docs/OPEN-SOURCE-IMAGE-TOOLS-CATALOG.md` + `docs/open-source-image-tools-catalog.json` (100 entries, 38 repositories, 43 npm packages, 0 verification errors) |
 | 3. Implement first batch (3 tools / 5 catalogue items), i18n, SEO, docs, MCP | Implemented, local gates pending | This file; see B1 below |
 | 4. Pre-deploy gates (type, lint, i18n, unit, build, bundle, verify:dist, E2E) | In progress | See gate log below |
-| 5. Commit, push, Cloudflare Pages deployment, live smoke | Not yet | Filled after push/deploy |
+| 5. Commit, push, Cloudflare Pages deployment, live smoke | Done | Commit `5657344`; CI run [51902347078](https://github.com/moewolf-dev/memejpg-website/actions/runs/51902347078) success; live sitemap/routes + import→process→download smoke passed 2026-12-26 |
 
 ## Batch B1 — selected catalogue items
 
@@ -49,7 +49,7 @@ hreflang, canonical + SoftwareApplication JSON-LD, `VITE_IMAGE_TOOLKIT_ENABLED` 
 | `npm run locales:check` | pass (33–34 components) |
 | `npx vitest run` | pass (79 files / 1355 tests at last full run; rerun before push) |
 | `npm run build-only` | pass |
-| `npm run check:bundle` | pass — total 379.8 kB gzip (budget 380) |
+| `npm run check:bundle` | pass — total 379.9 kB gzip (budget 380; frozen, not raised) |
 | `npm run verify:dist` | pass |
 | New E2E `tests/e2e/functional/image-toolkit.spec.ts` | 5/5 pass in chromium, firefox, webkit |
 | Related existing E2E (image-fit-tools, tools-list, language-switcher, seo, privacy) — chromium | 24/24 pass |
@@ -60,8 +60,8 @@ hreflang, canonical + SoftwareApplication JSON-LD, `VITE_IMAGE_TOOLKIT_ENABLED` 
 | Item | Value |
 | --- | --- |
 | Catalogue commit | `d1a5103` |
-| B1 implementation commit | pending |
-| CI workflow run | pending |
-| Cloudflare Pages deployment id | pending |
-| Live smoke | pending |
-| Rollback pointer | previous main commit `2e93b3a` (or Cloudflare Pages dashboard rollback to the deployment before B1); feature rollback via `VITE_IMAGE_TOOLKIT_ENABLED=false` |
+| B1 implementation commit | `5657344` |
+| CI workflow run | `51902347078` — completed/success (push, `main`, 2026-12-26) |
+| Cloudflare Pages deployment | Deployed via the existing Git integration; live `sitemap.xml` exposes the three new paths and `/tools/exif-cleaner`, `/tools/trim-image-borders`, `/tools/image-diff` return `200 text/html` (server date 2026-12-26T05:23:41Z). The Cloudflare deployment UUID is not exposed by the Pages API without dashboard credentials and is not fabricated here — check Pages → Deployments for commit `5657344`. |
+| Live smoke | `node scripts/check-live.mjs https://memejpg.com --require-tool --rendered` OK; Playwright live smoke against the production origin: EXIF JPEG with GPS `31.233333, 121.466667` + orientation 6 → `gps` mode returned `live-photo-clean.jpg` (876 B, GPS gone, camera EXIF kept), `all` + orientation fix returned 2×4 JPEG (321 B, no Exif, top red / bottom blue); trim 120×80 transparent border → 70×45 PNG (removed 15/10/35/25 px); diff 40×30 black vs 1 changed block → 40/1200 px (3.3333%) grayscale+green PNG; 0 page errors. |
+| Rollback pointer | Previous main commit `2e93b3a` (Pages dashboard → Deployments → Rollback to the deployment before `5657344`); code-free feature rollback: `VITE_IMAGE_TOOLKIT_ENABLED=false` and redeploy |
