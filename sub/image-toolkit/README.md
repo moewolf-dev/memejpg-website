@@ -38,6 +38,11 @@ build and Cloudflare Pages deployment. This module must not gain a `package.json
 - **Image diff.** Sequential per-pixel comparison of decoded RGBA buffers; changed
   pixels use the chosen highlight colour and unchanged pixels are dimmed towards
   white. Different sizes are rejected unless `mismatch: 'pad'` is selected.
+- **Downloads stay local.** `downloadBlob()` keeps its temporary blob anchor
+  detached from the document. Chromium, Firefox and WebKit all honour the download
+  action on a detached anchor, while document-level analytics click listeners
+  (the existing site-wide GA/GTM measurement) cannot see the synthetic click and
+  therefore emit no extra third-party `linkClick` request during export.
 - Limits: 64 MB per file, 8192 px per edge, 16,777,216 pixels per image, 300 MB per
   ZIP. Exif: up to 50 files; trim: up to 20 files; diff: exactly 2 files.
 - The first batch deliberately uses compact first-party implementations (EXIF

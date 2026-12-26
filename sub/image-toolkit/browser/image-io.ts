@@ -140,10 +140,11 @@ export function downloadBlob(blob: Blob, filename: string): void {
   anchor.href = url
   anchor.download = filename
   anchor.rel = 'noopener'
-  anchor.style.display = 'none'
-  document.body.appendChild(anchor)
+  // Keep the anchor detached. Chromium, Firefox and WebKit all honour the download
+  // action on a detached anchor, while existing document-level analytics click
+  // listeners never see this synthetic download click (so no GTM linkClick/beacon
+  // request is caused by exporting a result). Verified in browser tests.
   anchor.click()
-  anchor.remove()
   window.setTimeout(() => URL.revokeObjectURL(url), 30_000)
 }
 

@@ -88,27 +88,30 @@ test.describe('byte-level determinism (L2)', () => {
  * option instead of counting options (which raced on Firefox).
  */
 async function chooseFormat(page: import('@playwright/test').Page, label: string): Promise<boolean> {
-  // Close any menu left open by a previous step, then assert it is gone: pressing
-  // Escape "just in case" hid failures instead of preventing them.
-  const listbox = page.getByRole('listbox')
-  if (await listbox.isVisible()) {
+  // Scope strictly to the real output format select overlay. The app navigation
+  // drawers also expose role=listbox, so an unscoped page.getByRole('listbox')
+  // matches the wrong elements and never reaches the format options.
+  const select = page.getByTestId('collage-format')
+  const menu = page.locator('.v-select__content [role="listbox"]')
+  if (await menu.isVisible()) {
     await page.keyboard.press('Escape')
-    await expect(listbox).toBeHidden()
+    await expect(menu).toBeHidden()
   }
 
-  await page.getByTestId('collage-format').click()
+  await select.getByRole('combobox').click()
   // Wait for the menu itself: counting options immediately after the click raced the
   // open animation and made every format look unsupported.
-  await expect(page.getByRole('listbox')).toBeVisible()
-  const option = page.getByRole('option', { name: label })
+  await expect(menu).toBeVisible()
+  const option = menu.getByRole('option', { name: label, exact: true })
   if ((await option.count()) === 0) {
     // allow-silent: the caller decides what to do when this platform cannot encode it.
     await page.keyboard.press('Escape')
+    await expect(menu).toBeHidden()
     return false
   }
 
   await option.click()
-  await expect(page.getByTestId('collage-format')).toContainText(label)
+  await expect(select).toContainText(label)
   return true
 }
 

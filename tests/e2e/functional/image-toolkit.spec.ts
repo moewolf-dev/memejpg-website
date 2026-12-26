@@ -450,27 +450,45 @@ test.describe('in-site image toolkit', () => {
     await expect(page.getByTestId('docs-guide-image-diff')).toBeVisible()
   })
 
-  test('new tools make no third-party requests while processing files', async ({ page }) => {
-    const allowed = ['www.googletagmanager.com', 'www.google-analytics.com', 'google-analytics.com', 'googletagmanager.com', 'fonts.googleapis.com', 'fonts.gstatic.com']
-    const requests: Array<{ url: string; body: string }> = []
-    page.on('request', (request) => requests.push({ url: request.url(), body: request.postData() ?? '' }))
+  test('import→process→download phase has no third-party, write or payload requests', async ({ page, context }) => {
+    const requests: Array<{ phase: string; url: string; method: string; body: Buffer }> = []
+    let phase = 'navigation'
+    context.on('request', (request) => {
+      requests.push({ phase, url: request.url(), method: request.method(), body: request.postDataBuffer() ?? Buffer.alloc(0) })
+    })
     await page.goto('/tools/trim-image-borders?lang=en', { waitUntil: 'domcontentloaded' })
     await expect.poll(async () => page.evaluate(() => Boolean(window.memejpgBorderTrimmer?.v1)), { timeout: 10_000 }).toBe(true)
+    // Let navigation-time site scripts (analytics/Cloudflare beacon) finish before the
+    // marker, including GA's one-time scroll-depth event triggered by layout scroll.
+    await page.waitForTimeout(4_000)
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await page.waitForTimeout(1_000)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await page.waitForTimeout(500)
+    const originHost = new URL(page.url()).hostname
+    const nonce = Math.random().toString(36).slice(2, 10)
+    const filename = `privacy-${nonce}.png`
     const transparent = await canvasPng(page, 120, 80, 'transparent-border')
-    await page.getByTestId('trim-file-input').setInputFiles({ name: 'privacy.png', mimeType: 'image/png', buffer: transparent })
+    const markers = [filename, nonce, transparent.subarray(0, 24).toString('hex'), transparent.subarray(0, 36).toString('base64').slice(0, 32)]
+    phase = 'process'
+    await page.getByTestId('trim-file-input').setInputFiles({ name: filename, mimeType: 'image/png', buffer: transparent })
     const started = await page.evaluate(() => window.memejpgBorderTrimmer!.v1.process())
     expect(started.ok).toBe(true)
     if (!started.ok) return
     await expect
       .poll(async () => page.evaluate((jobId) => window.memejpgBorderTrimmer!.v1.getJob({ jobId }), started.value.jobId), { timeout: 30_000 })
       .toMatchObject({ ok: true, value: { status: 'succeeded' } })
-    const remote = requests
-      .map((entry) => new URL(entry.url))
-      .filter((url) => (url.protocol === 'http:' || url.protocol === 'https:') && url.hostname !== 'localhost')
-      .map((url) => url.hostname)
-      .filter((host) => !allowed.some((domain) => host === domain || host.endsWith(`.${domain}`)))
-    expect([...new Set(remote)]).toEqual([])
-    const leaked = requests.filter((entry) => /privacy\.png|transparent-border|iVBORw0KGgo/.test(`${entry.url}\n${entry.body}`))
-    expect(leaked).toEqual([])
+    await downloadBytes(page, 'trim-download-0')
+    await page.waitForTimeout(1_200)
+    phase = 'done'
+    const processRequests = requests.filter((entry) => entry.phase === 'process' && /^(https?:|wss?:)/i.test(entry.url))
+    const thirdParty = processRequests.filter((entry) => new URL(entry.url).hostname !== originHost).map((entry) => entry.url)
+    expect(thirdParty, 'third-party requests during processing').toEqual([])
+    expect(processRequests.filter((entry) => entry.method !== 'GET').map((entry) => `${entry.method} ${entry.url}`)).toEqual([])
+    const leaks = requests.filter((entry) => {
+      const haystack = `${entry.url}\n${entry.body.toString('utf8')}\n${entry.body.toString('hex')}`.toLowerCase()
+      return markers.some((marker) => haystack.includes(marker.toLowerCase())) || entry.body.includes(transparent.subarray(0, 24))
+    })
+    expect(leaks, 'requests carrying file name or image bytes').toEqual([])
   })
 })

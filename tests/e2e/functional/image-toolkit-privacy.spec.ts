@@ -1,0 +1,466 @@
+import { randomBytes } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+
+import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+
+/**
+ * B1 privacy acceptance: phase-separated request audit for the three first-batch
+ * tools. Uses the plain Playwright test object (no third-party route blocking) so
+ * the audit observes the real site requests, including analytics/fonts and the
+ * Cloudflare Web Analytics beacon injected into HTML by Pages.
+ *
+ * Navigation-phase third-party hosts are compared against a control visit to the
+ * home page and the existing collage tool; they are never hard-coded as allowed.
+ * Everything after the explicit navigation -> processing marker (import -> process
+ * -> download) must have no third-party requests, no writes/beacons and no synthetic
+ * file name, metadata marker or image bytes in any URL, header or body.
+ */
+
+const SETTLE_MS = 4_000
+const AFTER_DOWNLOAD_MS = 1_200
+
+interface CapturedRequest {
+  phase: string
+  url: string
+  method: string
+  resourceType: string
+  headers: string
+  body: Buffer
+}
+
+interface CapturedFrame {
+  phase: string
+  direction: 'sent' | 'received'
+  bytes: Buffer
+}
+
+function toBuffer(payload: string | Buffer): Buffer {
+  return Buffer.isBuffer(payload) ? payload : Buffer.from(payload)
+}
+
+function createAudit(context: BrowserContext, page: Page) {
+  const requests: CapturedRequest[] = []
+  const frames: CapturedFrame[] = []
+  let phase = 'setup'
+  const onRequest = (request: import('@playwright/test').Request) => {
+    requests.push({
+      phase,
+      url: request.url(),
+      method: request.method(),
+      resourceType: request.resourceType(),
+      headers: JSON.stringify(request.headers()),
+      body: request.postDataBuffer() ?? Buffer.alloc(0),
+    })
+  }
+  context.on('request', onRequest)
+  page.on('websocket', (socket) => {
+    socket.on('framesent', (event) => frames.push({ phase, direction: 'sent', bytes: toBuffer(event.payload) }))
+    socket.on('framereceived', (event) => frames.push({ phase, direction: 'received', bytes: toBuffer(event.payload) }))
+  })
+  return {
+    requests,
+    frames,
+    setPhase(next: string) {
+      phase = next
+    },
+    inPhase(prefix: string): CapturedRequest[] {
+      return requests.filter((entry) => entry.phase.startsWith(prefix))
+    },
+    framesInPhase(prefix: string): CapturedFrame[] {
+      return frames.filter((entry) => entry.phase.startsWith(prefix))
+    },
+  }
+}
+
+function isNetworkRequest(entry: CapturedRequest): boolean {
+  return /^(https?:|wss?:)/i.test(entry.url)
+}
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname
+  } catch {
+    return ''
+  }
+}
+
+function thirdPartyHosts(entries: CapturedRequest[], originHost: string): string[] {
+  return [
+    ...new Set(
+      entries
+        .filter(isNetworkRequest)
+        .map((entry) => hostOf(entry.url))
+        .filter((host) => host !== '' && host !== originHost),
+    ),
+  ].sort()
+}
+
+function leakHits(entries: CapturedRequest[], frames: CapturedFrame[], markers: string[], sources: Buffer[]): string[] {
+  const needles: string[] = markers.map((marker) => marker.toLowerCase())
+  const sourceChecks = sources.map((source) => ({
+    raw: source.subarray(0, 48),
+    hex: source.subarray(0, 24).toString('hex').toLowerCase(),
+    base64: source.subarray(0, 36).toString('base64').slice(0, 32),
+  }))
+  const hits: string[] = []
+  for (const entry of entries) {
+    const url = entry.url.toLowerCase()
+    const headers = entry.headers.toLowerCase()
+    const bodyText = entry.body.toString('utf8').toLowerCase()
+    const bodyHex = entry.body.toString('hex').toLowerCase()
+    for (const needle of needles) {
+      if (url.includes(needle)) hits.push(`url:${needle}`)
+      if (headers.includes(needle)) hits.push(`header:${needle}`)
+      if (bodyText.includes(needle)) hits.push(`body:${needle}`)
+    }
+    for (const check of sourceChecks) {
+      if (check.raw.length > 0 && entry.body.includes(check.raw)) hits.push('body:raw-image-prefix')
+      if (bodyText.includes(check.base64.toLowerCase())) hits.push('body:base64-image-prefix')
+      if (bodyHex.includes(check.hex)) hits.push('body:hex-image-prefix')
+      if (url.includes(check.base64.toLowerCase()) || url.includes(check.hex)) hits.push('url:image-encoded-prefix')
+    }
+    if (
+      entry.phase.includes(':process') &&
+      isNetworkRequest(entry) &&
+      entry.body.length > 0 &&
+      /beacon|collect|analytics|telemetry/i.test(`${entry.url} ${headers}`)
+    ) {
+      hits.push(`telemetry-body:${hostOf(entry.url)}${new URL(entry.url).pathname}`)
+    }
+  }
+  for (const frame of frames) {
+    const text = frame.bytes.toString('utf8').toLowerCase()
+    for (const needle of needles) {
+      if (text.includes(needle)) hits.push(`ws:${needle}`)
+    }
+    for (const check of sourceChecks) {
+      if (frame.bytes.includes(check.raw)) hits.push('ws:raw-image-prefix')
+    }
+  }
+  return [...new Set(hits)]
+}
+
+function u16le(value: number): number[] {
+  return [value & 0xff, (value >>> 8) & 0xff]
+}
+function u32le(value: number): number[] {
+  return [value & 0xff, (value >>> 8) & 0xff, (value >>> 16) & 0xff, (value >>> 24) & 0xff]
+}
+function asciiZ(value: string): number[] {
+  return [...Array.from(value).map((char) => char.charCodeAt(0)), 0]
+}
+
+/** Builds EXIF with distinctive Make/Model/Description/Artist + GPS + orientation 6. */
+function buildMarkedExifTiff(nonce: string): { tiff: Buffer; markers: string[] } {
+  const make = `PRIVCAM${nonce}`
+  const model = `PRIVMODEL${nonce}`
+  const description = `PRIVDESC${nonce}`
+  const artist = `PRIVARTIST${nonce}`
+  const bytes: number[] = [0x49, 0x49, 42, 0, 8, 0, 0, 0]
+  const setU32 = (at: number, value: number) => {
+    bytes[at] = value & 0xff
+    bytes[at + 1] = (value >>> 8) & 0xff
+    bytes[at + 2] = (value >>> 16) & 0xff
+    bytes[at + 3] = (value >>> 24) & 0xff
+  }
+  const pad = () => {
+    if (bytes.length % 2) bytes.push(0)
+  }
+  const entries = 6 // Make, Model, Description, Artist, Orientation, GPS
+  bytes.push(...u16le(entries))
+  const putAsciiEntry = (tag: number, value: string) => {
+    bytes.push(...u16le(tag), ...u16le(2), ...u32le(value.length + 1))
+    const patch = bytes.length
+    bytes.push(...u32le(0))
+    return patch
+  }
+  const makePatch = putAsciiEntry(0x010f, make)
+  const modelPatch = putAsciiEntry(0x0110, model)
+  const descPatch = putAsciiEntry(0x010e, description)
+  const artistPatch = putAsciiEntry(0x013b, artist)
+  bytes.push(...u16le(0x0112), ...u16le(3), ...u32le(1), ...u16le(6), ...u16le(0))
+  bytes.push(...u16le(0x8825), ...u16le(4), ...u32le(1))
+  const gpsPatch = bytes.length
+  bytes.push(...u32le(0))
+  bytes.push(...u32le(0))
+  pad()
+  setU32(makePatch, bytes.length); bytes.push(...asciiZ(make)); pad()
+  setU32(modelPatch, bytes.length); bytes.push(...asciiZ(model)); pad()
+  setU32(descPatch, bytes.length); bytes.push(...asciiZ(description)); pad()
+  setU32(artistPatch, bytes.length); bytes.push(...asciiZ(artist)); pad()
+  setU32(gpsPatch, bytes.length)
+  bytes.push(...u16le(4))
+  bytes.push(...u16le(0x0001), ...u16le(2), ...u32le(2), 78, 0, 0, 0) // N
+  bytes.push(...u16le(0x0002), ...u16le(5), ...u32le(3))
+  const latPatch = bytes.length
+  bytes.push(...u32le(0))
+  bytes.push(...u16le(0x0003), ...u16le(2), ...u32le(2), 69, 0, 0, 0) // E
+  bytes.push(...u16le(0x0004), ...u16le(5), ...u32le(3))
+  const lonPatch = bytes.length
+  bytes.push(...u32le(0))
+  bytes.push(...u32le(0))
+  pad()
+  setU32(latPatch, bytes.length)
+  for (const [n, d] of [[12, 1], [20, 1], [44441, 1000]]) {
+    bytes.push(...u32le(n), ...u32le(d))
+  }
+  setU32(lonPatch, bytes.length)
+  for (const [n, d] of [[98, 1], [45, 1], [55000, 1000]]) {
+    bytes.push(...u32le(n), ...u32le(d))
+  }
+  pad()
+  return {
+    tiff: Buffer.from(bytes),
+    markers: [make, model, description, artist, '12.345678', '98.76527'],
+  }
+}
+
+function jpegSegment(marker: number, payload: Buffer): Buffer {
+  const head = Buffer.alloc(4)
+  head[0] = 0xff
+  head[1] = marker
+  head.writeUInt16BE(payload.length + 2, 2)
+  return Buffer.concat([head, payload])
+}
+
+function injectMarkedMetadata(jpeg: Buffer, tiff: Buffer, xmp: string, comment: string): Buffer {
+  const app1Exif = jpegSegment(0xe1, Buffer.concat([Buffer.from('Exif\0\0', 'binary'), tiff]))
+  const app1Xmp = jpegSegment(0xe1, Buffer.from(`http://ns.adobe.com/xap/1.0/\0<x:xmpmeta>${xmp}</x:xmpmeta>`, 'utf8'))
+  const com = jpegSegment(0xfe, Buffer.from(comment, 'utf8'))
+  return Buffer.concat([jpeg.subarray(0, 2), app1Exif, app1Xmp, com, jpeg.subarray(2)])
+}
+
+async function canvasPng(page: Page, width: number, height: number, kind: string): Promise<Buffer> {
+  const base64 = await page.evaluate(
+    async ({ width, height, kind }: { width: number; height: number; kind: string }) => {
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const ctx = canvas.getContext('2d')!
+      if (kind === 'transparent-border') {
+        ctx.clearRect(0, 0, width, height)
+        ctx.fillStyle = '#e53935'
+        ctx.fillRect(15, 10, 70, 45)
+      } else if (kind === 'black') {
+        ctx.fillStyle = '#000000'
+        ctx.fillRect(0, 0, width, height)
+      } else if (kind === 'changed') {
+        ctx.fillStyle = '#000000'
+        ctx.fillRect(0, 0, width, height)
+        ctx.fillStyle = '#ffffff'
+        ctx.fillRect(5, 5, 10, 4)
+      }
+      const blob = await new Promise<Blob>((resolve) => canvas.toBlob((value) => resolve(value!), 'image/png'))
+      const bytes = new Uint8Array(await blob.arrayBuffer())
+      let text = ''
+      for (const byte of bytes) text += String.fromCharCode(byte)
+      return btoa(text)
+    },
+    { width, height, kind },
+  )
+  return Buffer.from(base64, 'base64')
+}
+
+async function canvasMarkedJpeg(page: Page, tiff: Buffer, xmp: string, comment: string): Promise<Buffer> {
+  const base64 = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 4
+    canvas.height = 2
+    const ctx = canvas.getContext('2d')!
+    ctx.fillStyle = '#ff0000'
+    ctx.fillRect(0, 0, 2, 2)
+    ctx.fillStyle = '#0000ff'
+    ctx.fillRect(2, 0, 2, 2)
+    const blob = await new Promise<Blob>((resolve) => canvas.toBlob((value) => resolve(value!), 'image/jpeg', 0.98))
+    const bytes = new Uint8Array(await blob.arrayBuffer())
+    let text = ''
+    for (const byte of bytes) text += String.fromCharCode(byte)
+    return btoa(text)
+  })
+  return injectMarkedMetadata(Buffer.from(base64, 'base64'), tiff, xmp, comment)
+}
+
+async function waitForToolApi(page: Page, apiName: string): Promise<void> {
+  await page.waitForFunction(
+    (name) => {
+      const holder = (window as unknown as Record<string, { v1?: unknown } | undefined>)[name]
+      return Boolean(holder?.v1)
+    },
+    apiName,
+    { timeout: 20_000 },
+  )
+}
+
+async function waitForJob(page: Page, apiName: string, jobId: string): Promise<void> {
+  await expect
+    .poll(
+      async () =>
+        page.evaluate(
+          ({ api, id }) => {
+            const apiValue = (window as unknown as Record<string, { v1: { getJob(input: { jobId: string }): { ok: boolean; value?: { status: string } } } }>)[api].v1
+            const job = apiValue.getJob({ jobId: id })
+            return job.ok ? job.value?.status : 'missing'
+          },
+          { api: apiName, id: jobId },
+        ),
+      { timeout: 30_000 },
+    )
+    .toBe('succeeded')
+}
+
+
+/**
+ * Existing GA4 enhanced measurement sends a `scroll` event once per page view when
+ * 90% depth is reached. Clicking a download button lower on the page would make
+ * Playwright scroll for the first time during the "processing" phase and misattribute
+ * that page-navigation telemetry to file processing. Perform the viewport scroll and
+ * let any resulting site request finish while still in the navigation phase; nothing
+ * is blocked or removed from the audit log.
+ */
+async function settlePageInteractions(page: Page): Promise<void> {
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await page.waitForTimeout(1_000)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.waitForTimeout(500)
+}
+
+async function clickDownload(page: Page, testId: string): Promise<string> {
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByTestId(testId).click()
+  const download = await downloadPromise
+  const path = await download.path()
+  expect(readFileSync(path).length).toBeGreaterThan(0)
+  return download.suggestedFilename()
+}
+
+test.describe('B1 image toolkit privacy audit (unblocked requests)', () => {
+  test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
+    test.setTimeout(120_000)
+    const audit = createAudit(context, page)
+    const nonce = randomBytes(4).toString('hex')
+
+    // 1. Control visits: observe the existing site navigation requests without any file input.
+    const controlHosts = new Map<string, string[]>()
+    for (const [label, path] of [['home', '/'], ['collage', '/tools/batch-image-collage']]) {
+      audit.setPhase(`control:${label}`)
+      await page.goto(path, { waitUntil: 'domcontentloaded' })
+      await page.waitForTimeout(SETTLE_MS)
+      const originHost = hostOf(page.url())
+      controlHosts.set(label, thirdPartyHosts(audit.inPhase(`control:${label}`), originHost))
+    }
+    const baselineHosts = new Set([...controlHosts.values()].flat())
+    console.log(`[privacy] control navigation third-party hosts: ${[...baselineHosts].sort().join(', ') || '(none)'}`)
+
+    const allMarkers: string[] = []
+    const allSources: Buffer[] = []
+    const processingSummary: Array<{ tool: string; requests: number; thirdParty: string[]; writes: number }> = []
+
+    const verifyToolPhase = async (tool: string, navPhase: string, processPhase: string) => {
+      const originHost = hostOf(page.url())
+      const navRequests = audit.inPhase(navPhase)
+      const navHosts = thirdPartyHosts(navRequests, originHost)
+      const newNavHosts = navHosts.filter((host) => !baselineHosts.has(host))
+      expect(newNavHosts, `${tool}: third-party hosts during navigation not already present on control pages`).toEqual([])
+
+      const processRequests = audit.inPhase(processPhase)
+      const processNetwork = processRequests.filter(isNetworkRequest)
+      const thirdParty = thirdPartyHosts(processRequests, originHost)
+      const writes = processNetwork.filter((entry) => entry.method !== 'GET')
+      expect(thirdParty, `${tool}: third-party requests during import→process→download`).toEqual([])
+      expect(writes, `${tool}: non-GET requests during import→process→download`).toEqual([])
+      expect(audit.framesInPhase(processPhase), `${tool}: websocket frames during import→process→download`).toEqual([])
+      processingSummary.push({
+        tool,
+        requests: processNetwork.length,
+        thirdParty,
+        writes: writes.length,
+      })
+    }
+
+    // 2. EXIF cleaner
+    audit.setPhase('exif:nav')
+    await page.goto('/tools/exif-cleaner?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgExifCleaner')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const exifMarker = buildMarkedExifTiff(nonce)
+    const exifXmp = `PRIVXMP${nonce}`
+    const exifComment = `PRIVCOM${nonce}`
+    const exifFile = `secret-exif-${nonce}.jpg`
+    const exifJpeg = await canvasMarkedJpeg(page, exifMarker.tiff, exifXmp, exifComment)
+    allMarkers.push(exifFile, ...exifMarker.markers, exifXmp, exifComment, nonce)
+    allSources.push(exifJpeg)
+    audit.setPhase('exif:process')
+    await page.getByTestId('exif-file-input').setInputFiles({ name: exifFile, mimeType: 'image/jpeg', buffer: exifJpeg })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgExifCleaner: { v1: { configure(input: unknown): unknown } } }).memejpgExifCleaner.v1.configure({
+        mode: 'all',
+        fixOrientation: true,
+        keepColorProfile: false,
+      }),
+    )
+    const exifStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgExifCleaner: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgExifCleaner.v1.process(),
+    )
+    expect(exifStarted.ok).toBe(true)
+    if (!exifStarted.ok || !exifStarted.value) return
+    await waitForJob(page, 'memejpgExifCleaner', exifStarted.value.jobId)
+    await clickDownload(page, 'exif-download-0')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('exif-cleaner', 'exif:nav', 'exif:process')
+
+    // 3. Trim borders
+    audit.setPhase('trim:nav')
+    await page.goto('/tools/trim-image-borders?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgBorderTrimmer')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const trimFile = `secret-trim-${nonce}.png`
+    const trimPng = await canvasPng(page, 120, 80, 'transparent-border')
+    allMarkers.push(trimFile, nonce)
+    allSources.push(trimPng)
+    audit.setPhase('trim:process')
+    await page.getByTestId('trim-file-input').setInputFiles({ name: trimFile, mimeType: 'image/png', buffer: trimPng })
+    const trimStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgBorderTrimmer: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgBorderTrimmer.v1.process(),
+    )
+    expect(trimStarted.ok).toBe(true)
+    if (!trimStarted.ok || !trimStarted.value) return
+    await waitForJob(page, 'memejpgBorderTrimmer', trimStarted.value.jobId)
+    await clickDownload(page, 'trim-download-0')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('trim-image-borders', 'trim:nav', 'trim:process')
+
+    // 4. Image diff
+    audit.setPhase('diff:nav')
+    await page.goto('/tools/image-diff?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgImageDiff')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const diffAFile = `secret-diff-a-${nonce}.png`
+    const diffBFile = `secret-diff-b-${nonce}.png`
+    const diffA = await canvasPng(page, 40, 30, 'black')
+    const diffB = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(diffAFile, diffBFile, nonce)
+    allSources.push(diffA, diffB)
+    audit.setPhase('diff:process')
+    await page.getByTestId('diff-file-a').setInputFiles({ name: diffAFile, mimeType: 'image/png', buffer: diffA })
+    await page.getByTestId('diff-file-b').setInputFiles({ name: diffBFile, mimeType: 'image/png', buffer: diffB })
+    const diffStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgImageDiff: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgImageDiff.v1.process(),
+    )
+    expect(diffStarted.ok).toBe(true)
+    if (!diffStarted.ok || !diffStarted.value) return
+    await waitForJob(page, 'memejpgImageDiff', diffStarted.value.jobId)
+    await clickDownload(page, 'diff-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('image-diff', 'diff:nav', 'diff:process')
+
+    // 5. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
+    const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
+    expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])
+
+    console.log(`[privacy] processing phases: ${JSON.stringify(processingSummary)}; total requests observed=${audit.requests.length}; leaks=${leaks.length}`)
+  })
+})
