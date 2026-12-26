@@ -860,3 +860,134 @@ export function cleanBytesLossless(bytes: Uint8Array, config: ExifConfig): { byt
   const result = stripJpegMetadata(bytes, { keepColorProfile: config.keepColorProfile })
   return { bytes: result.bytes, removedGps: false, changed: result.removed > 0 }
 }
+
+
+export const MAX_THUMBNAIL_BYTES = 1024 * 1024
+
+export type ThumbnailExtractionReason =
+  | 'found'
+  | 'no-exif'
+  | 'invalid-exif'
+  | 'no-thumbnail'
+  | 'truncated-thumbnail'
+  | 'invalid-thumbnail'
+  | 'too-large'
+  | 'invalid-jpeg'
+
+export interface EmbeddedThumbnailResult {
+  found: boolean
+  reason: ThumbnailExtractionReason
+  bytes?: Uint8Array
+  width: number | null
+  height: number | null
+  declaredLength: number | null
+  availableLength: number | null
+  offset: number | null
+  warnings: string[]
+}
+
+function jpegDimensions(bytes: Uint8Array): { width: number; height: number } | null {
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null
+  let pos = 2
+  while (pos + 3 < bytes.length) {
+    if (bytes[pos] !== 0xff) {
+      pos += 1
+      continue
+    }
+    let marker = bytes[pos + 1]
+    while (marker === 0xff && pos + 2 < bytes.length) {
+      pos += 1
+      marker = bytes[pos + 1]
+    }
+    if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+      pos += 2
+      continue
+    }
+    if (marker === 0xd9 || marker === 0xda || pos + 4 > bytes.length) return null
+    const length = u16be(bytes, pos + 2)
+    if (length < 2 || pos + 2 + length > bytes.length) return null
+    const isSof = marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc
+    if (isSof && length >= 7) {
+      const height = u16be(bytes, pos + 5)
+      const width = u16be(bytes, pos + 7)
+      return width > 0 && height > 0 ? { width, height } : null
+    }
+    pos += 2 + length
+  }
+  return null
+}
+
+/** Extracts the raw JPEG thumbnail stored in EXIF IFD1; never generates a substitute from full pixels. */
+export function extractExifThumbnail(bytes: Uint8Array, maxBytes = MAX_THUMBNAIL_BYTES): EmbeddedThumbnailResult {
+  const empty = (reason: ThumbnailExtractionReason, warnings: string[] = [], extra: Partial<EmbeddedThumbnailResult> = {}): EmbeddedThumbnailResult => ({
+    found: false,
+    reason,
+    width: null,
+    height: null,
+    declaredLength: null,
+    availableLength: null,
+    offset: null,
+    warnings,
+    ...extra,
+  })
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return empty('invalid-jpeg', ['not-jpeg'])
+  let structure: JpegStructure
+  try {
+    structure = scanJpeg(bytes, true)
+  } catch {
+    return empty('invalid-jpeg', ['invalid-jpeg'])
+  }
+  let tiff: Uint8Array | null = null
+  for (const seg of structure.segments) {
+    if (!isExifSegment(bytes, seg)) continue
+    if (seg.dataStart + 6 <= seg.dataEnd) {
+      tiff = bytes.subarray(seg.dataStart + 6, seg.dataEnd)
+      break
+    }
+  }
+  if (!tiff) return empty('no-exif', ['no-exif'])
+  let parsed: ParsedTiff
+  try {
+    parsed = parseTiff(tiff)
+  } catch {
+    return empty('invalid-exif', ['invalid-exif'])
+  }
+  if (!parsed.ifd1Offset) return empty('no-thumbnail', ['no-thumbnail'])
+  let ifd1: RawNode
+  try {
+    ifd1 = parseRawNode(tiff, parsed.ifd1Offset, parsed.little, 1, new Set())
+  } catch {
+    return empty('invalid-exif', ['invalid-exif'])
+  }
+  const offsetEntry = ifd1.entries.find((entry) => entry.tag === 0x0201)
+  const lengthEntry = ifd1.entries.find((entry) => entry.tag === 0x0202)
+  if (!offsetEntry || !lengthEntry) return empty('no-thumbnail', ['no-thumbnail'])
+  const offset = numbersFromEntry(offsetEntry, parsed.little)[0]
+  const declaredLength = numbersFromEntry(lengthEntry, parsed.little)[0]
+  if (!Number.isInteger(offset) || !Number.isInteger(declaredLength) || declaredLength <= 0) {
+    return empty('no-thumbnail', ['no-thumbnail'])
+  }
+  const availableLength = offset >= 0 && offset < tiff.length ? tiff.length - offset : 0
+  if (declaredLength > maxBytes) {
+    return empty('too-large', ['thumbnail-too-large'], { declaredLength, availableLength, offset })
+  }
+  if (availableLength < declaredLength) {
+    return empty('truncated-thumbnail', ['truncated-thumbnail'], { declaredLength, availableLength, offset })
+  }
+  const raw = tiff.slice(offset, offset + declaredLength)
+  const size = jpegDimensions(raw)
+  if (!size) {
+    return empty('invalid-thumbnail', ['invalid-thumbnail'], { declaredLength, availableLength, offset })
+  }
+  return {
+    found: true,
+    reason: 'found',
+    bytes: raw,
+    width: size.width,
+    height: size.height,
+    declaredLength,
+    availableLength,
+    offset,
+    warnings: [],
+  }
+}

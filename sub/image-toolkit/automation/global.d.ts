@@ -14,6 +14,9 @@ declare global {
     memejpgIccViewer?: { apiVersion: string; v1: ToolkitApi }
     memejpgColorReplace?: { apiVersion: string; v1: ToolkitApi }
     memejpgAnimationFrames?: { apiVersion: string; v1: ToolkitApi }
+    memejpgExtractThumbnail?: { apiVersion: string; v1: ToolkitApi }
+    memejpgHistogramView?: { apiVersion: string; v1: ToolkitApi }
+    memejpgWatermark?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

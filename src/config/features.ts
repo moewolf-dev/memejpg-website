@@ -14,6 +14,7 @@ export interface FeatureEnvironment {
   VITE_IMAGE_TOOLKIT_B2_ENABLED?: string
   VITE_IMAGE_TOOLKIT_B3_ENABLED?: string
   VITE_IMAGE_TOOLKIT_B4_ENABLED?: string
+  VITE_IMAGE_TOOLKIT_B5_ENABLED?: string
 }
 
 function flagEnabled(value: string | undefined): boolean {
@@ -56,4 +57,9 @@ export function isImageToolkitB3Enabled(env: FeatureEnvironment = import.meta.en
 /** Rollback switch for the B4 image-toolkit pages (ICC viewer, colour replace, animation frames). */
 export function isImageToolkitB4Enabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
   return flagEnabled(env.VITE_IMAGE_TOOLKIT_B4_ENABLED)
+}
+
+/** Rollback switch for the B5 image-toolkit pages (EXIF thumbnail, histogram, watermark). */
+export function isImageToolkitB5Enabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
+  return flagEnabled(env.VITE_IMAGE_TOOLKIT_B5_ENABLED)
 }

@@ -6,6 +6,7 @@ import {
   isImageToolkitB2Enabled,
   isImageToolkitB3Enabled,
   isImageToolkitB4Enabled,
+  isImageToolkitB5Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -195,6 +196,26 @@ const router = createRouter({
             path: '/tools/animation-frames',
             name: 'animation-frames',
             component: () => import('../../sub/animation-frames/views/AnimationFramesView.vue'),
+          },
+        ]
+      : []),
+    // B5 image toolkit pages (source: sub/extract-thumbnail, sub/histogram-view, sub/watermark).
+    ...(isImageToolkitB5Enabled()
+      ? [
+          {
+            path: '/tools/extract-thumbnail',
+            name: 'extract-thumbnail',
+            component: () => import('../../sub/extract-thumbnail/views/ExtractThumbnailView.vue'),
+          },
+          {
+            path: '/tools/histogram-view',
+            name: 'histogram-view',
+            component: () => import('../../sub/histogram-view/views/HistogramView.vue'),
+          },
+          {
+            path: '/tools/watermark',
+            name: 'watermark',
+            component: () => import('../../sub/watermark/views/WatermarkView.vue'),
           },
         ]
       : []),

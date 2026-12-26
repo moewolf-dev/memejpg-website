@@ -40,6 +40,9 @@ function compactVuetifyDateAdapter(): Plugin {
   }
 }
 
+const TOOLKIT_VIEW_PATH =
+  /\/sub\/(?:exif-cleaner|trim-image-borders|image-diff|image-size-report|nine-grid-slice|colorblind-sim|region-mosaic|palette-css|blurhash|icc-viewer|color-replace|animation-frames|extract-thumbnail|histogram-view|watermark)\//
+
 // https://vite.dev/config/
 // Stamped into the bundle so a production issue can be tied to a build (O-12).
 const BUILD_ID = `${new Date().toISOString().slice(0, 19)}Z-${process.env.GITHUB_SHA?.slice(0, 7) ?? 'local'}`
@@ -59,6 +62,10 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          // The 15 image-toolkit routes share one lazy chunk: a single gzip stream
+          // avoids paying the dictionary/header cost 15 times while still loading
+          // only when a toolkit tool page is visited.
+          if (TOOLKIT_VIEW_PATH.test(id)) return 'toolkit-views'
           if (id.includes('/sub/image-toolkit/') || id.includes('/src/lib/zip-store')) return 'toolkit-shared'
           if (id.includes('/node_modules/@vue/') || id.includes('/node_modules/vue/')) return 'vendor'
           return undefined

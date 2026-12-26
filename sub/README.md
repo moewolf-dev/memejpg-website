@@ -62,8 +62,11 @@ sub/<slug>/
 | `sub/icc-viewer/` | `/tools/icc-viewer` | ICC 色彩配置查看：JPEG/PNG/WebP 容器只读解析、限长与截断处理、JSON 报告，`window.memejpgIccViewer.v1` |
 | `sub/color-replace/` | `/tools/color-replace` | 指定颜色替换：sRGB 欧氏距离容差、保留透明度、扁平 PNG，`window.memejpgColorReplace.v1` |
 | `sub/animation-frames/` | `/tools/animation-frames` | 动图逐帧导出：GIF/APNG 合成、帧时长/透明度、首帧缩略图与 ZIP，`window.memejpgAnimationFrames.v1` |
+| `sub/extract-thumbnail/` | `/tools/extract-thumbnail` | 提取 EXIF 内嵌缩略图：仅读取 JPEG IFD1 原始缩略图，空结果显式报告、限长与截断处理，`window.memejpgExtractThumbnail.v1` |
+| `sub/histogram-view/` | `/tools/histogram-view` | 直方图与曝光检查：RGB/Rec.709 亮度直方图、裁切统计、JSON 报告，`window.memejpgHistogramView.v1` |
+| `sub/watermark/` | `/tools/watermark` | 批量加水印：文字/自备图片、不透明度/旋转/位置/平铺、扁平 PNG/ZIP，`window.memejpgWatermark.v1` |
 | `sub/image-fit-tools/` | （共享模块） | 上述两个 image-fit 工具共享的几何、配置、预置、渲染、任务和 MCP 页面 API |
-| `sub/image-toolkit/` | （共享模块） | B1–B4 十二个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
+| `sub/image-toolkit/` | （共享模块） | B1–B5 十五个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

@@ -126,6 +126,9 @@ const guides: GuideDefinition[] = [
   { slug: 'icc-viewer', route: '/tools/icc-viewer', key: 'icc-viewer', titleKey: 'tools.iccViewer.name', summaryKey: 'tools.iccViewer.description' },
   { slug: 'color-replace', route: '/tools/color-replace', key: 'color-replace', titleKey: 'tools.colorReplace.name', summaryKey: 'tools.colorReplace.description' },
   { slug: 'animation-frames', route: '/tools/animation-frames', key: 'animation-frames', titleKey: 'tools.animationFrames.name', summaryKey: 'tools.animationFrames.description' },
+  { slug: 'extract-thumbnail', route: '/tools/extract-thumbnail', key: 'extract-thumbnail', titleKey: 'tools.extractThumbnail.name', summaryKey: 'tools.extractThumbnail.description' },
+  { slug: 'histogram-view', route: '/tools/histogram-view', key: 'histogram-view', titleKey: 'tools.histogramView.name', summaryKey: 'tools.histogramView.description' },
+  { slug: 'watermark', route: '/tools/watermark', key: 'watermark', titleKey: 'tools.watermark.name', summaryKey: 'tools.watermark.description' },
 ]
 
 const { t, te } = useI18n()

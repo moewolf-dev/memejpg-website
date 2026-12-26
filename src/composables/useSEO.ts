@@ -324,7 +324,10 @@ export function useSEO() {
       route.name === 'blurhash' ||
       route.name === 'icc-viewer' ||
       route.name === 'color-replace' ||
-      route.name === 'animation-frames'
+      route.name === 'animation-frames' ||
+      route.name === 'extract-thumbnail' ||
+      route.name === 'histogram-view' ||
+      route.name === 'watermark'
     ) {
       const meta = {
         'exif-cleaner': ['exifCleaner', 'remove exif, remove gps, metadata cleaner, EXIF 隐私清理'],
@@ -339,6 +342,9 @@ export function useSEO() {
         'icc-viewer': ['iccViewer', 'icc profile viewer, colour profile, jpeg icc, png icc, 色彩配置查看'],
         'color-replace': ['colorReplace', 'replace color, color tolerance, recolor image, 指定颜色替换'],
         'animation-frames': ['animationFrames', 'gif frame extractor, apng frames, animation to png, 动图逐帧导出'],
+        'extract-thumbnail': ['extractThumbnail', 'exif thumbnail extractor, embedded thumbnail, jpeg thumbnail, EXIF 缩略图提取'],
+        'histogram-view': ['histogramView', 'histogram viewer, luminance histogram, exposure check, 直方图检查'],
+        watermark: ['watermark', 'add watermark, image watermark, text watermark, batch watermark, 批量加水印'],
       }[route.name]
       const name = t(`tools.${meta[0]}.name`)
       const description = t(`tools.${meta[0]}.description`)

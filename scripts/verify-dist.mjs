@@ -63,6 +63,9 @@ requireFile(
     text.includes('/tools/icc-viewer') &&
     text.includes('/tools/color-replace') &&
     text.includes('/tools/animation-frames') &&
+    text.includes('/tools/extract-thumbnail') &&
+    text.includes('/tools/histogram-view') &&
+    text.includes('/tools/watermark') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',
 )

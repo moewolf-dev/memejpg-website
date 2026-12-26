@@ -281,4 +281,28 @@ export const tools = [
         route: '/tools/animation-frames',
         available: true,
     },
+    {
+        id: 36,
+        nameKey: 'tools.extractThumbnail.name',
+        descriptionKey: 'tools.extractThumbnail.description',
+        icon: 'mdi-image-outline',
+        route: '/tools/extract-thumbnail',
+        available: true,
+    },
+    {
+        id: 37,
+        nameKey: 'tools.histogramView.name',
+        descriptionKey: 'tools.histogramView.description',
+        icon: 'mdi-chart-line',
+        route: '/tools/histogram-view',
+        available: true,
+    },
+    {
+        id: 38,
+        nameKey: 'tools.watermark.name',
+        descriptionKey: 'tools.watermark.description',
+        icon: 'mdi-image-edit',
+        route: '/tools/watermark',
+        available: true,
+    },
 ]

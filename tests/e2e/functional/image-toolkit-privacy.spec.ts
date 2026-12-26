@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3/B4 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -336,9 +336,9 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
-    test.setTimeout(240_000)
+    test.setTimeout(300_000)
     const audit = createAudit(context, page)
     const nonce = randomBytes(4).toString('hex')
 
@@ -701,7 +701,89 @@ test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4, unblocked request
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('animation-frames', 'frames:nav', 'frames:process')
 
-    // 14. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 13. B5 extract thumbnail (marked JPEG without IFD1 -> explicit report download)
+    audit.setPhase('thumb:nav')
+    await page.goto('/tools/extract-thumbnail?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgExtractThumbnail')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const thumbFile = `secret-thumb-${nonce}.jpg`
+    const thumbMarker = buildMarkedExifTiff(nonce)
+    const thumbXmp = `PRIVXMPTHUMB${nonce}`
+    const thumbComment = `PRIVCOMTHUMB${nonce}`
+    const thumbJpeg = await canvasMarkedJpeg(page, thumbMarker.tiff, thumbXmp, thumbComment)
+    allMarkers.push(thumbFile, ...thumbMarker.markers, thumbXmp, thumbComment, nonce)
+    allSources.push(thumbJpeg)
+    audit.setPhase('thumb:process')
+    await page.getByTestId('thumb-file-input').setInputFiles({ name: thumbFile, mimeType: 'image/jpeg', buffer: thumbJpeg })
+    const thumbStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgExtractThumbnail: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgExtractThumbnail.v1.process(),
+    )
+    expect(thumbStarted.ok).toBe(true)
+    if (!thumbStarted.ok || !thumbStarted.value) return
+    await waitForJob(page, 'memejpgExtractThumbnail', thumbStarted.value.jobId)
+    await clickDownload(page, 'thumb-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('extract-thumbnail', 'thumb:nav', 'thumb:process')
+
+    // 14. B5 histogram viewer
+    audit.setPhase('hist:nav')
+    await page.goto('/tools/histogram-view?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgHistogramView')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const histFile = `secret-hist-${nonce}.png`
+    const histPng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(histFile, nonce)
+    allSources.push(histPng)
+    audit.setPhase('hist:process')
+    await page.getByTestId('hist-file-input').setInputFiles({ name: histFile, mimeType: 'image/png', buffer: histPng })
+    const histStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgHistogramView: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgHistogramView.v1.process(),
+    )
+    expect(histStarted.ok).toBe(true)
+    if (!histStarted.ok || !histStarted.value) return
+    await waitForJob(page, 'memejpgHistogramView', histStarted.value.jobId)
+    await clickDownload(page, 'hist-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('histogram-view', 'hist:nav', 'hist:process')
+
+    // 15. B5 batch watermark (watermark text carries a nonce marker that must stay local)
+    audit.setPhase('watermark:nav')
+    await page.goto('/tools/watermark?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgWatermark')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const watermarkFile = `secret-watermark-${nonce}.png`
+    const watermarkText = `WM${nonce}`
+    const watermarkPng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(watermarkFile, watermarkText, nonce)
+    allSources.push(watermarkPng)
+    audit.setPhase('watermark:process')
+    await page.getByTestId('watermark-file-input').setInputFiles({ name: watermarkFile, mimeType: 'image/png', buffer: watermarkPng })
+    await page.evaluate(
+      (text) =>
+        (window as unknown as { memejpgWatermark: { v1: { configure(input: unknown): unknown } } }).memejpgWatermark.v1.configure({
+          type: 'text',
+          text,
+          opacity: 60,
+          rotation: 0,
+          position: 'center',
+          tile: false,
+        }),
+      watermarkText,
+    )
+    const watermarkStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgWatermark: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgWatermark.v1.process(),
+    )
+    expect(watermarkStarted.ok).toBe(true)
+    if (!watermarkStarted.ok || !watermarkStarted.value) return
+    await waitForJob(page, 'memejpgWatermark', watermarkStarted.value.jobId)
+    await clickDownload(page, 'watermark-download-0')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('watermark', 'watermark:nav', 'watermark:process')
+
+    // 16. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

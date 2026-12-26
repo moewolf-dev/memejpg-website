@@ -1,6 +1,6 @@
 # Image toolkit (shared module)
 
-Shared source for the B1–B4 in-site tools:
+Shared source for the B1–B5 in-site tools:
 
 - `sub/exif-cleaner/` → `/tools/exif-cleaner`
 - `sub/trim-image-borders/` → `/tools/trim-image-borders`
@@ -14,25 +14,31 @@ Shared source for the B1–B4 in-site tools:
 - `sub/icc-viewer/` → `/tools/icc-viewer`
 - `sub/color-replace/` → `/tools/color-replace`
 - `sub/animation-frames/` → `/tools/animation-frames`
+- `sub/extract-thumbnail/` → `/tools/extract-thumbnail`
+- `sub/histogram-view/` → `/tools/histogram-view`
+- `sub/watermark/` → `/tools/watermark`
 
-It is a source module, not a separate app. All twelve routes ship in the main Vite
+It is a source module, not a separate app. All fifteen routes ship in the main Vite
 build and Cloudflare Pages deployment. This module must not gain a `package.json`,
 `vite.config.*` or `wrangler.*` (see `sub/README.md`). B1 routes share the
 `VITE_IMAGE_TOOLKIT_ENABLED` rollback switch; B2 routes share
 `VITE_IMAGE_TOOLKIT_B2_ENABLED`; B3 routes share
 `VITE_IMAGE_TOOLKIT_B3_ENABLED`; B4 routes share
-`VITE_IMAGE_TOOLKIT_B4_ENABLED`.
+`VITE_IMAGE_TOOLKIT_B4_ENABLED`; B5 routes share
+`VITE_IMAGE_TOOLKIT_B5_ENABLED`. All fifteen toolkit views are emitted as one
+lazy `toolkit-views` chunk (still loaded only on a toolkit route) so the frozen
+total gzip budget does not pay per-chunk dictionary overhead fifteen times.
 
 ## Layers
 
 | Layer | Responsibility |
 | --- | --- |
-| `core/` | Pure JPEG/EXIF parsing and rewriting (`exif.ts`), trim bounds (`trim.ts`), compact RGBA pixel diff (`diff.ts`), header size probe/report (`size-report.ts`), nine-grid geometry (`slice.ts`), colour-blind simulation (`colorblind.ts`), region masking (`mosaic.ts`), palette extraction/OKLCH (`palette.ts`), BlurHash encode/decode (`blurhash.ts`), ICC header/tag/container parsing (`icc.ts`), tolerance colour replacement (`replace.ts`), GIF/APNG compositing and thumbnails (`gif.ts`, `apng.ts`, `animation.ts`), stable errors and config normalization |
+| `core/` | Pure JPEG/EXIF parsing and rewriting (`exif.ts`), trim bounds (`trim.ts`), compact RGBA pixel diff (`diff.ts`), header size probe/report (`size-report.ts`), nine-grid geometry (`slice.ts`), colour-blind simulation (`colorblind.ts`), region masking (`mosaic.ts`), palette extraction/OKLCH (`palette.ts`), BlurHash encode/decode (`blurhash.ts`), ICC header/tag/container parsing (`icc.ts`), tolerance colour replacement (`replace.ts`), GIF/APNG compositing and thumbnails (`gif.ts`, `apng.ts`, `animation.ts`), EXIF IFD1 thumbnail extraction (`exif.ts`), RGB/luminance histograms (`histogram.ts`), watermark config/placement (`watermark.ts`), stable errors and config normalization |
 | `browser/` | Decode/encode via Canvas, file/ZIP download helpers, sequential pipelines |
 | `composables/` | Shared batch queue, job snapshots, cancellation and versioned page-API host |
 | `automation/` | Versioned page API (`window.*.v1`) and JSON-schema method descriptors |
 | `components/` | Shared MCP / Agent API dialog |
-| `i18n/` | Shared `imageToolkit.*` chrome plus `exifCleaner.*`, `trimBorders.*`, `imageDiff.*`, `sizeReport.*`, `slice.*`, `colorblind.*`, `mosaic.*`, `palette.*`, `blurhash.*`, `icc.*`, `replace.*`, `frames.*` copy in 8 languages |
+| `i18n/` | Shared `imageToolkit.*` chrome plus `exifCleaner.*`, `trimBorders.*`, `imageDiff.*`, `sizeReport.*`, `slice.*`, `colorblind.*`, `mosaic.*`, `palette.*`, `blurhash.*`, `icc.*`, `replace.*`, `frames.*`, `thumb.*`, `hist.*`, `watermark.*` copy in 8 languages |
 
 ## Processing decisions
 
@@ -85,6 +91,19 @@ build and Cloudflare Pages deployment. This module must not gain a `package.json
   dispose 0–2, blend 0/1, offsets/delays) compositing; outputs sanitized PNG frames
   plus a ≤160 px first-frame thumbnail in a ZIP. Static PNG and other formats are
   rejected; limits: 32 MB file, 100 frames, 4M px/frame, 32M total frame pixels.
+- **EXIF thumbnail extraction (B5).** Reads only the original JPEG IFD1 embedded
+  thumbnail (`0x0201`/`0x0202`), returns the raw JPEG bytes unchanged (no re-encode),
+  and reports explicit JSON reasons (`no-exif`, `invalid-exif`, `no-thumbnail`,
+  `truncated-thumbnail`, `invalid-thumbnail`) when none is usable — never fabricates
+  a substitute from full pixels. Limits: 32 MB file, 1 MiB thumbnail.
+- **Histogram & exposure (B5).** Pure 256-bin RGB and Rec.709 luminance histograms
+  (transparent pixels skipped, deterministic sampling cap 1,000,000 pixels), mean
+  luminance, highlight clipping (`max >= 250`) and shadow clipping (`max <= 5`);
+  downloads a JSON report with all four arrays.
+- **Batch watermark (B5).** Canvas 2D text or user-supplied raster logo (≤ 16 MB),
+  opacity 0–100, rotation −180..180, five positions or centred tiling, scale 5–200%
+  for images; textured/rotated stamp blending and placement counts are covered by
+  synthetic-pixel tests. Exports flattened metadata-stripped PNG (≤ 20 images) or ZIP.
 - **ZIP writer.** All toolkit/collage/image-fit archives use the shared store-only
   writer in `src/lib/zip-store.ts` (images are already compressed; no runtime fflate
   import), keeping the total JS budget below 380 kB gzip.
@@ -97,13 +116,16 @@ build and Cloudflare Pages deployment. This module must not gain a `package.json
   ZIP. Exif: up to 50 files; trim: up to 20 files; diff: exactly 2 files; size report:
   up to 100 files (header-only); nine-grid: exactly 1 file; colour-blind: up to 20 files;
   region mosaic: 1 file and at least 1 region; palette CSS: 1 file; BlurHash: 1 file;
-  ICC viewer: 1 file (JPEG/PNG/WebP); colour replace: 1 file; animation frames: 1 GIF/APNG.
-- All three batches deliberately use compact first-party implementations (EXIF
-  parser/rewriter, RGBA diff, masking, palette and BlurHash codecs) to stay inside the
-  frozen 380 kB gzip JS budget. Upstream candidates and their pinned licenses are
-  recorded in `docs/open-source-image-tools-catalog.json` and distinguished from the
-  independent implementations in `docs/OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md` and each
-  tool's README; no upstream code was copied and none is imported at runtime.
+  ICC viewer: 1 file (JPEG/PNG/WebP); colour replace: 1 file; animation frames: 1 GIF/APNG;
+  extract thumbnail: 1 JPEG (32 MB file / 1 MiB thumbnail); histogram: 1 image;
+  watermark: up to 20 images, logo ≤ 16 MB, text ≤ 200 chars.
+- All five batches deliberately use compact first-party implementations (EXIF
+  parser/rewriter/thumbnail extractor, RGBA diff, masking, palette and BlurHash codecs,
+  histogram, Canvas watermark compositor) to stay inside the frozen 380 kB gzip JS
+  budget. Upstream candidates and their pinned licenses are recorded in
+  `docs/open-source-image-tools-catalog.json` and distinguished from the independent
+  implementations in `docs/OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md` and each tool's README;
+  no upstream code was copied and none is imported at runtime.
 
 ## Tests
 

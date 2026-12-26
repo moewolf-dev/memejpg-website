@@ -20,6 +20,7 @@
       ref="fileInput"
       class="d-none"
       type="file"
+      :multiple="multiple"
       :accept="accept"
       :data-testid="`${prefix}-file-input`"
       :aria-label="$t('imageToolkit.choose')"
@@ -38,7 +39,7 @@
           class="tk-btn tk-btn-xs"
           :disabled="isRunning"
           :aria-label="$t('imageToolkit.remove', { name: entry.file.name })"
-          @click="$emit('clear')"
+          @click="multiple ? $emit('remove', entry.id) : $emit('clear')"
         >
           ×
         </button>
@@ -60,8 +61,9 @@ defineProps<{
   entries: ReadonlyArray<{ id: string; file: File }>
   rejected?: number
   isRunning?: boolean
+  multiple?: boolean
 }>()
-const emit = defineEmits<{ add: [files: File[]]; clear: [] }>()
+const emit = defineEmits<{ add: [files: File[]]; clear: []; remove: [id: string] }>()
 const fileInput = ref<HTMLInputElement | null>(null)
 
 function onChange(event: Event): void {

@@ -1,7 +1,7 @@
-export type ToolkitTool = 'exif' | 'trim' | 'diff' | 'size' | 'slice' | 'color' | 'mosaic' | 'palette' | 'blur' | 'icc' | 'replace' | 'frames'
+export type ToolkitTool = 'exif' | 'trim' | 'diff' | 'size' | 'slice' | 'color' | 'mosaic' | 'palette' | 'blur' | 'icc' | 'replace' | 'frames' | 'thumb' | 'hist' | 'watermark'
 
-type ToolkitErrorPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES'
-type ToolkitErrorSuffix = '1001' | '1002' | '1003' | '1004' | '1005' | '1006' | '1007' | '429' | '9001'
+type ToolkitErrorPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK'
+type ToolkitErrorSuffix = '1001' | '1002' | '1003' | '1004' | '1005' | '1006' | '1007' | '1008' | '429' | '9001'
 export type ToolkitErrorCode = `${ToolkitErrorPrefix}-${ToolkitErrorSuffix}`
 
 export class ToolkitError extends Error {
@@ -28,6 +28,8 @@ export function errorMessageKey(code: string): string {
       return 'imageToolkit.error.emptyFiles'
     case '1007':
       return 'imageToolkit.error.noRegion'
+    case '1008':
+      return 'imageToolkit.error.missingInput'
     case '429':
       return 'imageToolkit.error.busy'
     default:
@@ -46,5 +48,5 @@ export function asToolkitError(error: unknown, tool: ToolkitTool): ToolkitError 
 }
 
 export function isImageToolkitErrorCode(code: unknown): code is ToolkitErrorCode {
-  return typeof code === 'string' && /^(EXIF|TRIM|DIFF|SIZE|SLICE|COLOR|MOSAIC|PALETTE|BLUR|ICC|REPLACE|FRAMES)-\d+$/.test(code)
+  return typeof code === 'string' && /^(EXIF|TRIM|DIFF|SIZE|SLICE|COLOR|MOSAIC|PALETTE|BLUR|ICC|REPLACE|FRAMES|THUMB|HIST|WATERMARK)-\d+$/.test(code)
 }

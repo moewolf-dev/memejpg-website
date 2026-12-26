@@ -107,6 +107,24 @@ const example = computed(() => {
       'frames-download-zip',
     )
   }
+  if (props.tool === 'extract-thumbnail') {
+    return run(
+      `await page.setInputFiles('[data-testid="thumb-file-input"]', ['./photo.jpg'])`,
+      'thumb-download',
+    )
+  }
+  if (props.tool === 'histogram-view') {
+    return run(
+      `await page.setInputFiles('[data-testid="hist-file-input"]', ['./photo.png'])`,
+      'hist-download',
+    )
+  }
+  if (props.tool === 'watermark') {
+    return run(
+      `await page.setInputFiles('[data-testid="watermark-file-input"]', ['./photo.png'])`,
+      'watermark-download-0',
+    )
+  }
   const prefix = props.tool === 'exif-cleaner' ? 'exif' : 'trim'
   const config = props.tool === 'exif-cleaner' ? `{ mode: 'gps' }` : `{ mode: 'transparent', tolerance: 16 }`
   return run(

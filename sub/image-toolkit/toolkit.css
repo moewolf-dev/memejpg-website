@@ -577,3 +577,32 @@
   white-space: nowrap;
   border: 0;
 }
+
+.hist-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .hist-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.hist-chart {
+  display: grid;
+  gap: 4px;
+}
+
+.hist-chart svg {
+  width: 100%;
+  height: 64px;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 6px;
+}
+
+.hist-line-red { stroke: #e53935; }
+.hist-line-green { stroke: #43a047; }
+.hist-line-blue { stroke: #1e88e5; }
+.hist-line-luminance { stroke: #757575; }

@@ -7,6 +7,8 @@ import {
   normalizeExifConfig,
   parseImageMetadata,
   stripGpsFromTiff,
+  extractExifThumbnail,
+  MAX_THUMBNAIL_BYTES,
   stripJpegGps,
   stripJpegMetadata,
 } from './exif'
@@ -269,5 +271,120 @@ describe('orientation and config', () => {
     expect(bad.warnings.map((warning) => warning.field)).toEqual(['mode', 'fixOrientation'])
     expect(bad.config).toEqual(DEFAULT_EXIF_CONFIG)
     expect(normalizeExifConfig('bad').warnings[0]).toEqual({ field: 'config', reason: 'expected-object' })
+  })
+})
+
+
+function tinyJpeg(width = 4, height = 3): Uint8Array {
+  return new Uint8Array([
+    0xff, 0xd8,
+    0xff, 0xc0, 0x00, 0x0b, 0x08, (height >> 8) & 255, height & 255, (width >> 8) & 255, width & 255,
+    0x01, 0x01, 0x11, 0x00,
+    0xff, 0xda, 0x00, 0x06, 0x01, 0x01, 0x00, 0x00,
+    0x12, 0x34,
+    0xff, 0xd9,
+  ])
+}
+
+interface ThumbnailTiffOptions {
+  withIfd1?: boolean
+  declaredLength?: number
+  offsetBias?: number
+}
+
+/** Little-endian TIFF whose IFD1 carries a real JPEG thumbnail (tags 0x0201 / 0x0202). */
+function makeTiffWithThumbnail(thumbnail: Uint8Array, { withIfd1 = true, declaredLength, offsetBias = 0 }: ThumbnailTiffOptions = {}): Uint8Array {
+  const bytes: number[] = [0x49, 0x49, 42, 0, 8, 0, 0, 0]
+  const writeU16 = (value: number) => bytes.push(value & 0xff, (value >>> 8) & 0xff)
+  const writeU32 = (value: number) => bytes.push(value & 0xff, (value >>> 8) & 0xff, (value >>> 16) & 0xff, (value >>> 24) & 0xff)
+  // IFD0 at 8: one Orientation tag, then next-IFD pointer.
+  writeU16(1)
+  writeU16(0x0112); writeU16(3); writeU32(1); writeU16(1); writeU16(0)
+  if (!withIfd1) {
+    writeU32(0)
+    return new Uint8Array(bytes)
+  }
+  writeU32(26)
+  // IFD1 at 26: JPEGInterchangeFormat (0x0201) + JPEGInterchangeFormatLength (0x0202).
+  writeU16(2)
+  writeU16(0x0201); writeU16(4); writeU32(1); writeU32(56 + offsetBias)
+  writeU16(0x0202); writeU16(4); writeU32(1); writeU32(declaredLength ?? thumbnail.length)
+  writeU32(0)
+  for (const value of thumbnail) bytes.push(value)
+  return new Uint8Array(bytes)
+}
+
+function buildJpegWithTiff(tiff: Uint8Array): Uint8Array {
+  const bytes: number[] = [0xff, 0xd8]
+  bytes.push(...segment(0xe1, [...textBytes('Exif\0\0'), ...tiff]))
+  bytes.push(...segment(0xc0, [8, 0, 2, 0, 2, 1, 1, 0x11, 0]))
+  bytes.push(...segment(0xda, [1, 1, 0, 0, 63, 0]), 0x12, 0x34, 0xff, 0xd9)
+  return new Uint8Array(bytes)
+}
+
+describe('EXIF thumbnail extraction', () => {
+  const thumbnail = tinyJpeg(4, 3)
+
+  it('returns the exact original IFD1 thumbnail bytes and dimensions', () => {
+    const result = extractExifThumbnail(buildJpegWithTiff(makeTiffWithThumbnail(thumbnail)))
+    expect(result).toMatchObject({
+      found: true,
+      reason: 'found',
+      width: 4,
+      height: 3,
+      declaredLength: thumbnail.length,
+      availableLength: thumbnail.length,
+      offset: 56,
+      warnings: [],
+    })
+    expect(Array.from(result.bytes ?? [])).toEqual(Array.from(thumbnail))
+    expect(MAX_THUMBNAIL_BYTES).toBe(1024 * 1024)
+  })
+
+  it('reports explicit empty results when EXIF or an IFD1 thumbnail is absent', () => {
+    expect(extractExifThumbnail(buildJpegWithTiff(makeTiffWithThumbnail(thumbnail, { withIfd1: false })))).toMatchObject({
+      found: false,
+      reason: 'no-thumbnail',
+      warnings: ['no-thumbnail'],
+    })
+    const plainJpeg = new Uint8Array([0xff, 0xd8, ...segment(0xc0, [8, 0, 1, 0, 1, 1, 1, 0x11, 0]), ...segment(0xda, [1, 1, 0, 0, 63, 0]), 0x12, 0xff, 0xd9])
+    const missing = extractExifThumbnail(plainJpeg)
+    expect(missing).toMatchObject({ found: false, reason: 'no-exif', warnings: ['no-exif'] })
+    expect(missing.bytes).toBeUndefined()
+  })
+
+  it('detects truncated, oversized, invalid and malformed thumbnails without throwing', () => {
+    const truncated = extractExifThumbnail(buildJpegWithTiff(makeTiffWithThumbnail(thumbnail, { declaredLength: thumbnail.length + 5 })))
+    expect(truncated).toMatchObject({
+      found: false,
+      reason: 'truncated-thumbnail',
+      declaredLength: thumbnail.length + 5,
+      availableLength: thumbnail.length,
+      offset: 56,
+    })
+    expect(truncated.bytes).toBeUndefined()
+
+    expect(extractExifThumbnail(buildJpegWithTiff(makeTiffWithThumbnail(thumbnail)), thumbnail.length - 1)).toMatchObject({
+      found: false,
+      reason: 'too-large',
+      warnings: ['thumbnail-too-large'],
+      declaredLength: thumbnail.length,
+    })
+
+    const invalidThumb = new Uint8Array([1, 2, 3, 4])
+    expect(extractExifThumbnail(buildJpegWithTiff(makeTiffWithThumbnail(invalidThumb)))).toMatchObject({
+      found: false,
+      reason: 'invalid-thumbnail',
+      warnings: ['invalid-thumbnail'],
+    })
+
+    const brokenExif = new Uint8Array([0xff, 0xd8, ...segment(0xe1, [...textBytes('Exif\0\0'), 1, 2, 3]), ...segment(0xda, [1, 1, 0, 0, 63, 0]), 0x12, 0xff, 0xd9])
+    expect(extractExifThumbnail(brokenExif)).toMatchObject({ found: false, reason: 'invalid-exif' })
+  })
+
+  it('classifies non-JPEG and truncated JPEG containers as invalid-jpeg', () => {
+    expect(extractExifThumbnail(new Uint8Array([0x89, 0x50, 0x4e, 0x47]))).toMatchObject({ found: false, reason: 'invalid-jpeg' })
+    const cut = new Uint8Array([0xff, 0xd8, 0xff, 0xe1, 0x00, 0x50, 0x45, 0x78])
+    expect(extractExifThumbnail(cut)).toMatchObject({ found: false, reason: 'invalid-jpeg' })
   })
 })

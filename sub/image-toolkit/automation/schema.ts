@@ -15,7 +15,10 @@ export type ToolkitApiTool =
   | 'icc-viewer'
   | 'color-replace'
   | 'animation-frames'
-export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES'
+  | 'extract-thumbnail'
+  | 'histogram-view'
+  | 'watermark'
+export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK'
 
 export interface ToolkitMethodDescriptor {
   name: string
@@ -118,6 +121,23 @@ const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
     additionalProperties: false,
   },
   'animation-frames': { type: 'object', properties: {}, additionalProperties: false },
+  'extract-thumbnail': { type: 'object', properties: {}, additionalProperties: false },
+  'histogram-view': { type: 'object', properties: {}, additionalProperties: false },
+  watermark: {
+    type: 'object',
+    properties: {
+      type: { enum: ['text', 'image'] },
+      text: { type: 'string', maxLength: 200 },
+      fontSize: { type: 'integer', minimum: 8, maximum: 200 },
+      color: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+      opacity: { type: 'integer', minimum: 0, maximum: 100 },
+      rotation: { type: 'integer', minimum: -180, maximum: 180 },
+      position: { enum: ['top-left', 'top-right', 'bottom-left', 'bottom-right', 'center'] },
+      tile: { type: 'boolean' },
+      scale: { type: 'integer', minimum: 5, maximum: 200 },
+    },
+    additionalProperties: false,
+  },
 }
 
 export const toolkitLimits = {
