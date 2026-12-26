@@ -28,12 +28,21 @@ test.describe('tool page visuals', () => {
   })
 
   test('empty state', async ({ page }) => {
+    // Tall enough for the whole tool container to stay below the fixed app bar
+    // without Playwright scrolling it under the shared header for the screenshot.
+    await page.setViewportSize({ width: 1280, height: 2400 })
     await page.goto('/tools/batch-image-collage')
     await expect(page.getByTestId('collage-file-input')).toBeAttached()
-    // The task panel is an async component; wait for it or the screenshot races the
-    // chunk load and the baseline churns.
+    // The shared app bar is covered by the navigation/locale visuals; scope this
+    // baseline to the collage tool content so responsive app-bar changes do not
+    // leak into the tool-page snapshot.
+    const content = page.locator('.collage-page')
+    await expect(content).toBeVisible()
+    // The task panel and FAQ are async components; wait for them or the screenshot
+    // races the chunk load and the baseline churns.
     await expect(page.getByTestId('collage-task-panel')).toBeVisible()
-    await expect(page).toHaveScreenshot('empty-state.png', { fullPage: false })
+    await expect(page.getByTestId('collage-faq')).toBeVisible()
+    await expect(content).toHaveScreenshot('empty-state.png')
   })
 
   test('batch controls filled in', async ({ page }) => {
@@ -136,7 +145,11 @@ test.describe('tool page visuals', () => {
       )
       .toBeGreaterThan(480)
 
-    await expect(page.getByTestId('collage-preview')).toHaveScreenshot('preview.png')
+    // Keep the preview clear of the fixed app bar so its element screenshot only
+    // covers the collage, not shared navigation pixels.
+    const preview = page.getByTestId('collage-preview')
+    await preview.evaluate((element) => element.scrollIntoView({ block: 'center' }))
+    await expect(preview).toHaveScreenshot('preview.png')
 
     // The job id is a base36 timestamp and the progress bar depends on elapsed time,
     // so both are masked. Mask boxes are sized from the element, so the id is first

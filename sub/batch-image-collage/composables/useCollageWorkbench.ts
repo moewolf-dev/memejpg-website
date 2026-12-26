@@ -325,12 +325,10 @@ export function useCollageWorkbench() {
   }
 
   function reset(): void {
-    if (previewTimer) clearTimeout(previewTimer)
+    cancelPreview()
     if (stallTimer) clearInterval(stallTimer)
     stalled.value = false
-    previewToken += 1
     decodedPreview.clear()
-    releasePreview()
     files.value = []
     candidates.value = []
     slotOverrides.value = {}
@@ -374,7 +372,7 @@ export function useCollageWorkbench() {
   async function generate(overrides: { mime?: string; quality?: number } = {}): Promise<void> {
     if (!canGenerate.value) return
 
-    releasePreview()
+    cancelPreview()
     results.value = []
     logs.value = []
     error.value = null
@@ -541,7 +539,7 @@ export function useCollageWorkbench() {
   async function generateAnimation(): Promise<void> {
     if (status.value === 'running' || !canGenerate.value) return
 
-    releasePreview()
+    cancelPreview()
     results.value = []
     logs.value = []
     error.value = null
@@ -736,6 +734,12 @@ export function useCollageWorkbench() {
         stage: 'writing',
         message: `animated gif: ${frames.length} frames in ${Date.now() - startedAt}ms`,
       })
+      const result = results.value[0]
+      if (result) {
+        await renderPreview()
+        releasePreview()
+        previewUrl.value = createBlobUrl(result)
+      }
     } catch (caught) {
       status.value = 'failed'
       const message = caught instanceof Error ? caught.message : String(caught)
@@ -1096,6 +1100,13 @@ export function useCollageWorkbench() {
   function releasePreview(): void {
     if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
     previewUrl.value = ''
+  }
+
+  function cancelPreview(): void {
+    if (previewTimer) clearTimeout(previewTimer)
+    previewToken += 1
+    previewing.value = false
+    releasePreview()
   }
 
   onScopeDispose(() => {

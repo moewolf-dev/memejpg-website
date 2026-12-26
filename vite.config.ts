@@ -35,6 +35,44 @@ export default defineConfig({
   define: {
     __BUILD_ID__: JSON.stringify(BUILD_ID),
   },
+  optimizeDeps: {
+    // Vuetify auto-import resolves template tags to component subpaths after the
+    // initial dependency scan. Prebundle every used component so a fresh dev server
+    // does not re-optimize and reload the page when a route/async dialog first loads
+    // (reloads leave the Vite client on stale chunks and break async UI state).
+    include: [
+      'vuetify/components/VAlert',
+      'vuetify/components/VApp',
+      'vuetify/components/VAppBar',
+      'vuetify/components/VAvatar',
+      'vuetify/components/VBtn',
+      'vuetify/components/VBtnToggle',
+      'vuetify/components/VCard',
+      'vuetify/components/VCheckbox',
+      'vuetify/components/VChip',
+      'vuetify/components/VDialog',
+      'vuetify/components/VDivider',
+      'vuetify/components/VExpansionPanel',
+      'vuetify/components/VFooter',
+      'vuetify/components/VForm',
+      'vuetify/components/VGrid',
+      'vuetify/components/VIcon',
+      'vuetify/components/VImg',
+      'vuetify/components/VList',
+      'vuetify/components/VMain',
+      'vuetify/components/VMenu',
+      'vuetify/components/VNavigationDrawer',
+      'vuetify/components/VProgressCircular',
+      'vuetify/components/VProgressLinear',
+      'vuetify/components/VSelect',
+      'vuetify/components/VSlider',
+      'vuetify/components/VSnackbar',
+      'vuetify/components/VSwitch',
+      'vuetify/components/VTable',
+      'vuetify/components/VTextField',
+      'vuetify/components/VTooltip',
+    ],
+  },
   plugins: [
     vue(),
     vueDevTools(),
