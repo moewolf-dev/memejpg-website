@@ -327,7 +327,10 @@ export function useSEO() {
       route.name === 'animation-frames' ||
       route.name === 'extract-thumbnail' ||
       route.name === 'histogram-view' ||
-      route.name === 'watermark'
+      route.name === 'watermark' ||
+      route.name === 'metadata-compare' ||
+      route.name === 'unsharp-mask' ||
+      route.name === 'chroma-key'
     ) {
       const meta = {
         'exif-cleaner': ['exifCleaner', 'remove exif, remove gps, metadata cleaner, EXIF 隐私清理'],
@@ -345,6 +348,9 @@ export function useSEO() {
         'extract-thumbnail': ['extractThumbnail', 'exif thumbnail extractor, embedded thumbnail, jpeg thumbnail, EXIF 缩略图提取'],
         'histogram-view': ['histogramView', 'histogram viewer, luminance histogram, exposure check, 直方图检查'],
         watermark: ['watermark', 'add watermark, image watermark, text watermark, batch watermark, 批量加水印'],
+        'metadata-compare': ['metadataCompare', 'metadata compare, exif comparison, image metadata diff, 元数据对比'],
+        'unsharp-mask': ['unsharpMask', 'unsharp mask, sharpen image, usm radius amount threshold, USM 锐化'],
+        'chroma-key': ['chromaKey', 'chroma key, color key transparency, green screen removal, 手动色键透明化'],
       }[route.name]
       const name = t(`tools.${meta[0]}.name`)
       const description = t(`tools.${meta[0]}.description`)

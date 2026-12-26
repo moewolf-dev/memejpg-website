@@ -65,8 +65,11 @@ sub/<slug>/
 | `sub/extract-thumbnail/` | `/tools/extract-thumbnail` | 提取 EXIF 内嵌缩略图：仅读取 JPEG IFD1 原始缩略图，空结果显式报告、限长与截断处理，`window.memejpgExtractThumbnail.v1` |
 | `sub/histogram-view/` | `/tools/histogram-view` | 直方图与曝光检查：RGB/Rec.709 亮度直方图、裁切统计、JSON 报告，`window.memejpgHistogramView.v1` |
 | `sub/watermark/` | `/tools/watermark` | 批量加水印：文字/自备图片、不透明度/旋转/位置/平铺、扁平 PNG/ZIP，`window.memejpgWatermark.v1` |
+| `sub/metadata-compare/` | `/tools/metadata-compare` | 元数据对比：双图字段差异与 JSON 导出，默认隐藏 GPS/序列号，`window.memejpgMetadataCompare.v1` |
+| `sub/unsharp-mask/` | `/tools/unsharp-mask` | USM 锐化：高斯半径/强度/阈值、透明度感知、净化 PNG，`window.memejpgUnsharpMask.v1` |
+| `sub/chroma-key/` | `/tools/chroma-key` | 手动色键透明化：取样颜色/容差/硬边/柔边/去色溢、真正 alpha PNG，`window.memejpgChromaKey.v1` |
 | `sub/image-fit-tools/` | （共享模块） | 上述两个 image-fit 工具共享的几何、配置、预置、渲染、任务和 MCP 页面 API |
-| `sub/image-toolkit/` | （共享模块） | B1–B5 十五个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
+| `sub/image-toolkit/` | （共享模块） | B1–B6 十八个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

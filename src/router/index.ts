@@ -7,6 +7,7 @@ import {
   isImageToolkitB3Enabled,
   isImageToolkitB4Enabled,
   isImageToolkitB5Enabled,
+  isImageToolkitB6Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -216,6 +217,26 @@ const router = createRouter({
             path: '/tools/watermark',
             name: 'watermark',
             component: () => import('../../sub/watermark/views/WatermarkView.vue'),
+          },
+        ]
+      : []),
+    // B6 image toolkit pages (source: sub/metadata-compare, sub/unsharp-mask, sub/chroma-key).
+    ...(isImageToolkitB6Enabled()
+      ? [
+          {
+            path: '/tools/metadata-compare',
+            name: 'metadata-compare',
+            component: () => import('../../sub/metadata-compare/views/MetadataCompareView.vue'),
+          },
+          {
+            path: '/tools/unsharp-mask',
+            name: 'unsharp-mask',
+            component: () => import('../../sub/unsharp-mask/views/UnsharpMaskView.vue'),
+          },
+          {
+            path: '/tools/chroma-key',
+            name: 'chroma-key',
+            component: () => import('../../sub/chroma-key/views/ChromaKeyView.vue'),
           },
         ]
       : []),

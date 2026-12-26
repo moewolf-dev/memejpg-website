@@ -53,13 +53,16 @@ routed at `/tools/<slug>`:
 - `/tools/extract-thumbnail` → `sub/extract-thumbnail` (original EXIF IFD1 thumbnail extractor)
 - `/tools/histogram-view` → `sub/histogram-view` (RGB/luminance histogram and exposure check)
 - `/tools/watermark` → `sub/watermark` (batch text/image watermark)
+- `/tools/metadata-compare` → `sub/metadata-compare` (two-image metadata diff with hidden sensitive fields)
+- `/tools/unsharp-mask` → `sub/unsharp-mask` (explainable USM sharpen)
+- `/tools/chroma-key` → `sub/chroma-key` (manual chroma key with real alpha)
 - `/tools/color-tone` → prebuilt `public/tools/color-tone/` bundle (source in
   `../memejpg-sub-project/color-tone-website`; hash-routed static app)
 - `/docs` → user-facing help hub for the in-browser tools
 
-The B1–B5 toolkit tools share `sub/image-toolkit/` and can be rolled back without
+The B1–B6 toolkit tools share `sub/image-toolkit/` and can be rolled back without
 a code change with `VITE_IMAGE_TOOLKIT_ENABLED=false` (B1) or the matching
-`VITE_IMAGE_TOOLKIT_B2_ENABLED` … `VITE_IMAGE_TOOLKIT_B5_ENABLED` flag (same
+`VITE_IMAGE_TOOLKIT_B2_ENABLED` … `VITE_IMAGE_TOOLKIT_B6_ENABLED` flag (same
 semantics as the collage flag). The open-source candidate catalogue and verification evidence live in
 [`docs/OPEN-SOURCE-IMAGE-TOOLS-CATALOG.md`](./docs/OPEN-SOURCE-IMAGE-TOOLS-CATALOG.md)
 and [`docs/open-source-image-tools-catalog.json`](./docs/open-source-image-tools-catalog.json);

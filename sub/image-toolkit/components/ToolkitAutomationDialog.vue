@@ -125,6 +125,27 @@ const example = computed(() => {
       'watermark-download-0',
     )
   }
+  if (props.tool === 'metadata-compare') {
+    return run(
+      `await page.setInputFiles('[data-testid="meta-file-a"]', ['./before.jpg'])\n` +
+        `await page.setInputFiles('[data-testid="meta-file-b"]', ['./after.jpg'])`,
+      'meta-download',
+    )
+  }
+  if (props.tool === 'unsharp-mask') {
+    return run(
+      `await page.setInputFiles('[data-testid="usm-file-input"]', ['./photo.png'])\n` +
+        `await page.evaluate(() => ${ns}.configure({ radius: 2, amount: 120, threshold: 4 }))`,
+      'usm-download',
+    )
+  }
+  if (props.tool === 'chroma-key') {
+    return run(
+      `await page.setInputFiles('[data-testid="chroma-file-input"]', ['./green-screen.png'])\n` +
+        `await page.evaluate(() => ${ns}.configure({ keyColor: '#00ff00', tolerance: 20, edgeMode: 'soft', softness: 25 }))`,
+      'chroma-download',
+    )
+  }
   const prefix = props.tool === 'exif-cleaner' ? 'exif' : 'trim'
   const config = props.tool === 'exif-cleaner' ? `{ mode: 'gps' }` : `{ mode: 'transparent', tolerance: 16 }`
   return run(

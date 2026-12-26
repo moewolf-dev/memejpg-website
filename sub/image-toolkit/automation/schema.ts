@@ -18,7 +18,10 @@ export type ToolkitApiTool =
   | 'extract-thumbnail'
   | 'histogram-view'
   | 'watermark'
-export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK'
+  | 'metadata-compare'
+  | 'unsharp-mask'
+  | 'chroma-key'
+export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA'
 
 export interface ToolkitMethodDescriptor {
   name: string
@@ -135,6 +138,30 @@ const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
       position: { enum: ['top-left', 'top-right', 'bottom-left', 'bottom-right', 'center'] },
       tile: { type: 'boolean' },
       scale: { type: 'integer', minimum: 5, maximum: 200 },
+    },
+    additionalProperties: false,
+  },
+  'metadata-compare': {
+    type: 'object',
+    properties: { revealSensitive: { type: 'boolean' } },
+    additionalProperties: false,
+  },
+  'unsharp-mask': {
+    type: 'object',
+    properties: {
+      radius: { type: 'integer', minimum: 1, maximum: 12 },
+      amount: { type: 'integer', minimum: 0, maximum: 300 },
+      threshold: { type: 'integer', minimum: 0, maximum: 255 },
+    },
+    additionalProperties: false,
+  },
+  'chroma-key': {
+    type: 'object',
+    properties: {
+      keyColor: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+      tolerance: { type: 'integer', minimum: 0, maximum: 100 },
+      edgeMode: { enum: ['hard', 'soft', 'despill'] },
+      softness: { type: 'integer', minimum: 0, maximum: 100 },
     },
     additionalProperties: false,
   },

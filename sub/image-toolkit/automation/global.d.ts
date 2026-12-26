@@ -17,6 +17,9 @@ declare global {
     memejpgExtractThumbnail?: { apiVersion: string; v1: ToolkitApi }
     memejpgHistogramView?: { apiVersion: string; v1: ToolkitApi }
     memejpgWatermark?: { apiVersion: string; v1: ToolkitApi }
+    memejpgMetadataCompare?: { apiVersion: string; v1: ToolkitApi }
+    memejpgUnsharpMask?: { apiVersion: string; v1: ToolkitApi }
+    memejpgChromaKey?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

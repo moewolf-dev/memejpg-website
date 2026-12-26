@@ -41,7 +41,7 @@ export interface BatchWorkbenchOptions<TEntry extends BatchEntry, TResult extend
   entries: Ref<TEntry[]>
   config: Ref<TConfig>
   normalizeConfig(input: unknown, base: TConfig): { config: TConfig; warnings: ConfigWarning[] }
-  processFile(entry: TEntry, config: TConfig, usedNames: Set<string>): Promise<TResult>
+  processFile(entry: TEntry, config: TConfig, usedNames: Set<string>, context?: { isCancelled: () => boolean }): Promise<TResult>
   resultMeta(result: TResult): Record<string, unknown>
   listFiles(): Array<Record<string, unknown>>
   capabilities(busy: boolean): Record<string, unknown>
@@ -69,6 +69,9 @@ const NAMESPACES: Record<ToolkitApiTool, Parameters<typeof installToolkitApi>[2]
   'extract-thumbnail': 'memejpgExtractThumbnail',
   'histogram-view': 'memejpgHistogramView',
   watermark: 'memejpgWatermark',
+  'metadata-compare': 'memejpgMetadataCompare',
+  'unsharp-mask': 'memejpgUnsharpMask',
+  'chroma-key': 'memejpgChromaKey',
 }
 
 export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends BatchResultLike, TConfig>(
@@ -138,10 +141,13 @@ export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends Bat
       if (cancelRequested) break
       const entry = jobEntries[index]
       try {
-        const result = await options.processFile(entry, jobConfig, usedNames)
+        const result = await options.processFile(entry, jobConfig, usedNames, {
+          isCancelled: () => cancelRequested || jobId.value !== id,
+        })
         results.value = [...results.value, result]
         if (selectedResultId.value === null) selectedResultId.value = result.id
       } catch (error) {
+        if (cancelRequested || jobId.value !== id) break
         const failure = failureFrom(error, options.prefix.toLowerCase() as ToolkitTool)
         failures.value = [...failures.value, { ...failure, id: entry.id, name: entry.file.name }]
         lastError.value = { code: failure.code, message: failure.message }

@@ -305,4 +305,28 @@ export const tools = [
         route: '/tools/watermark',
         available: true,
     },
+    {
+        id: 39,
+        nameKey: 'tools.metadataCompare.name',
+        descriptionKey: 'tools.metadataCompare.description',
+        icon: 'mdi-compare',
+        route: '/tools/metadata-compare',
+        available: true,
+    },
+    {
+        id: 40,
+        nameKey: 'tools.unsharpMask.name',
+        descriptionKey: 'tools.unsharpMask.description',
+        icon: 'mdi-auto-fix',
+        route: '/tools/unsharp-mask',
+        available: true,
+    },
+    {
+        id: 41,
+        nameKey: 'tools.chromaKey.name',
+        descriptionKey: 'tools.chromaKey.description',
+        icon: 'mdi-image-filter-hdr',
+        route: '/tools/chroma-key',
+        available: true,
+    },
 ]

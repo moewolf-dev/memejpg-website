@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3/B4/B5 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -321,9 +321,13 @@ async function waitForJob(page: Page, apiName: string, jobId: string): Promise<v
  * is blocked or removed from the audit log.
  */
 async function settlePageInteractions(page: Page): Promise<void> {
+  // Wait for delayed first-party analytics pageview/scroll beacons to finish while
+  // still in the navigation phase (production Pages injects GA via GTM asynchronously).
+  await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => undefined)
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-  await page.waitForTimeout(1_000)
+  await page.waitForTimeout(1_500)
   await page.evaluate(() => window.scrollTo(0, 0))
+  await page.waitForLoadState('networkidle', { timeout: 2000 }).catch(() => undefined)
   await page.waitForTimeout(500)
 }
 
@@ -336,9 +340,9 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
-    test.setTimeout(300_000)
+    test.setTimeout(360_000)
     const audit = createAudit(context, page)
     const nonce = randomBytes(4).toString('hex')
 
@@ -783,7 +787,100 @@ test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5, unblocked re
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('watermark', 'watermark:nav', 'watermark:process')
 
-    // 16. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 16. B6 metadata compare (two marked JPEGs, sensitive fields explicitly revealed locally)
+    audit.setPhase('meta:nav')
+    await page.goto('/tools/metadata-compare?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgMetadataCompare')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const metaFileA = `secret-meta-a-${nonce}.jpg`
+    const metaFileB = `secret-meta-b-${nonce}.jpg`
+    const metaMarkerA = buildMarkedExifTiff(nonce)
+    const metaMarkerB = buildMarkedExifTiff(nonce)
+    const metaXmpA = `PRIVXMPMETA${nonce}`
+    const metaCommentA = `PRIVCOMMETA${nonce}`
+    const metaJpegA = await canvasMarkedJpeg(page, metaMarkerA.tiff, metaXmpA, metaCommentA)
+    const metaJpegB = await canvasMarkedJpeg(page, metaMarkerB.tiff, `PRIVXMPMETAB${nonce}`, `PRIVCOMMETAB${nonce}`)
+    allMarkers.push(metaFileA, metaFileB, ...metaMarkerA.markers, metaXmpA, metaCommentA, nonce)
+    allSources.push(metaJpegA, metaJpegB)
+    audit.setPhase('meta:process')
+    await page.getByTestId('meta-file-a').setInputFiles({ name: metaFileA, mimeType: 'image/jpeg', buffer: metaJpegA })
+    await page.getByTestId('meta-file-b').setInputFiles({ name: metaFileB, mimeType: 'image/jpeg', buffer: metaJpegB })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgMetadataCompare: { v1: { configure(input: unknown): unknown } } }).memejpgMetadataCompare.v1.configure({
+        revealSensitive: true,
+      }),
+    )
+    const metaStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgMetadataCompare: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgMetadataCompare.v1.process(),
+    )
+    expect(metaStarted.ok).toBe(true)
+    if (!metaStarted.ok || !metaStarted.value) return
+    await waitForJob(page, 'memejpgMetadataCompare', metaStarted.value.jobId)
+    await clickDownload(page, 'meta-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('metadata-compare', 'meta:nav', 'meta:process')
+
+    // 17. B6 unsharp mask
+    audit.setPhase('usm:nav')
+    await page.goto('/tools/unsharp-mask?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgUnsharpMask')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const usmFile = `secret-usm-${nonce}.png`
+    const usmPng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(usmFile, nonce)
+    allSources.push(usmPng)
+    audit.setPhase('usm:process')
+    await page.getByTestId('usm-file-input').setInputFiles({ name: usmFile, mimeType: 'image/png', buffer: usmPng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgUnsharpMask: { v1: { configure(input: unknown): unknown } } }).memejpgUnsharpMask.v1.configure({
+        radius: 2,
+        amount: 100,
+        threshold: 0,
+      }),
+    )
+    const usmStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgUnsharpMask: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgUnsharpMask.v1.process(),
+    )
+    expect(usmStarted.ok).toBe(true)
+    if (!usmStarted.ok || !usmStarted.value) return
+    await waitForJob(page, 'memejpgUnsharpMask', usmStarted.value.jobId)
+    await clickDownload(page, 'usm-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('unsharp-mask', 'usm:nav', 'usm:process')
+
+    // 18. B6 chroma key
+    audit.setPhase('chroma:nav')
+    await page.goto('/tools/chroma-key?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgChromaKey')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const chromaFile = `secret-chroma-${nonce}.png`
+    const chromaPng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(chromaFile, nonce)
+    allSources.push(chromaPng)
+    audit.setPhase('chroma:process')
+    await page.getByTestId('chroma-file-input').setInputFiles({ name: chromaFile, mimeType: 'image/png', buffer: chromaPng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgChromaKey: { v1: { configure(input: unknown): unknown } } }).memejpgChromaKey.v1.configure({
+        keyColor: '#000000',
+        tolerance: 10,
+        edgeMode: 'soft',
+        softness: 20,
+      }),
+    )
+    const chromaStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgChromaKey: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgChromaKey.v1.process(),
+    )
+    expect(chromaStarted.ok).toBe(true)
+    if (!chromaStarted.ok || !chromaStarted.value) return
+    await waitForJob(page, 'memejpgChromaKey', chromaStarted.value.jobId)
+    await clickDownload(page, 'chroma-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('chroma-key', 'chroma:nav', 'chroma:process')
+
+    // 19. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

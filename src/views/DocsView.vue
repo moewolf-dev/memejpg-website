@@ -129,6 +129,9 @@ const guides: GuideDefinition[] = [
   { slug: 'extract-thumbnail', route: '/tools/extract-thumbnail', key: 'extract-thumbnail', titleKey: 'tools.extractThumbnail.name', summaryKey: 'tools.extractThumbnail.description' },
   { slug: 'histogram-view', route: '/tools/histogram-view', key: 'histogram-view', titleKey: 'tools.histogramView.name', summaryKey: 'tools.histogramView.description' },
   { slug: 'watermark', route: '/tools/watermark', key: 'watermark', titleKey: 'tools.watermark.name', summaryKey: 'tools.watermark.description' },
+  { slug: 'metadata-compare', route: '/tools/metadata-compare', key: 'metadata-compare', titleKey: 'tools.metadataCompare.name', summaryKey: 'tools.metadataCompare.description' },
+  { slug: 'unsharp-mask', route: '/tools/unsharp-mask', key: 'unsharp-mask', titleKey: 'tools.unsharpMask.name', summaryKey: 'tools.unsharpMask.description' },
+  { slug: 'chroma-key', route: '/tools/chroma-key', key: 'chroma-key', titleKey: 'tools.chromaKey.name', summaryKey: 'tools.chromaKey.description' },
 ]
 
 const { t, te } = useI18n()

@@ -66,6 +66,9 @@ requireFile(
     text.includes('/tools/extract-thumbnail') &&
     text.includes('/tools/histogram-view') &&
     text.includes('/tools/watermark') &&
+    text.includes('/tools/metadata-compare') &&
+    text.includes('/tools/unsharp-mask') &&
+    text.includes('/tools/chroma-key') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',
 )

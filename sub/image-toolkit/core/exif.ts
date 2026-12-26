@@ -302,8 +302,12 @@ const EXIF_TAGS: Record<number, string> = {
   0xa403: 'WhiteBalance',
   0xa405: 'FocalLengthIn35mmFilm',
   0xa406: 'SceneCaptureType',
+  0xa420: 'ImageUniqueID',
+  0xa430: 'CameraOwnerName',
+  0xa431: 'BodySerialNumber',
   0xa433: 'LensMake',
   0xa434: 'LensModel',
+  0xa435: 'LensSerialNumber',
 }
 
 const GPS_TAGS: Record<number, string> = {

@@ -41,7 +41,11 @@ function compactVuetifyDateAdapter(): Plugin {
 }
 
 const TOOLKIT_VIEW_PATH =
-  /\/sub\/(?:exif-cleaner|trim-image-borders|image-diff|image-size-report|nine-grid-slice|colorblind-sim|region-mosaic|palette-css|blurhash|icc-viewer|color-replace|animation-frames|extract-thumbnail|histogram-view|watermark)\//
+  /\/sub\/(?:exif-cleaner|trim-image-borders|image-diff|image-size-report|nine-grid-slice|colorblind-sim|region-mosaic|palette-css|blurhash|icc-viewer|color-replace|animation-frames|extract-thumbnail|histogram-view|watermark|metadata-compare|unsharp-mask|chroma-key)\//
+const SITE_PUBLIC_VIEW = /\/src\/views\/(?:AboutView|DownloadView|PricingView|ToolsView|HistoryView|PrivacyView|TermsView|NotFound)\.vue/
+const SITE_AUTH_VIEW = /\/src\/views\/(?:LoginView|RegisterView|ProfileView|ForgotPasswordView|ClientAuthView)\.vue/
+const COLLAGE_ASYNC = /\/sub\/(?:batch-image-collage|image-fit-tools)\/components\/(?:AnimationSettings|AutomationDialog|DiagnosticsPanel|PresetPicker|ToolFaq)\.vue/
+const SHARED_APP = /\/src\/(?:router\/runtime\.ts|stores\/user\.ts|data\/tools\.ts|i18n\/runtime\.ts|locales\/catalog\.ts|plugins\/(?:i18n|vuetify)\.ts|config\/(?:features|locale)\.ts)$|\/sub\/image-fit-tools\/i18n\/base\.ts$/
 
 // https://vite.dev/config/
 // Stamped into the bundle so a production issue can be tied to a build (O-12).
@@ -62,12 +66,23 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          // The 15 image-toolkit routes share one lazy chunk: a single gzip stream
-          // avoids paying the dictionary/header cost 15 times while still loading
-          // only when a toolkit tool page is visited.
+          // Keep route/component boundaries lazy while grouping small shared families
+          // into single gzip streams to avoid paying per-chunk dictionary overhead.
+          if (
+            id === '\0vite/preload-helper.js' ||
+            id === '\0plugin-vue:export-helper' ||
+            /\/logo\.svg$/.test(id) ||
+            SHARED_APP.test(id)
+          ) {
+            return 'vendor'
+          }
+          if (COLLAGE_ASYNC.test(id)) return 'collage-async'
+          if (SITE_PUBLIC_VIEW.test(id)) return 'site-public'
+          if (SITE_AUTH_VIEW.test(id)) return 'site-auth'
+          // The 18 image-toolkit routes share one lazy chunk, loaded only on a route visit.
           if (TOOLKIT_VIEW_PATH.test(id)) return 'toolkit-views'
           if (id.includes('/sub/image-toolkit/') || id.includes('/src/lib/zip-store')) return 'toolkit-shared'
-          if (id.includes('/node_modules/@vue/') || id.includes('/node_modules/vue/')) return 'vendor'
+          if (id.includes('/node_modules/vuetify/') || id.includes('/node_modules/@vue/') || id.includes('/node_modules/vue/')) return 'vendor'
           return undefined
         },
       },
