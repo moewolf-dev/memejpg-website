@@ -5,8 +5,8 @@ Kickoff: `docs/OPEN-SOURCE-IMAGE-TOOLS-KICKOFF-2026-12-26.md` (workspace) — ma
 
 ## 计数口径（按用户 2026-12-26 纠正）
 
-- **新增工具**只按实际新增的站内工具数计算：B1 3 + B2 3 + B3 3 + B4 3 + B5 3 + B6 3 + B7 3 = **21 / 100 个新增工具**，对应 **23 / 100 个清单功能**（B1 5 + B2 3 + B3 3 + B4 3 + B5 3 + B6 3 + B7 3 = 23）。B7 后为 21/23；此前 B6 后为 18/20，B5 后为 15/17，B4 后为 12/14，B3 时为 9/11，再之前为 6/8。
-- `/tools` 卡片数（B7 后 44 张）与站内路由入口数（B7 后 25 个：Color Tone 静态页 + 24 条 `/tools/*` 路由）不是新增工具计数；此前把卡片/路由数当作“新增工具”计数不准确，已按本条纠正。
+- **新增工具**只按实际新增的站内工具数计算：B1 3 + B2 3 + B3 3 + B4 3 + B5 3 + B6 3 + B7 3 + B8 3 = **24 / 100 个新增工具**，对应 **26 / 100 个清单功能**（B1 5 + B2 3 + B3 3 + B4 3 + B5 3 + B6 3 + B7 3 + B8 3 = 26）。B8 后为 24/26；此前 B7 后为 21/23，B6 后为 18/20，B5 后为 15/17，B4 后为 12/14，B3 时为 9/11，再之前为 6/8。
+- `/tools` 卡片数（B8 后 47 张）与站内路由入口数（B8 后 28 个：Color Tone 静态页 + 27 条 `/tools/*` 路由）不是新增工具计数；此前把卡片/路由数当作“新增工具”计数不准确，已按本条纠正。
 
 ## Phase status
 
@@ -14,9 +14,9 @@ Kickoff: `docs/OPEN-SOURCE-IMAGE-TOOLS-KICKOFF-2026-12-26.md` (workspace) — ma
 | --- | --- | --- |
 | 1. Inspect release docs, router, tools registry, i18n, MCP, git and live sitemap | Done | `RELEASE.md`, `docs/RELEASE-2026-12-25.md`, router/tools/i18n/MCP inventory; live sitemap read on 2026-12-26 |
 | 2. Catalogue 100 unique features + machine JSON, verified upstreams | Done (pre-development) | Commit `d1a5103` — `docs/OPEN-SOURCE-IMAGE-TOOLS-CATALOG.md` + `docs/open-source-image-tools-catalog.json` (100 entries, 38 repositories, 43 npm packages, 0 verification errors) |
-| 3. Implement batches B1–B7 (B1 3 tools / 5 items; B2 3 tools / 3 items; B3 3 tools / 3 items; B4 3 tools / 3 items; B5 3 tools / 3 items; B6 3 tools / 3 items; B7 3 tools / 3 items), i18n, SEO, docs, MCP | Done | B1 commits `5657344`, `c6a78c0`, `a78048f`, `40b984a`, `14a1b4f`; B2 commit `d40dfb0`; B3 commits `c5e3174`, `034c745`; B4 commit `5d542ee`; B5 commit `b17de8d`; B6 commit `d4bb206`; B7 commits `8a238c9`, `133c5af`; see B1–B7 below |
-| 4. Pre-deploy gates (type, lint, i18n, unit, build, bundle, verify:dist, E2E) | Done | Latest default E2E **745 passed / 6 skipped / 0 failed** (24.5 m), `check-e2e-summary: OK`; bundle **379.4 kB** ≤ 380; see gate log below |
-| 5. Commit, push, Cloudflare Pages deployment, live smoke | Done | B7 commit `133c5af` through CI run [51975815168](https://github.com/moewolf-dev/memejpg-website/actions/runs/51975815168) success; production live verification passed 2026-12-27 |
+| 3. Implement batches B1–B8 (B1 3 tools / 5 items; B2 3 tools / 3 items; B3 3 tools / 3 items; B4 3 tools / 3 items; B5 3 tools / 3 items; B6 3 tools / 3 items; B7 3 tools / 3 items; B8 3 tools / 3 items), i18n, SEO, docs, MCP | Done | B1 commits `5657344`, `c6a78c0`, `a78048f`, `40b984a`, `14a1b4f`; B2 commit `d40dfb0`; B3 commits `c5e3174`, `034c745`; B4 commit `5d542ee`; B5 commit `b17de8d`; B6 commit `d4bb206`; B7 commits `8a238c9`, `133c5af`; B8 commit `35454cf`; see B1–B8 below |
+| 4. Pre-deploy gates (type, lint, i18n, unit, build, bundle, verify:dist, E2E) | Done | Latest default E2E **760 passed / 6 skipped / 0 failed** (25.5 m), `check-e2e-summary: OK`; bundle **379.8 kB** ≤ 380; see gate log below |
+| 5. Commit, push, Cloudflare Pages deployment, live smoke | Done | B8 commit `35454cf` through CI run [51989051087](https://github.com/moewolf-dev/memejpg-website/actions/runs/51989051087) success; production live verification passed 2026-12-27 |
 
 ## Batch B1 — selected catalogue items
 
@@ -861,6 +861,130 @@ was rewritten.
   leaks 0). Final counters: `/tools` cards 44, `/tools/*` routes 24 (+ Color Tone
   static = 25 entries), **新增工具 21 / 100，清单功能 23 / 100**.
 
+## Batch B8 — selected catalogue items
+
+Catalogue items: **#8 文件签名格式识别（magic-format-detect）**, **#67 透明图合成纯色背景
+（flatten-background）**, **#83 像素画最近邻放大（pixel-nearest）**. All three are real new
+capabilities; none duplicates an existing site/subdomain tool:
+
+- **#8 vs existing tools:** existing tools filter by extension/MIME only; `size-report`
+  parses dimension headers but does not report signatures or spoofing. No magic-byte
+  detector existed.
+- **#67 vs avatar/document-photo/chroma-key/collage:** avatar and document-photo only
+  fill fixed templates; Collage's flatten is only for JPEG export; Chroma Key removes
+  colour to alpha (reverse direction). No independent transparent-to-solid-colour tool.
+- **#83 vs Resize:** Resize subdomain uses Canvas smooth scaling; no explicit
+  nearest-neighbor integer upscaler existed. Not counted as a variant of a generic
+  resize tool.
+
+### Upstream verification and dedupe (2026-12-26/27)
+
+- **#8 `magic-format-detect`** — `sindresorhus/file-type` `file-type@22.4.0`, MIT; npm
+  `gitHead` `5c400da13d4c03aefa9604f6fccefbd1da6dc689`; GitHub tag `v22.4.0` annotated
+  tag object `1f302e17e06927a1d8e1c052b52c285e6d08d154`, peeled commit
+  `5c400da13d4c03aefa9604f6fccefbd1da6dc689`; pinned revision root `license` is MIT,
+  no `NOTICE` file (re-checked 2026-12-26). No upstream code copied and no runtime
+  dependency. Independent `core/magic-detect.ts` reads only the first 4096 bytes
+  (never executes/previews/decodes), matches PNG/JPEG/GIF/WebP/BMP/TIFF/ICO/AVIF/HEIF,
+  flags extension/MIME mismatches, reports unknown conservatively and states header
+  signatures do not prove integrity or safety. Limits: 64 MB file. Unit tests cover
+  signatures, mismatches, unknown/short headers and config normalization; E2E verifies
+  header-only JSON report flags, mismatch/unknown/short-header UI, no preview and
+  `MAGIC-*` API errors.
+- **#67 `flatten-background`** — `jimp-dev/jimp` `jimp@2.3.0`, MIT; npm `gitHead`
+  `d0749e04bf9b4ea2f4739105d59b4576f8e2cfbc`; GitHub tag `v2.3.0` annotated tag object
+  `968e08c79e50b9dfa7c023954ae95321d44a5c43`, peeled commit
+  `d0749e04bf9b4ea2f4739105d59b4576f8e2cfbc`; pinned revision `LICENSE` is MIT, no
+  `NOTICE` file (re-checked 2026-12-26). No upstream code copied and no runtime
+  dependency. Independent `core/flatten.ts` performs per-pixel source-over alpha
+  blending `round((src×a + bg×(255−a))/255)` onto a chosen hex colour; output alpha is
+  always 255; exports sanitized PNG or JPEG (quality 0.92); independent of avatar
+  templates and chroma key. Shared 64 MB / 8192 px / 16.7 MP limits. Unit tests verify
+  transparent/partial/opaque pixels and alpha 255; E2E verifies white/black chosen
+  colours, opaque PNG/JPEG, metadata strip, cancel and `FLATTEN-1002`.
+- **#83 `pixel-nearest`** — `jimp-dev/jimp` `jimp@2.3.0` (same pinned commit/license as
+  above, re-checked 2026-12-26). No upstream code copied and no runtime dependency.
+  Independent `core/pixel-nearest.ts` copies each source pixel into an exact
+  factor×factor block with alpha preserved; explicit integer factor 2–16; sanitized
+  PNG output; output edge ≤8192 px and pixels ≤16,777,216. Unit tests verify exact
+  block/alpha copies and factor clamps; E2E verifies factor 3 exact blocks/alpha,
+  factor 2 API metadata, output edge `PIXEL-1004`, corrupt `PIXEL-1002`.
+
+### Delivered routes
+
+| Route | Source | Namespace | Canonical | Launch (2026) | Scope notes |
+| --- | --- | --- | --- | --- | --- |
+| `/tools/magic-format-detect` | `sub/magic-format-detect/` | `window.memejpgMagicFormatDetect.v1` | `https://memejpg.com/tools/magic-format-detect` | `2026-12-27` | Any file ≤64 MB; reads only first 4096 bytes; PNG/JPEG/GIF/WebP/BMP/TIFF/ICO/AVIF/HEIF; extension/MIME mismatch warnings; conservative unknown; JSON report; never executes/previews; errors `MAGIC-*` |
+| `/tools/flatten-background` | `sub/flatten-background/` | `window.memejpgFlattenBackground.v1` | `https://memejpg.com/tools/flatten-background` | `2026-12-27` | One raster ≤64 MB / 8192 px / 16.7 MP; chosen hex background; per-pixel alpha blend; truly opaque PNG/JPEG; sanitized PNG; errors `FLATTEN-*` |
+| `/tools/pixel-nearest` | `sub/pixel-nearest/` | `window.memejpgPixelNearest.v1` | `https://memejpg.com/tools/pixel-nearest` | `2026-12-27` | One raster ≤64 MB; integer factor 2–16; exact block copy with alpha preserved; sanitized PNG; output ≤8192 px / 16.7 MP; errors `PIXEL-*` |
+
+Shared additions: `core/magic-detect.ts`, `core/flatten.ts`, `core/pixel-nearest.ts`
+with three browser processes; `MAGIC`/`FLATTEN`/`PIXEL` error prefixes; API
+schema/window API/global types namespaces; 10 `imageToolkit` translation rows
+(8×203 total) and 6 `tools.*` rows (site 8×264); `VITE_IMAGE_TOOLKIT_B8_ENABLED`
+rollback flag; router 3 routes, tools registry 47 cards, `/docs` guides, `useSEO`
+canonical/JSON-LD, sitemap 3×8 hreflang (lastmod 2026-12-27), `verify-dist`
+assertions, per-tool README/MCP and shared docs. No new subdomain, Worker, Pages
+project, paid service, CDN, telemetry or upload endpoint.
+
+### Budget repair without raising the 380 kB gate
+
+B8 added three tools, core/browser code and 10+6 translation rows and initially
+pushed all JS gzip over the frozen 380 kB gate. No threshold was raised and no UI
+was rewritten.
+
+- Added safe Vite resolve shims for unused Vuetify trees: `VChipGroup/VSlideGroup`,
+  `VImg/VResponsive`, `VProgressCircular` (lightweight markup/CSS-compatible
+  spinner), `VProgressLinear` loader helper and the cosmetic ripple directive.
+  Visual baselines 231/231 passed across Chromium, Firefox and WebKit with no
+  baseline changes.
+- Shortened B8-only copy, reused existing `imageToolkit.inputHint`/`slice.format`
+  keys, and replaced Greek/arrow glyphs in result summaries with ASCII (`alpha 255`,
+  `->`) so processing result text does not trigger a late Google Fonts subset fetch
+  during the privacy audit. Final bundle: `check-bundle` total **379.8 kB** gzip
+  (main 12.4 / initial 147.6 / collage 65.5 / image-fit 27.7; budget 380 frozen;
+  exact **388,924 / 389,120 bytes**, 196 bytes headroom). Terser remains the safe
+  configuration (`passes:3,toplevel:true`); no `unsafe` options.
+
+### B8 gates and production evidence
+
+- `npm run check`: pass — type-check, eslint, i18n (`collage 8×214`,
+  `imageFit 8×98`, `documentPhoto 8×26`, `socialAvatar 8×32`, `imageToolkit 8×203`,
+  `docs 8×35`, site 8×264), locales 58 components, unit **104 files / 1455 tests**
+  (new `core/magic-detect.spec.ts`, `core/flatten.spec.ts`,
+  `core/pixel-nearest.spec.ts`; extended `features.spec.ts`), hygiene 45 specs, icons
+  89 glyphs, bundle **379.8 kB** ≤ 380.
+- `npm run build-only && npm run verify:dist`: pass — 253 files, 12 header rules,
+  10 redirect rules, service worker/manifest, B8 sitemap routes asserted.
+- `tests/e2e/visual`: 231/231 pass across Chromium, Firefox and WebKit; no baseline
+  changes (Vuetify shims verified).
+- B8 functional E2E (`tests/e2e/functional/image-toolkit-b8.spec.ts`): **5/5**
+  pass in Chromium, Firefox and WebKit (15/15, 1.2 m combined); production Chromium
+  live run **5/5** (30.1 s). Covers magic-byte header-only/mismatch/unknown/short-
+  header JSON and no preview, flatten alpha blend/white+black/opaque PNG+JPEG/cancel/
+  FLATTEN-1002, pixel nearest exact blocks/alpha/factor 2 metadata/PIXEL-1004/
+  PIXEL-1002, APIs/canonical/JSON-LD/sitemap hreflang/tools/docs/dialogs, all eight
+  locales and 390 px mobile.
+- Privacy audit (`image-toolkit-privacy.spec.ts`, plain unblocked base `test`) now
+  covers B1–B8 **24** tools. Every tool's `:process` phase: **0 requests,
+  `thirdParty: []`, 0 writes, 0 WebSocket frames**; no file-name/metadata/image-
+  prefix leaks. Full default E2E observed dev requests/leaks: Chromium 3842/0,
+  Firefox 417/0, WebKit 479/0; production Chromium observed 482 requests, leaks 0.
+  Production control hosts include `static.cloudflareinsights.com`.
+- Default `PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers npm run test:e2e` with
+  cold `.vite` cache: **760 passed / 6 skipped / 0 failed** (25.5 m); Chromium
+  252/0/1, Chromium-preview 8/0/0, Firefox 250/0/2, WebKit 250/0/3;
+  `check-e2e-summary: status=passed productRegressions=0` → `OK`. B8 added 15 E2E
+  cases (5 × 3 engines) and extended the privacy audit to 24 tools without failures.
+- Production (`35454cf`, Pages `fdd7d1a6-be14-4c99-866b-2098f2e29ea4`): all three
+  new routes HTTP 200 and in `sitemap.xml` with all 8 hreflang variants;
+  `node scripts/check-live.mjs https://memejpg.com --require-tool --rendered` OK;
+  production Chromium B8 functional suite **5/5** (30.1 s); production Chromium
+  full regression B1+B2+B3+B4+B5+B6+B7+B8+privacy **40/40** (6.9 m; B1 5, B2 4, B3 5,
+  B4 5, B5 5, B6 5, B7 5, B8 5, privacy 3.2 m; all twenty-four tools 0/0/0, 482
+  requests, leaks 0). Final counters: `/tools` cards 47, `/tools/*` routes 27
+  (+ Color Tone static = 28 entries), **新增工具 24 / 100，清单功能 26 / 100**.
+
 ## Gate log (local, 2026-12-26)
 
 | Gate | Result |
@@ -906,6 +1030,13 @@ was rewritten.
 | `tests/e2e/functional/image-toolkit-privacy.spec.ts` (B1–B7, 21 tools) | 1/1 pass in Chromium, Firefox, WebKit and production Chromium live run. Full default E2E dev requests/leaks: Chromium 3407/0, Firefox 371/0, WebKit 433/0; production adds `static.cloudflareinsights.com`, 429 requests/leaks 0. All twenty-one tools' processing phases: 0 requests, `thirdParty: []`, 0 writes, 0 WS frames |
 | Default `PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers npm run test:e2e` (cold `.vite`, `133c5af`) | **pass** — **745 passed, 6 skipped, 0 failed** (24.5 m); Chromium 247/0/1, Chromium-preview 8/0/0, Firefox 245/0/2, WebKit 245/0/3. `check-e2e-summary: status=passed productRegressions=0` → `OK`. B7 added 15 E2E cases (5 × 3 engines) and extended the 21-tool privacy audit without failures |
 
+| `npm run check` (B8, `35454cf`) | pass — type-check, eslint, i18n (`collage 8×214`, `imageFit 8×98`, `documentPhoto 8×26`, `socialAvatar 8×32`, `imageToolkit 8×203`, `docs 8×35`, site 8×264), locales 58 components, unit **104 files / 1455 tests**, hygiene 45 specs, icons 89 glyphs, bundle total **379.8 kB** gzip (main 12.4 / initial 147.6 / collage 65.5 / image-fit 27.7; budget 380 frozen; exact 388,924 / 389,120 bytes, 196 bytes headroom) |
+| `npm run build-only && npm run verify:dist` (B8) | pass — 253 files, 12 header rules, 10 redirect rules, service worker + manifest + B8 sitemap routes OK |
+| `tests/e2e/visual` (B8 Vuetify shims) | 231/231 pass across Chromium, Firefox and WebKit; no baseline changes |
+| `tests/e2e/functional/image-toolkit-b8.spec.ts` | 5/5 pass in Chromium, Firefox, WebKit and production Chromium live run (30.1 s prod); covers magic-byte header-only/mismatch/unknown/short-header JSON + no preview, flatten alpha blend/white+black/opaque PNG+JPEG/cancel/FLATTEN-1002, pixel nearest exact blocks/alpha/factor 2 metadata/PIXEL-1004/PIXEL-1002, APIs/canonical/JSON-LD/sitemap/hreflang/docs/dialogs, 8 locales + 390 px mobile |
+| `tests/e2e/functional/image-toolkit-privacy.spec.ts` (B1–B8, 24 tools) | 1/1 pass in Chromium, Firefox, WebKit and production Chromium live run. Full default E2E dev requests/leaks: Chromium 3842/0, Firefox 417/0, WebKit 479/0; production adds `static.cloudflareinsights.com`, 482 requests/leaks 0. All twenty-four tools' processing phases: 0 requests, `thirdParty: []`, 0 writes, 0 WS frames |
+| Default `PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers npm run test:e2e` (cold `.vite`, `35454cf`) | **pass** — **760 passed, 6 skipped, 0 failed** (25.5 m); Chromium 252/0/1, Chromium-preview 8/0/0, Firefox 250/0/2, WebKit 250/0/3. `check-e2e-summary: status=passed productRegressions=0` → `OK`. B8 added 15 E2E cases (5 × 3 engines) and extended the 24-tool privacy audit without failures |
+
 ## Commit / deployment record
 
 | Item | Value |
@@ -924,8 +1055,9 @@ was rewritten.
 | B6 implementation commit | `d4bb206` |
 | B7 implementation commit | `8a238c9` |
 | B7 terser-safety fix commit | `133c5af` |
-| CI workflow runs | `51902347078` — completed/success (`5657344`); `51902720337` — completed/success (`c6a78c0`); `51909056867` — completed/success (`a78048f`); `51911970950` — completed/success (`40b984a`); `51917625475` — completed/success (`14a1b4f`); `51924950108` — completed/success (`d40dfb0`); `51931849412` — completed/failure (`c5e3174`, only timing-flaky `drop.spec.ts`); `51932057186` — completed/success (`034c745`); `51932651011` — completed/success (`8175ade`, B3 ledger); `51943204218` — completed/success (`5d542ee`); `51943945584` — completed/success (`3f6a8d5`, B4 ledger); `51951691011` — completed/success (`b17de8d`); `51952595338` — completed/success (`6ca82c7`, B5 ledger); `51963076616` — completed/success (`d4bb206`); `51966480475` — completed/success (`b00ccef`, B6 ledger); `51972587712` — completed/success (`8a238c9`); `51975815168` — completed/success (`133c5af`) |
-| Cloudflare Pages deployments | Existing Git integration, check-runs success: `5657344` → `7b157584-66c4-4e42-92df-2d4d7e9d07c7`; `c6a78c0` → `921e0ef7-e26f-4ab5-8f11-04fa45190fd3`; `a78048f` → `0efbbf36-6d2a-46e6-8aba-8307420a24a3`; `40b984a` → `34d7a3f0-e0a5-481a-a355-bccdab8a9109`; `14a1b4f` → `c83ce246-5cec-4a60-8ca9-96d88c104932`; `d40dfb0` → `c544fd8d-6cfd-434e-b698-e1a822524d36`; `1a80c64` (B2 ledger) → `490e69f8-b632-447e-a225-08f9b5af2acd`; `c5e3174` → `1123c7c6-04e4-4b33-87a4-47736942eca5` (built; CI red due flake); `034c745` → `b1559e0f-3009-4eb6-b861-e09b96f9f83f`; `8175ade` (B3 ledger) → `023c20ad-8563-422a-bdb5-76c969bed9a0`; `5d542ee` → `7988fea5-eb5e-41ec-bb3c-f72d6886d82a`; `3f6a8d5` (B4 ledger) → `30a95621-41bc-4fb9-8439-39a82fa5daff`; `b17de8d` → `85e185ae-a3c7-4700-b445-c309cef54775`; `6ca82c7` (B5 ledger) → `039653d9-566e-4232-b9e3-4d0e4a8b73f7`; `d4bb206` → `044b3ea9-a61e-4a18-b367-f16503ade2cf`; `b00ccef` (B6 ledger) → `1ac2657b-dfb8-4ebd-9807-d95b091329dc`; `8a238c9` → `489ce0c3-66d8-49bd-a89f-ef5fef90a410` (superseded by terser fix); `133c5af` → `6d68c8fd-193d-4b85-adc5-24442624668c` |
+| B8 implementation commit | `35454cf` |
+| CI workflow runs | `51902347078` — completed/success (`5657344`); `51902720337` — completed/success (`c6a78c0`); `51909056867` — completed/success (`a78048f`); `51911970950` — completed/success (`40b984a`); `51917625475` — completed/success (`14a1b4f`); `51924950108` — completed/success (`d40dfb0`); `51931849412` — completed/failure (`c5e3174`, only timing-flaky `drop.spec.ts`); `51932057186` — completed/success (`034c745`); `51932651011` — completed/success (`8175ade`, B3 ledger); `51943204218` — completed/success (`5d542ee`); `51943945584` — completed/success (`3f6a8d5`, B4 ledger); `51951691011` — completed/success (`b17de8d`); `51952595338` — completed/success (`6ca82c7`, B5 ledger); `51963076616` — completed/success (`d4bb206`); `51966480475` — completed/success (`b00ccef`, B6 ledger); `51972587712` — completed/success (`8a238c9`); `51975815168` — completed/success (`133c5af`); `51989051087` — completed/success (`35454cf`) |
+| Cloudflare Pages deployments | Existing Git integration, check-runs success: `5657344` → `7b157584-66c4-4e42-92df-2d4d7e9d07c7`; `c6a78c0` → `921e0ef7-e26f-4ab5-8f11-04fa45190fd3`; `a78048f` → `0efbbf36-6d2a-46e6-8aba-8307420a24a3`; `40b984a` → `34d7a3f0-e0a5-481a-a355-bccdab8a9109`; `14a1b4f` → `c83ce246-5cec-4a60-8ca9-96d88c104932`; `d40dfb0` → `c544fd8d-6cfd-434e-b698-e1a822524d36`; `1a80c64` (B2 ledger) → `490e69f8-b632-447e-a225-08f9b5af2acd`; `c5e3174` → `1123c7c6-04e4-4b33-87a4-47736942eca5` (built; CI red due flake); `034c745` → `b1559e0f-3009-4eb6-b861-e09b96f9f83f`; `8175ade` (B3 ledger) → `023c20ad-8563-422a-bdb5-76c969bed9a0`; `5d542ee` → `7988fea5-eb5e-41ec-bb3c-f72d6886d82a`; `3f6a8d5` (B4 ledger) → `30a95621-41bc-4fb9-8439-39a82fa5daff`; `b17de8d` → `85e185ae-a3c7-4700-b445-c309cef54775`; `6ca82c7` (B5 ledger) → `039653d9-566e-4232-b9e3-4d0e4a8b73f7`; `d4bb206` → `044b3ea9-a61e-4a18-b367-f16503ade2cf`; `b00ccef` (B6 ledger) → `1ac2657b-dfb8-4ebd-9807-d95b091329dc`; `8a238c9` → `489ce0c3-66d8-49bd-a89f-ef5fef90a410` (superseded by terser fix); `133c5af` → `6d68c8fd-193d-4b85-adc5-24442624668c`; `35454cf` → `fdd7d1a6-be14-4c99-866b-2098f2e29ea4` |
 | Live smoke (`a78048f`) | `node scripts/check-live.mjs https://memejpg.com --require-tool --rendered` OK; production Chromium live config ran `image-toolkit.spec.ts` + `image-toolkit-privacy.spec.ts` 6/6 pass (52.4 s): control navigation hosts `fonts.googleapis.com`, `fonts.gstatic.com`, `static.cloudflareinsights.com`, `www.google-analytics.com`, `www.googletagmanager.com`; exif/trim/diff processing phases 0 requests / 0 third-party / 0 writes; 173 requests observed, leaks 0. Earlier `5657344` import→process→download smoke also passed: EXIF JPEG with GPS `31.233333, 121.466667` + orientation 6 → `gps` mode `live-photo-clean.jpg` (876 B, GPS gone, camera EXIF kept), `all` + orientation fix 2×4 JPEG (321 B, no Exif, top red / bottom blue); trim 120×80 transparent border → 70×45 PNG; diff 40×30 black vs 1 changed block → 40/1200 px (3.3333%) grayscale+green PNG; 0 page errors |
 | Live smoke (`14a1b4f`) | `node scripts/check-live.mjs https://memejpg.com --require-tool --rendered` OK; production Chromium live config `image-toolkit.spec.ts` + `image-toolkit-privacy.spec.ts` 6/6 pass (53.2 s): control hosts include `static.cloudflareinsights.com`; exif/trim/diff processing phases 0 requests / 0 third-party / 0 writes; 172 requests observed, leaks 0. Production Chromium collage animation slot-pin test also passed 1/1 (4.5 s). |
 | Live smoke (`d40dfb0`) | `check-live --require-tool --rendered` OK; new routes HTTP 200 and in sitemap; production Chromium B2 functional suite 4/4 (22.7 s); production Chromium `image-toolkit.spec.ts` + extended `image-toolkit-privacy.spec.ts` 6/6 (1.2 m; privacy 53.3 s, six tools phases 0/0/0, 237 requests, leaks 0). |
@@ -934,4 +1066,5 @@ was rewritten.
 | Live smoke (`b17de8d`) | `node scripts/check-live.mjs https://memejpg.com --require-tool --rendered` OK; all three new routes HTTP 200 and in `sitemap.xml` (all 8 hreflang variants verified live); production Chromium B5 functional suite 5/5 (35.6 s); production Chromium full B1+B2+B3+B4+B5+privacy regression 25/25 (4.3 m; privacy 2.0 m, all fifteen tools' processing phases 0 requests / `thirdParty: []` / 0 writes / 0 WS frames, 383 requests, leaks 0; production control hosts include `static.cloudflareinsights.com`) |
 | Live smoke (`d4bb206`) | `node scripts/check-live.mjs https://memejpg.com --require-tool --rendered` OK; all three new routes HTTP 200 and in `sitemap.xml` (all 8 hreflang variants verified live); production Chromium B6 functional suite 5/5 (28.5 s); production Chromium full B1+B2+B3+B4+B5+B6+privacy regression 30/30 (5.1 m; privacy 2.5 m, all eighteen tools' processing phases 0 requests / `thirdParty: []` / 0 writes / 0 WS frames, 403 requests, leaks 0; production control hosts include `static.cloudflareinsights.com`) |
 | Live smoke (`133c5af`) | `node scripts/check-live.mjs https://memejpg.com --require-tool --rendered` OK; all three new routes HTTP 200 and in `sitemap.xml` (all 8 hreflang variants verified live); production Chromium B7 functional suite 5/5 (29.7 s); production Chromium full B1+B2+B3+B4+B5+B6+B7+privacy regression 35/35 (5.9 m; privacy 2.9 m, all twenty-one tools' processing phases 0 requests / `thirdParty: []` / 0 writes / 0 WS frames, 429 requests, leaks 0; production control hosts include `static.cloudflareinsights.com`) |
-| Rollback pointer | Pre-B1 main `2e93b3a`; known B1-good deployments `c6a78c0` (`921e0ef7-e26f-4ab5-8f11-04fa45190fd3`) / `5657344` (`7b157584-66c4-4e42-92df-2d4d7e9d07c7`); collage repair can roll back to `40b984a` (`34d7a3f0-e0a5-481a-a355-bccdab8a9109`); B2 can roll back to `546064a` (`f2152a4d-d11c-4a53-8944-219cf6539ef3`) or `VITE_IMAGE_TOOLKIT_B2_ENABLED=false`; B3 can roll back to `1a80c64` (`490e69f8-b632-447e-a225-08f9b5af2acd`) or `VITE_IMAGE_TOOLKIT_B3_ENABLED=false` and redeploy; B4 can roll back to `8175ade` (`023c20ad-8563-422a-bdb5-76c969bed9a0`) or `VITE_IMAGE_TOOLKIT_B4_ENABLED=false` and redeploy; B5 can roll back to `3f6a8d5` (`30a95621-41bc-4fb9-8439-39a82fa5daff`) or `VITE_IMAGE_TOOLKIT_B5_ENABLED=false` and redeploy; B6 can roll back to `6ca82c7` (`039653d9-566e-4232-b9e3-4d0e4a8b73f7`) or `VITE_IMAGE_TOOLKIT_B6_ENABLED=false` and redeploy; B7 can roll back to `b00ccef` (`1ac2657b-dfb8-4ebd-9807-d95b091329dc`) or `VITE_IMAGE_TOOLKIT_B7_ENABLED=false` and redeploy; code-free B1 rollback: `VITE_IMAGE_TOOLKIT_ENABLED=false` |
+| Live smoke (`35454cf`) | `node scripts/check-live.mjs https://memejpg.com --require-tool --rendered` OK; all three new routes HTTP 200 and in `sitemap.xml` (all 8 hreflang variants verified live); production Chromium B8 functional suite 5/5 (30.1 s); production Chromium full B1+B2+B3+B4+B5+B6+B7+B8+privacy regression 40/40 (6.9 m; privacy 3.2 m, all twenty-four tools' processing phases 0 requests / `thirdParty: []` / 0 writes / 0 WS frames, 482 requests, leaks 0; production control hosts include `static.cloudflareinsights.com`) |
+| Rollback pointer | Pre-B1 main `2e93b3a`; known B1-good deployments `c6a78c0` (`921e0ef7-e26f-4ab5-8f11-04fa45190fd3`) / `5657344` (`7b157584-66c4-4e42-92df-2d4d7e9d07c7`); collage repair can roll back to `40b984a` (`34d7a3f0-e0a5-481a-a355-bccdab8a9109`); B2 can roll back to `546064a` (`f2152a4d-d11c-4a53-8944-219cf6539ef3`) or `VITE_IMAGE_TOOLKIT_B2_ENABLED=false`; B3 can roll back to `1a80c64` (`490e69f8-b632-447e-a225-08f9b5af2acd`) or `VITE_IMAGE_TOOLKIT_B3_ENABLED=false` and redeploy; B4 can roll back to `8175ade` (`023c20ad-8563-422a-bdb5-76c969bed9a0`) or `VITE_IMAGE_TOOLKIT_B4_ENABLED=false` and redeploy; B5 can roll back to `3f6a8d5` (`30a95621-41bc-4fb9-8439-39a82fa5daff`) or `VITE_IMAGE_TOOLKIT_B5_ENABLED=false` and redeploy; B6 can roll back to `6ca82c7` (`039653d9-566e-4232-b9e3-4d0e4a8b73f7`) or `VITE_IMAGE_TOOLKIT_B6_ENABLED=false` and redeploy; B7 can roll back to `b00ccef` (`1ac2657b-dfb8-4ebd-9807-d95b091329dc`) or `VITE_IMAGE_TOOLKIT_B7_ENABLED=false` and redeploy; B8 can roll back to `0143d8c` (`bb734918-25f4-401d-9a4c-13a62d7cb564`) or `VITE_IMAGE_TOOLKIT_B8_ENABLED=false` and redeploy; code-free B1 rollback: `VITE_IMAGE_TOOLKIT_ENABLED=false` |
