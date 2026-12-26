@@ -333,7 +333,10 @@ export function useSEO() {
       route.name === 'chroma-key' ||
       route.name === 'exif-rename' ||
       route.name === 'long-image-slice' ||
-      route.name === 'rgb-split'
+      route.name === 'rgb-split' ||
+      route.name === 'magic-format-detect' ||
+      route.name === 'flatten-background' ||
+      route.name === 'pixel-nearest'
     ) {
       const meta = {
         'exif-cleaner': ['exifCleaner', 'remove exif, remove gps, metadata cleaner, EXIF 隐私清理'],
@@ -357,6 +360,9 @@ export function useSEO() {
         'exif-rename': ['exifRename', 'batch rename exif date, photo rename, DateTimeOriginal, EXIF 时间批量重命名'],
         'long-image-slice': ['longImageSlice', 'long screenshot slicer, split long image, tall image split, 长图等宽分片'],
         'rgb-split': ['rgbSplit', 'rgb channel split, grayscale channels, channel extractor, RGB 通道拆分'],
+        'magic-format-detect': ['magicFormatDetect', 'magic bytes, file signature, image format detector, 文件签名识别'],
+        'flatten-background': ['flattenBackground', 'flatten transparent png, solid background, composite alpha, 透明图合成背景'],
+        'pixel-nearest': ['pixelNearest', 'nearest neighbor upscale, pixel art upscaler, integer scale, 像素画最近邻放大'],
       }[route.name]
       const name = t(`tools.${meta[0]}.name`)
       const description = t(`tools.${meta[0]}.description`)

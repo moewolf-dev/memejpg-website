@@ -40,8 +40,52 @@ function compactVuetifyDateAdapter(): Plugin {
   }
 }
 
+/** Drops unused Vuetify component trees (VChipGroup/VSlideGroup and VImg/VResponsive). */
+function compactVuetifyUnused(): Plugin {
+  const chipGroupShim = fileURLToPath(new URL('./src/shims/vuetify-chip-group.ts', import.meta.url))
+  const imgShim = fileURLToPath(new URL('./src/shims/vuetify-img.ts', import.meta.url))
+  const progressShim = fileURLToPath(new URL('./src/shims/vuetify-progress-circular.ts', import.meta.url))
+  return {
+    name: 'compact-vuetify-unused',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      if (!importer?.includes('/vuetify/')) return null
+      if (source.endsWith('/VChipGroup/VChipGroup.js')) return chipGroupShim
+      if (source.endsWith('/VImg/index.js')) return imgShim
+      if (source === './VProgressCircular.js' && importer.includes('/VProgressCircular/')) return progressShim
+      return null
+    },
+  }
+}
+
+/** Drops Vuetify's pointer-ripple directive JS (cosmetic press animation only). */
+function compactVuetifyRipple(): Plugin {
+  const shim = fileURLToPath(new URL('./src/shims/vuetify-ripple.ts', import.meta.url))
+  return {
+    name: 'compact-vuetify-ripple',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      if (source.endsWith('/directives/ripple/index.js') && importer?.includes('/vuetify/')) return shim
+      return null
+    },
+  }
+}
+
+/** Drops Vuetify's unused VProgressLinear dependency from the loader helper. */
+function compactVuetifyLoader(): Plugin {
+  const shim = fileURLToPath(new URL('./src/shims/vuetify-loader.ts', import.meta.url))
+  return {
+    name: 'compact-vuetify-loader',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      if (source.endsWith('/composables/loader.js') && importer?.includes('/vuetify/')) return shim
+      return null
+    },
+  }
+}
+
 const TOOLKIT_VIEW_PATH =
-  /\/sub\/(?:exif-cleaner|trim-image-borders|image-diff|image-size-report|nine-grid-slice|colorblind-sim|region-mosaic|palette-css|blurhash|icc-viewer|color-replace|animation-frames|extract-thumbnail|histogram-view|watermark|metadata-compare|unsharp-mask|chroma-key|exif-rename|long-image-slice|rgb-split)\//
+  /\/sub\/(?:exif-cleaner|trim-image-borders|image-diff|image-size-report|nine-grid-slice|colorblind-sim|region-mosaic|palette-css|blurhash|icc-viewer|color-replace|animation-frames|extract-thumbnail|histogram-view|watermark|metadata-compare|unsharp-mask|chroma-key|exif-rename|long-image-slice|rgb-split|magic-format-detect|flatten-background|pixel-nearest)\//
 const SITE_PUBLIC_VIEW = /\/src\/views\/(?:AboutView|DownloadView|PricingView|ToolsView|HistoryView|PrivacyView|TermsView|NotFound|DocsView)\.vue/
 const SITE_AUTH_VIEW = /\/src\/views\/(?:LoginView|RegisterView|ProfileView|ForgotPasswordView|ClientAuthView)\.vue/
 const COLLAGE_ASYNC = /\/sub\/(?:batch-image-collage|image-fit-tools)\/components\/(?:AnimationSettings|AutomationDialog|DiagnosticsPanel|PresetPicker|ToolFaq)\.vue/
@@ -79,7 +123,7 @@ export default defineConfig({
           }
           if (COLLAGE_ASYNC.test(id)) return 'collage-async'
           if (SITE_PUBLIC_VIEW.test(id) || SITE_AUTH_VIEW.test(id)) return 'site-public'
-          // All 21 image-toolkit routes + shared toolkit code share one lazy chunk.
+          // All 24 image-toolkit routes + shared toolkit code share one lazy chunk.
           if (TOOLKIT_VIEW_PATH.test(id) || id.includes('/sub/image-toolkit/')) return 'toolkit-views'
           if (id.includes('/node_modules/vuetify/') || id.includes('/node_modules/@vue/') || id.includes('/node_modules/vue/')) return 'vendor'
           return undefined
@@ -130,6 +174,9 @@ export default defineConfig({
     vueDevTools(),
     vuetify({ autoImport: true }),
     compactVuetifyDateAdapter(),
+    compactVuetifyUnused(),
+    compactVuetifyRipple(),
+    compactVuetifyLoader(),
     serviceWorkerManifest(),
   ],
   resolve: {

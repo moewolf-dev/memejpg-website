@@ -163,6 +163,23 @@ const example = computed(() => {
   if (props.tool === 'rgb-split') {
     return run(`await page.setInputFiles('[data-testid="split-file-input"]', ['./photo.png'])`, 'split-download-zip')
   }
+  if (props.tool === 'magic-format-detect') {
+    return run(`await page.setInputFiles('[data-testid="magic-file-input"]', ['./mystery.bin'])`, 'magic-download')
+  }
+  if (props.tool === 'flatten-background') {
+    return run(
+      `await page.setInputFiles('[data-testid="flatten-file-input"]', ['./transparent.png'])\n` +
+        `await page.evaluate(() => ${ns}.configure({ background: '#ffffff', format: 'png' }))`,
+      'flatten-download',
+    )
+  }
+  if (props.tool === 'pixel-nearest') {
+    return run(
+      `await page.setInputFiles('[data-testid="pixel-file-input"]', ['./sprite.png'])\n` +
+        `await page.evaluate(() => ${ns}.configure({ factor: 4 }))`,
+      'pixel-download',
+    )
+  }
   const prefix = props.tool === 'exif-cleaner' ? 'exif' : 'trim'
   const config = props.tool === 'exif-cleaner' ? `{ mode: 'gps' }` : `{ mode: 'transparent', tolerance: 16 }`
   return run(

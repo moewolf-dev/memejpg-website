@@ -59,13 +59,16 @@ routed at `/tools/<slug>`:
 - `/tools/exif-rename` → `sub/exif-rename` (EXIF-date batch rename into a ZIP copy)
 - `/tools/long-image-slice` → `sub/long-image-slice` (full-width long screenshot slicer)
 - `/tools/rgb-split` → `sub/rgb-split` (three grayscale RGB channels with alpha kept)
+- `/tools/magic-format-detect` → `sub/magic-format-detect` (short-header signature detector)
+- `/tools/flatten-background` → `sub/flatten-background` (transparent image on solid colour)
+- `/tools/pixel-nearest` → `sub/pixel-nearest` (integer nearest-neighbor pixel-art upscale)
 - `/tools/color-tone` → prebuilt `public/tools/color-tone/` bundle (source in
   `../memejpg-sub-project/color-tone-website`; hash-routed static app)
 - `/docs` → user-facing help hub for the in-browser tools
 
-The B1–B7 toolkit tools share `sub/image-toolkit/` and can be rolled back without
+The B1–B8 toolkit tools share `sub/image-toolkit/` and can be rolled back without
 a code change with `VITE_IMAGE_TOOLKIT_ENABLED=false` (B1) or the matching
-`VITE_IMAGE_TOOLKIT_B2_ENABLED` … `VITE_IMAGE_TOOLKIT_B7_ENABLED` flag (same
+`VITE_IMAGE_TOOLKIT_B2_ENABLED` … `VITE_IMAGE_TOOLKIT_B8_ENABLED` flag (same
 semantics as the collage flag). The open-source candidate catalogue and verification evidence live in
 [`docs/OPEN-SOURCE-IMAGE-TOOLS-CATALOG.md`](./docs/OPEN-SOURCE-IMAGE-TOOLS-CATALOG.md)
 and [`docs/open-source-image-tools-catalog.json`](./docs/open-source-image-tools-catalog.json);

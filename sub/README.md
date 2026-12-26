@@ -71,8 +71,11 @@ sub/<slug>/
 | `sub/exif-rename/` | `/tools/exif-rename` | 按 EXIF 拍摄时间批量重命名：仅 ZIP 内副本、碰撞确定性处理、缺失/无时区不冒充拍摄时间，`window.memejpgExifRename.v1` |
 | `sub/long-image-slice/` | `/tools/long-image-slice` | 长图等宽分片：目标高度连续保宽分片与 ZIP、无丢行/重行、尾片，`window.memejpgLongImageSlice.v1` |
 | `sub/rgb-split/` | `/tools/rgb-split` | RGB 通道拆分：三张独立灰度 PNG、保留源 alpha、单张/ZIP，`window.memejpgRgbSplit.v1` |
+| `sub/magic-format-detect/` | `/tools/magic-format-detect` | 文件签名格式识别：仅读前 4096 字节、扩展名/MIME 不一致提示、保守未识别、不执行/预览，`window.memejpgMagicFormatDetect.v1` |
+| `sub/flatten-background/` | `/tools/flatten-background` | 透明图合成纯色背景：逐像素 alpha 混合、真正不透明 PNG/JPEG，`window.memejpgFlattenBackground.v1` |
+| `sub/pixel-nearest/` | `/tools/pixel-nearest` | 像素画最近邻放大：整数倍 2–16、像素块原样复制、保留 alpha、净化 PNG，`window.memejpgPixelNearest.v1` |
 | `sub/image-fit-tools/` | （共享模块） | 上述两个 image-fit 工具共享的几何、配置、预置、渲染、任务和 MCP 页面 API |
-| `sub/image-toolkit/` | （共享模块） | B1–B7 二十一个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
+| `sub/image-toolkit/` | （共享模块） | B1–B8 二十四个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

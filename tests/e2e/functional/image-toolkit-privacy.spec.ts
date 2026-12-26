@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7/B8 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -328,6 +328,9 @@ async function settlePageInteractions(page: Page): Promise<void> {
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   await page.waitForTimeout(1_500)
   await page.evaluate(() => window.scrollTo(0, 0))
+  // Fonts are navigation assets; make sure any late Google Fonts fetch is attributed
+  // to the navigation phase rather than to the first file interaction.
+  await page.evaluate(() => document.fonts.ready)
   // allow-silent: same bounded quiet-window timeout; process-phase zero-request assertions still run.
   await page.waitForLoadState('networkidle', { timeout: 2000 }).catch(() => undefined)
   await page.waitForTimeout(500)
@@ -342,7 +345,7 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
     test.setTimeout(360_000)
     const audit = createAudit(context, page)
@@ -969,7 +972,84 @@ test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7, un
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('rgb-split', 'rgb:nav', 'rgb:process')
 
-    // 22. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 22. B8 magic-byte detector (header-only report, never previews or executes)
+    audit.setPhase('magic:nav')
+    await page.goto('/tools/magic-format-detect?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgMagicFormatDetect')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const magicFile = `secret-magic-${nonce}.png`
+    const magicPng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(magicFile, nonce)
+    allSources.push(magicPng)
+    audit.setPhase('magic:process')
+    await page.getByTestId('magic-file-input').setInputFiles({ name: magicFile, mimeType: 'image/png', buffer: magicPng })
+    const magicStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgMagicFormatDetect: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgMagicFormatDetect.v1.process(),
+    )
+    expect(magicStarted.ok).toBe(true)
+    if (!magicStarted.ok || !magicStarted.value) return
+    await waitForJob(page, 'memejpgMagicFormatDetect', magicStarted.value.jobId)
+    await clickDownload(page, 'magic-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('magic-format-detect', 'magic:nav', 'magic:process')
+
+    // 23. B8 flatten on solid background
+    audit.setPhase('flatten:nav')
+    await page.goto('/tools/flatten-background?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgFlattenBackground')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const flattenFile = `secret-flatten-${nonce}.png`
+    const flattenPng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(flattenFile, nonce)
+    allSources.push(flattenPng)
+    audit.setPhase('flatten:process')
+    await page.getByTestId('flatten-file-input').setInputFiles({ name: flattenFile, mimeType: 'image/png', buffer: flattenPng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgFlattenBackground: { v1: { configure(input: unknown): unknown } } }).memejpgFlattenBackground.v1.configure({
+        background: '#ffffff',
+        format: 'png',
+      }),
+    )
+    const flattenStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgFlattenBackground: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgFlattenBackground.v1.process(),
+    )
+    expect(flattenStarted.ok).toBe(true)
+    if (!flattenStarted.ok || !flattenStarted.value) return
+    await waitForJob(page, 'memejpgFlattenBackground', flattenStarted.value.jobId)
+    await clickDownload(page, 'flatten-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('flatten-background', 'flatten:nav', 'flatten:process')
+
+    // 24. B8 pixel-art nearest-neighbor upscale
+    audit.setPhase('pixel:nav')
+    await page.goto('/tools/pixel-nearest?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgPixelNearest')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const pixelFile = `secret-pixel-${nonce}.png`
+    const pixelPng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(pixelFile, nonce)
+    allSources.push(pixelPng)
+    audit.setPhase('pixel:process')
+    await page.getByTestId('pixel-file-input').setInputFiles({ name: pixelFile, mimeType: 'image/png', buffer: pixelPng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgPixelNearest: { v1: { configure(input: unknown): unknown } } }).memejpgPixelNearest.v1.configure({
+        factor: 2,
+      }),
+    )
+    const pixelStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgPixelNearest: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgPixelNearest.v1.process(),
+    )
+    expect(pixelStarted.ok).toBe(true)
+    if (!pixelStarted.ok || !pixelStarted.value) return
+    await waitForJob(page, 'memejpgPixelNearest', pixelStarted.value.jobId)
+    await clickDownload(page, 'pixel-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('pixel-nearest', 'pixel:nav', 'pixel:process')
+
+    // 25. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

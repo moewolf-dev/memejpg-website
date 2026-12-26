@@ -24,7 +24,10 @@ export type ToolkitApiTool =
   | 'exif-rename'
   | 'long-image-slice'
   | 'rgb-split'
-export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB'
+  | 'magic-format-detect'
+  | 'flatten-background'
+  | 'pixel-nearest'
+export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL'
 
 export interface ToolkitMethodDescriptor {
   name: string
@@ -185,6 +188,20 @@ const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
     additionalProperties: false,
   },
   'rgb-split': { type: 'object', properties: {}, additionalProperties: false },
+  'magic-format-detect': { type: 'object', properties: {}, additionalProperties: false },
+  'flatten-background': {
+    type: 'object',
+    properties: {
+      background: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+      format: { enum: ['png', 'jpeg'] },
+    },
+    additionalProperties: false,
+  },
+  'pixel-nearest': {
+    type: 'object',
+    properties: { factor: { type: 'integer', minimum: 2, maximum: 16 } },
+    additionalProperties: false,
+  },
 }
 
 export const toolkitLimits = {

@@ -9,6 +9,7 @@ import {
   isImageToolkitB5Enabled,
   isImageToolkitB6Enabled,
   isImageToolkitB7Enabled,
+  isImageToolkitB8Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -258,6 +259,26 @@ const router = createRouter({
             path: '/tools/rgb-split',
             name: 'rgb-split',
             component: () => import('../../sub/rgb-split/views/RgbSplitView.vue'),
+          },
+        ]
+      : []),
+    // B8 image toolkit pages (source: sub/magic-format-detect, sub/flatten-background, sub/pixel-nearest).
+    ...(isImageToolkitB8Enabled()
+      ? [
+          {
+            path: '/tools/magic-format-detect',
+            name: 'magic-format-detect',
+            component: () => import('../../sub/magic-format-detect/views/MagicFormatDetectView.vue'),
+          },
+          {
+            path: '/tools/flatten-background',
+            name: 'flatten-background',
+            component: () => import('../../sub/flatten-background/views/FlattenBackgroundView.vue'),
+          },
+          {
+            path: '/tools/pixel-nearest',
+            name: 'pixel-nearest',
+            component: () => import('../../sub/pixel-nearest/views/PixelNearestView.vue'),
           },
         ]
       : []),

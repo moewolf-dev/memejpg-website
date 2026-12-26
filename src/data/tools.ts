@@ -353,4 +353,28 @@ export const tools = [
         route: '/tools/rgb-split',
         available: true,
     },
+    {
+        id: 45,
+        nameKey: 'tools.magicFormatDetect.name',
+        descriptionKey: 'tools.magicFormatDetect.description',
+        icon: 'mdi-shield-check',
+        route: '/tools/magic-format-detect',
+        available: true,
+    },
+    {
+        id: 46,
+        nameKey: 'tools.flattenBackground.name',
+        descriptionKey: 'tools.flattenBackground.description',
+        icon: 'mdi-image-filter-hdr',
+        route: '/tools/flatten-background',
+        available: true,
+    },
+    {
+        id: 47,
+        nameKey: 'tools.pixelNearest.name',
+        descriptionKey: 'tools.pixelNearest.description',
+        icon: 'mdi-resize',
+        route: '/tools/pixel-nearest',
+        available: true,
+    },
 ]

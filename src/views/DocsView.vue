@@ -135,6 +135,9 @@ const guides: GuideDefinition[] = [
   { slug: 'exif-rename', route: '/tools/exif-rename', key: 'exif-rename', titleKey: 'tools.exifRename.name', summaryKey: 'tools.exifRename.description' },
   { slug: 'long-image-slice', route: '/tools/long-image-slice', key: 'long-image-slice', titleKey: 'tools.longImageSlice.name', summaryKey: 'tools.longImageSlice.description' },
   { slug: 'rgb-split', route: '/tools/rgb-split', key: 'rgb-split', titleKey: 'tools.rgbSplit.name', summaryKey: 'tools.rgbSplit.description' },
+  { slug: 'magic-format-detect', route: '/tools/magic-format-detect', key: 'magic-format-detect', titleKey: 'tools.magicFormatDetect.name', summaryKey: 'tools.magicFormatDetect.description' },
+  { slug: 'flatten-background', route: '/tools/flatten-background', key: 'flatten-background', titleKey: 'tools.flattenBackground.name', summaryKey: 'tools.flattenBackground.description' },
+  { slug: 'pixel-nearest', route: '/tools/pixel-nearest', key: 'pixel-nearest', titleKey: 'tools.pixelNearest.name', summaryKey: 'tools.pixelNearest.description' },
 ]
 
 const { t, te } = useI18n()

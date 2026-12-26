@@ -23,6 +23,9 @@ declare global {
     memejpgExifRename?: { apiVersion: string; v1: ToolkitApi }
     memejpgLongImageSlice?: { apiVersion: string; v1: ToolkitApi }
     memejpgRgbSplit?: { apiVersion: string; v1: ToolkitApi }
+    memejpgMagicFormatDetect?: { apiVersion: string; v1: ToolkitApi }
+    memejpgFlattenBackground?: { apiVersion: string; v1: ToolkitApi }
+    memejpgPixelNearest?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 
