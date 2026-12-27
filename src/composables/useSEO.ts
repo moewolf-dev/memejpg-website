@@ -342,7 +342,10 @@ export function useSEO() {
       route.name === 'color-picker-contrast' ||
       route.name === 'exif-copyright' ||
       route.name === 'batch-flip' ||
-      route.name === 'normal-map'
+      route.name === 'normal-map' ||
+      route.name === 'add-border' ||
+      route.name === 'duotone' ||
+      route.name === 'alpha-extract'
     ) {
       const meta = {
         'exif-cleaner': ['exifCleaner', 'remove exif, remove gps, metadata cleaner, EXIF 隐私清理'],
@@ -375,6 +378,9 @@ export function useSEO() {
         'exif-copyright': ['exifCopyright', 'write exif artist, copyright exif, jpeg metadata writer, 写入作者版权 EXIF'],
         'batch-flip': ['batchFlip', 'flip image, mirror image, batch flip, 批量翻转镜像'],
         'normal-map': ['normalMap', 'normal map generator, height to normal, tangent space normal, 法线贴图生成'],
+        'add-border': ['addBorder', 'add border to image, image padding, transparent border, 添加边框留白'],
+        duotone: ['duotone', 'duotone gradient map, shadow highlight colors, duotone effect, 双色调渐变映射'],
+        'alpha-extract': ['alphaExtract', 'extract alpha channel, alpha mask, transparency mask, 提取 Alpha 蒙版'],
       }[route.name]
       const name = t(`tools.${meta[0]}.name`)
       const description = t(`tools.${meta[0]}.description`)

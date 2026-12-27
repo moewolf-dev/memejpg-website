@@ -68,13 +68,16 @@ routed at `/tools/<slug>`:
 - `/tools/exif-copyright` → `sub/exif-copyright` (write Artist/Copyright EXIF, keep GPS/other metadata, no re-encode)
 - `/tools/batch-flip` → `sub/batch-flip` (batch horizontal/vertical/both flip with alpha, PNG/ZIP)
 - `/tools/normal-map` → `sub/normal-map` (height map to tangent-space normal map)
+- `/tools/add-border` → `sub/add-border` (custom opaque/transparent padding without rescaling)
+- `/tools/duotone` → `sub/duotone` (Rec.709 luma through an Oklab shadow→highlight gradient map)
+- `/tools/alpha-extract` → `sub/alpha-extract` (alpha channel as opaque grayscale mask PNG)
 - `/tools/color-tone` → prebuilt `public/tools/color-tone/` bundle (source in
   `../memejpg-sub-project/color-tone-website`; hash-routed static app)
 - `/docs` → user-facing help hub for the in-browser tools
 
-The B1–B10 toolkit tools share `sub/image-toolkit/` and can be rolled back without
+The B1–B11 toolkit tools share `sub/image-toolkit/` and can be rolled back without
 a code change with `VITE_IMAGE_TOOLKIT_ENABLED=false` (B1) or the matching
-`VITE_IMAGE_TOOLKIT_B2_ENABLED` … `VITE_IMAGE_TOOLKIT_B10_ENABLED` flag (same
+`VITE_IMAGE_TOOLKIT_B2_ENABLED` … `VITE_IMAGE_TOOLKIT_B11_ENABLED` flag (same
 semantics as the collage flag). The open-source candidate catalogue and verification evidence live in
 [`docs/OPEN-SOURCE-IMAGE-TOOLS-CATALOG.md`](./docs/OPEN-SOURCE-IMAGE-TOOLS-CATALOG.md)
 and [`docs/open-source-image-tools-catalog.json`](./docs/open-source-image-tools-catalog.json);

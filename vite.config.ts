@@ -53,11 +53,21 @@ function compactVuetifyUnused(): Plugin {
   const sliderShim = fileURLToPath(new URL('./src/shims/vuetify-slider.ts', import.meta.url))
   const menuShim = fileURLToPath(new URL('./src/shims/vuetify-menu.ts', import.meta.url))
   const dialogShim = fileURLToPath(new URL('./src/shims/vuetify-dialog.ts', import.meta.url))
+  const chipShim = fileURLToPath(new URL('./src/shims/vuetify-chip.ts', import.meta.url))
+  const selectionShim = fileURLToPath(new URL('./src/shims/vuetify-selection.ts', import.meta.url))
+  const transitionsShim = fileURLToPath(new URL('./src/shims/vuetify-transitions.ts', import.meta.url))
+  const alertShim = fileURLToPath(new URL('./src/shims/vuetify-alert.ts', import.meta.url))
   return {
     name: 'compact-vuetify-unused',
     enforce: 'pre',
     resolveId(source, importer) {
+      if (source === 'vuetify/components/VChip' || (source === './VChip.js' && importer?.includes('/VChip/'))) return chipShim
+      if (source === 'vuetify/components/VCheckbox' || (source === 'vuetify/components/VSwitch')) return selectionShim
+      if ((source === './VCheckbox.js' && importer?.includes('/VCheckbox/')) || (source === './VSwitch.js' && importer?.includes('/VSwitch/'))) return selectionShim
+      if (source === 'vuetify/components/VAlert' || (source === './VAlert.js' && importer?.includes('/VAlert/'))) return alertShim
       if (source.endsWith('/VExpansionPanel/index.js') || source === 'vuetify/components/VExpansionPanel') return expansionShim
+      if (source.endsWith('/VCheckbox/index.js') && importer?.includes('/vuetify/')) return selectionShim
+      if (source.endsWith('/transitions/index.js') && importer?.includes('/vuetify/')) return transitionsShim
       if (!importer?.includes('/vuetify/')) return null
       if (source.endsWith('/VChipGroup/VChipGroup.js')) return chipGroupShim
       if (source.endsWith('/VImg/index.js')) return imgShim
@@ -102,7 +112,7 @@ function compactVuetifyLoader(): Plugin {
 }
 
 const TOOLKIT_VIEW_PATH =
-  /\/sub\/(?:exif-cleaner|trim-image-borders|image-diff|image-size-report|nine-grid-slice|colorblind-sim|region-mosaic|palette-css|blurhash|icc-viewer|color-replace|animation-frames|extract-thumbnail|histogram-view|watermark|metadata-compare|unsharp-mask|chroma-key|exif-rename|long-image-slice|rgb-split|magic-format-detect|flatten-background|pixel-nearest|circle-crop|threshold|color-picker-contrast|exif-copyright|batch-flip|normal-map)\//
+  /\/sub\/(?:exif-cleaner|trim-image-borders|image-diff|image-size-report|nine-grid-slice|colorblind-sim|region-mosaic|palette-css|blurhash|icc-viewer|color-replace|animation-frames|extract-thumbnail|histogram-view|watermark|metadata-compare|unsharp-mask|chroma-key|exif-rename|long-image-slice|rgb-split|magic-format-detect|flatten-background|pixel-nearest|circle-crop|threshold|color-picker-contrast|exif-copyright|batch-flip|normal-map|add-border|duotone|alpha-extract)\//
 const SITE_PUBLIC_VIEW = /\/src\/views\/(?:AboutView|DownloadView|PricingView|ToolsView|HistoryView|PrivacyView|TermsView|NotFound|DocsView)\.vue/
 const SITE_AUTH_VIEW = /\/src\/views\/(?:LoginView|RegisterView|ProfileView|ForgotPasswordView|ClientAuthView)\.vue/
 const COLLAGE_ASYNC = /\/sub\/(?:batch-image-collage|image-fit-tools)\/components\/(?:AnimationSettings|AutomationDialog|DiagnosticsPanel|PresetPicker|ToolFaq)\.vue/
@@ -142,7 +152,7 @@ export default defineConfig({
           }
           if (COLLAGE_ASYNC.test(id)) return 'vendor'
           if (SITE_PUBLIC_VIEW.test(id) || SITE_AUTH_VIEW.test(id)) return 'site-public'
-          // All 30 image-toolkit routes + shared toolkit code share one lazy chunk.
+          // All 33 image-toolkit routes + shared toolkit code share one lazy chunk.
           if (TOOLKIT_VIEW_PATH.test(id) || id.includes('/sub/image-toolkit/')) return 'toolkit-views'
           if (id.includes('/node_modules/vuetify/') || id.includes('/node_modules/@vue/') || id.includes('/node_modules/vue/')) return 'vendor'
           return undefined

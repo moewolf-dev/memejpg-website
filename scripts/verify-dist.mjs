@@ -81,6 +81,9 @@ requireFile(
     text.includes('/tools/exif-copyright') &&
     text.includes('/tools/batch-flip') &&
     text.includes('/tools/normal-map') &&
+    text.includes('/tools/add-border') &&
+    text.includes('/tools/duotone') &&
+    text.includes('/tools/alpha-extract') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',
 )

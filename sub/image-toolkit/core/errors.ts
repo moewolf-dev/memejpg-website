@@ -1,6 +1,6 @@
-export type ToolkitTool = 'exif' | 'trim' | 'diff' | 'size' | 'slice' | 'color' | 'mosaic' | 'palette' | 'blur' | 'icc' | 'replace' | 'frames' | 'thumb' | 'hist' | 'watermark' | 'meta' | 'usm' | 'chroma' | 'rename' | 'longslice' | 'rgb' | 'magic' | 'flatten' | 'pixel' | 'crop' | 'threshold' | 'contrast' | 'copyright' | 'flip' | 'normal'
+export type ToolkitTool = 'exif' | 'trim' | 'diff' | 'size' | 'slice' | 'color' | 'mosaic' | 'palette' | 'blur' | 'icc' | 'replace' | 'frames' | 'thumb' | 'hist' | 'watermark' | 'meta' | 'usm' | 'chroma' | 'rename' | 'longslice' | 'rgb' | 'magic' | 'flatten' | 'pixel' | 'crop' | 'threshold' | 'contrast' | 'copyright' | 'flip' | 'normal' | 'border' | 'duotone' | 'alpha'
 
-type ToolkitErrorPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL'
+type ToolkitErrorPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA'
 type ToolkitErrorSuffix = '1001' | '1002' | '1003' | '1004' | '1005' | '1006' | '1007' | '1008' | '429' | '9001'
 export type ToolkitErrorCode = `${ToolkitErrorPrefix}-${ToolkitErrorSuffix}`
 
@@ -48,5 +48,5 @@ export function asToolkitError(error: unknown, tool: ToolkitTool): ToolkitError 
 }
 
 export function isImageToolkitErrorCode(code: unknown): code is ToolkitErrorCode {
-  return typeof code === 'string' && /^(EXIF|TRIM|DIFF|SIZE|SLICE|COLOR|MOSAIC|PALETTE|BLUR|ICC|REPLACE|FRAMES|THUMB|HIST|WATERMARK|META|USM|CHROMA|RENAME|LONGSLICE|RGB|MAGIC|FLATTEN|PIXEL|CROP|THRESH|CONTRAST|COPYRIGHT|FLIP|NORMAL)-\d+$/.test(code)
+  return typeof code === 'string' && /^(EXIF|TRIM|DIFF|SIZE|SLICE|COLOR|MOSAIC|PALETTE|BLUR|ICC|REPLACE|FRAMES|THUMB|HIST|WATERMARK|META|USM|CHROMA|RENAME|LONGSLICE|RGB|MAGIC|FLATTEN|PIXEL|CROP|THRESH|CONTRAST|COPYRIGHT|FLIP|NORMAL|BORDER|DUOTONE|ALPHA)-\d+$/.test(code)
 }

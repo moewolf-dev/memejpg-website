@@ -20,6 +20,7 @@ export interface FeatureEnvironment {
   VITE_IMAGE_TOOLKIT_B8_ENABLED?: string
   VITE_IMAGE_TOOLKIT_B9_ENABLED?: string
   VITE_IMAGE_TOOLKIT_B10_ENABLED?: string
+  VITE_IMAGE_TOOLKIT_B11_ENABLED?: string
 }
 
 function flagEnabled(value: string | undefined): boolean {
@@ -92,4 +93,9 @@ export function isImageToolkitB9Enabled(env: FeatureEnvironment = import.meta.en
 /** Rollback switch for the B10 image-toolkit pages (EXIF copyright writer, batch flip, normal map). */
 export function isImageToolkitB10Enabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
   return flagEnabled(env.VITE_IMAGE_TOOLKIT_B10_ENABLED)
+}
+
+/** Rollback switch for the B11 image-toolkit pages (add border, duotone gradient map, extract alpha mask). */
+export function isImageToolkitB11Enabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
+  return flagEnabled(env.VITE_IMAGE_TOOLKIT_B11_ENABLED)
 }

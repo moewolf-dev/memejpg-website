@@ -425,4 +425,28 @@ export const tools = [
         route: '/tools/normal-map',
         available: true,
     },
+    {
+        id: 54,
+        nameKey: 'tools.addBorder.name',
+        descriptionKey: 'tools.addBorder.description',
+        icon: 'mdi-resize',
+        route: '/tools/add-border',
+        available: true,
+    },
+    {
+        id: 55,
+        nameKey: 'tools.duotone.name',
+        descriptionKey: 'tools.duotone.description',
+        icon: 'mdi-palette',
+        route: '/tools/duotone',
+        available: true,
+    },
+    {
+        id: 56,
+        nameKey: 'tools.alphaExtract.name',
+        descriptionKey: 'tools.alphaExtract.description',
+        icon: 'mdi-file-image',
+        route: '/tools/alpha-extract',
+        available: true,
+    },
 ]

@@ -12,6 +12,7 @@ import {
   isImageToolkitB8Enabled,
   isImageToolkitB9Enabled,
   isImageToolkitB10Enabled,
+  isImageToolkitB11Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -321,6 +322,26 @@ const router = createRouter({
             path: '/tools/normal-map',
             name: 'normal-map',
             component: () => import('../../sub/normal-map/views/NormalMapView.vue'),
+          },
+        ]
+      : []),
+    // B11 image toolkit pages (source: sub/add-border, sub/duotone, sub/alpha-extract).
+    ...(isImageToolkitB11Enabled()
+      ? [
+          {
+            path: '/tools/add-border',
+            name: 'add-border',
+            component: () => import('../../sub/add-border/views/AddBorderView.vue'),
+          },
+          {
+            path: '/tools/duotone',
+            name: 'duotone',
+            component: () => import('../../sub/duotone/views/DuotoneView.vue'),
+          },
+          {
+            path: '/tools/alpha-extract',
+            name: 'alpha-extract',
+            component: () => import('../../sub/alpha-extract/views/AlphaExtractView.vue'),
           },
         ]
       : []),

@@ -262,4 +262,16 @@ export const IMAGE_TOOLKIT_CATALOG: FitCatalog = {
   'normal.directx': row('DirectX (Y down)', 'DirectX（Y 向下）', 'DirectX（Y 下）', 'DirectX (Y abajo)', 'DirectX (Y omlaag)', 'DirectX (Y 아래)', 'DirectX (Y vers le bas)', 'DirectX (Y unten)'),
   'normal.summary': row('Strength {strength} · {boundary} · {green} · {width}×{height}', '强度 {strength} · {boundary} · {green} · {width}×{height}', '強度 {strength} · {boundary} · {green} · {width}×{height}', 'Intensidad {strength} · {boundary} · {green} · {width}×{height}', 'Sterkte {strength} · {boundary} · {green} · {width}×{height}', '강도 {strength} · {boundary} · {green} · {width}×{height}', 'Intensité {strength} · {boundary} · {green} · {width}×{height}', 'Stärke {strength} · {boundary} · {green} · {width}×{height}'),
 
+  'border.top': row('Top', '上', '上', 'Arriba', 'Boven', '위', 'Haut', 'Oben'),
+  'border.right': row('Right', '右', '右', 'Derecha', 'Rechts', '오른쪽', 'Droite', 'Rechts'),
+  'border.bottom': row('Bottom', '下', '下', 'Abajo', 'Onder', '아래', 'Bas', 'Unten'),
+  'border.left': row('Left', '左', '左', 'Izquierda', 'Links', '왼쪽', 'Gauche', 'Links'),
+  'border.color': row('Border color', '边框颜色', '枠の色', 'Color del borde', 'Randkleur', '테두리 색', 'Couleur de bordure', 'Randfarbe'),
+  'border.transparent': row('Transparent', '透明', '透明', 'Transparente', 'Transparant', '투명', 'Transparence', 'Durchsichtig'),
+
+  'duotone.shadow': row('Shadow', '阴影色', 'シャドウ色', 'Sombra', 'Schaduw', '그림자색', 'Ombre', 'Schatten'),
+  'duotone.highlight': row('Highlight', '高光色', 'ハイライト色', 'Luz', 'Hooglicht', '하이라이트색', 'Lumière', 'Licht'),
+
+  'alpha.summary': row('0:{transparent} · mid:{partial} · 255:{opaque} · {width}×{height}', '透明 {transparent} · 半透明 {partial} · 不透明 {opaque} · {width}×{height}', '透明 {transparent} · 中間 {partial} · 不透明 {opaque} · {width}×{height}', 'Transparente {transparent} · medio {partial} · opaco {opaque} · {width}×{height}', 'Transparant {transparent} · tussen {partial} · dekkend {opaque} · {width}×{height}', '투명 {transparent} · 중간 {partial} · 불투명 {opaque} · {width}×{height}', 'Transparent {transparent} · intermédiaire {partial} · opaque {opaque} · {width}×{height}', 'Transparent {transparent} · teilweise {partial} · deckend {opaque} · {width}×{height}'),
+
 }

@@ -33,7 +33,10 @@ export type ToolkitApiTool =
   | 'exif-copyright'
   | 'batch-flip'
   | 'normal-map'
-export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL'
+  | 'add-border'
+  | 'duotone'
+  | 'alpha-extract'
+export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA'
 
 export interface ToolkitMethodDescriptor {
   name: string
@@ -261,6 +264,27 @@ const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
     },
     additionalProperties: false,
   },
+  'add-border': {
+    type: 'object',
+    properties: {
+      top: { type: 'integer', minimum: 0, maximum: 4096 },
+      right: { type: 'integer', minimum: 0, maximum: 4096 },
+      bottom: { type: 'integer', minimum: 0, maximum: 4096 },
+      left: { type: 'integer', minimum: 0, maximum: 4096 },
+      color: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+      transparent: { type: 'boolean' },
+    },
+    additionalProperties: false,
+  },
+  duotone: {
+    type: 'object',
+    properties: {
+      shadow: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+      highlight: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+    },
+    additionalProperties: false,
+  },
+  'alpha-extract': { type: 'object', properties: {}, additionalProperties: false },
 }
 
 export const toolkitLimits = {

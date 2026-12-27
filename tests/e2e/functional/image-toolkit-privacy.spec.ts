@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -345,9 +345,9 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8 + B9 + B10, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8 + B9 + B10 + B11, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
-    test.setTimeout(360_000)
+    test.setTimeout(420_000)
     const audit = createAudit(context, page)
     const nonce = randomBytes(4).toString('hex')
 
@@ -1215,6 +1215,87 @@ test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B
     await clickDownload(page, 'normal-download')
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('normal-map', 'normal:nav', 'normal:process')
+
+    // 31. B11 add border/padding
+    audit.setPhase('border:nav')
+    await page.goto('/tools/add-border?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgAddBorder')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const borderFile = `secret-border-${nonce}.png`
+    const borderPng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(borderFile, nonce)
+    allSources.push(borderPng)
+    audit.setPhase('border:process')
+    await page.getByTestId('border-file-input').setInputFiles({ name: borderFile, mimeType: 'image/png', buffer: borderPng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgAddBorder: { v1: { configure(input: unknown): unknown } } }).memejpgAddBorder.v1.configure({
+        top: 4,
+        right: 4,
+        bottom: 4,
+        left: 4,
+        color: '#112233',
+      }),
+    )
+    const borderStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgAddBorder: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgAddBorder.v1.process(),
+    )
+    expect(borderStarted.ok).toBe(true)
+    if (!borderStarted.ok || !borderStarted.value) return
+    await waitForJob(page, 'memejpgAddBorder', borderStarted.value.jobId)
+    await clickDownload(page, 'border-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('add-border', 'border:nav', 'border:process')
+
+    // 32. B11 duotone gradient map
+    audit.setPhase('duotone:nav')
+    await page.goto('/tools/duotone?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgDuotone')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const duotoneFile = `secret-duotone-${nonce}.png`
+    const duotonePng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(duotoneFile, nonce)
+    allSources.push(duotonePng)
+    audit.setPhase('duotone:process')
+    await page.getByTestId('duotone-file-input').setInputFiles({ name: duotoneFile, mimeType: 'image/png', buffer: duotonePng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgDuotone: { v1: { configure(input: unknown): unknown } } }).memejpgDuotone.v1.configure({
+        shadow: '#112233',
+        highlight: '#ffeecc',
+      }),
+    )
+    const duotoneStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgDuotone: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgDuotone.v1.process(),
+    )
+    expect(duotoneStarted.ok).toBe(true)
+    if (!duotoneStarted.ok || !duotoneStarted.value) return
+    await waitForJob(page, 'memejpgDuotone', duotoneStarted.value.jobId)
+    await clickDownload(page, 'duotone-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('duotone', 'duotone:nav', 'duotone:process')
+
+    // 33. B11 alpha extract
+    audit.setPhase('alpha:nav')
+    await page.goto('/tools/alpha-extract?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgAlphaExtract')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const alphaFile = `secret-alpha-${nonce}.png`
+    const alphaPng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(alphaFile, nonce)
+    allSources.push(alphaPng)
+    audit.setPhase('alpha:process')
+    await page.getByTestId('alpha-file-input').setInputFiles({ name: alphaFile, mimeType: 'image/png', buffer: alphaPng })
+    const alphaStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgAlphaExtract: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgAlphaExtract.v1.process(),
+    )
+    expect(alphaStarted.ok).toBe(true)
+    if (!alphaStarted.ok || !alphaStarted.value) return
+    await waitForJob(page, 'memejpgAlphaExtract', alphaStarted.value.jobId)
+    await clickDownload(page, 'alpha-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('alpha-extract', 'alpha:nav', 'alpha:process')
 
     // 31. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())

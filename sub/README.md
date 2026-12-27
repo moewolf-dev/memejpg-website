@@ -80,8 +80,11 @@ sub/<slug>/
 | `sub/exif-copyright/` | `/tools/exif-copyright` | 写入作者与版权 EXIF：仅改 Artist/Copyright、保留 GPS 等全部其他元数据、字节回读验证、不重编码，`window.memejpgExifCopyright.v1` |
 | `sub/batch-flip/` | `/tools/batch-flip` | 批量翻转/镜像：水平/垂直/双向、逐像素 RGBA/alpha 原样复制、逐图 PNG 与 ZIP，`window.memejpgBatchFlip.v1` |
 | `sub/normal-map/` | `/tools/normal-map` | 法线贴图生成：高度图→切线空间法线、强度/边界/绿通道方向明确、平坦/坡度可验证，`window.memejpgNormalMap.v1` |
+| `sub/add-border/` | `/tools/add-border` | 通用添加边框/留白：四边自定义宽度、不透明/透明、不缩放原图像素、净化 PNG，`window.memejpgAddBorder.v1` |
+| `sub/duotone/` | `/tools/duotone` | 双色调渐变映射：自选阴影/高光色、Rec.709 亮度、Oklab 插值、保留 alpha、净化 PNG，`window.memejpgDuotone.v1` |
+| `sub/alpha-extract/` | `/tools/alpha-extract` | 提取 Alpha 蒙版：逐像素 alpha 写入不透明灰度 PNG、无 alpha 全白、统计透明/半透明/不透明，`window.memejpgAlphaExtract.v1` |
 | `sub/image-fit-tools/` | （共享模块） | 上述两个 image-fit 工具共享的几何、配置、预置、渲染、任务和 MCP 页面 API |
-| `sub/image-toolkit/` | （共享模块） | B1–B10 三十个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
+| `sub/image-toolkit/` | （共享模块） | B1–B11 三十三个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

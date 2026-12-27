@@ -144,6 +144,9 @@ const guides: GuideDefinition[] = [
   { slug: 'exif-copyright', route: '/tools/exif-copyright', key: 'exif-copyright', titleKey: 'tools.exifCopyright.name', summaryKey: 'tools.exifCopyright.description' },
   { slug: 'batch-flip', route: '/tools/batch-flip', key: 'batch-flip', titleKey: 'tools.batchFlip.name', summaryKey: 'tools.batchFlip.description' },
   { slug: 'normal-map', route: '/tools/normal-map', key: 'normal-map', titleKey: 'tools.normalMap.name', summaryKey: 'tools.normalMap.description' },
+  { slug: 'add-border', route: '/tools/add-border', key: 'add-border', titleKey: 'tools.addBorder.name', summaryKey: 'tools.addBorder.description' },
+  { slug: 'duotone', route: '/tools/duotone', key: 'duotone', titleKey: 'tools.duotone.name', summaryKey: 'tools.duotone.description' },
+  { slug: 'alpha-extract', route: '/tools/alpha-extract', key: 'alpha-extract', titleKey: 'tools.alphaExtract.name', summaryKey: 'tools.alphaExtract.description' },
 ]
 
 const { t, te } = useI18n()

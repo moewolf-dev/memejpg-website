@@ -221,6 +221,23 @@ const example = computed(() => {
       'normal-download',
     )
   }
+  if (props.tool === 'add-border') {
+    return run(
+      `await page.setInputFiles('[data-testid="border-file-input"]', ['./photo.png'])\n` +
+        `await page.evaluate(() => ${ns}.configure({ top: 16, right: 16, bottom: 16, left: 16, color: '#ffffff' }))`,
+      'border-download',
+    )
+  }
+  if (props.tool === 'duotone') {
+    return run(
+      `await page.setInputFiles('[data-testid="duotone-file-input"]', ['./photo.png'])\n` +
+        `await page.evaluate(() => ${ns}.configure({ shadow: '#1b1b3a', highlight: '#ffd166' }))`,
+      'duotone-download',
+    )
+  }
+  if (props.tool === 'alpha-extract') {
+    return run(`await page.setInputFiles('[data-testid="alpha-file-input"]', ['./transparent.png'])`, 'alpha-download')
+  }
   const prefix = props.tool === 'exif-cleaner' ? 'exif' : 'trim'
   const config = props.tool === 'exif-cleaner' ? `{ mode: 'gps' }` : `{ mode: 'transparent', tolerance: 16 }`
   return run(

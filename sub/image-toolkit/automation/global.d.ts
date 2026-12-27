@@ -32,6 +32,9 @@ declare global {
     memejpgExifCopyright?: { apiVersion: string; v1: ToolkitApi }
     memejpgBatchFlip?: { apiVersion: string; v1: ToolkitApi }
     memejpgNormalMap?: { apiVersion: string; v1: ToolkitApi }
+    memejpgAddBorder?: { apiVersion: string; v1: ToolkitApi }
+    memejpgDuotone?: { apiVersion: string; v1: ToolkitApi }
+    memejpgAlphaExtract?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 
