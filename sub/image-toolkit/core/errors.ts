@@ -1,7 +1,7 @@
-export type ToolkitTool = 'exif' | 'trim' | 'diff' | 'size' | 'slice' | 'color' | 'mosaic' | 'palette' | 'blur' | 'icc' | 'replace' | 'frames' | 'thumb' | 'hist' | 'watermark' | 'meta' | 'usm' | 'chroma' | 'rename' | 'longslice' | 'rgb' | 'magic' | 'flatten' | 'pixel' | 'crop' | 'threshold' | 'contrast' | 'copyright' | 'flip' | 'normal' | 'border' | 'duotone' | 'alpha' | 'correct' | 'pwa' | 'blank'
+export type ToolkitTool = 'exif' | 'trim' | 'diff' | 'size' | 'slice' | 'color' | 'mosaic' | 'palette' | 'blur' | 'icc' | 'replace' | 'frames' | 'thumb' | 'hist' | 'watermark' | 'meta' | 'usm' | 'chroma' | 'rename' | 'longslice' | 'rgb' | 'magic' | 'flatten' | 'pixel' | 'crop' | 'threshold' | 'contrast' | 'copyright' | 'flip' | 'normal' | 'border' | 'duotone' | 'alpha' | 'correct' | 'pwa' | 'blank' | 'blend' | 'sprite' | 'focus'
 
-type ToolkitErrorPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA' | 'CORRECT' | 'PWA' | 'BLANK'
-type ToolkitErrorSuffix = '1001' | '1002' | '1003' | '1004' | '1005' | '1006' | '1007' | '1008' | '429' | '9001'
+type ToolkitErrorPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA' | 'CORRECT' | 'PWA' | 'BLANK' | 'BLEND' | 'SPRITE' | 'FOCUS'
+type ToolkitErrorSuffix = '1001' | '1002' | '1003' | '1004' | '1005' | '1006' | '1007' | '1008' | '1009' | '1010' | '429' | '9001'
 export type ToolkitErrorCode = `${ToolkitErrorPrefix}-${ToolkitErrorSuffix}`
 
 export class ToolkitError extends Error {
@@ -30,6 +30,10 @@ export function errorMessageKey(code: string): string {
       return 'imageToolkit.error.noRegion'
     case '1008':
       return 'imageToolkit.error.missingInput'
+    case '1009':
+      return 'imageToolkit.error.outOfBounds'
+    case '1010':
+      return 'imageToolkit.error.invalidFrames'
     case '429':
       return 'imageToolkit.error.busy'
     default:
@@ -48,5 +52,5 @@ export function asToolkitError(error: unknown, tool: ToolkitTool): ToolkitError 
 }
 
 export function isImageToolkitErrorCode(code: unknown): code is ToolkitErrorCode {
-  return typeof code === 'string' && /^(EXIF|TRIM|DIFF|SIZE|SLICE|COLOR|MOSAIC|PALETTE|BLUR|ICC|REPLACE|FRAMES|THUMB|HIST|WATERMARK|META|USM|CHROMA|RENAME|LONGSLICE|RGB|MAGIC|FLATTEN|PIXEL|CROP|THRESH|CONTRAST|COPYRIGHT|FLIP|NORMAL|BORDER|DUOTONE|ALPHA|CORRECT|PWA|BLANK)-\d+$/.test(code)
+  return typeof code === 'string' && /^(EXIF|TRIM|DIFF|SIZE|SLICE|COLOR|MOSAIC|PALETTE|BLUR|ICC|REPLACE|FRAMES|THUMB|HIST|WATERMARK|META|USM|CHROMA|RENAME|LONGSLICE|RGB|MAGIC|FLATTEN|PIXEL|CROP|THRESH|CONTRAST|COPYRIGHT|FLIP|NORMAL|BORDER|DUOTONE|ALPHA|CORRECT|PWA|BLANK|BLEND|SPRITE|FOCUS)-\d+$/.test(code)
 }

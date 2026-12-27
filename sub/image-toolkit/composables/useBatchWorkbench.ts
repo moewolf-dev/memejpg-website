@@ -42,6 +42,8 @@ export interface BatchWorkbenchOptions<TEntry extends BatchEntry, TResult extend
   config: Ref<TConfig>
   normalizeConfig(input: unknown, base: TConfig): { config: TConfig; warnings: ConfigWarning[] }
   processFile(entry: TEntry, config: TConfig, usedNames: Set<string>, context?: { isCancelled: () => boolean }): Promise<TResult>
+  processEntries?(entries: TEntry[], config: TConfig, usedNames: Set<string>, context: { isCancelled: () => boolean }): Promise<TResult[]>
+  minFiles?: number
   resultMeta(result: TResult): Record<string, unknown>
   listFiles(): Array<Record<string, unknown>>
   capabilities(busy: boolean): Record<string, unknown>
@@ -90,6 +92,9 @@ const NAMESPACES: Record<ToolkitApiTool, Parameters<typeof installToolkitApi>[2]
   'color-correct': 'memejpgColorCorrect',
   'pwa-icons': 'memejpgPwaIcons',
   'blank-detect': 'memejpgBlankDetect',
+  'blend-modes': 'memejpgBlendModes',
+  'sprite-split': 'memejpgSpriteSplit',
+  'blur-detect': 'memejpgBlurDetect',
 }
 
 export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends BatchResultLike, TConfig>(
@@ -155,6 +160,32 @@ export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends Bat
 
   async function runJob(id: string, jobConfig: TConfig, jobEntries: TEntry[]): Promise<void> {
     const usedNames = new Set<string>()
+    if (options.processEntries) {
+      try {
+        const resultsBatch = await options.processEntries(jobEntries, jobConfig, usedNames, {
+          isCancelled: () => cancelRequested || jobId.value !== id,
+        })
+        if (jobId.value === id && !cancelRequested) {
+          for (const result of resultsBatch) {
+            results.value = [...results.value, result]
+            if (selectedResultId.value === null) selectedResultId.value = result.id
+          }
+          completed.value = jobEntries.length
+        }
+      } catch (error) {
+        if (!cancelRequested && jobId.value === id) {
+          const failure = failureFrom(error, options.prefix.toLowerCase() as ToolkitTool)
+          const entry = jobEntries[0]
+          failures.value = [...failures.value, { ...failure, id: entry?.id ?? '', name: entry?.file.name ?? '' }]
+          lastError.value = { code: failure.code, message: failure.message }
+        }
+      }
+      if (jobId.value !== id) return
+      if (cancelRequested) status.value = 'cancelled'
+      else if (results.value.length === 0 && failures.value.length > 0) status.value = 'failed'
+      else status.value = 'succeeded'
+      return
+    }
     for (let index = 0; index < jobEntries.length; index += 1) {
       if (cancelRequested) break
       const entry = jobEntries[index]
@@ -249,6 +280,7 @@ export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends Bat
       },
       cancelJob: (id) => cancelJob(id),
       lastError: () => (lastError.value ? { ...lastError.value } : null),
+      ...(options.minFiles !== undefined ? { minFiles: options.minFiles } : {}),
     }
     if (options.inspect) host.inspect = options.inspect
     installedApi = installToolkitApi(window, host, NAMESPACES[options.tool])

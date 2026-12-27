@@ -87,6 +87,9 @@ requireFile(
     text.includes('/tools/color-correct') &&
     text.includes('/tools/pwa-icons') &&
     text.includes('/tools/blank-detect') &&
+    text.includes('/tools/blend-modes') &&
+    text.includes('/tools/sprite-split') &&
+    text.includes('/tools/blur-detect') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',
 )

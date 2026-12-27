@@ -473,4 +473,28 @@ export const tools = [
         route: '/tools/blank-detect',
         available: true,
     },
+    {
+        id: 60,
+        nameKey: 'tools.blendModes.name',
+        descriptionKey: 'tools.blendModes.description',
+        icon: 'mdi-palette',
+        route: '/tools/blend-modes',
+        available: true,
+    },
+    {
+        id: 61,
+        nameKey: 'tools.spriteSplit.name',
+        descriptionKey: 'tools.spriteSplit.description',
+        icon: 'mdi-view-grid-plus',
+        route: '/tools/sprite-split',
+        available: true,
+    },
+    {
+        id: 62,
+        nameKey: 'tools.blurDetect.name',
+        descriptionKey: 'tools.blurDetect.description',
+        icon: 'mdi-magnify',
+        route: '/tools/blur-detect',
+        available: true,
+    },
 ]

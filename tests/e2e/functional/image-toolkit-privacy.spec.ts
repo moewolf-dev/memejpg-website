@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -345,9 +345,9 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8 + B9 + B10 + B11 + B12, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8 + B9 + B10 + B11 + B12 + B13, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
-    test.setTimeout(480_000)
+    test.setTimeout(600_000)
     const audit = createAudit(context, page)
     const nonce = randomBytes(4).toString('hex')
 
@@ -1379,7 +1379,90 @@ test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('blank-detect', 'blank:nav', 'blank:process')
 
-    // 37. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 37. B13 two-image blend modes
+    audit.setPhase('blend:nav')
+    await page.goto('/tools/blend-modes?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgBlendModes')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const blendBaseFile = `secret-blend-base-${nonce}.png`
+    const blendTopFile = `secret-blend-top-${nonce}.png`
+    const blendBase = await canvasPng(page, 40, 30, 'changed')
+    const blendTop = await canvasPng(page, 20, 15, 'transparent-border')
+    allMarkers.push(blendBaseFile, blendTopFile, nonce)
+    allSources.push(blendBase, blendTop)
+    audit.setPhase('blend:process')
+    await page.getByTestId('blend-file-input').setInputFiles([
+      { name: blendBaseFile, mimeType: 'image/png', buffer: blendBase },
+      { name: blendTopFile, mimeType: 'image/png', buffer: blendTop },
+    ])
+    await page.evaluate(() =>
+      (window as unknown as { memejpgBlendModes: { v1: { configure(input: unknown): unknown } } }).memejpgBlendModes.v1.configure({
+        mode: 'screen',
+        align: 'center',
+      }),
+    )
+    const blendStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgBlendModes: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgBlendModes.v1.process(),
+    )
+    expect(blendStarted.ok).toBe(true)
+    if (!blendStarted.ok || !blendStarted.value) return
+    await waitForJob(page, 'memejpgBlendModes', blendStarted.value.jobId)
+    await clickDownload(page, 'blend-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('blend-modes', 'blend:nav', 'blend:process')
+
+    // 38. B13 sprite sheet split by JSON frames
+    audit.setPhase('sprite:nav')
+    await page.goto('/tools/sprite-split?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgSpriteSplit')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const spriteFile = `secret-sprite-${nonce}.png`
+    const spritePng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(spriteFile, nonce)
+    allSources.push(spritePng)
+    audit.setPhase('sprite:process')
+    await page.getByTestId('sprite-file-input').setInputFiles({ name: spriteFile, mimeType: 'image/png', buffer: spritePng })
+    await page.getByTestId('sprite-json').fill(JSON.stringify({ frames: [{ name: 'secret-frame', x: 0, y: 0, w: 20, h: 15 }] }))
+    const spriteStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgSpriteSplit: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgSpriteSplit.v1.process(),
+    )
+    expect(spriteStarted.ok).toBe(true)
+    if (!spriteStarted.ok || !spriteStarted.value) return
+    await waitForJob(page, 'memejpgSpriteSplit', spriteStarted.value.jobId)
+    await clickDownload(page, 'sprite-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('sprite-split', 'sprite:nav', 'sprite:process')
+
+    // 39. B13 batch blur detector
+    audit.setPhase('blurdetect:nav')
+    await page.goto('/tools/blur-detect?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgBlurDetect')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const blurDetectFile = `secret-blur-${nonce}.png`
+    const blurDetectPng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(blurDetectFile, nonce)
+    allSources.push(blurDetectPng)
+    audit.setPhase('blurdetect:process')
+    await page.getByTestId('blur-file-input').setInputFiles({ name: blurDetectFile, mimeType: 'image/png', buffer: blurDetectPng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgBlurDetect: { v1: { configure(input: unknown): unknown } } }).memejpgBlurDetect.v1.configure({
+        threshold: 100,
+      }),
+    )
+    const blurDetectStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgBlurDetect: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgBlurDetect.v1.process(),
+    )
+    expect(blurDetectStarted.ok).toBe(true)
+    if (!blurDetectStarted.ok || !blurDetectStarted.value) return
+    await waitForJob(page, 'memejpgBlurDetect', blurDetectStarted.value.jobId)
+    await clickDownload(page, 'blur-download-report')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('blur-detect', 'blurdetect:nav', 'blurdetect:process')
+
+    // 40. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

@@ -39,7 +39,10 @@ export type ToolkitApiTool =
   | 'color-correct'
   | 'pwa-icons'
   | 'blank-detect'
-export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA' | 'CORRECT' | 'PWA' | 'BLANK'
+  | 'blend-modes'
+  | 'sprite-split'
+  | 'blur-detect'
+export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA' | 'CORRECT' | 'PWA' | 'BLANK' | 'BLEND' | 'SPRITE' | 'FOCUS'
 
 export interface ToolkitMethodDescriptor {
   name: string
@@ -304,6 +307,42 @@ const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
   'blank-detect': {
     type: 'object',
     properties: { tolerance: { type: 'integer', minimum: 0, maximum: 64 } },
+    additionalProperties: false,
+  },
+  'blend-modes': {
+    type: 'object',
+    properties: {
+      mode: { enum: ['multiply', 'screen', 'overlay'] },
+      align: { enum: ['center', 'top-left', 'bottom-right'] },
+    },
+    additionalProperties: false,
+  },
+  'sprite-split': {
+    type: 'object',
+    properties: {
+      frames: {
+        type: 'array',
+        minItems: 1,
+        maxItems: 128,
+        items: {
+          type: 'object',
+          properties: {
+            name: { type: 'string', maxLength: 60, pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$' },
+            x: { type: 'integer', minimum: 0 },
+            y: { type: 'integer', minimum: 0 },
+            w: { type: 'integer', minimum: 1 },
+            h: { type: 'integer', minimum: 1 },
+          },
+          required: ['name', 'x', 'y', 'w', 'h'],
+          additionalProperties: false,
+        },
+      },
+    },
+    additionalProperties: false,
+  },
+  'blur-detect': {
+    type: 'object',
+    properties: { threshold: { type: 'integer', minimum: 0, maximum: 100000 } },
     additionalProperties: false,
   },
 }

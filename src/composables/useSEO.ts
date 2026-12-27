@@ -348,7 +348,10 @@ export function useSEO() {
       route.name === 'alpha-extract' ||
       route.name === 'color-correct' ||
       route.name === 'pwa-icons' ||
-      route.name === 'blank-detect'
+      route.name === 'blank-detect' ||
+      route.name === 'blend-modes' ||
+      route.name === 'sprite-split' ||
+      route.name === 'blur-detect'
     ) {
       const meta = {
         'exif-cleaner': ['exifCleaner', 'remove exif, remove gps, metadata cleaner, EXIF 隐私清理'],
@@ -387,6 +390,9 @@ export function useSEO() {
         'color-correct': ['colorCorrect', 'reference color correction, white balance reference, neutral color cast, 参考色卡白平衡 色彩校正'],
         'pwa-icons': ['pwaIcons', 'pwa icons, maskable icon generator, manifest json, PWA 图标包 manifest'],
         'blank-detect': ['blankDetect', 'blank image detector, solid color check, near blank tolerance, 纯色 空白图片检测'],
+        'blend-modes': ['blendModes', 'blend modes, multiply screen overlay, two image compositing, 两图混合模式'],
+        'sprite-split': ['spriteSplit', 'sprite sheet splitter, frame json, sprite frames zip, 精灵表 帧表拆分'],
+        'blur-detect': ['blurDetect', 'blur detector, laplacian variance, batch sharpness filter, 批量失焦筛选'],
       }[route.name]
       const name = t(`tools.${meta[0]}.name`)
       const description = t(`tools.${meta[0]}.description`)

@@ -14,6 +14,7 @@ import {
   isImageToolkitB10Enabled,
   isImageToolkitB11Enabled,
   isImageToolkitB12Enabled,
+  isImageToolkitB13Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -363,6 +364,26 @@ const router = createRouter({
             path: '/tools/blank-detect',
             name: 'blank-detect',
             component: () => import('../../sub/blank-detect/views/BlankDetectView.vue'),
+          },
+        ]
+      : []),
+    // B13 image toolkit pages (source: sub/blend-modes, sub/sprite-split, sub/blur-detect).
+    ...(isImageToolkitB13Enabled()
+      ? [
+          {
+            path: '/tools/blend-modes',
+            name: 'blend-modes',
+            component: () => import('../../sub/blend-modes/views/BlendModesView.vue'),
+          },
+          {
+            path: '/tools/sprite-split',
+            name: 'sprite-split',
+            component: () => import('../../sub/sprite-split/views/SpriteSplitView.vue'),
+          },
+          {
+            path: '/tools/blur-detect',
+            name: 'blur-detect',
+            component: () => import('../../sub/blur-detect/views/BlurDetectView.vue'),
           },
         ]
       : []),

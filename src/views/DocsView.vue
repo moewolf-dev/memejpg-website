@@ -150,6 +150,9 @@ const guides: GuideDefinition[] = [
   { slug: 'color-correct', route: '/tools/color-correct', key: 'color-correct', titleKey: 'tools.colorCorrect.name', summaryKey: 'tools.colorCorrect.description' },
   { slug: 'pwa-icons', route: '/tools/pwa-icons', key: 'pwa-icons', titleKey: 'tools.pwaIcons.name', summaryKey: 'tools.pwaIcons.description' },
   { slug: 'blank-detect', route: '/tools/blank-detect', key: 'blank-detect', titleKey: 'tools.blankDetect.name', summaryKey: 'tools.blankDetect.description' },
+  { slug: 'blend-modes', route: '/tools/blend-modes', key: 'blend-modes', titleKey: 'tools.blendModes.name', summaryKey: 'tools.blendModes.description' },
+  { slug: 'sprite-split', route: '/tools/sprite-split', key: 'sprite-split', titleKey: 'tools.spriteSplit.name', summaryKey: 'tools.spriteSplit.description' },
+  { slug: 'blur-detect', route: '/tools/blur-detect', key: 'blur-detect', titleKey: 'tools.blurDetect.name', summaryKey: 'tools.blurDetect.description' },
 ]
 
 const { t, te } = useI18n()

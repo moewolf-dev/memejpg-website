@@ -44,6 +44,9 @@ const INPUTS: Partial<Record<ToolkitApiTool, string>> = {
   'magic-format-detect': 'magic-file-input:mystery.bin',
   'batch-flip': 'flip-file-input:a.png|flip-file-input:b.png',
   'blank-detect': 'blank-file-input:a.png|blank-file-input:b.png',
+  'blend-modes': 'blend-file-input:base.png,top.png',
+  'sprite-split': 'sprite-file-input:sheet.png',
+  'blur-detect': 'blur-file-input:sharp.png,soft.png',
 }
 const CLICKS: Partial<Record<ToolkitApiTool, string>> = {
   'image-diff': 'diff-download',
@@ -80,6 +83,9 @@ const CLICKS: Partial<Record<ToolkitApiTool, string>> = {
   'color-correct': 'correct-download',
   'pwa-icons': 'pwa-download',
   'blank-detect': 'blank-download-report',
+  'blend-modes': 'blend-download',
+  'sprite-split': 'sprite-download',
+  'blur-detect': 'blur-download-report',
   'exif-cleaner': 'exif-download-zip',
   'trim-image-borders': 'trim-download-zip',
 }
@@ -89,7 +95,8 @@ const example = computed(() => {
   const input = INPUTS[props.tool] ?? `${props.tool === 'exif-cleaner' ? 'exif' : props.testIdPrefix}-file-input:photo.png`
   const steps = input.split('|').map((pair) => {
     const [id, file = 'photo.png'] = pair.split(':')
-    return `await page.setInputFiles('[data-testid="${id}"]', ['./${file}'])`
+    const files = file.split(',')
+    return `await page.setInputFiles('[data-testid="${id}"]', ${files.length > 1 ? `[${files.map((name) => `'./${name}'`).join(', ')}]` : `'./${file}'`})`
   })
   const click = CLICKS[props.tool] ?? `${props.testIdPrefix}-download`
   if (props.tool === 'color-picker-contrast') {

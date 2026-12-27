@@ -38,6 +38,9 @@ declare global {
     memejpgColorCorrect?: { apiVersion: string; v1: ToolkitApi }
     memejpgPwaIcons?: { apiVersion: string; v1: ToolkitApi }
     memejpgBlankDetect?: { apiVersion: string; v1: ToolkitApi }
+    memejpgBlendModes?: { apiVersion: string; v1: ToolkitApi }
+    memejpgSpriteSplit?: { apiVersion: string; v1: ToolkitApi }
+    memejpgBlurDetect?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

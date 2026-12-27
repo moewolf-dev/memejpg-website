@@ -22,6 +22,7 @@ export interface FeatureEnvironment {
   VITE_IMAGE_TOOLKIT_B10_ENABLED?: string
   VITE_IMAGE_TOOLKIT_B11_ENABLED?: string
   VITE_IMAGE_TOOLKIT_B12_ENABLED?: string
+  VITE_IMAGE_TOOLKIT_B13_ENABLED?: string
 }
 
 function flagEnabled(value: string | undefined): boolean {
@@ -104,4 +105,9 @@ export function isImageToolkitB11Enabled(env: FeatureEnvironment = import.meta.e
 /** Rollback switch for the B12 image-toolkit pages (reference color correction, PWA icon pack, blank/solid detector). */
 export function isImageToolkitB12Enabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
   return flagEnabled(env.VITE_IMAGE_TOOLKIT_B12_ENABLED)
+}
+
+/** Rollback switch for the B13 image-toolkit pages (blend modes, sprite split, blur detector). */
+export function isImageToolkitB13Enabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
+  return flagEnabled(env.VITE_IMAGE_TOOLKIT_B13_ENABLED)
 }
