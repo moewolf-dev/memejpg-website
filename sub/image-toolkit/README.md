@@ -1,6 +1,6 @@
 # Image toolkit (shared module)
 
-Shared source for the B1–B13 in-site tools:
+Shared source for the B1–B14 in-site tools:
 
 - `sub/exif-cleaner/` → `/tools/exif-cleaner`
 - `sub/trim-image-borders/` → `/tools/trim-image-borders`
@@ -41,8 +41,11 @@ Shared source for the B1–B13 in-site tools:
 - `sub/blend-modes/` → `/tools/blend-modes`
 - `sub/sprite-split/` → `/tools/sprite-split`
 - `sub/blur-detect/` → `/tools/blur-detect`
+- `sub/sprite-pack/` → `/tools/sprite-pack`
+- `sub/exposure-detect/` → `/tools/exposure-detect`
+- `sub/scale-measure/` → `/tools/scale-measure`
 
-It is a source module, not a separate app. All thirty-nine routes ship in the main Vite
+It is a source module, not a separate app. All forty-two routes ship in the main Vite
 build and Cloudflare Pages deployment. This module must not gain a `package.json`,
 `vite.config.*` or `wrangler.*` (see `sub/README.md`). B1 routes share the
 `VITE_IMAGE_TOOLKIT_ENABLED` rollback switch; B2 routes share
@@ -56,9 +59,9 @@ build and Cloudflare Pages deployment. This module must not gain a `package.json
 `VITE_IMAGE_TOOLKIT_B9_ENABLED`; B10 routes share
 `VITE_IMAGE_TOOLKIT_B10_ENABLED`; B11 routes share
 `VITE_IMAGE_TOOLKIT_B11_ENABLED`; B12 routes share
-`VITE_IMAGE_TOOLKIT_B12_ENABLED`; B13 routes share `VITE_IMAGE_TOOLKIT_B13_ENABLED`. All thirty-nine toolkit views are emitted as one
+`VITE_IMAGE_TOOLKIT_B12_ENABLED`; B13 routes share `VITE_IMAGE_TOOLKIT_B13_ENABLED`; B14 routes share `VITE_IMAGE_TOOLKIT_B14_ENABLED`. All forty-two toolkit views are emitted as one
 lazy `toolkit-views` chunk (still loaded only on a toolkit route) so the frozen
-total gzip budget does not pay per-chunk dictionary overhead thirty-nine times;
+total gzip budget does not pay per-chunk dictionary overhead forty-two times;
 other small lazy families (site public/auth, Vuetify form fields, collage async
 panels) are likewise grouped into lazy chunks without changing route URLs or UI.
 
@@ -66,12 +69,12 @@ panels) are likewise grouped into lazy chunks without changing route URLs or UI.
 
 | Layer | Responsibility |
 | --- | --- |
-| `core/` | Pure JPEG/EXIF parsing and rewriting (`exif.ts`), trim bounds (`trim.ts`), compact RGBA pixel diff (`diff.ts`), header size probe/report (`size-report.ts`), nine-grid geometry (`slice.ts`), colour-blind simulation (`colorblind.ts`), region masking (`mosaic.ts`), palette extraction/OKLCH (`palette.ts`), BlurHash encode/decode (`blurhash.ts`), ICC header/tag/container parsing (`icc.ts`), tolerance colour replacement (`replace.ts`), GIF/APNG compositing and thumbnails (`gif.ts`, `apng.ts`, `animation.ts`), EXIF IFD1 thumbnail extraction (`exif.ts`), RGB/luminance histograms (`histogram.ts`), watermark config/placement (`watermark.ts`), metadata diff/redaction (`metadata-compare.ts`), USM sharpen (`unsharp.ts`), chroma key (`chroma.ts`), EXIF date rename plan (`exif-rename.ts`), long-image ranges (`long-slice.ts`), RGB channel split (`rgb-split.ts`), magic-byte signature detection (`magic-detect.ts`), solid-background flatten (`flatten.ts`), nearest-neighbor upscale (`pixel-nearest.ts`), circle/rounded crop (`circle-crop.ts`), binary threshold/Otsu (`threshold.ts`), sRGB contrast (`contrast.ts`), JPEG Artist/Copyright writer/verifier (`exif.ts`), exact RGBA flip (`flip.ts`), tangent-space normal map (`normal-map.ts`), generic border padding (`border.ts`), Oklab duotone gradient map (`duotone.ts`), opaque alpha mask (`alpha-extract.ts`), reference colour offsets (`color-correct.ts`), PWA icon plan/manifest (`pwa-icons.ts`), blank detector (`blank-detect.ts`), blend modes (`blend-modes.ts`), sprite frame table/crop (`sprite-split.ts`), Laplacian blur analysis (`blur-detect.ts`), stable errors and config normalization |
+| `core/` | Pure JPEG/EXIF parsing and rewriting (`exif.ts`), trim bounds (`trim.ts`), compact RGBA pixel diff (`diff.ts`), header size probe/report (`size-report.ts`), nine-grid geometry (`slice.ts`), colour-blind simulation (`colorblind.ts`), region masking (`mosaic.ts`), palette extraction/OKLCH (`palette.ts`), BlurHash encode/decode (`blurhash.ts`), ICC header/tag/container parsing (`icc.ts`), tolerance colour replacement (`replace.ts`), GIF/APNG compositing and thumbnails (`gif.ts`, `apng.ts`, `animation.ts`), EXIF IFD1 thumbnail extraction (`exif.ts`), RGB/luminance histograms (`histogram.ts`), watermark config/placement (`watermark.ts`), metadata diff/redaction (`metadata-compare.ts`), USM sharpen (`unsharp.ts`), chroma key (`chroma.ts`), EXIF date rename plan (`exif-rename.ts`), long-image ranges (`long-slice.ts`), RGB channel split (`rgb-split.ts`), magic-byte signature detection (`magic-detect.ts`), solid-background flatten (`flatten.ts`), nearest-neighbor upscale (`pixel-nearest.ts`), circle/rounded crop (`circle-crop.ts`), binary threshold/Otsu (`threshold.ts`), sRGB contrast (`contrast.ts`), JPEG Artist/Copyright writer/verifier (`exif.ts`), exact RGBA flip (`flip.ts`), tangent-space normal map (`normal-map.ts`), generic border padding (`border.ts`), Oklab duotone gradient map (`duotone.ts`), opaque alpha mask (`alpha-extract.ts`), reference colour offsets (`color-correct.ts`), PWA icon plan/manifest (`pwa-icons.ts`), blank detector (`blank-detect.ts`), blend modes (`blend-modes.ts`), sprite frame table/crop (`sprite-split.ts`), Laplacian blur analysis (`blur-detect.ts`), deterministic sprite packing (`sprite-pack.ts`), exposure markers/stats (`exposure-detect.ts`), calibrated planar measurement (`scale-measure.ts`), stable errors and config normalization |
 | `browser/` | Decode/encode via Canvas, file/ZIP download helpers, sequential pipelines |
 | `composables/` | Shared batch queue, job snapshots, cancellation and versioned page-API host |
 | `automation/` | Versioned page API (`window.*.v1`) and JSON-schema method descriptors |
 | `components/` | Shared MCP / Agent API dialog |
-| `i18n/` | Shared `imageToolkit.*` chrome plus `exifCleaner.*`, `trimBorders.*`, `imageDiff.*`, `sizeReport.*`, `slice.*`, `colorblind.*`, `mosaic.*`, `palette.*`, `blurhash.*`, `icc.*`, `replace.*`, `frames.*`, `thumb.*`, `hist.*`, `watermark.*`, `meta.*`, `usm.*`, `chroma.*`, `rename.*`, `longslice.*`, `rgbsplit.*`, `magic.*`, `flatten.*`, `pixel.*`, `crop.*`, `threshold.*`, `contrast.*`, `copyright.*`, `flip.*`, `normal.*`, `border.*`, `duotone.*`, `alpha.*`, `correct.*`, `pwa.*`, `blank.*` copy in 8 languages |
+| `i18n/` | Shared `imageToolkit.*` chrome plus `exifCleaner.*`, `trimBorders.*`, `imageDiff.*`, `sizeReport.*`, `slice.*`, `colorblind.*`, `mosaic.*`, `palette.*`, `blurhash.*`, `icc.*`, `replace.*`, `frames.*`, `thumb.*`, `hist.*`, `watermark.*`, `meta.*`, `usm.*`, `chroma.*`, `rename.*`, `longslice.*`, `rgbsplit.*`, `magic.*`, `flatten.*`, `pixel.*`, `crop.*`, `threshold.*`, `contrast.*`, `copyright.*`, `flip.*`, `normal.*`, `border.*`, `duotone.*`, `alpha.*`, `correct.*`, `pwa.*`, `blank.*`, `blend.*`, `sprite.*`, `blur.*`, `pack.*`, `exposure.*`, `scale.*` copy in 8 languages |
 
 ## Processing decisions
 
@@ -202,6 +205,27 @@ panels) are likewise grouped into lazy chunks without changing route URLs or UI.
   `dx=(hR-hL)*strength`, `dy=(hD-hU)*strength`, `normalize(-dx, ±dy, 1)`; flat
   height yields `(128,128,255)`; opaque sanitized PNG `*-normal.png`; not a generic
   filter or edge detector.
+- **Sprite sheet packer (B14).** 1–20 local rasters (≤64 MB each, ≤8192 px edge /
+  16.7 MP each); `maxWidth` 4–8192 (default 2048), `padding` 0–16 px (default 0).
+  Deterministic shelf packing ordered by height desc, width desc, input index; safe
+  ASCII basenames with deterministic `-2`/`-3` duplicate suffixes; transparent gaps;
+  output ZIP has only root `atlas.png` + `atlas.json` (`{"frames":[{"name","x","y","w","h"}]}`)
+  compatible with `sprite-split` for pixel round-trips; atlas limit 8192 px edge /
+  16,777,216 pixels. Not sprite splitting or collage.
+- **Over/under exposure detector (B14).** One raster (≤64 MB); thresholds `low` 5 /
+  `high` 250 (0–255, `low < high`); Rec.709 rounded luma; `alpha=0` ignored and
+  transparent preserved, `alpha>0` visible (partial counted separately); visible
+  highlights `luma >= high` marked opaque `#ff0000`, shadows `luma <= low` opaque
+  `#0000ff`, normal visible pixels copied unchanged; marked sanitized PNG
+  `*-exposure.png` plus UI-downloaded `exposure-report.json` stats. Not a histogram
+  or black/white threshold.
+- **Calibrated planar scale measure (B14).** One raster (≤64 MB); reference line in
+  natural image pixels + positive `unitLength` + letters-only unit (1–8 chars) and
+  1–20 measurement segments; `unitsPerPixel = unitLength / hypot(dx,dy)`; Euclidean
+  segment lengths rounded to 6 decimals; zero-length lines, invalid unit/unitLength
+  and missing segments fail `SCALE-1011`, out-of-bounds lines `SCALE-1009`;
+  `*-scale.json` report states `deviceIndependent: true` and planar-only assumption.
+  CSS zoom/device pixels never affect values; no perspective or non-planar correction.
 - **ZIP writer.** All toolkit/collage/image-fit archives use the shared store-only
   writer in `src/lib/zip-store.ts` (images are already compressed; no runtime fflate
   import), keeping the total JS budget below 380 kB gzip.
@@ -225,8 +249,8 @@ panels) are likewise grouped into lazy chunks without changing route URLs or UI.
   1 image (64 MB, integer factor 2–16, output ≤8192 px / 16.7 MP); circle crop:
   1 image (64 MB); threshold: 1 image (64 MB); colour contrast: 1 image (64 MB,
   click sampling, no file output); EXIF copyright: 1 JPEG (64 MB, only Artist/Copyright);
-  batch flip: up to 20 images (64 MB each); normal map: 1 image (64 MB); blend modes: exactly 2 images (64 MB each, base then top); sprite split: 1 sheet + 1–128 frames (64 MB, 64M total cropped pixels); blur detector: up to 20 images (64 MB each, 256px analysis scale).
-- All thirteen batches deliberately use compact first-party implementations (EXIF
+  batch flip: up to 20 images (64 MB each); normal map: 1 image (64 MB); blend modes: exactly 2 images (64 MB each, base then top); sprite split: 1 sheet + 1–128 frames (64 MB, 64M total cropped pixels); blur detector: up to 20 images (64 MB each, 256px analysis scale); sprite pack: 1–20 images (64 MB each, atlas ≤8192 px / 16.7 MP, maxWidth 4–8192, padding 0–16); exposure detector: 1 image (64 MB, thresholds 0–255); scale measure: 1 image (64 MB, 1–20 segments, planar only).
+- All fourteen batches deliberately use compact first-party implementations (EXIF
   parser/rewriter/thumbnail extractor, RGBA diff, masking, palette and BlurHash codecs,
   histogram, Canvas watermark compositor, metadata diff, USM core, chroma key, EXIF
   rename planner, long-image ranges, RGB channel splitter, magic-byte detector,

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -345,7 +345,7 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8 + B9 + B10 + B11 + B12 + B13, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8 + B9 + B10 + B11 + B12 + B13 + B14, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
     test.setTimeout(600_000)
     const audit = createAudit(context, page)
@@ -1462,7 +1462,92 @@ test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('blur-detect', 'blurdetect:nav', 'blurdetect:process')
 
-    // 40. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 40. B14 sprite packer
+    audit.setPhase('pack:nav')
+    await page.goto('/tools/sprite-pack?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgSpritePack')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const packAFile = `secret-pack-a-${nonce}.png`
+    const packBFile = `secret-pack-b-${nonce}.png`
+    const packA = await canvasPng(page, 24, 18, 'changed')
+    const packB = await canvasPng(page, 16, 12, 'transparent-border')
+    allMarkers.push(packAFile, packBFile, nonce)
+    allSources.push(packA, packB)
+    audit.setPhase('pack:process')
+    await page.getByTestId('pack-file-input').setInputFiles([
+      { name: packAFile, mimeType: 'image/png', buffer: packA },
+      { name: packBFile, mimeType: 'image/png', buffer: packB },
+    ])
+    await page.evaluate(() =>
+      (window as unknown as { memejpgSpritePack: { v1: { configure(input: unknown): unknown } } }).memejpgSpritePack.v1.configure({ maxWidth: 64, padding: 2 }),
+    )
+    const packStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgSpritePack: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgSpritePack.v1.process(),
+    )
+    expect(packStarted.ok).toBe(true)
+    if (!packStarted.ok || !packStarted.value) return
+    await waitForJob(page, 'memejpgSpritePack', packStarted.value.jobId)
+    await clickDownload(page, 'pack-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('sprite-pack', 'pack:nav', 'pack:process')
+
+    // 41. B14 exposure detector
+    audit.setPhase('exposure:nav')
+    await page.goto('/tools/exposure-detect?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgExposureDetect')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const exposureFile = `secret-exposure-${nonce}.png`
+    const exposurePng = await canvasPng(page, 32, 24, 'changed')
+    allMarkers.push(exposureFile, nonce)
+    allSources.push(exposurePng)
+    audit.setPhase('exposure:process')
+    await page.getByTestId('exposure-file-input').setInputFiles({ name: exposureFile, mimeType: 'image/png', buffer: exposurePng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgExposureDetect: { v1: { configure(input: unknown): unknown } } }).memejpgExposureDetect.v1.configure({ low: 5, high: 250 }),
+    )
+    const exposureStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgExposureDetect: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgExposureDetect.v1.process(),
+    )
+    expect(exposureStarted.ok).toBe(true)
+    if (!exposureStarted.ok || !exposureStarted.value) return
+    await waitForJob(page, 'memejpgExposureDetect', exposureStarted.value.jobId)
+    await clickDownload(page, 'exposure-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('exposure-detect', 'exposure:nav', 'exposure:process')
+
+    // 42. B14 calibrated scale measurement
+    audit.setPhase('scale:nav')
+    await page.goto('/tools/scale-measure?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgScaleMeasure')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const scaleFile = `secret-scale-${nonce}.png`
+    const scalePng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(scaleFile, nonce)
+    allSources.push(scalePng)
+    audit.setPhase('scale:process')
+    await page.getByTestId('scale-file-input').setInputFiles({ name: scaleFile, mimeType: 'image/png', buffer: scalePng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgScaleMeasure: { v1: { configure(input: unknown): unknown } } }).memejpgScaleMeasure.v1.configure({
+        reference: { x1: 0, y1: 0, x2: 20, y2: 0 },
+        unitLength: 20,
+        unit: 'mm',
+        segments: [{ name: 'line-1', x1: 0, y1: 0, x2: 10, y2: 0 }],
+      }),
+    )
+    const scaleStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgScaleMeasure: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgScaleMeasure.v1.process(),
+    )
+    expect(scaleStarted.ok).toBe(true)
+    if (!scaleStarted.ok || !scaleStarted.value) return
+    await waitForJob(page, 'memejpgScaleMeasure', scaleStarted.value.jobId)
+    await clickDownload(page, 'scale-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('scale-measure', 'scale:nav', 'scale:process')
+
+    // 43. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

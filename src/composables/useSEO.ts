@@ -351,7 +351,10 @@ export function useSEO() {
       route.name === 'blank-detect' ||
       route.name === 'blend-modes' ||
       route.name === 'sprite-split' ||
-      route.name === 'blur-detect'
+      route.name === 'blur-detect' ||
+      route.name === 'sprite-pack' ||
+      route.name === 'exposure-detect' ||
+      route.name === 'scale-measure'
     ) {
       const meta = {
         'exif-cleaner': ['exifCleaner', 'remove exif, remove gps, metadata cleaner, EXIF 隐私清理'],
@@ -393,6 +396,9 @@ export function useSEO() {
         'blend-modes': ['blendModes', 'blend modes, multiply screen overlay, two image compositing, 两图混合模式'],
         'sprite-split': ['spriteSplit', 'sprite sheet splitter, frame json, sprite frames zip, 精灵表 帧表拆分'],
         'blur-detect': ['blurDetect', 'blur detector, laplacian variance, batch sharpness filter, 批量失焦筛选'],
+        'sprite-pack': ['spritePack', 'sprite sheet packer, json atlas, sprite frames zip, 精灵表打包 帧表'],
+        'exposure-detect': ['exposureDetect', 'overexposure detector, underexposure detection, highlight shadow mask, 过曝 欠曝 区域检测'],
+        'scale-measure': ['scaleMeasure', 'calibrated distance measure, reference line scale, image ruler, 标尺校准 图像距离测量'],
       }[route.name]
       const name = t(`tools.${meta[0]}.name`)
       const description = t(`tools.${meta[0]}.description`)

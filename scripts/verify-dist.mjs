@@ -39,6 +39,25 @@ requireFile(
   (text) => text.includes('/tools/color-tone/assets/'),
   'dist/tools/color-tone/index.html is missing its base-prefixed assets',
 )
+requireFile(
+  'docs-i18n.json',
+  (text) => {
+    try {
+      const packed = JSON.parse(text)
+      if (typeof packed?.keys !== 'string' || typeof packed?.values !== 'string') return false
+      const keys = packed.keys.split('\u001e')
+      const rows = packed.values.split('\u001d')
+      return (
+        ['docs.title', 'docs.subtitle', 'docs.search', 'docs.collage.title'].every((key) => keys.includes(key)) &&
+        rows.length === 8 &&
+        rows.every((row) => row.split('\u001f').length === keys.length)
+      )
+    } catch {
+      return false
+    }
+  },
+  'dist/docs-i18n.json is missing or malformed (lazy /docs copy)',
+)
 
 requireFile(
   'sitemap.xml',
@@ -90,6 +109,9 @@ requireFile(
     text.includes('/tools/blend-modes') &&
     text.includes('/tools/sprite-split') &&
     text.includes('/tools/blur-detect') &&
+    text.includes('/tools/sprite-pack') &&
+    text.includes('/tools/exposure-detect') &&
+    text.includes('/tools/scale-measure') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',
 )

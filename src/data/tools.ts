@@ -497,4 +497,28 @@ export const tools = [
         route: '/tools/blur-detect',
         available: true,
     },
+    {
+        id: 63,
+        nameKey: 'tools.spritePack.name',
+        descriptionKey: 'tools.spritePack.description',
+        icon: 'mdi-view-grid-plus',
+        route: '/tools/sprite-pack',
+        available: true,
+    },
+    {
+        id: 64,
+        nameKey: 'tools.exposureDetect.name',
+        descriptionKey: 'tools.exposureDetect.description',
+        icon: 'mdi-magnify',
+        route: '/tools/exposure-detect',
+        available: true,
+    },
+    {
+        id: 65,
+        nameKey: 'tools.scaleMeasure.name',
+        descriptionKey: 'tools.scaleMeasure.description',
+        icon: 'mdi-crop',
+        route: '/tools/scale-measure',
+        available: true,
+    },
 ]

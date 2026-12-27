@@ -47,6 +47,9 @@ const INPUTS: Partial<Record<ToolkitApiTool, string>> = {
   'blend-modes': 'blend-file-input:base.png,top.png',
   'sprite-split': 'sprite-file-input:sheet.png',
   'blur-detect': 'blur-file-input:sharp.png,soft.png',
+  'sprite-pack': 'pack-file-input:a.png,b.png',
+  'exposure-detect': 'exposure-file-input:photo.png',
+  'scale-measure': 'scale-file-input:photo.png',
 }
 const CLICKS: Partial<Record<ToolkitApiTool, string>> = {
   'image-diff': 'diff-download',
@@ -86,6 +89,9 @@ const CLICKS: Partial<Record<ToolkitApiTool, string>> = {
   'blend-modes': 'blend-download',
   'sprite-split': 'sprite-download',
   'blur-detect': 'blur-download-report',
+  'sprite-pack': 'pack-download',
+  'exposure-detect': 'exposure-download',
+  'scale-measure': 'scale-download',
   'exif-cleaner': 'exif-download-zip',
   'trim-image-borders': 'trim-download-zip',
 }

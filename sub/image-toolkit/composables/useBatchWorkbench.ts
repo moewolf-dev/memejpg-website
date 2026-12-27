@@ -95,6 +95,9 @@ const NAMESPACES: Record<ToolkitApiTool, Parameters<typeof installToolkitApi>[2]
   'blend-modes': 'memejpgBlendModes',
   'sprite-split': 'memejpgSpriteSplit',
   'blur-detect': 'memejpgBlurDetect',
+  'sprite-pack': 'memejpgSpritePack',
+  'exposure-detect': 'memejpgExposureDetect',
+  'scale-measure': 'memejpgScaleMeasure',
 }
 
 export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends BatchResultLike, TConfig>(

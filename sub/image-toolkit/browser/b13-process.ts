@@ -41,7 +41,7 @@ export interface B13ProcessedResult {
   partialPixels?: number
 }
 
-async function sanitizedPng(data: Uint8ClampedArray, width: number, height: number, code: string): Promise<Blob> {
+export async function sanitizedPng(data: Uint8ClampedArray, width: number, height: number, code: string): Promise<Blob> {
   const raw = await rgbaToBlob(data, width, height, 'image/png')
   try {
     const sanitized = stripPngMetadata(new Uint8Array(await raw.arrayBuffer()))

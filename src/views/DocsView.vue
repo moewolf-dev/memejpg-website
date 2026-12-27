@@ -1,5 +1,5 @@
 <template>
-  <v-container class="py-10 docs-page" data-testid="docs-page">
+  <v-container v-if="docsState === 'ready'" class="py-10 docs-page" data-testid="docs-page">
     <header class="mb-8">
       <v-chip color="primary" variant="tonal" size="small" class="mb-3">{{ $t('docs.updated') }}</v-chip>
       <h1 class="text-h3 font-weight-bold text-high-emphasis font-modern mb-3">{{ $t('docs.title') }}</h1>
@@ -93,13 +93,58 @@
       {{ $t('docs.noResults') }}
     </p>
   </v-container>
+
+  <v-container v-else-if="docsState === 'failed'" class="py-10 docs-page" data-testid="docs-page">
+    <header class="mb-8" data-testid="docs-fallback">
+      <h1 class="text-h3 font-weight-bold text-high-emphasis font-modern mb-3">{{ $t('nav.docs') }}</h1>
+      <p class="text-body-1 text-medium-emphasis mb-5" style="max-width: 760px">{{ $t('docsLoadError') }}</p>
+      <v-btn color="primary" variant="tonal" data-testid="docs-retry" @click="loadDocs">
+        {{ $t('download.retry') }}
+      </v-btn>
+    </header>
+    <section aria-labelledby="docs-fallback-tools-title">
+      <h2 id="docs-fallback-tools-title" class="text-h5 font-weight-bold mb-4">{{ $t('tools.toolsPage.title') }}</h2>
+      <v-row>
+        <v-col
+          v-for="guide in fallbackGuides"
+          :id="guide.slug"
+          :key="guide.slug"
+          cols="12"
+          lg="4"
+          md="6"
+        >
+          <v-card
+            variant="flat"
+            class="glass-card pa-5 h-100 d-flex flex-column docs-guide"
+            :data-guide-type="guide.kind"
+            :data-testid="`docs-guide-${guide.slug}`"
+          >
+            <h3 class="text-h6 font-weight-bold text-high-emphasis mb-2">{{ $t(guide.titleKey) }}</h3>
+            <p class="text-body-2 text-medium-emphasis mb-4">{{ $t(guide.summaryKey) }}</p>
+            <v-spacer />
+            <v-btn
+              color="primary"
+              variant="tonal"
+              :to="guide.route"
+              :data-testid="`docs-open-${guide.slug}`"
+            >
+              {{ $t('tools.tryNow') }}
+              <v-icon end icon="mdi-arrow-right" />
+            </v-btn>
+          </v-card>
+        </v-col>
+      </v-row>
+    </section>
+  </v-container>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import '../docs/i18n'
+import i18n from '@/plugins/i18n'
+import { FIT_LOCALES, expandFitCatalog } from '../../sub/image-fit-tools/i18n/base'
+import '../docs/docs.css'
 import { tools } from '../data/tools'
 
 interface GuideDefinition {
@@ -109,6 +154,36 @@ interface GuideDefinition {
   titleKey?: string
   summaryKey?: string
 }
+
+interface ToolGuideDefinition extends GuideDefinition {
+  titleKey: string
+  summaryKey: string
+}
+
+interface DocsCopyPayload {
+  keys: string
+  values: string
+}
+
+const REQUIRED_DOC_KEYS = [
+  'docs.title',
+  'docs.subtitle',
+  'docs.search',
+  'docs.inSiteTitle',
+  'docs.moreTitle',
+  'docs.moreSubtitle',
+  'docs.steps',
+  'docs.tips',
+  'docs.openTool',
+  'docs.noResults',
+  'docs.updated',
+  'docs.collage.title',
+  'docs.collage.summary',
+  'docs.document.title',
+  'docs.document.summary',
+  'docs.avatar.title',
+  'docs.avatar.summary',
+]
 
 const guides: GuideDefinition[] = [
   { slug: 'batch-image-collage', route: '/tools/batch-image-collage', key: 'docs.collage' },
@@ -153,10 +228,39 @@ const guides: GuideDefinition[] = [
   { slug: 'blend-modes', route: '/tools/blend-modes', key: 'blend-modes', titleKey: 'tools.blendModes.name', summaryKey: 'tools.blendModes.description' },
   { slug: 'sprite-split', route: '/tools/sprite-split', key: 'sprite-split', titleKey: 'tools.spriteSplit.name', summaryKey: 'tools.spriteSplit.description' },
   { slug: 'blur-detect', route: '/tools/blur-detect', key: 'blur-detect', titleKey: 'tools.blurDetect.name', summaryKey: 'tools.blurDetect.description' },
+  { slug: 'sprite-pack', route: '/tools/sprite-pack', key: 'sprite-pack', titleKey: 'tools.spritePack.name', summaryKey: 'tools.spritePack.description' },
+  { slug: 'exposure-detect', route: '/tools/exposure-detect', key: 'exposure-detect', titleKey: 'tools.exposureDetect.name', summaryKey: 'tools.exposureDetect.description' },
+  { slug: 'scale-measure', route: '/tools/scale-measure', key: 'scale-measure', titleKey: 'tools.scaleMeasure.name', summaryKey: 'tools.scaleMeasure.description' },
+]
+
+const toolGuides = guides.filter((guide): guide is ToolGuideDefinition => Boolean(guide.titleKey && guide.summaryKey))
+const fallbackGuides = [
+  { slug: 'batch-image-collage', route: '/tools/batch-image-collage', titleKey: 'tools.collage.name', summaryKey: 'tools.collage.description', kind: 'rich' as const },
+  { slug: 'document-photo-resizer', route: '/tools/document-photo-resizer', titleKey: 'tools.documentPhotoResizer.name', summaryKey: 'tools.documentPhotoResizer.description', kind: 'rich' as const },
+  { slug: 'social-avatar-maker', route: '/tools/social-avatar-maker', titleKey: 'tools.socialAvatarMaker.name', summaryKey: 'tools.socialAvatarMaker.description', kind: 'rich' as const },
+  ...toolGuides.map((guide) => ({ slug: guide.slug, route: guide.route, titleKey: guide.titleKey, summaryKey: guide.summaryKey, kind: 'tool' as const })),
 ]
 
 const { t, te } = useI18n()
 const query = ref('')
+const docsState = ref<'loading' | 'ready' | 'failed'>('loading')
+let docsLoadToken = 0
+
+function isDocsCopyPayload(value: unknown): value is DocsCopyPayload {
+  if (typeof value !== 'object' || value === null) return false
+  const payload = value as Partial<DocsCopyPayload>
+  if (typeof payload.keys !== 'string' || typeof payload.values !== 'string') return false
+  const keys = payload.keys.split('\u001e')
+  const keySet = new Set(keys)
+  if (keySet.size !== keys.length) return false
+  if (!REQUIRED_DOC_KEYS.every((key) => keySet.has(key))) return false
+  const rows = payload.values.split('\u001d')
+  if (rows.length !== FIT_LOCALES.length) return false
+  return rows.every((row) => {
+    const values = row.split('\u001f')
+    return values.length === keys.length && values.every((entry) => entry.trim() !== '')
+  })
+}
 
 function stepsFor(key: string): string[] {
   return [1, 2, 3, 4].map((index) => `${key}.step${index}`).filter((stepKey) => te(stepKey))
@@ -173,14 +277,16 @@ function matches(parts: string[]): boolean {
 }
 
 const visibleGuides = computed(() =>
-  guides.filter((guide) =>
-    matches([
-      t(guide.titleKey ?? `${guide.key}.title`),
-      t(guide.summaryKey ?? `${guide.key}.summary`),
-      ...stepsFor(guide.key).map((key) => t(key)),
-      ...tipsFor(guide.key).map((key) => t(key)),
-    ]),
-  ),
+  docsState.value === 'ready'
+    ? guides.filter((guide) =>
+        matches([
+          t(guide.titleKey ?? `${guide.key}.title`),
+          t(guide.summaryKey ?? `${guide.key}.summary`),
+          ...stepsFor(guide.key).map((key) => t(key)),
+          ...tipsFor(guide.key).map((key) => t(key)),
+        ]),
+      )
+    : [],
 )
 
 const moreTools = tools.filter((tool) => tool.available && !tool.route && tool.url)
@@ -189,10 +295,50 @@ const visibleMoreTools = computed(() =>
 )
 const noResults = computed(() => visibleGuides.value.length === 0 && visibleMoreTools.value.length === 0)
 
-onMounted(() => {
+const DOCS_HEADER_OFFSET = 90
+
+function scrollToHashTarget(): void {
   const id = window.location.hash.replace(/^#/, '')
   if (!id) return
-  window.requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }))
+  const target = document.getElementById(id)
+  if (!target) return
+  const header = document.querySelector('header')
+  const offset = Math.max(DOCS_HEADER_OFFSET, (header?.getBoundingClientRect().bottom ?? 0) + 20)
+  const top = window.scrollY + target.getBoundingClientRect().top - offset
+  window.scrollTo({ top: Math.max(0, top), left: 0, behavior: 'auto' })
+}
+
+async function scrollToHashAfterRender(): Promise<void> {
+  if (!window.location.hash.replace(/^#/, '')) return
+  await nextTick()
+  scrollToHashTarget()
+  window.requestAnimationFrame(scrollToHashTarget)
+}
+
+async function loadDocs(): Promise<void> {
+  const token = ++docsLoadToken
+  docsState.value = 'loading'
+  try {
+    const response = await fetch('/docs-i18n.json')
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    const payload: unknown = await response.json()
+    if (token !== docsLoadToken) return
+    if (!isDocsCopyPayload(payload)) throw new Error('invalid docs copy')
+    for (const locale of FIT_LOCALES) {
+      i18n.global.mergeLocaleMessage(locale, expandFitCatalog(payload, locale))
+    }
+  } catch {
+    if (token !== docsLoadToken) return
+    docsState.value = 'failed'
+    await scrollToHashAfterRender()
+    return
+  }
+  docsState.value = 'ready'
+  await scrollToHashAfterRender()
+}
+
+onMounted(() => {
+  void loadDocs()
 })
 </script>
 

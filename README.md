@@ -77,13 +77,16 @@ routed at `/tools/<slug>`:
 - `/tools/blend-modes` → `sub/blend-modes` (two-image multiply/screen/overlay blend with base-coordinate alignment and premultiplied alpha)
 - `/tools/sprite-split` → `sub/sprite-split` (strict JSON frame-table sprite sheet splitter to PNG ZIP)
 - `/tools/blur-detect` → `sub/blur-detect` (batch Laplacian-variance relative blur screening report)
+- `/tools/sprite-pack` → `sub/sprite-pack` (deterministic sprite sheet packer with B13-compatible JSON atlas ZIP)
+- `/tools/exposure-detect` → `sub/exposure-detect` (explainable Rec.709 luma exposure markers and JSON stats)
+- `/tools/scale-measure` → `sub/scale-measure` (reference-line calibrated planar distance measurement JSON)
 - `/tools/color-tone` → prebuilt `public/tools/color-tone/` bundle (source in
   `../memejpg-sub-project/color-tone-website`; hash-routed static app)
 - `/docs` → user-facing help hub for the in-browser tools
 
-The B1–B13 toolkit tools share `sub/image-toolkit/` and can be rolled back without
+The B1–B14 toolkit tools share `sub/image-toolkit/` and can be rolled back without
 a code change with `VITE_IMAGE_TOOLKIT_ENABLED=false` (B1) or the matching
-`VITE_IMAGE_TOOLKIT_B2_ENABLED` … `VITE_IMAGE_TOOLKIT_B13_ENABLED` flag (same
+`VITE_IMAGE_TOOLKIT_B2_ENABLED` … `VITE_IMAGE_TOOLKIT_B14_ENABLED` flag (same
 semantics as the collage flag). The open-source candidate catalogue and verification evidence live in
 [`docs/OPEN-SOURCE-IMAGE-TOOLS-CATALOG.md`](./docs/OPEN-SOURCE-IMAGE-TOOLS-CATALOG.md)
 and [`docs/open-source-image-tools-catalog.json`](./docs/open-source-image-tools-catalog.json);

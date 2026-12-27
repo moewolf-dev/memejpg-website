@@ -15,6 +15,7 @@ import {
   isImageToolkitB11Enabled,
   isImageToolkitB12Enabled,
   isImageToolkitB13Enabled,
+  isImageToolkitB14Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -384,6 +385,26 @@ const router = createRouter({
             path: '/tools/blur-detect',
             name: 'blur-detect',
             component: () => import('../../sub/blur-detect/views/BlurDetectView.vue'),
+          },
+        ]
+      : []),
+    // B14 image toolkit pages (source: sub/sprite-pack, sub/exposure-detect, sub/scale-measure).
+    ...(isImageToolkitB14Enabled()
+      ? [
+          {
+            path: '/tools/sprite-pack',
+            name: 'sprite-pack',
+            component: () => import('../../sub/sprite-pack/views/SpritePackView.vue'),
+          },
+          {
+            path: '/tools/exposure-detect',
+            name: 'exposure-detect',
+            component: () => import('../../sub/exposure-detect/views/ExposureDetectView.vue'),
+          },
+          {
+            path: '/tools/scale-measure',
+            name: 'scale-measure',
+            component: () => import('../../sub/scale-measure/views/ScaleMeasureView.vue'),
           },
         ]
       : []),

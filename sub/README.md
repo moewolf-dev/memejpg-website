@@ -89,8 +89,11 @@ sub/<slug>/
 | `sub/blend-modes/` | `/tools/blend-modes` | 两图混合模式：multiply/screen/overlay、底图坐标对齐、source-over 预乘 alpha 合成、净化 PNG，`window.memejpgBlendModes.v1` |
 | `sub/sprite-split/` | `/tools/sprite-split` | 精灵表按帧表拆分：明确 JSON schema、严格名称/边界/帧数校验、非网格坐标、PNG ZIP，`window.memejpgSpriteSplit.v1` |
 | `sub/blur-detect/` | `/tools/blur-detect` | 批量失焦筛选：Rec.709 亮度 256px 统一尺度、拉普拉斯方差、透明语义、排序 JSON 报告，`window.memejpgBlurDetect.v1` |
+| `sub/sprite-pack/` | `/tools/sprite-pack` | 精灵表打包：1–20 输入、确定性重名处理/安全路径、PNG 图集+JSON 帧表 ZIP、可与 B13 拆分往返，`window.memejpgSpritePack.v1` |
+| `sub/exposure-detect/` | `/tools/exposure-detect` | 过曝/欠曝检测：Rec.709 亮度阈值、忽略 alpha=0、红/蓝标记 PNG 与统计 JSON，`window.memejpgExposureDetect.v1` |
+| `sub/scale-measure/` | `/tools/scale-measure` | 标尺校准测量：参考线+单位标定、自然像素坐标、零长度/无效标定拒绝、仅平面无透视校正，`window.memejpgScaleMeasure.v1` |
 | `sub/image-fit-tools/` | （共享模块） | 上述两个 image-fit 工具共享的几何、配置、预置、渲染、任务和 MCP 页面 API |
-| `sub/image-toolkit/` | （共享模块） | B1–B13 三十九个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
+| `sub/image-toolkit/` | （共享模块） | B1–B14 四十二个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

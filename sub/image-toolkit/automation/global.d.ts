@@ -41,6 +41,9 @@ declare global {
     memejpgBlendModes?: { apiVersion: string; v1: ToolkitApi }
     memejpgSpriteSplit?: { apiVersion: string; v1: ToolkitApi }
     memejpgBlurDetect?: { apiVersion: string; v1: ToolkitApi }
+    memejpgSpritePack?: { apiVersion: string; v1: ToolkitApi }
+    memejpgExposureDetect?: { apiVersion: string; v1: ToolkitApi }
+    memejpgScaleMeasure?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

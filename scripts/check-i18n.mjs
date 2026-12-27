@@ -9,6 +9,8 @@
  * - values that are still English in a non-English locale (allowlist below).
  */
 
+import { readFileSync } from 'node:fs'
+
 import { COLLAGE_LOCALES, collageMessages } from '../sub/batch-image-collage/i18n/messages.ts'
 import { IMAGE_FIT_LOCALES, imageFitMessages } from '../sub/image-fit-tools/i18n/messages.ts'
 import { DOCUMENT_PHOTO_LOCALES, documentPhotoMessages } from '../sub/document-photo-resizer/i18n/messages.ts'
@@ -178,6 +180,11 @@ const siteTrees = Object.fromEntries(
   SITE_LOCALES.map((locale) => [locale, expandFitCatalog(SITE_CATALOG, locale)]),
 )
 const siteKeys = checkDictionary('site', SITE_LOCALES, siteTrees)
+const { DOCS_CATALOG } = await import(new URL('../src/docs/catalog.ts', import.meta.url).href)
+const lazyDocs = JSON.parse(readFileSync(new URL('../public/docs-i18n.json', import.meta.url), 'utf8'))
+if (lazyDocs.keys !== DOCS_CATALOG.keys || lazyDocs.values !== DOCS_CATALOG.values) {
+  problems.push('public/docs-i18n.json is stale — run `node scripts/sync-docs-i18n.mjs`')
+}
 
 if (problems.length > 0) {
   console.error(`i18n check failed (${problems.length} problem${problems.length === 1 ? '' : 's'}):`)

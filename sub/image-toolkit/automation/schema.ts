@@ -42,7 +42,10 @@ export type ToolkitApiTool =
   | 'blend-modes'
   | 'sprite-split'
   | 'blur-detect'
-export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA' | 'CORRECT' | 'PWA' | 'BLANK' | 'BLEND' | 'SPRITE' | 'FOCUS'
+  | 'sprite-pack'
+  | 'exposure-detect'
+  | 'scale-measure'
+export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA' | 'CORRECT' | 'PWA' | 'BLANK' | 'BLEND' | 'SPRITE' | 'FOCUS' | 'PACK' | 'EXPOSE' | 'SCALE'
 
 export interface ToolkitMethodDescriptor {
   name: string
@@ -343,6 +346,57 @@ const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
   'blur-detect': {
     type: 'object',
     properties: { threshold: { type: 'integer', minimum: 0, maximum: 100000 } },
+    additionalProperties: false,
+  },
+  'sprite-pack': {
+    type: 'object',
+    properties: {
+      maxWidth: { type: 'integer', minimum: 4, maximum: 8192 },
+      padding: { type: 'integer', minimum: 0, maximum: 16 },
+    },
+    additionalProperties: false,
+  },
+  'exposure-detect': {
+    type: 'object',
+    properties: {
+      low: { type: 'integer', minimum: 0, maximum: 255 },
+      high: { type: 'integer', minimum: 0, maximum: 255 },
+    },
+    additionalProperties: false,
+  },
+  'scale-measure': {
+    type: 'object',
+    properties: {
+      reference: {
+        type: 'object',
+        properties: {
+          x1: { type: 'number' },
+          y1: { type: 'number' },
+          x2: { type: 'number' },
+          y2: { type: 'number' },
+        },
+        required: ['x1', 'y1', 'x2', 'y2'],
+        additionalProperties: false,
+      },
+      unitLength: { type: 'number', exclusiveMinimum: 0, maximum: 1000000000 },
+      unit: { type: 'string', pattern: '^[A-Za-z]{1,8}$' },
+      segments: {
+        type: 'array',
+        maxItems: 20,
+        items: {
+          type: 'object',
+          properties: {
+            name: { type: 'string', maxLength: 64 },
+            x1: { type: 'number' },
+            y1: { type: 'number' },
+            x2: { type: 'number' },
+            y2: { type: 'number' },
+          },
+          required: ['x1', 'y1', 'x2', 'y2'],
+          additionalProperties: false,
+        },
+      },
+    },
     additionalProperties: false,
   },
 }
