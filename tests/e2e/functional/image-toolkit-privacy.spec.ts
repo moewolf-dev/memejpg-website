@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -345,9 +345,9 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8 + B9 + B10 + B11, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8 + B9 + B10 + B11 + B12, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
-    test.setTimeout(420_000)
+    test.setTimeout(480_000)
     const audit = createAudit(context, page)
     const nonce = randomBytes(4).toString('hex')
 
@@ -1297,7 +1297,89 @@ test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('alpha-extract', 'alpha:nav', 'alpha:process')
 
-    // 31. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 34. B12 reference color correction
+    audit.setPhase('correct:nav')
+    await page.goto('/tools/color-correct?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgColorCorrect')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const correctFile = `secret-correct-${nonce}.png`
+    const correctPng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(correctFile, nonce)
+    allSources.push(correctPng)
+    audit.setPhase('correct:process')
+    await page.getByTestId('correct-file-input').setInputFiles({ name: correctFile, mimeType: 'image/png', buffer: correctPng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgColorCorrect: { v1: { configure(input: unknown): unknown } } }).memejpgColorCorrect.v1.configure({
+        reference: '#c89664',
+      }),
+    )
+    const correctStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgColorCorrect: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgColorCorrect.v1.process(),
+    )
+    expect(correctStarted.ok).toBe(true)
+    if (!correctStarted.ok || !correctStarted.value) return
+    await waitForJob(page, 'memejpgColorCorrect', correctStarted.value.jobId)
+    await clickDownload(page, 'correct-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('color-correct', 'correct:nav', 'correct:process')
+
+    // 35. B12 PWA icon pack and manifest
+    audit.setPhase('pwa:nav')
+    await page.goto('/tools/pwa-icons?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgPwaIcons')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const pwaFile = `secret-pwa-${nonce}.png`
+    const pwaPng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(pwaFile, nonce)
+    allSources.push(pwaPng)
+    audit.setPhase('pwa:process')
+    await page.getByTestId('pwa-file-input').setInputFiles({ name: pwaFile, mimeType: 'image/png', buffer: pwaPng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgPwaIcons: { v1: { configure(input: unknown): unknown } } }).memejpgPwaIcons.v1.configure({
+        maskable: true,
+        background: '#112233',
+      }),
+    )
+    const pwaStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgPwaIcons: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgPwaIcons.v1.process(),
+    )
+    expect(pwaStarted.ok).toBe(true)
+    if (!pwaStarted.ok || !pwaStarted.value) return
+    await waitForJob(page, 'memejpgPwaIcons', pwaStarted.value.jobId)
+    await clickDownload(page, 'pwa-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('pwa-icons', 'pwa:nav', 'pwa:process')
+
+    // 36. B12 blank/solid image detector
+    audit.setPhase('blank:nav')
+    await page.goto('/tools/blank-detect?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgBlankDetect')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const blankFile = `secret-blank-${nonce}.png`
+    const blankPng = await canvasPng(page, 40, 30, 'changed')
+    allMarkers.push(blankFile, nonce)
+    allSources.push(blankPng)
+    audit.setPhase('blank:process')
+    await page.getByTestId('blank-file-input').setInputFiles({ name: blankFile, mimeType: 'image/png', buffer: blankPng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgBlankDetect: { v1: { configure(input: unknown): unknown } } }).memejpgBlankDetect.v1.configure({
+        tolerance: 8,
+      }),
+    )
+    const blankStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgBlankDetect: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgBlankDetect.v1.process(),
+    )
+    expect(blankStarted.ok).toBe(true)
+    if (!blankStarted.ok || !blankStarted.value) return
+    await waitForJob(page, 'memejpgBlankDetect', blankStarted.value.jobId)
+    await clickDownload(page, 'blank-download-report')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('blank-detect', 'blank:nav', 'blank:process')
+
+    // 37. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

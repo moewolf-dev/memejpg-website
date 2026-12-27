@@ -35,6 +35,9 @@ declare global {
     memejpgAddBorder?: { apiVersion: string; v1: ToolkitApi }
     memejpgDuotone?: { apiVersion: string; v1: ToolkitApi }
     memejpgAlphaExtract?: { apiVersion: string; v1: ToolkitApi }
+    memejpgColorCorrect?: { apiVersion: string; v1: ToolkitApi }
+    memejpgPwaIcons?: { apiVersion: string; v1: ToolkitApi }
+    memejpgBlankDetect?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

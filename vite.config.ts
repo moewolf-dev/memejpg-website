@@ -57,6 +57,12 @@ function compactVuetifyUnused(): Plugin {
   const selectionShim = fileURLToPath(new URL('./src/shims/vuetify-selection.ts', import.meta.url))
   const transitionsShim = fileURLToPath(new URL('./src/shims/vuetify-transitions.ts', import.meta.url))
   const alertShim = fileURLToPath(new URL('./src/shims/vuetify-alert.ts', import.meta.url))
+  const localeShim = fileURLToPath(new URL('./src/shims/vuetify-locale.ts', import.meta.url))
+  const colorShim = fileURLToPath(new URL('./src/shims/vuetify-color-utils.ts', import.meta.url))
+  const iconsShim = fileURLToPath(new URL('./src/shims/vuetify-icons.ts', import.meta.url))
+  const gridShim = fileURLToPath(new URL('./src/shims/vuetify-grid.ts', import.meta.url))
+  const cardShim = fileURLToPath(new URL('./src/shims/vuetify-card.ts', import.meta.url))
+  const buttonShim = fileURLToPath(new URL('./src/shims/vuetify-button.ts', import.meta.url))
   return {
     name: 'compact-vuetify-unused',
     enforce: 'pre',
@@ -65,10 +71,19 @@ function compactVuetifyUnused(): Plugin {
       if (source === 'vuetify/components/VCheckbox' || (source === 'vuetify/components/VSwitch')) return selectionShim
       if ((source === './VCheckbox.js' && importer?.includes('/VCheckbox/')) || (source === './VSwitch.js' && importer?.includes('/VSwitch/'))) return selectionShim
       if (source === 'vuetify/components/VAlert' || (source === './VAlert.js' && importer?.includes('/VAlert/'))) return alertShim
+      if (source === 'vuetify/components/VBtn' || source === 'vuetify/components/VBtnToggle') return buttonShim
       if (source.endsWith('/VExpansionPanel/index.js') || source === 'vuetify/components/VExpansionPanel') return expansionShim
       if (source.endsWith('/VCheckbox/index.js') && importer?.includes('/vuetify/')) return selectionShim
       if (source.endsWith('/transitions/index.js') && importer?.includes('/vuetify/')) return transitionsShim
+      if (['VRow', 'VCol'].includes(source.split('/').pop() ?? '') && source.startsWith('vuetify/components/')) return gridShim
+      if (source === 'vuetify/components/VCard' || (['VCard', 'VCardItem', 'VCardTitle', 'VCardSubtitle', 'VCardText', 'VCardActions'].includes(source.split('/').pop() ?? '') && source.startsWith('vuetify/components/'))) return cardShim
       if (!importer?.includes('/vuetify/')) return null
+      if (source.endsWith('/colorUtils.js')) return colorShim
+      if (source.endsWith('/composables/locale.js')) return localeShim
+      if (source.endsWith('/composables/icons.js')) return iconsShim
+      if ((source === './VBtn.js' && importer?.includes('/VBtn/')) || (source === './VBtnToggle.js' && importer?.includes('/VBtnToggle/'))) return buttonShim
+      if (['./VCard.js', './VCardItem.js', './VCardTitle.js', './VCardSubtitle.js', './VCardText.js'].includes(source) && importer?.includes('/VCard/')) return cardShim
+      if ((source === './VRow.js' || source === './VCol.js') && importer?.includes('/VGrid/')) return gridShim
       if (source.endsWith('/VChipGroup/VChipGroup.js')) return chipGroupShim
       if (source.endsWith('/VImg/index.js')) return imgShim
       if (source === './VProgressCircular.js' && importer.includes('/VProgressCircular/')) return progressShim
@@ -112,7 +127,7 @@ function compactVuetifyLoader(): Plugin {
 }
 
 const TOOLKIT_VIEW_PATH =
-  /\/sub\/(?:exif-cleaner|trim-image-borders|image-diff|image-size-report|nine-grid-slice|colorblind-sim|region-mosaic|palette-css|blurhash|icc-viewer|color-replace|animation-frames|extract-thumbnail|histogram-view|watermark|metadata-compare|unsharp-mask|chroma-key|exif-rename|long-image-slice|rgb-split|magic-format-detect|flatten-background|pixel-nearest|circle-crop|threshold|color-picker-contrast|exif-copyright|batch-flip|normal-map|add-border|duotone|alpha-extract)\//
+  /\/sub\/(?:exif-cleaner|trim-image-borders|image-diff|image-size-report|nine-grid-slice|colorblind-sim|region-mosaic|palette-css|blurhash|icc-viewer|color-replace|animation-frames|extract-thumbnail|histogram-view|watermark|metadata-compare|unsharp-mask|chroma-key|exif-rename|long-image-slice|rgb-split|magic-format-detect|flatten-background|pixel-nearest|circle-crop|threshold|color-picker-contrast|exif-copyright|batch-flip|normal-map|add-border|duotone|alpha-extract|color-correct|pwa-icons|blank-detect)\//
 const SITE_PUBLIC_VIEW = /\/src\/views\/(?:AboutView|DownloadView|PricingView|ToolsView|HistoryView|PrivacyView|TermsView|NotFound|DocsView)\.vue/
 const SITE_AUTH_VIEW = /\/src\/views\/(?:LoginView|RegisterView|ProfileView|ForgotPasswordView|ClientAuthView)\.vue/
 const COLLAGE_ASYNC = /\/sub\/(?:batch-image-collage|image-fit-tools)\/components\/(?:AnimationSettings|AutomationDialog|DiagnosticsPanel|PresetPicker|ToolFaq)\.vue/
@@ -152,7 +167,7 @@ export default defineConfig({
           }
           if (COLLAGE_ASYNC.test(id)) return 'vendor'
           if (SITE_PUBLIC_VIEW.test(id) || SITE_AUTH_VIEW.test(id)) return 'site-public'
-          // All 33 image-toolkit routes + shared toolkit code share one lazy chunk.
+          // All 36 image-toolkit routes + shared toolkit code share one lazy chunk.
           if (TOOLKIT_VIEW_PATH.test(id) || id.includes('/sub/image-toolkit/')) return 'toolkit-views'
           if (id.includes('/node_modules/vuetify/') || id.includes('/node_modules/@vue/') || id.includes('/node_modules/vue/')) return 'vendor'
           return undefined

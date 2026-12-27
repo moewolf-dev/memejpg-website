@@ -147,6 +147,9 @@ const guides: GuideDefinition[] = [
   { slug: 'add-border', route: '/tools/add-border', key: 'add-border', titleKey: 'tools.addBorder.name', summaryKey: 'tools.addBorder.description' },
   { slug: 'duotone', route: '/tools/duotone', key: 'duotone', titleKey: 'tools.duotone.name', summaryKey: 'tools.duotone.description' },
   { slug: 'alpha-extract', route: '/tools/alpha-extract', key: 'alpha-extract', titleKey: 'tools.alphaExtract.name', summaryKey: 'tools.alphaExtract.description' },
+  { slug: 'color-correct', route: '/tools/color-correct', key: 'color-correct', titleKey: 'tools.colorCorrect.name', summaryKey: 'tools.colorCorrect.description' },
+  { slug: 'pwa-icons', route: '/tools/pwa-icons', key: 'pwa-icons', titleKey: 'tools.pwaIcons.name', summaryKey: 'tools.pwaIcons.description' },
+  { slug: 'blank-detect', route: '/tools/blank-detect', key: 'blank-detect', titleKey: 'tools.blankDetect.name', summaryKey: 'tools.blankDetect.description' },
 ]
 
 const { t, te } = useI18n()

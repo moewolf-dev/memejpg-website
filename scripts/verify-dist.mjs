@@ -84,6 +84,9 @@ requireFile(
     text.includes('/tools/add-border') &&
     text.includes('/tools/duotone') &&
     text.includes('/tools/alpha-extract') &&
+    text.includes('/tools/color-correct') &&
+    text.includes('/tools/pwa-icons') &&
+    text.includes('/tools/blank-detect') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',
 )

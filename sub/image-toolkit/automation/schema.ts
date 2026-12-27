@@ -36,7 +36,10 @@ export type ToolkitApiTool =
   | 'add-border'
   | 'duotone'
   | 'alpha-extract'
-export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA'
+  | 'color-correct'
+  | 'pwa-icons'
+  | 'blank-detect'
+export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA' | 'CORRECT' | 'PWA' | 'BLANK'
 
 export interface ToolkitMethodDescriptor {
   name: string
@@ -285,6 +288,24 @@ const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
     additionalProperties: false,
   },
   'alpha-extract': { type: 'object', properties: {}, additionalProperties: false },
+  'color-correct': {
+    type: 'object',
+    properties: { reference: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' } },
+    additionalProperties: false,
+  },
+  'pwa-icons': {
+    type: 'object',
+    properties: {
+      maskable: { type: 'boolean' },
+      background: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+    },
+    additionalProperties: false,
+  },
+  'blank-detect': {
+    type: 'object',
+    properties: { tolerance: { type: 'integer', minimum: 0, maximum: 64 } },
+    additionalProperties: false,
+  },
 }
 
 export const toolkitLimits = {

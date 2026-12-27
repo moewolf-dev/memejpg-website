@@ -13,6 +13,7 @@ import {
   isImageToolkitB9Enabled,
   isImageToolkitB10Enabled,
   isImageToolkitB11Enabled,
+  isImageToolkitB12Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -342,6 +343,26 @@ const router = createRouter({
             path: '/tools/alpha-extract',
             name: 'alpha-extract',
             component: () => import('../../sub/alpha-extract/views/AlphaExtractView.vue'),
+          },
+        ]
+      : []),
+    // B12 image toolkit pages (source: sub/color-correct, sub/pwa-icons, sub/blank-detect).
+    ...(isImageToolkitB12Enabled()
+      ? [
+          {
+            path: '/tools/color-correct',
+            name: 'color-correct',
+            component: () => import('../../sub/color-correct/views/ColorCorrectView.vue'),
+          },
+          {
+            path: '/tools/pwa-icons',
+            name: 'pwa-icons',
+            component: () => import('../../sub/pwa-icons/views/PwaIconsView.vue'),
+          },
+          {
+            path: '/tools/blank-detect',
+            name: 'blank-detect',
+            component: () => import('../../sub/blank-detect/views/BlankDetectView.vue'),
           },
         ]
       : []),

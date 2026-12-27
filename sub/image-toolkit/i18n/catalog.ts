@@ -274,4 +274,12 @@ export const IMAGE_TOOLKIT_CATALOG: FitCatalog = {
 
   'alpha.summary': row('0:{transparent} · mid:{partial} · 255:{opaque} · {width}×{height}', '透明 {transparent} · 半透明 {partial} · 不透明 {opaque} · {width}×{height}', '透明 {transparent} · 中間 {partial} · 不透明 {opaque} · {width}×{height}', 'Transparente {transparent} · medio {partial} · opaco {opaque} · {width}×{height}', 'Transparant {transparent} · tussen {partial} · dekkend {opaque} · {width}×{height}', '투명 {transparent} · 중간 {partial} · 불투명 {opaque} · {width}×{height}', 'Transparent {transparent} · intermédiaire {partial} · opaque {opaque} · {width}×{height}', 'Transparent {transparent} · teilweise {partial} · deckend {opaque} · {width}×{height}'),
 
+  'correct.reference': row('Neutral reference color', '中性参考色', '中性の参照色', 'Color neutro de referencia', 'Neutrale referentieklleur', '중성 기준색', 'Couleur neutre de référence', 'Neutrale Referenzfarbe'),
+  'pwa.maskable': row('Maskable icons', '可遮罩图标', 'マスカブルアイコン', 'Iconos adaptables', 'Maskeerbare pictogrammen', '마스커블 아이콘', 'Icônes masquables', 'Maskierbare Icons'),
+  'pwa.background': row('Background', '背景色', '背景色', 'Fondo', 'Achtergrond', '배경색', 'Fond', 'Hintergrund'),
+  'blank.tolerance': row('Tolerance (0–64)', '容差（0–64）', '許容差（0–64）', 'Tolerancia (0–64)', 'Tolerantie (0–64)', '허용 오차(0–64)', 'Tolérance (0–64)', 'Toleranz (0–64)'),
+  'blank.summary': row('{blank} blank · {content} content · {failed} failed', '{blank} 空白 · {content} 有内容 · {failed} 失败', '{blank} 空白 · {content} 内容あり · {failed} 失敗', '{blank} vacías · {content} con contenido · {failed} fallidas', '{blank} leeg · {content} inhoud · {failed} mislukt', '{blank} 빈 이미지 · {content} 내용 있음 · {failed} 실패', '{blank} vides · {content} avec contenu · {failed} en échec', '{blank} leer · {content} Inhalt · {failed} fehlgeschlagen'),
+  'blank.blank': row('Blank', '空白', '空白', 'Vacía', 'Leeg', '빈 이미지', 'Vide', 'Leer'),
+  'blank.content': row('Content', '有内容', '内容あり', 'Con contenido', 'Inhoud', '내용 있음', 'Avec contenu', 'Inhalt'),
+
 }

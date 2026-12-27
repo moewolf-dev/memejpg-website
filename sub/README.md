@@ -83,8 +83,11 @@ sub/<slug>/
 | `sub/add-border/` | `/tools/add-border` | 通用添加边框/留白：四边自定义宽度、不透明/透明、不缩放原图像素、净化 PNG，`window.memejpgAddBorder.v1` |
 | `sub/duotone/` | `/tools/duotone` | 双色调渐变映射：自选阴影/高光色、Rec.709 亮度、Oklab 插值、保留 alpha、净化 PNG，`window.memejpgDuotone.v1` |
 | `sub/alpha-extract/` | `/tools/alpha-extract` | 提取 Alpha 蒙版：逐像素 alpha 写入不透明灰度 PNG、无 alpha 全白、统计透明/半透明/不透明，`window.memejpgAlphaExtract.v1` |
+| `sub/color-correct/` | `/tools/color-correct` | 参考色校正：用户采样中性参考色、Rec.709 亮度中性目标偏移、保留 alpha、净化 PNG，`window.memejpgColorCorrect.v1` |
+| `sub/pwa-icons/` | `/tools/pwa-icons` | PWA 图标包：8 种 PNG 尺寸、可遮罩 10% 安全区不透明背景、manifest.json ZIP、非 ICO，`window.memejpgPwaIcons.v1` |
+| `sub/blank-detect/` | `/tools/blank-detect` | 空白/纯色检测：批量、可见像素容差可重现、忽略 alpha=0、仅导出 JSON 报告不改源文件，`window.memejpgBlankDetect.v1` |
 | `sub/image-fit-tools/` | （共享模块） | 上述两个 image-fit 工具共享的几何、配置、预置、渲染、任务和 MCP 页面 API |
-| `sub/image-toolkit/` | （共享模块） | B1–B11 三十三个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
+| `sub/image-toolkit/` | （共享模块） | B1–B12 三十六个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

@@ -449,4 +449,28 @@ export const tools = [
         route: '/tools/alpha-extract',
         available: true,
     },
+    {
+        id: 57,
+        nameKey: 'tools.colorCorrect.name',
+        descriptionKey: 'tools.colorCorrect.description',
+        icon: 'mdi-tune-variant',
+        route: '/tools/color-correct',
+        available: true,
+    },
+    {
+        id: 58,
+        nameKey: 'tools.pwaIcons.name',
+        descriptionKey: 'tools.pwaIcons.description',
+        icon: 'mdi-view-grid-plus',
+        route: '/tools/pwa-icons',
+        available: true,
+    },
+    {
+        id: 59,
+        nameKey: 'tools.blankDetect.name',
+        descriptionKey: 'tools.blankDetect.description',
+        icon: 'mdi-magnify',
+        route: '/tools/blank-detect',
+        available: true,
+    },
 ]
