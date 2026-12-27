@@ -15,7 +15,7 @@ Kickoff: `docs/OPEN-SOURCE-IMAGE-TOOLS-KICKOFF-2026-12-26.md` (workspace) — ma
 | 1. Inspect release docs, router, tools registry, i18n, MCP, git and live sitemap | Done | `RELEASE.md`, `docs/RELEASE-2026-12-25.md`, router/tools/i18n/MCP inventory; live sitemap read on 2026-12-26 |
 | 2. Catalogue 100 unique features + machine JSON, verified upstreams | Done (pre-development) | Commit `d1a5103` — `docs/OPEN-SOURCE-IMAGE-TOOLS-CATALOG.md` + `docs/open-source-image-tools-catalog.json` (100 entries, 38 repositories, 43 npm packages, 0 verification errors) |
 | 3. Implement batches B1–B10 (B1 3 tools / 5 items; B2 3 tools / 3 items; B3 3 tools / 3 items; B4 3 tools / 3 items; B5 3 tools / 3 items; B6 3 tools / 3 items; B7 3 tools / 3 items; B8 3 tools / 3 items; B9 3 tools / 3 items; B10 3 tools / 3 items), i18n, SEO, docs, MCP | Done | B1 commits `5657344`, `c6a78c0`, `a78048f`, `40b984a`, `14a1b4f`; B2 commit `d40dfb0`; B3 commits `c5e3174`, `034c745`; B4 commit `5d542ee`; B5 commit `b17de8d`; B6 commit `d4bb206`; B7 commits `8a238c9`, `133c5af`; B8 commit `35454cf`; B9 commit `b7b4d64`; B10 commit `e576769`; see B1–B10 below |
-| 4. Pre-deploy gates (type, lint, i18n, unit, build, bundle, verify:dist, E2E) | Done (B10 with environment note) | B10 `npm run check` **110 files / 1474 tests**, bundle **378.0 kB** ≤ 380, `verify:dist` OK; B10 functional Chromium/Firefox **6/6**, production Chromium full regression **51/51**; full default three-engine E2E blocked by the macOS logout (WebKit/visual environment), see B10; last clean full default E2E B9 **775 passed / 6 skipped / 0 failed** (27.4 m) |
+| 4. Pre-deploy gates (type, lint, i18n, unit, build, bundle, verify:dist, E2E) | Done | Latest default E2E **793 passed / 6 skipped / 0 failed** (29.1 m), `check-e2e-summary: OK`; B10 `npm run check` **110 files / 1474 tests**, bundle **378.0 kB** ≤ 380, `verify:dist` OK; see gate log below |
 | 5. Commit, push, Cloudflare Pages deployment, live smoke | Done | B10 commit `e576769` through CI run [52027611098](https://github.com/moewolf-dev/memejpg-website/actions/runs/52027611098) success; production live verification passed 2026-12-27 |
 
 ## Batch B1 — selected catalogue items
@@ -1213,41 +1213,35 @@ rewritten.
   headroom).
 - `npm run build-only && npm run verify:dist`: pass — 251 files, 12 header rules,
   10 redirect rules, service worker/manifest, B10 sitemap routes asserted.
-- `tests/e2e/visual`: last clean run in the original login session (before the macOS
-  logout at 06:25:03) was 231/231 across Chromium, Firefox and WebKit with no
-  baseline changes. After the session change the Background-session helper cannot
-  reproduce the visual gate: WebKit hangs, Chromium's compositor omitted table rows,
-  and the Chromium/WebKit `task-panel-idle` baselines predate the 2026-12-06
-  diagnostics download button (Firefox was updated). No baselines were changed or
-  relaxed for B10; the environment block is recorded here.
+- `tests/e2e/visual`: **231/231** pass across Chromium, Firefox and WebKit; no
+  baseline changes or relaxations. Verified in the restored Warp/Aqua login session
+  as part of the cold-cache full E2E (77 visual cases per engine).
 - B10 functional E2E (`tests/e2e/functional/image-toolkit-b10.spec.ts`): **6/6**
-  passed in Chromium and **6/6** in Firefox in the Background-session helper; WebKit
-  had passed **5/5** in the original login session before the logout, and the new
-  6th test (oversized files/cancellation) could not complete in WebKit because
-  WebKit hung in the Background session. Production Chromium live run **6/6**
-  (1.1 m). Covers EXIF Artist/Copyright only, GPS/other metadata preserved, byte
-  readback, no re-encode, no-EXIF insertion, non-JPEG rejection, oversized-file
-  rejection and cancellation; batch flip horizontal/vertical/both exact RGBA/alpha,
-  per-image PNG + ZIP, empty direction/corrupt errors; normal map flat
-  `(128,128,255)`, known horizontal slope `(37,128,218)`, vertical OpenGL
+  pass in Chromium, Firefox and WebKit (**18/18**, 6 tests × 3 engines; the sixth
+  oversized-file/cancellation test passed in WebKit too, 3.9 s); production Chromium
+  live run **6/6** (1.1 m). Covers EXIF Artist/Copyright only, GPS/other metadata
+  preserved, byte readback, no re-encode, no-EXIF insertion, non-JPEG rejection,
+  oversized-file rejection and cancellation; batch flip horizontal/vertical/both
+  exact RGBA/alpha, per-image PNG + ZIP, empty direction/corrupt errors; normal map
+  flat `(128,128,255)`, known horizontal slope `(37,128,218)`, vertical OpenGL
   `(128,218,218)` vs DirectX `(128,37,218)`, wrap boundary `(218,128,218)`, corrupt
   error, oversized-file rejection and cancellation; APIs/canonical/JSON-LD/sitemap
   hreflang/tools/docs/dialogs; all eight locales and 390 px mobile.
 - Privacy audit (`image-toolkit-privacy.spec.ts`, plain unblocked base `test`) now
   covers B1–B10 **30** tools. Every tool's `:process` phase: **0 requests,
   `thirdParty: []`, 0 writes, 0 WebSocket frames**; no file-name/metadata/image-
-  prefix leaks. Dev requests/leaks: Chromium 4744/0, Firefox 513/0, WebKit 595/0
-  (3-engine run before the macOS logout); production Chromium observed **589**
-  requests, leaks 0. Production control hosts include `static.cloudflareinsights.com`.
-- Default full E2E: the cold-cache three-engine `PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers npm run test:e2e` attempted after B10 was blocked by the macOS
-  logout/session change (the original shell lost its bootstrap port with
-  `MACH_PORT_DEAD`; the suite was run from a Background-session helper). Chromium and
-  Firefox functional tests passed, but WebKit hung and the visual baselines/rendering
-  could not be validated; the last clean full default E2E remains B9 **775 passed /
-  6 skipped / 0 failed** (27.4 m). B10 does not claim a new clean full default E2E;
-  the production Chromium full regression **51/51** and B10 Chromium/Firefox
-  functional runs are the B10 evidence. This environment block is recorded rather
-  than hiding it.
+  prefix leaks. Full cold-cache E2E dev requests/leaks: Chromium 4742/0, Firefox
+  518/0, WebKit 595/0; production Chromium observed **589** requests, leaks 0.
+  Production control hosts include `static.cloudflareinsights.com`.
+- Default full E2E: `PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers npm run test:e2e`
+  with cold `.vite` cache and the default config, run in the restored Warp/Aqua login
+  session: **793 passed / 6 skipped / 0 failed** (29.1 m); Chromium **263/0/1**,
+  Chromium-preview **8/0/0**, Firefox **261/0/2**, WebKit **261/0/3**;
+  `check-e2e-summary: status=passed productRegressions=0` → `OK`. B10 added 18 E2E
+  cases (6 × 3 engines) and extended the 30-tool privacy audit without failures. An
+  earlier reconnect-session attempt was interrupted after ~77 cases with no exit
+  receipt and is explicitly not counted; this clean cold-cache run is the B10
+  acceptance evidence.
 - Production (`e576769`, Pages `73169319-b838-4dfd-ac51-7309974eca83`): all three new
   routes HTTP 200 and in `sitemap.xml` with all 8 hreflang variants;
   `node scripts/check-live.mjs https://memejpg.com --require-tool --rendered` OK;
@@ -1318,10 +1312,10 @@ rewritten.
 
 | `npm run check` (B10, `e576769`) | pass — type-check, eslint, i18n (`collage 8×214`, `imageFit 8×98`, `documentPhoto 8×26`, `socialAvatar 8×32`, `imageToolkit 8×234`, `docs 8×35`, site 8×261), locales 64 components, unit **110 files / 1474 tests**, hygiene 47 specs, icons 90 glyphs, bundle total **378.0 kB** gzip (main 12.8 / initial 143.7 / collage 65.5 / image-fit 27.7 / document 6.4 / avatar 5.1; budget 380 frozen; exact 387,119 / 389,120 bytes, 2,001 bytes headroom) |
 | `npm run build-only && npm run verify:dist` (B10) | pass — 251 files, 12 header rules, 10 redirect rules, service worker + manifest + B10 sitemap routes OK |
-| `tests/e2e/visual` (B10 Vuetify shims) | last clean original-session run **231/231** (Chromium/Firefox/WebKit, no baseline changes); Background-session helper after macOS logout blocked (WebKit hang, Chromium compositor omitted table rows, Chromium/WebKit `task-panel-idle` baselines stale relative to the 2026-12-06 download button); no baselines changed or relaxed |
-| `tests/e2e/functional/image-toolkit-b10.spec.ts` | Chromium **6/6** and Firefox **6/6** pass in the Background-session helper; WebKit **5/5** earlier in the original session, new 6th test (oversized/cancel) blocked by Background-session WebKit hang; production Chromium **6/6** (1.1 m); covers EXIF Artist/Copyright only/GPS+other metadata/byte readback/no re-encode/no-EXIF/non-JPEG/oversized/cancel, batch flip horizontal/vertical/both exact RGBA+alpha/PNG+ZIP/errors/oversized/cancel, normal map flat+known slope+OpenGL/DirectX+wrap+errors/oversized/cancel, APIs/canonical/JSON-LD/sitemap/hreflang/docs/dialogs, 8 locales + 390 px mobile |
-| `tests/e2e/functional/image-toolkit-privacy.spec.ts` (B1–B10, 30 tools) | 1/1 pass in Chromium, Firefox, WebKit (before macOS logout) and production Chromium live run. Full default E2E dev requests/leaks: Chromium 4744/0, Firefox 513/0, WebKit 595/0; production adds `static.cloudflareinsights.com`, **589** requests/leaks 0. All thirty tools' processing phases: 0 requests, `thirdParty: []`, 0 writes, 0 WS frames |
-| Default `PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers npm run test:e2e` (cold `.vite`) | B10 attempt blocked by the macOS 06:25:03 logout/session change (original shell bootstrap port `MACH_PORT_DEAD`); Chromium/Firefox functional passed, WebKit hung and visual baselines/rendering could not be validated in the Background session; last clean full default run remains B9 **775 passed / 6 skipped / 0 failed** (27.4 m). B10 production Chromium full regression **51/51** (10.0 m) |
+| `tests/e2e/visual` (B10 Vuetify shims) | **231/231** pass across Chromium, Firefox and WebKit (77 per engine); no baseline changes or relaxations; verified in the restored Warp/Aqua login session as part of the cold-cache full E2E |
+| `tests/e2e/functional/image-toolkit-b10.spec.ts` | **6/6** pass in Chromium, Firefox and WebKit (**18/18**, including the sixth oversized/cancel test in WebKit) and production Chromium **6/6** (1.1 m); covers EXIF Artist/Copyright only/GPS+other metadata/byte readback/no re-encode/no-EXIF/non-JPEG/oversized/cancel, batch flip horizontal/vertical/both exact RGBA+alpha/PNG+ZIP/errors/oversized/cancel, normal map flat+known slope+OpenGL/DirectX+wrap+errors/oversized/cancel, APIs/canonical/JSON-LD/sitemap/hreflang/docs/dialogs, 8 locales + 390 px mobile |
+| `tests/e2e/functional/image-toolkit-privacy.spec.ts` (B1–B10, 30 tools) | 1/1 pass in Chromium, Firefox, WebKit and production Chromium live run. Full cold-cache E2E dev requests/leaks: Chromium 4742/0, Firefox 518/0, WebKit 595/0; production adds `static.cloudflareinsights.com`, **589** requests/leaks 0. All thirty tools' processing phases: 0 requests, `thirdParty: []`, 0 writes, 0 WS frames |
+| Default `PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers npm run test:e2e` (cold `.vite`, `88cfcd7` code) | **pass** — **793 passed, 6 skipped, 0 failed** (29.1 m); Chromium 263/0/1, Chromium-preview 8/0/0, Firefox 261/0/2, WebKit 261/0/3. `check-e2e-summary: status=passed productRegressions=0` → `OK`. Run in the restored Warp/Aqua login session with default config; B10 added 18 E2E cases (6 × 3 engines) and extended the 30-tool privacy audit without failures. The earlier interrupted reconnect attempt (~77 cases, no exit receipt) is not counted |
 
 ## Commit / deployment record
 
