@@ -125,7 +125,7 @@
             </div>
           </div>
         </section>
-        <ToolkitPreviewCard v-if="tool === 'exposure-detect' || tool === 'percent-crop' || tool === 'rotate-expand' || tool === 'channel-merge' || tool === 'blend-modes' || tool === 'add-border' || tool === 'duotone' || tool === 'alpha-extract'" :url="previewUrl" :test-id="tool === 'exposure-detect' ? 'exposure-preview' : `${prefix}-preview`" />
+        <ToolkitPreviewCard v-if="tool === 'exposure-detect' || tool === 'percent-crop' || tool === 'rotate-expand' || tool === 'median-denoise' || tool === 'channel-merge' || tool === 'blend-modes' || tool === 'add-border' || tool === 'duotone' || tool === 'alpha-extract'" :url="previewUrl" :test-id="tool === 'exposure-detect' ? 'exposure-preview' : `${prefix}-preview`" />
         <ToolkitStatusCard :prefix="prefix" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
             <span style="flex: 1"></span>
@@ -161,7 +161,7 @@
             <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" :data-testid="`${prefix}-result`">{{ selectedResult.name }} · {{ tool === 'blend-modes' ? `${selectedResult.width} × ${selectedResult.height} · ` : '' }}{{ formatBytes(selectedResult.bytes) }}</p>
             <p class="tk-muted" style="margin: 0" :data-testid="`${prefix}-summary`">{{ tool === 'blend-modes' ? `${selectedResult.mode} · ${selectedResult.align} · (${selectedResult.offsetX},${selectedResult.offsetY})` : `${selectedResult.frameCount} PNG · ${selectedResult.width}×${selectedResult.height}` }}</p>
           </template>
-          <template v-else-if="(tool === 'add-border' || tool === 'duotone' || tool === 'alpha-extract' || tool === 'mask-coverage') && selectedResult">
+          <template v-else-if="(tool === 'add-border' || tool === 'duotone' || tool === 'alpha-extract' || tool === 'mask-coverage' || tool === 'median-denoise') && selectedResult">
             <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" :data-testid="`${prefix}-result`">{{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}</p>
             <p class="tk-muted" style="margin: 0" :data-testid="`${prefix}-summary`">{{ summaryText }}</p>
           </template>
@@ -197,17 +197,18 @@ import { DEFAULT_SPRITE_PACK_CONFIG, MAX_SPRITE_PACK_FILES, MAX_SPRITE_PACK_PADD
 import { DEFAULT_PERCENT_CROP_CONFIG, normalizePercentCropConfig, type PercentCropConfig } from '../core/percent-crop'
 import { DEFAULT_ROTATE_EXPAND_CONFIG, normalizeRotateExpandConfig, type RotateExpandConfig } from '../core/rotate-expand'
 import { MASK_ALPHA_SEMANTICS } from '../core/mask-coverage'
+import { MAX_MEDIAN_EDGE, MAX_MEDIAN_PIXELS, MEDIAN_ALPHA_SEMANTICS } from '../core/median-denoise'
 import { DEFAULT_CHANNEL_MERGE_CONFIG, normalizeChannelMergeConfig, type ChannelMergeConfig } from '../core/channel-merge'
 import { BLEND_MODES, DEFAULT_BLEND_CONFIG, normalizeBlendConfig, type BlendAlign, type BlendConfig, type BlendMode } from '../core/blend-modes'
 import { DEFAULT_SPRITE_SPLIT_CONFIG, normalizeSpriteSplitConfig, parseSpriteConfigText, type SpriteFrame, type SpriteSplitConfig } from '../core/sprite-split'
 import { BLUR_ALGORITHM, BLUR_ALPHA_SEMANTICS, BLUR_NOTICE, BLUR_SAMPLE_EDGE, DEFAULT_BLUR_DETECT_CONFIG, MAX_BLUR_THRESHOLD, normalizeBlurDetectConfig, type BlurDetectConfig } from '../core/blur-detect'
 import { downloadBlob, formatBytes, isSupportedRasterFile, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_FILES, MAX_TOOLKIT_PIXELS } from '../browser/image-io'
-import { processChannelMergeFiles, processExposureFile, processMaskCoverageFile, processPercentCropFile, processRotateExpandFile, processScaleMeasureFile, processSpritePackFiles, type B14ProcessedResult } from '../browser/b14-process'
+import { processChannelMergeFiles, processExposureFile, processMaskCoverageFile, processMedianDenoiseFile, processPercentCropFile, processRotateExpandFile, processScaleMeasureFile, processSpritePackFiles, type B14ProcessedResult } from '../browser/b14-process'
 import { processBlendFiles, processBlurDetectFile, processSpriteSplitFile } from '../browser/b13-process'
 import { processB11File } from '../browser/b11-process'
 import { toolkitNamespace, useBatchWorkbench } from '../composables/useBatchWorkbench'
 
-type B14Tool = 'add-border' | 'duotone' | 'alpha-extract' | 'sprite-pack' | 'exposure-detect' | 'scale-measure' | 'percent-crop' | 'rotate-expand' | 'channel-merge' | 'mask-coverage' | 'blend-modes' | 'sprite-split' | 'blur-detect'
+type B14Tool = 'add-border' | 'duotone' | 'alpha-extract' | 'sprite-pack' | 'exposure-detect' | 'scale-measure' | 'percent-crop' | 'rotate-expand' | 'channel-merge' | 'mask-coverage' | 'median-denoise' | 'blend-modes' | 'sprite-split' | 'blur-detect'
 interface B14Config { top?: number; right?: number; bottom?: number; left?: number; color?: string; transparent?: boolean; shadow?: string; highlight?: string; maxWidth?: number; padding?: number; low?: number; high?: number; reference?: ScaleLine; unitLength?: number; unit?: string; segments?: ScaleSegment[]; x?: number; y?: number; width?: number; height?: number; angle?: number; alpha?: boolean; mode?: BlendMode; align?: BlendAlign; frames?: SpriteFrame[]; threshold?: number }
 interface B14Entry { id: string; file: File }
 
@@ -225,6 +226,7 @@ const TOOL_META = {
   'rotate-expand': ['rotate', 'ROTATE'],
   'channel-merge': ['merge', 'MERGE'],
   'mask-coverage': ['mask', 'MASK'],
+  'median-denoise': ['median', 'MEDIAN'],
   'blend-modes': ['blend', 'BLEND'],
   'sprite-split': ['sprite', 'SPRITE'],
   'blur-detect': ['blur', 'FOCUS'],
@@ -245,6 +247,7 @@ function initialConfig(): B14Config {
   if (props.tool === 'rotate-expand') return { ...DEFAULT_ROTATE_EXPAND_CONFIG }
   if (props.tool === 'channel-merge') return { ...DEFAULT_CHANNEL_MERGE_CONFIG }
   if (props.tool === 'mask-coverage') return {}
+  if (props.tool === 'median-denoise') return {}
   if (props.tool === 'blend-modes') return { ...DEFAULT_BLEND_CONFIG }
   if (props.tool === 'sprite-split') return { ...DEFAULT_SPRITE_SPLIT_CONFIG, frames: [] }
   return { ...DEFAULT_BLUR_DETECT_CONFIG }
@@ -277,6 +280,7 @@ function normalize(input: unknown, base: B14Config): { config: B14Config; warnin
   if (props.tool === 'rotate-expand') return normalizeRotateExpandConfig(input, base as RotateExpandConfig)
   if (props.tool === 'channel-merge') return normalizeChannelMergeConfig(input, base as ChannelMergeConfig)
   if (props.tool === 'mask-coverage') return normalizeAlphaExtractConfig(input, {})
+  if (props.tool === 'median-denoise') return normalizeAlphaExtractConfig(input, {})
   if (props.tool === 'blend-modes') return normalizeBlendConfig(input, base as BlendConfig)
   if (props.tool === 'sprite-split') return normalizeSpriteSplitConfig(input, base as SpriteSplitConfig)
   return normalizeBlurDetectConfig(input, base as BlurDetectConfig)
@@ -286,6 +290,7 @@ function processFile(entry: B14Entry, jobConfig: B14Config, usedNames: Set<strin
   if (props.tool === 'percent-crop') return processPercentCropFile(entry.file, jobConfig, { id: entry.id, usedNames, isCancelled: context?.isCancelled })
   if (props.tool === 'rotate-expand') return processRotateExpandFile(entry.file, jobConfig, { id: entry.id, usedNames, isCancelled: context?.isCancelled })
   if (props.tool === 'mask-coverage') return processMaskCoverageFile(entry.file, jobConfig, { id: entry.id, usedNames, isCancelled: context?.isCancelled })
+  if (props.tool === 'median-denoise') return processMedianDenoiseFile(entry.file, jobConfig, { id: entry.id, usedNames, isCancelled: context?.isCancelled })
   if (props.tool === 'sprite-split') return processSpriteSplitFile(entry.file, jobConfig, { id: entry.id, usedNames, isCancelled: context?.isCancelled })
   if (props.tool === 'blur-detect') return processBlurDetectFile(entry.file, jobConfig, { id: entry.id })
   return props.tool === 'exposure-detect'
@@ -309,11 +314,11 @@ function resultMeta(result: B14ProcessedResult): Record<string, unknown> {
 }
 function capabilities(): Record<string, unknown> {
   const formats = ['JPEG', 'PNG', 'WebP', 'GIF', 'AVIF', 'BMP']
-  const api = (maxFiles = 1, outputFormats = ['image/png'], extra: Record<string, unknown> = {}) => ({
+  const api = (maxFiles = 1, outputFormats = ['image/png'], extra: Record<string, unknown> = {}, out: Record<string, unknown> = {}) => ({
     apiVersion: '1.0',
     tool: props.tool,
     input: { formats, maxFiles, maxFileBytes: MAX_TOOLKIT_FILE_BYTES },
-    output: { formats: outputFormats, maxPixels: MAX_TOOLKIT_PIXELS, maxEdge: MAX_TOOLKIT_EDGE },
+    output: { formats: outputFormats, maxPixels: MAX_TOOLKIT_PIXELS, maxEdge: MAX_TOOLKIT_EDGE, ...out },
     ...extra,
   })
   if (props.tool === 'add-border') return api(1, ['image/png'], { sideRange: [0, MAX_BORDER_SIDE], borderColors: ['hex', 'transparent'], preservesSourcePixels: true })
@@ -328,6 +333,7 @@ function capabilities(): Record<string, unknown> {
   if (props.tool === 'rotate-expand') return api(1, ['image/png'], { background: 'transparent', interpolation: 'nearest-neighbor', clockwisePositive: true })
   if (props.tool === 'channel-merge') return api(4, ['image/png'], { expectedFiles: config.value.alpha ? 4 : 3, optionalAlpha: true, sourceOrder: ['red', 'green', 'blue', 'alpha'], grayscale: 'Rec.709 luma; source alpha ignored', sizeMustMatch: true })
   if (props.tool === 'mask-coverage') return api(1, ['application/json'], { alphaSemantics: MASK_ALPHA_SEMANTICS, exportsReport: 'mask-coverage.json' })
+  if (props.tool === 'median-denoise') return api(1, ['image/png'], { mode: '3x3', radius: 1, edge: 'clamp-replicate', alphaSemantics: MEDIAN_ALPHA_SEMANTICS, maxOperations: 18_000_000 }, { maxPixels: MAX_MEDIAN_PIXELS, maxEdge: MAX_MEDIAN_EDGE })
   return api(1, ['application/json'], { maxSegments: MAX_SCALE_SEGMENTS, unitPattern: '^[A-Za-z]{1,8}$', rejectsZeroLength: true, deviceIndependent: true, assumption: SCALE_ASSUMPTION, exportsReport: 'scale-report.json' })
 }
 
@@ -371,6 +377,7 @@ const summaryText = computed(() => {
     const box = result?.boundingBox
     return `${result?.transparentPixels}T · ${result?.semiTransparentPixels}S · ${result?.opaquePixels}O · ${box ? `${box.x},${box.y} ${box.width}×${box.height}` : '∅'}`
   }
+  if (props.tool === 'median-denoise') return `3×3 · ${result?.modifiedPixels} px`
   return t('blur.summary', { blurred: countKind('blurred'), sharp: countKind('sharp'), transparent: countKind('transparent'), failed: failures.value.length })
 })
 

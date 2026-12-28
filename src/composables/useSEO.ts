@@ -64,6 +64,7 @@ const TOOL_SEO: Record<string, string> = {
   'channel-merge': 'merge rgb channels, grayscale channel combine, 通道重新组合',
   'rotate-expand': 'rotate image, expand canvas, arbitrary angle rotation, transparent background, 任意角度旋转 扩画布',
   'mask-coverage': 'alpha coverage, transparency statistics, mask coverage, bounding box, 蒙版覆盖率 透明面积统计',
+  'median-denoise': 'median filter, median denoise, salt and pepper noise, 中值降噪 椒盐噪点',
 }
 
 export function useSEO() {

@@ -78,6 +78,7 @@ const ROWS: Array<[number, string, string, string?]> = [
   [67, 'channelMerge', 'mdi-palette'],
   [68, 'rotateExpand', 'mdi-crop'],
   [69, 'maskCoverage', 'mdi-shield-check'],
+  [70, 'medianDenoise', 'mdi-auto-fix'],
 ]
 
 export const tools: Tool[] = ROWS.map(([id, key, icon, target]) => ({

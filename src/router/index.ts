@@ -19,6 +19,7 @@ import {
   isImageToolkitB15Enabled,
   isImageToolkitB16Enabled,
   isImageToolkitB17Enabled,
+  isImageToolkitB18Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -443,6 +444,16 @@ const router = createRouter({
             path: '/tools/mask-coverage',
             name: 'mask-coverage',
             component: () => import('../../sub/mask-coverage/views/MaskCoverageView.vue'),
+          },
+        ]
+      : []),
+    // B18 image toolkit page (source: sub/median-denoise).
+    ...(isImageToolkitB18Enabled()
+      ? [
+          {
+            path: '/tools/median-denoise',
+            name: 'median-denoise',
+            component: () => import('../../sub/median-denoise/views/MedianDenoiseView.vue'),
           },
         ]
       : []),

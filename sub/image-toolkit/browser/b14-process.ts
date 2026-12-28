@@ -4,6 +4,7 @@ import { mergeChannels, normalizeChannelMergeConfig, type ChannelMergeConfig, ty
 import { cropPercentPixels, normalizePercentCropConfig, type PercentCropConfig } from '../core/percent-crop'
 import { normalizeRotateExpandConfig, rotateExpandPixels, type RotateExpandConfig } from '../core/rotate-expand'
 import { analyzeMaskCoverage, MASK_ALPHA_SEMANTICS } from '../core/mask-coverage'
+import { MAX_MEDIAN_EDGE, MAX_MEDIAN_PIXELS, medianDenoisePixels } from '../core/median-denoise'
 import { measureScale, normalizeScaleMeasureConfig, type ScaleMeasureConfig, type ScaleMeasureResult, type ScaleMeasurement } from '../core/scale-measure'
 import { normalizeSpritePackConfig, packSprites, safeSpritePackName, type SpritePackConfig } from '../core/sprite-pack'
 import type { SpriteFrame } from '../core/sprite-split'
@@ -98,6 +99,8 @@ export interface B14ProcessedResult {
   nonzeroAlphaPixels?: number
   nonzeroRatio?: number
   boundingBox?: { x: number; y: number; width: number; height: number } | null
+  modifiedPixels?: number
+  operations?: number
 }
 
 export async function processSpritePackFiles(
@@ -228,9 +231,38 @@ export async function processScaleMeasureFile(
   }
 }
 
-function assertFileSize(file: File, prefix: 'CROP' | 'MERGE' | 'ROTATE' | 'MASK'): void {
+function assertFileSize(file: File, prefix: 'CROP' | 'MERGE' | 'ROTATE' | 'MASK' | 'MEDIAN'): void {
   if (file.size > MAX_TOOLKIT_FILE_BYTES) {
-    throw new ToolkitError(`${prefix}-1004` as 'CROP-1004' | 'MERGE-1004' | 'ROTATE-1004' | 'MASK-1004', `${file.name} is larger than ${Math.round(MAX_TOOLKIT_FILE_BYTES / 1024 / 1024)} MB`)
+    throw new ToolkitError(`${prefix}-1004` as 'CROP-1004' | 'MERGE-1004' | 'ROTATE-1004' | 'MASK-1004' | 'MEDIAN-1004', `${file.name} is larger than ${Math.round(MAX_TOOLKIT_FILE_BYTES / 1024 / 1024)} MB`)
+  }
+}
+
+export async function processMedianDenoiseFile(
+  file: File,
+  rawConfig: unknown,
+  options: { id: string; usedNames: Set<string>; isCancelled?: () => boolean },
+): Promise<B14ProcessedResult> {
+  try {
+    void rawConfig
+    assertFileSize(file, 'MEDIAN')
+    const decoded = await decodeFileToRgba(file, 'from-image', { maxPixels: MAX_MEDIAN_PIXELS, maxEdge: MAX_MEDIAN_EDGE })
+    if (options.isCancelled?.()) throw new ToolkitError('MEDIAN-9001', 'cancelled')
+    const result = await medianDenoisePixels(decoded.data, decoded.width, decoded.height, { shouldCancel: options.isCancelled })
+    const blob = await sanitizedPng(result.data, decoded.width, decoded.height, 'MEDIAN-1002')
+    return {
+      id: options.id,
+      name: uniqueName(`${baseName(file.name)}-denoised.png`, options.usedNames),
+      mime: 'image/png',
+      bytes: blob.size,
+      width: decoded.width,
+      height: decoded.height,
+      blob,
+      modifiedPixels: result.modifiedPixels,
+      totalPixels: result.totalPixels,
+      operations: result.operations,
+    }
+  } catch (error) {
+    throw asToolkitError(error, 'median')
   }
 }
 

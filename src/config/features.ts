@@ -27,6 +27,7 @@ export interface FeatureEnvironment {
   VITE_IMAGE_TOOLKIT_B15_ENABLED?: string
   VITE_IMAGE_TOOLKIT_B16_ENABLED?: string
   VITE_IMAGE_TOOLKIT_B17_ENABLED?: string
+  VITE_IMAGE_TOOLKIT_B18_ENABLED?: string
 }
 
 function flagEnabled(value: string | undefined): boolean {
@@ -134,4 +135,9 @@ export function isImageToolkitB16Enabled(env: FeatureEnvironment = import.meta.e
 /** Rollback switch for the B17 image-toolkit page (mask-coverage). */
 export function isImageToolkitB17Enabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
   return flagEnabled(env.VITE_IMAGE_TOOLKIT_B17_ENABLED)
+}
+
+/** Rollback switch for the B18 image-toolkit page (median-denoise). */
+export function isImageToolkitB18Enabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
+  return flagEnabled(env.VITE_IMAGE_TOOLKIT_B18_ENABLED)
 }
