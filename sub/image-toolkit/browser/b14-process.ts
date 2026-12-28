@@ -2,6 +2,7 @@ import { analyzeExposurePixels, normalizeExposureConfig, type ExposureConfig, ty
 import { asToolkitError, ToolkitError } from '../core/errors'
 import { mergeChannels, normalizeChannelMergeConfig, type ChannelMergeConfig, type GrayChannelSource } from '../core/channel-merge'
 import { cropPercentPixels, normalizePercentCropConfig, type PercentCropConfig } from '../core/percent-crop'
+import { normalizeRotateExpandConfig, rotateExpandPixels, type RotateExpandConfig } from '../core/rotate-expand'
 import { measureScale, normalizeScaleMeasureConfig, type ScaleMeasureConfig, type ScaleMeasureResult, type ScaleMeasurement } from '../core/scale-measure'
 import { normalizeSpritePackConfig, packSprites, safeSpritePackName, type SpritePackConfig } from '../core/sprite-pack'
 import type { SpriteFrame } from '../core/sprite-split'
@@ -84,6 +85,11 @@ export interface B14ProcessedResult {
   shadow?: string
   highlight?: string
   alphaPreserved?: boolean
+  angle?: number
+  background?: string
+  interpolation?: string
+  mappedPixels?: number
+  backgroundPixels?: number
 }
 
 export async function processSpritePackFiles(
@@ -214,9 +220,42 @@ export async function processScaleMeasureFile(
   }
 }
 
-function assertFileSize(file: File, prefix: 'CROP' | 'MERGE'): void {
+function assertFileSize(file: File, prefix: 'CROP' | 'MERGE' | 'ROTATE'): void {
   if (file.size > MAX_TOOLKIT_FILE_BYTES) {
-    throw new ToolkitError(`${prefix}-1004` as 'CROP-1004', `${file.name} is larger than ${Math.round(MAX_TOOLKIT_FILE_BYTES / 1024 / 1024)} MB`)
+    throw new ToolkitError(`${prefix}-1004` as 'CROP-1004' | 'MERGE-1004' | 'ROTATE-1004', `${file.name} is larger than ${Math.round(MAX_TOOLKIT_FILE_BYTES / 1024 / 1024)} MB`)
+  }
+}
+
+export async function processRotateExpandFile(
+  file: File,
+  rawConfig: unknown,
+  options: { id: string; usedNames: Set<string>; isCancelled?: () => boolean },
+): Promise<B14ProcessedResult> {
+  try {
+    assertFileSize(file, 'ROTATE')
+    const { config }: { config: RotateExpandConfig } = normalizeRotateExpandConfig(rawConfig)
+    const decoded = await decodeFileToRgba(file)
+    if (options.isCancelled?.()) throw new ToolkitError('ROTATE-9001', 'cancelled')
+    const result = rotateExpandPixels(decoded.data, decoded.width, decoded.height, config)
+    const blob = await sanitizedPng(result.data, result.width, result.height, 'ROTATE-1002')
+    return {
+      id: options.id,
+      name: uniqueName(`${baseName(file.name)}-rotated.png`, options.usedNames),
+      mime: 'image/png',
+      bytes: blob.size,
+      width: result.width,
+      height: result.height,
+      blob,
+      sourceWidth: decoded.width,
+      sourceHeight: decoded.height,
+      angle: result.angle,
+      background: 'transparent',
+      interpolation: 'nearest-neighbor',
+      mappedPixels: result.mappedPixels,
+      backgroundPixels: result.backgroundPixels,
+    }
+  } catch (error) {
+    throw asToolkitError(error, 'rotate')
   }
 }
 

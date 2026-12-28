@@ -185,57 +185,19 @@ const REQUIRED_DOC_KEYS = [
   'docs.avatar.summary',
 ]
 
-const guides: GuideDefinition[] = [
+const richGuides: GuideDefinition[] = [
   { slug: 'batch-image-collage', route: '/tools/batch-image-collage', key: 'docs.collage' },
   { slug: 'document-photo-resizer', route: '/tools/document-photo-resizer', key: 'docs.document' },
   { slug: 'social-avatar-maker', route: '/tools/social-avatar-maker', key: 'docs.avatar' },
-  { slug: 'exif-cleaner', route: '/tools/exif-cleaner', key: 'exif-cleaner', titleKey: 'tools.exifCleaner.name', summaryKey: 'tools.exifCleaner.description' },
-  { slug: 'trim-image-borders', route: '/tools/trim-image-borders', key: 'trim-image-borders', titleKey: 'tools.trimBorders.name', summaryKey: 'tools.trimBorders.description' },
-  { slug: 'image-diff', route: '/tools/image-diff', key: 'image-diff', titleKey: 'tools.imageDiff.name', summaryKey: 'tools.imageDiff.description' },
-  { slug: 'image-size-report', route: '/tools/image-size-report', key: 'image-size-report', titleKey: 'tools.imageSizeReport.name', summaryKey: 'tools.imageSizeReport.description' },
-  { slug: 'nine-grid-slice', route: '/tools/nine-grid-slice', key: 'nine-grid-slice', titleKey: 'tools.nineGridSlice.name', summaryKey: 'tools.nineGridSlice.description' },
-  { slug: 'colorblind-sim', route: '/tools/colorblind-sim', key: 'colorblind-sim', titleKey: 'tools.colorblindSim.name', summaryKey: 'tools.colorblindSim.description' },
-  { slug: 'region-mosaic', route: '/tools/region-mosaic', key: 'region-mosaic', titleKey: 'tools.regionMosaic.name', summaryKey: 'tools.regionMosaic.description' },
-  { slug: 'palette-css', route: '/tools/palette-css', key: 'palette-css', titleKey: 'tools.paletteCss.name', summaryKey: 'tools.paletteCss.description' },
-  { slug: 'blurhash', route: '/tools/blurhash', key: 'blurhash', titleKey: 'tools.blurhash.name', summaryKey: 'tools.blurhash.description' },
-  { slug: 'icc-viewer', route: '/tools/icc-viewer', key: 'icc-viewer', titleKey: 'tools.iccViewer.name', summaryKey: 'tools.iccViewer.description' },
-  { slug: 'color-replace', route: '/tools/color-replace', key: 'color-replace', titleKey: 'tools.colorReplace.name', summaryKey: 'tools.colorReplace.description' },
-  { slug: 'animation-frames', route: '/tools/animation-frames', key: 'animation-frames', titleKey: 'tools.animationFrames.name', summaryKey: 'tools.animationFrames.description' },
-  { slug: 'extract-thumbnail', route: '/tools/extract-thumbnail', key: 'extract-thumbnail', titleKey: 'tools.extractThumbnail.name', summaryKey: 'tools.extractThumbnail.description' },
-  { slug: 'histogram-view', route: '/tools/histogram-view', key: 'histogram-view', titleKey: 'tools.histogramView.name', summaryKey: 'tools.histogramView.description' },
-  { slug: 'watermark', route: '/tools/watermark', key: 'watermark', titleKey: 'tools.watermark.name', summaryKey: 'tools.watermark.description' },
-  { slug: 'metadata-compare', route: '/tools/metadata-compare', key: 'metadata-compare', titleKey: 'tools.metadataCompare.name', summaryKey: 'tools.metadataCompare.description' },
-  { slug: 'unsharp-mask', route: '/tools/unsharp-mask', key: 'unsharp-mask', titleKey: 'tools.unsharpMask.name', summaryKey: 'tools.unsharpMask.description' },
-  { slug: 'chroma-key', route: '/tools/chroma-key', key: 'chroma-key', titleKey: 'tools.chromaKey.name', summaryKey: 'tools.chromaKey.description' },
-  { slug: 'exif-rename', route: '/tools/exif-rename', key: 'exif-rename', titleKey: 'tools.exifRename.name', summaryKey: 'tools.exifRename.description' },
-  { slug: 'long-image-slice', route: '/tools/long-image-slice', key: 'long-image-slice', titleKey: 'tools.longImageSlice.name', summaryKey: 'tools.longImageSlice.description' },
-  { slug: 'rgb-split', route: '/tools/rgb-split', key: 'rgb-split', titleKey: 'tools.rgbSplit.name', summaryKey: 'tools.rgbSplit.description' },
-  { slug: 'magic-format-detect', route: '/tools/magic-format-detect', key: 'magic-format-detect', titleKey: 'tools.magicFormatDetect.name', summaryKey: 'tools.magicFormatDetect.description' },
-  { slug: 'flatten-background', route: '/tools/flatten-background', key: 'flatten-background', titleKey: 'tools.flattenBackground.name', summaryKey: 'tools.flattenBackground.description' },
-  { slug: 'pixel-nearest', route: '/tools/pixel-nearest', key: 'pixel-nearest', titleKey: 'tools.pixelNearest.name', summaryKey: 'tools.pixelNearest.description' },
-  { slug: 'circle-crop', route: '/tools/circle-crop', key: 'circle-crop', titleKey: 'tools.circleCrop.name', summaryKey: 'tools.circleCrop.description' },
-  { slug: 'threshold', route: '/tools/threshold', key: 'threshold', titleKey: 'tools.threshold.name', summaryKey: 'tools.threshold.description' },
-  { slug: 'color-picker-contrast', route: '/tools/color-picker-contrast', key: 'color-picker-contrast', titleKey: 'tools.colorPickerContrast.name', summaryKey: 'tools.colorPickerContrast.description' },
-  { slug: 'exif-copyright', route: '/tools/exif-copyright', key: 'exif-copyright', titleKey: 'tools.exifCopyright.name', summaryKey: 'tools.exifCopyright.description' },
-  { slug: 'batch-flip', route: '/tools/batch-flip', key: 'batch-flip', titleKey: 'tools.batchFlip.name', summaryKey: 'tools.batchFlip.description' },
-  { slug: 'normal-map', route: '/tools/normal-map', key: 'normal-map', titleKey: 'tools.normalMap.name', summaryKey: 'tools.normalMap.description' },
-  { slug: 'add-border', route: '/tools/add-border', key: 'add-border', titleKey: 'tools.addBorder.name', summaryKey: 'tools.addBorder.description' },
-  { slug: 'duotone', route: '/tools/duotone', key: 'duotone', titleKey: 'tools.duotone.name', summaryKey: 'tools.duotone.description' },
-  { slug: 'alpha-extract', route: '/tools/alpha-extract', key: 'alpha-extract', titleKey: 'tools.alphaExtract.name', summaryKey: 'tools.alphaExtract.description' },
-  { slug: 'color-correct', route: '/tools/color-correct', key: 'color-correct', titleKey: 'tools.colorCorrect.name', summaryKey: 'tools.colorCorrect.description' },
-  { slug: 'pwa-icons', route: '/tools/pwa-icons', key: 'pwa-icons', titleKey: 'tools.pwaIcons.name', summaryKey: 'tools.pwaIcons.description' },
-  { slug: 'blank-detect', route: '/tools/blank-detect', key: 'blank-detect', titleKey: 'tools.blankDetect.name', summaryKey: 'tools.blankDetect.description' },
-  { slug: 'blend-modes', route: '/tools/blend-modes', key: 'blend-modes', titleKey: 'tools.blendModes.name', summaryKey: 'tools.blendModes.description' },
-  { slug: 'sprite-split', route: '/tools/sprite-split', key: 'sprite-split', titleKey: 'tools.spriteSplit.name', summaryKey: 'tools.spriteSplit.description' },
-  { slug: 'blur-detect', route: '/tools/blur-detect', key: 'blur-detect', titleKey: 'tools.blurDetect.name', summaryKey: 'tools.blurDetect.description' },
-  { slug: 'sprite-pack', route: '/tools/sprite-pack', key: 'sprite-pack', titleKey: 'tools.spritePack.name', summaryKey: 'tools.spritePack.description' },
-  { slug: 'exposure-detect', route: '/tools/exposure-detect', key: 'exposure-detect', titleKey: 'tools.exposureDetect.name', summaryKey: 'tools.exposureDetect.description' },
-  { slug: 'scale-measure', route: '/tools/scale-measure', key: 'scale-measure', titleKey: 'tools.scaleMeasure.name', summaryKey: 'tools.scaleMeasure.description' },
-  { slug: 'percent-crop', route: '/tools/percent-crop', key: 'percent-crop', titleKey: 'tools.percentCrop.name', summaryKey: 'tools.percentCrop.description' },
-  { slug: 'channel-merge', route: '/tools/channel-merge', key: 'channel-merge', titleKey: 'tools.channelMerge.name', summaryKey: 'tools.channelMerge.description' },
 ]
 
-const toolGuides = guides.filter((guide): guide is ToolGuideDefinition => Boolean(guide.titleKey && guide.summaryKey))
+const toolGuides: ToolGuideDefinition[] = tools.flatMap((tool) => {
+  if (!tool.route || tool.id < 24) return []
+  const slug = tool.route.slice('/tools/'.length)
+  return [{ slug, route: tool.route, key: slug, titleKey: tool.nameKey, summaryKey: tool.descriptionKey }]
+})
+const guides: GuideDefinition[] = [...richGuides, ...toolGuides]
+
 const fallbackGuides = [
   { slug: 'batch-image-collage', route: '/tools/batch-image-collage', titleKey: 'tools.collage.name', summaryKey: 'tools.collage.description', kind: 'rich' as const },
   { slug: 'document-photo-resizer', route: '/tools/document-photo-resizer', titleKey: 'tools.documentPhotoResizer.name', summaryKey: 'tools.documentPhotoResizer.description', kind: 'rich' as const },

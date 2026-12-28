@@ -94,8 +94,9 @@ sub/<slug>/
 | `sub/scale-measure/` | `/tools/scale-measure` | 标尺校准测量：参考线+单位标定、自然像素坐标、零长度/无效标定拒绝、仅平面无透视校正，`window.memejpgScaleMeasure.v1` |
 | `sub/percent-crop/` | `/tools/percent-crop` | 百分比矩形裁剪：显式取整/对齐、最小 1×1、边缘钳制、缩放无关，`window.memejpgPercentCrop.v1` |
 | `sub/channel-merge/` | `/tools/channel-merge` | 通道重组：同尺寸 R/G/B 灰度源→彩色 PNG、可选 Alpha、尺寸不合拒绝，`window.memejpgChannelMerge.v1` |
+| `sub/rotate-expand/` | `/tools/rotate-expand` | 任意有限角旋转扩画布：透明背景、最近邻、直角精确、超预算拒绝，`window.memejpgRotateExpand.v1` |
 | `sub/image-fit-tools/` | （共享模块） | 上述两个 image-fit 工具共享的几何、配置、预置、渲染、任务和 MCP 页面 API |
-| `sub/image-toolkit/` | （共享模块） | B1–B15 四十四个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
+| `sub/image-toolkit/` | （共享模块） | B1–B16 四十五个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

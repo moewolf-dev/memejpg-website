@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -345,7 +345,7 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8 + B9 + B10 + B11 + B12 + B13 + B14 + B15, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8 + B9 + B10 + B11 + B12 + B13 + B14 + B15 + B16, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
     test.setTimeout(600_000)
     const audit = createAudit(context, page)
@@ -1605,7 +1605,32 @@ test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('channel-merge', 'merge:nav', 'merge:process')
 
-    // 45. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 45. B16 rotate-expand
+    audit.setPhase('rotate:nav')
+    await page.goto('/tools/rotate-expand?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgRotateExpand')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const rotateFile = `secret-rotate-${nonce}.png`
+    const rotatePng = await canvasPng(page, 20, 12, 'changed')
+    allMarkers.push(rotateFile, nonce)
+    allSources.push(rotatePng)
+    audit.setPhase('rotate:process')
+    await page.getByTestId('rotate-file-input').setInputFiles({ name: rotateFile, mimeType: 'image/png', buffer: rotatePng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgRotateExpand: { v1: { configure(input: unknown): unknown } } }).memejpgRotateExpand.v1.configure({ angle: 30 }),
+    )
+    const rotateStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgRotateExpand: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgRotateExpand.v1.process(),
+    )
+    expect(rotateStarted.ok).toBe(true)
+    if (!rotateStarted.ok || !rotateStarted.value) return
+    await waitForJob(page, 'memejpgRotateExpand', rotateStarted.value.jobId)
+    await clickDownload(page, 'rotate-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('rotate-expand', 'rotate:nav', 'rotate:process')
+
+    // 46. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

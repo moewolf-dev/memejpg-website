@@ -17,6 +17,7 @@ import {
   isImageToolkitB13Enabled,
   isImageToolkitB14Enabled,
   isImageToolkitB15Enabled,
+  isImageToolkitB16Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -421,6 +422,16 @@ const router = createRouter({
             path: '/tools/channel-merge',
             name: 'channel-merge',
             component: () => import('../../sub/channel-merge/views/ChannelMergeView.vue'),
+          },
+        ]
+      : []),
+    // B16 image toolkit page (source: sub/rotate-expand).
+    ...(isImageToolkitB16Enabled()
+      ? [
+          {
+            path: '/tools/rotate-expand',
+            name: 'rotate-expand',
+            component: () => import('../../sub/rotate-expand/views/RotateExpandView.vue'),
           },
         ]
       : []),

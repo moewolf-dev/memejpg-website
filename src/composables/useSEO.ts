@@ -356,6 +356,7 @@ export function useSEO() {
       route.name === 'exposure-detect' ||
       route.name === 'scale-measure' ||
       route.name === 'percent-crop' ||
+      route.name === 'rotate-expand' ||
       route.name === 'channel-merge'
     ) {
       const meta = {
@@ -403,6 +404,7 @@ export function useSEO() {
         'scale-measure': ['scaleMeasure', 'calibrated distance measure, reference line scale, image ruler, 标尺校准 图像距离测量'],
         'percent-crop': ['percentCrop', 'percentage rectangle crop, explicit crop region, 百分比矩形裁剪'],
         'channel-merge': ['channelMerge', 'merge rgb channels, grayscale channel combine, 通道重新组合'],
+        'rotate-expand': ['rotateExpand', 'rotate image, expand canvas, arbitrary angle rotation, transparent background, 任意角度旋转 扩画布'],
       }[route.name]
       const name = t(`tools.${meta[0]}.name`)
       const description = t(`tools.${meta[0]}.description`)

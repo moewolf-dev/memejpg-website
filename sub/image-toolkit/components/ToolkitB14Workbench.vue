@@ -99,8 +99,8 @@
           </template>
           <div v-if="b15Fields.length" :class="tool === 'percent-crop' ? 'tk-row' : ''" :style="tool === 'percent-crop' ? 'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px' : ''">
             <div v-for="field in b15Fields" :key="field" class="tk-field" :style="tool === 'percent-crop' ? 'margin:0' : ''">
-              <label :for="`b15-${field}`">{{ $t(`crop.${field}`) }}</label>
-              <input :id="`b15-${field}`" class="tk-input" type="number" step="any" :value="config[field]" :data-testid="`crop-${field}`" @input="setNumber(field, $event)" />
+              <label :for="`b15-${field}`">{{ $t(`${tool === 'rotate-expand' ? 'rotate' : 'crop'}.${field}`) }}</label>
+              <input :id="`b15-${field}`" class="tk-input" type="number" step="any" :value="config[field]" :data-testid="`${tool === 'rotate-expand' ? 'rotate' : 'crop'}-${field}`" @input="setNumber(field, $event)" />
             </div>
           </div>
           <label v-if="tool === 'channel-merge'" for="merge-alpha" class="tk-field" style="display:flex;align-items:center;gap:8px;margin:0 0 12px">
@@ -125,7 +125,7 @@
             </div>
           </div>
         </section>
-        <ToolkitPreviewCard v-if="tool === 'exposure-detect' || tool === 'percent-crop' || tool === 'channel-merge' || tool === 'blend-modes' || tool === 'add-border' || tool === 'duotone' || tool === 'alpha-extract'" :url="previewUrl" :test-id="tool === 'exposure-detect' ? 'exposure-preview' : `${prefix}-preview`" />
+        <ToolkitPreviewCard v-if="tool === 'exposure-detect' || tool === 'percent-crop' || tool === 'rotate-expand' || tool === 'channel-merge' || tool === 'blend-modes' || tool === 'add-border' || tool === 'duotone' || tool === 'alpha-extract'" :url="previewUrl" :test-id="tool === 'exposure-detect' ? 'exposure-preview' : `${prefix}-preview`" />
         <ToolkitStatusCard :prefix="prefix" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
             <span style="flex: 1"></span>
@@ -167,7 +167,7 @@
           </template>
           <template v-else-if="selectedResult">
             <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" :data-testid="`${prefix}-result`">{{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}</p>
-            <p class="tk-muted" style="margin: 0" :data-testid="`${prefix}-summary`">{{ selectedResult.width }}×{{ selectedResult.height }} px</p>
+            <p class="tk-muted" style="margin: 0" :data-testid="`${prefix}-summary`">{{ tool === 'rotate-expand' ? `${selectedResult.angle}° · ` : '' }}{{ selectedResult.width }}×{{ selectedResult.height }} px</p>
           </template>
           <p v-else class="tk-muted" style="margin: 0">{{ $t('imageToolkit.inputHint') }}</p>
         </ToolkitStatusCard>
@@ -195,18 +195,19 @@ import { DEFAULT_EXPOSURE_CONFIG, EXPOSURE_ALPHA_SEMANTICS, EXPOSURE_HIGHLIGHT_H
 import { DEFAULT_SCALE_CONFIG, MAX_SCALE_SEGMENTS, normalizeScaleMeasureConfig, SCALE_ASSUMPTION, type ScaleLine, type ScaleMeasureConfig, type ScaleSegment } from '../core/scale-measure'
 import { DEFAULT_SPRITE_PACK_CONFIG, MAX_SPRITE_PACK_FILES, MAX_SPRITE_PACK_PADDING, MAX_SPRITE_PACK_PIXELS, MAX_SPRITE_PACK_WIDTH, normalizeSpritePackConfig, type SpritePackConfig } from '../core/sprite-pack'
 import { DEFAULT_PERCENT_CROP_CONFIG, normalizePercentCropConfig, type PercentCropConfig } from '../core/percent-crop'
+import { DEFAULT_ROTATE_EXPAND_CONFIG, normalizeRotateExpandConfig, type RotateExpandConfig } from '../core/rotate-expand'
 import { DEFAULT_CHANNEL_MERGE_CONFIG, normalizeChannelMergeConfig, type ChannelMergeConfig } from '../core/channel-merge'
 import { BLEND_MODES, DEFAULT_BLEND_CONFIG, normalizeBlendConfig, type BlendAlign, type BlendConfig, type BlendMode } from '../core/blend-modes'
 import { DEFAULT_SPRITE_SPLIT_CONFIG, normalizeSpriteSplitConfig, parseSpriteConfigText, type SpriteFrame, type SpriteSplitConfig } from '../core/sprite-split'
 import { BLUR_ALGORITHM, BLUR_ALPHA_SEMANTICS, BLUR_NOTICE, BLUR_SAMPLE_EDGE, DEFAULT_BLUR_DETECT_CONFIG, MAX_BLUR_THRESHOLD, normalizeBlurDetectConfig, type BlurDetectConfig } from '../core/blur-detect'
 import { downloadBlob, formatBytes, isSupportedRasterFile, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_FILES, MAX_TOOLKIT_PIXELS } from '../browser/image-io'
-import { processChannelMergeFiles, processExposureFile, processPercentCropFile, processScaleMeasureFile, processSpritePackFiles, type B14ProcessedResult } from '../browser/b14-process'
+import { processChannelMergeFiles, processExposureFile, processPercentCropFile, processRotateExpandFile, processScaleMeasureFile, processSpritePackFiles, type B14ProcessedResult } from '../browser/b14-process'
 import { processBlendFiles, processBlurDetectFile, processSpriteSplitFile } from '../browser/b13-process'
 import { processB11File } from '../browser/b11-process'
 import { toolkitNamespace, useBatchWorkbench } from '../composables/useBatchWorkbench'
 
-type B14Tool = 'add-border' | 'duotone' | 'alpha-extract' | 'sprite-pack' | 'exposure-detect' | 'scale-measure' | 'percent-crop' | 'channel-merge' | 'blend-modes' | 'sprite-split' | 'blur-detect'
-interface B14Config { top?: number; right?: number; bottom?: number; left?: number; color?: string; transparent?: boolean; shadow?: string; highlight?: string; maxWidth?: number; padding?: number; low?: number; high?: number; reference?: ScaleLine; unitLength?: number; unit?: string; segments?: ScaleSegment[]; x?: number; y?: number; width?: number; height?: number; alpha?: boolean; mode?: BlendMode; align?: BlendAlign; frames?: SpriteFrame[]; threshold?: number }
+type B14Tool = 'add-border' | 'duotone' | 'alpha-extract' | 'sprite-pack' | 'exposure-detect' | 'scale-measure' | 'percent-crop' | 'rotate-expand' | 'channel-merge' | 'blend-modes' | 'sprite-split' | 'blur-detect'
+interface B14Config { top?: number; right?: number; bottom?: number; left?: number; color?: string; transparent?: boolean; shadow?: string; highlight?: string; maxWidth?: number; padding?: number; low?: number; high?: number; reference?: ScaleLine; unitLength?: number; unit?: string; segments?: ScaleSegment[]; x?: number; y?: number; width?: number; height?: number; angle?: number; alpha?: boolean; mode?: BlendMode; align?: BlendAlign; frames?: SpriteFrame[]; threshold?: number }
 interface B14Entry { id: string; file: File }
 
 const props = defineProps<{ tool: B14Tool }>()
@@ -220,6 +221,7 @@ const TOOL_META = {
   'exposure-detect': ['exposure', 'EXPOSE'],
   'scale-measure': ['scale', 'SCALE'],
   'percent-crop': ['crop', 'CROP'],
+  'rotate-expand': ['rotate', 'ROTATE'],
   'channel-merge': ['merge', 'MERGE'],
   'blend-modes': ['blend', 'BLEND'],
   'sprite-split': ['sprite', 'SPRITE'],
@@ -238,6 +240,7 @@ function initialConfig(): B14Config {
   if (props.tool === 'exposure-detect') return { ...DEFAULT_EXPOSURE_CONFIG }
   if (props.tool === 'scale-measure') return { ...DEFAULT_SCALE_CONFIG, reference: { ...DEFAULT_SCALE_CONFIG.reference }, segments: [] }
   if (props.tool === 'percent-crop') return { ...DEFAULT_PERCENT_CROP_CONFIG }
+  if (props.tool === 'rotate-expand') return { ...DEFAULT_ROTATE_EXPAND_CONFIG }
   if (props.tool === 'channel-merge') return { ...DEFAULT_CHANNEL_MERGE_CONFIG }
   if (props.tool === 'blend-modes') return { ...DEFAULT_BLEND_CONFIG }
   if (props.tool === 'sprite-split') return { ...DEFAULT_SPRITE_SPLIT_CONFIG, frames: [] }
@@ -268,6 +271,7 @@ function normalize(input: unknown, base: B14Config): { config: B14Config; warnin
   if (props.tool === 'exposure-detect') return normalizeExposureConfig(input, base as ExposureConfig)
   if (props.tool === 'scale-measure') return normalizeScaleMeasureConfig(input, base as ScaleMeasureConfig)
   if (props.tool === 'percent-crop') return normalizePercentCropConfig(input, base as PercentCropConfig)
+  if (props.tool === 'rotate-expand') return normalizeRotateExpandConfig(input, base as RotateExpandConfig)
   if (props.tool === 'channel-merge') return normalizeChannelMergeConfig(input, base as ChannelMergeConfig)
   if (props.tool === 'blend-modes') return normalizeBlendConfig(input, base as BlendConfig)
   if (props.tool === 'sprite-split') return normalizeSpriteSplitConfig(input, base as SpriteSplitConfig)
@@ -276,6 +280,7 @@ function normalize(input: unknown, base: B14Config): { config: B14Config; warnin
 function processFile(entry: B14Entry, jobConfig: B14Config, usedNames: Set<string>, context?: { isCancelled: () => boolean }): Promise<B14ProcessedResult> {
   if (props.tool === 'add-border' || props.tool === 'duotone' || props.tool === 'alpha-extract') return processB11File(props.tool, entry.file, jobConfig, { id: entry.id, usedNames })
   if (props.tool === 'percent-crop') return processPercentCropFile(entry.file, jobConfig, { id: entry.id, usedNames, isCancelled: context?.isCancelled })
+  if (props.tool === 'rotate-expand') return processRotateExpandFile(entry.file, jobConfig, { id: entry.id, usedNames, isCancelled: context?.isCancelled })
   if (props.tool === 'sprite-split') return processSpriteSplitFile(entry.file, jobConfig, { id: entry.id, usedNames, isCancelled: context?.isCancelled })
   if (props.tool === 'blur-detect') return processBlurDetectFile(entry.file, jobConfig, { id: entry.id })
   return props.tool === 'exposure-detect'
@@ -315,6 +320,7 @@ function capabilities(): Record<string, unknown> {
   if (props.tool === 'sprite-pack') return api(MAX_TOOLKIT_FILES, ['application/zip', 'image/png', 'application/json'], { maxWidthRange: [4, MAX_SPRITE_PACK_WIDTH], paddingRange: [0, MAX_SPRITE_PACK_PADDING], maxOutputPixels: MAX_SPRITE_PACK_PIXELS, deterministicDuplicateNames: true, safeOutputPaths: ['atlas.png', 'atlas.json'], roundTripWith: 'sprite-split' })
   if (props.tool === 'exposure-detect') return api(1, ['image/png', 'application/json'], { thresholdRange: [0, MAX_EXPOSURE_THRESHOLD], luma: EXPOSURE_LUMA, alphaSemantics: EXPOSURE_ALPHA_SEMANTICS, markers: { highlight: EXPOSURE_HIGHLIGHT_HEX, shadow: EXPOSURE_SHADOW_HEX }, exportsReport: 'exposure-report.json' })
   if (props.tool === 'percent-crop') return api(1, ['image/png'], { percentRange: [0, 100], rounding: 'round+clamp', minSize: [1, 1] })
+  if (props.tool === 'rotate-expand') return api(1, ['image/png'], { background: 'transparent', interpolation: 'nearest-neighbor', clockwisePositive: true })
   if (props.tool === 'channel-merge') return api(4, ['image/png'], { expectedFiles: config.value.alpha ? 4 : 3, optionalAlpha: true, sourceOrder: ['red', 'green', 'blue', 'alpha'], grayscale: 'Rec.709 luma; source alpha ignored', sizeMustMatch: true })
   return api(1, ['application/json'], { maxSegments: MAX_SCALE_SEGMENTS, unitPattern: '^[A-Za-z]{1,8}$', rejectsZeroLength: true, deviceIndependent: true, assumption: SCALE_ASSUMPTION, exportsReport: 'scale-report.json' })
 }
@@ -347,7 +353,7 @@ const scaleSummary = computed(() => {
   const result = selectedResult.value
   return result?.measurements ? result.measurements.map((item) => `${item.name}: ${item.length} ${result.unit}`).join(' · ') : ''
 })
-const b15Fields = computed<Array<'x' | 'y' | 'width' | 'height'>>(() => (props.tool === 'percent-crop' ? ['x', 'y', 'width', 'height'] : []))
+const b15Fields = computed<Array<'angle' | 'x' | 'y' | 'width' | 'height'>>(() => (props.tool === 'rotate-expand' ? ['angle'] : props.tool === 'percent-crop' ? ['x', 'y', 'width', 'height'] : []))
 const sortedResults = computed(() => [...results.value].sort((a, b) => (a.score ?? 0) - (b.score ?? 0)))
 const countKind = (kind: string): number => results.value.filter((result) => result.kind === kind).length
 const summaryText = computed(() => {
@@ -358,7 +364,7 @@ const summaryText = computed(() => {
   return t('blur.summary', { blurred: countKind('blurred'), sharp: countKind('sharp'), transparent: countKind('transparent'), failed: failures.value.length })
 })
 
-function setNumber(field: 'top' | 'right' | 'bottom' | 'left' | 'maxWidth' | 'padding' | 'low' | 'high' | 'unitLength' | 'x' | 'y' | 'width' | 'height', event: Event): void {
+function setNumber(field: 'top' | 'right' | 'bottom' | 'left' | 'maxWidth' | 'padding' | 'low' | 'high' | 'unitLength' | 'x' | 'y' | 'width' | 'height' | 'angle', event: Event): void {
   config.value = { ...config.value, [field]: Number((event.target as HTMLInputElement).value) }
 }
 function setBool(field: 'alpha' | 'transparent', event: Event): void {

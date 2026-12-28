@@ -25,6 +25,7 @@
 | `VITE_IMAGE_TOOLKIT_B13_ENABLED` | `false` / `0` / `off` | 不注册 B13 三个站内工具路由：`/tools/blend-modes`、`/tools/sprite-split`、`/tools/blur-detect` |
 | `VITE_IMAGE_TOOLKIT_B14_ENABLED` | `false` / `0` / `off` | 不注册 B14 三个站内工具路由：`/tools/sprite-pack`、`/tools/exposure-detect`、`/tools/scale-measure` |
 | `VITE_IMAGE_TOOLKIT_B15_ENABLED` | `false` / `0` / `off` | 不注册 B15 两个站内工具路由：`/tools/percent-crop`、`/tools/channel-merge` |
+| `VITE_IMAGE_TOOLKIT_B16_ENABLED` | `false` / `0` / `off` | 不注册 B16 站内工具路由：`/tools/rotate-expand` |
 
 这是**不改代码的回滚路径**：在 Cloudflare Pages 设置里改变量 → 重新部署。若发现是构建产物本身的问题，再用部署历史一键回滚。
 
