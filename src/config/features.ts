@@ -24,6 +24,7 @@ export interface FeatureEnvironment {
   VITE_IMAGE_TOOLKIT_B12_ENABLED?: string
   VITE_IMAGE_TOOLKIT_B13_ENABLED?: string
   VITE_IMAGE_TOOLKIT_B14_ENABLED?: string
+  VITE_IMAGE_TOOLKIT_B15_ENABLED?: string
 }
 
 function flagEnabled(value: string | undefined): boolean {
@@ -116,4 +117,9 @@ export function isImageToolkitB13Enabled(env: FeatureEnvironment = import.meta.e
 /** Rollback switch for the B14 image-toolkit pages (sprite packer, exposure detector, scale measure). */
 export function isImageToolkitB14Enabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
   return flagEnabled(env.VITE_IMAGE_TOOLKIT_B14_ENABLED)
+}
+
+/** Rollback switch for the B15 image-toolkit pages (percent-crop, channel-merge). */
+export function isImageToolkitB15Enabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
+  return flagEnabled(env.VITE_IMAGE_TOOLKIT_B15_ENABLED)
 }

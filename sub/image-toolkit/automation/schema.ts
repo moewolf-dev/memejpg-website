@@ -45,7 +45,9 @@ export type ToolkitApiTool =
   | 'sprite-pack'
   | 'exposure-detect'
   | 'scale-measure'
-export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA' | 'CORRECT' | 'PWA' | 'BLANK' | 'BLEND' | 'SPRITE' | 'FOCUS' | 'PACK' | 'EXPOSE' | 'SCALE'
+  | 'percent-crop'
+  | 'channel-merge'
+export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA' | 'CORRECT' | 'PWA' | 'BLANK' | 'BLEND' | 'SPRITE' | 'FOCUS' | 'PACK' | 'EXPOSE' | 'SCALE' | 'MERGE'
 
 export interface ToolkitMethodDescriptor {
   name: string
@@ -397,6 +399,22 @@ const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
         },
       },
     },
+    additionalProperties: false,
+  },
+
+  'percent-crop': {
+    type: 'object',
+    properties: {
+      x: { type: 'number', minimum: 0, maximum: 100 },
+      y: { type: 'number', minimum: 0, maximum: 100 },
+      width: { type: 'number', exclusiveMinimum: 0, maximum: 100 },
+      height: { type: 'number', exclusiveMinimum: 0, maximum: 100 },
+    },
+    additionalProperties: false,
+  },
+  'channel-merge': {
+    type: 'object',
+    properties: { alpha: { type: 'boolean' } },
     additionalProperties: false,
   },
 }

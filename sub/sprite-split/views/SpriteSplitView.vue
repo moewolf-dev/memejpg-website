@@ -1,7 +1,7 @@
 <template>
-  <ToolkitB13Workbench tool="sprite-split" />
+  <ToolkitB14Workbench tool="sprite-split" />
 </template>
 
 <script setup lang="ts">
-import ToolkitB13Workbench from '../../image-toolkit/components/ToolkitB13Workbench.vue'
+import ToolkitB14Workbench from '../../image-toolkit/components/ToolkitB14Workbench.vue'
 </script>

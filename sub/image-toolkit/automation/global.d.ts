@@ -44,6 +44,8 @@ declare global {
     memejpgSpritePack?: { apiVersion: string; v1: ToolkitApi }
     memejpgExposureDetect?: { apiVersion: string; v1: ToolkitApi }
     memejpgScaleMeasure?: { apiVersion: string; v1: ToolkitApi }
+    memejpgPercentCrop?: { apiVersion: string; v1: ToolkitApi }
+    memejpgChannelMerge?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

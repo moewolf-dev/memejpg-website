@@ -354,7 +354,9 @@ export function useSEO() {
       route.name === 'blur-detect' ||
       route.name === 'sprite-pack' ||
       route.name === 'exposure-detect' ||
-      route.name === 'scale-measure'
+      route.name === 'scale-measure' ||
+      route.name === 'percent-crop' ||
+      route.name === 'channel-merge'
     ) {
       const meta = {
         'exif-cleaner': ['exifCleaner', 'remove exif, remove gps, metadata cleaner, EXIF 隐私清理'],
@@ -399,6 +401,8 @@ export function useSEO() {
         'sprite-pack': ['spritePack', 'sprite sheet packer, json atlas, sprite frames zip, 精灵表打包 帧表'],
         'exposure-detect': ['exposureDetect', 'overexposure detector, underexposure detection, highlight shadow mask, 过曝 欠曝 区域检测'],
         'scale-measure': ['scaleMeasure', 'calibrated distance measure, reference line scale, image ruler, 标尺校准 图像距离测量'],
+        'percent-crop': ['percentCrop', 'percentage rectangle crop, explicit crop region, 百分比矩形裁剪'],
+        'channel-merge': ['channelMerge', 'merge rgb channels, grayscale channel combine, 通道重新组合'],
       }[route.name]
       const name = t(`tools.${meta[0]}.name`)
       const description = t(`tools.${meta[0]}.description`)

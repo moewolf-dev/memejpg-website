@@ -521,4 +521,20 @@ export const tools = [
         route: '/tools/scale-measure',
         available: true,
     },
+    {
+        id: 66,
+        nameKey: 'tools.percentCrop.name',
+        descriptionKey: 'tools.percentCrop.description',
+        icon: 'mdi-crop',
+        route: '/tools/percent-crop',
+        available: true,
+    },
+    {
+        id: 67,
+        nameKey: 'tools.channelMerge.name',
+        descriptionKey: 'tools.channelMerge.description',
+        icon: 'mdi-palette',
+        route: '/tools/channel-merge',
+        available: true,
+    },
 ]

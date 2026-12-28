@@ -112,6 +112,8 @@ requireFile(
     text.includes('/tools/sprite-pack') &&
     text.includes('/tools/exposure-detect') &&
     text.includes('/tools/scale-measure') &&
+    text.includes('/tools/percent-crop') &&
+    text.includes('/tools/channel-merge') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',
 )

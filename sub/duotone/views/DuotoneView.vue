@@ -1,7 +1,7 @@
 <template>
-  <ToolkitB11Workbench tool="duotone" />
+  <ToolkitB14Workbench tool="duotone" />
 </template>
 
 <script setup lang="ts">
-import ToolkitB11Workbench from '../../image-toolkit/components/ToolkitB11Workbench.vue'
+import ToolkitB14Workbench from '../../image-toolkit/components/ToolkitB14Workbench.vue'
 </script>

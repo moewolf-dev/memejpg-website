@@ -50,6 +50,8 @@ const INPUTS: Partial<Record<ToolkitApiTool, string>> = {
   'sprite-pack': 'pack-file-input:a.png,b.png',
   'exposure-detect': 'exposure-file-input:photo.png',
   'scale-measure': 'scale-file-input:photo.png',
+  'percent-crop': 'crop-file-input:photo.png',
+  'channel-merge': 'merge-file-input:r.png,g.png,b.png',
 }
 const CLICKS: Partial<Record<ToolkitApiTool, string>> = {
   'image-diff': 'diff-download',
@@ -92,6 +94,8 @@ const CLICKS: Partial<Record<ToolkitApiTool, string>> = {
   'sprite-pack': 'pack-download',
   'exposure-detect': 'exposure-download',
   'scale-measure': 'scale-download',
+  'percent-crop': 'crop-download',
+  'channel-merge': 'merge-download',
   'exif-cleaner': 'exif-download-zip',
   'trim-image-borders': 'trim-download-zip',
 }

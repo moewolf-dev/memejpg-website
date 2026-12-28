@@ -16,6 +16,7 @@ import {
   isImageToolkitB12Enabled,
   isImageToolkitB13Enabled,
   isImageToolkitB14Enabled,
+  isImageToolkitB15Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -405,6 +406,21 @@ const router = createRouter({
             path: '/tools/scale-measure',
             name: 'scale-measure',
             component: () => import('../../sub/scale-measure/views/ScaleMeasureView.vue'),
+          },
+        ]
+      : []),
+    // B15 image toolkit pages (source: sub/percent-crop, sub/channel-merge).
+    ...(isImageToolkitB15Enabled()
+      ? [
+          {
+            path: '/tools/percent-crop',
+            name: 'percent-crop',
+            component: () => import('../../sub/percent-crop/views/PercentCropView.vue'),
+          },
+          {
+            path: '/tools/channel-merge',
+            name: 'channel-merge',
+            component: () => import('../../sub/channel-merge/views/ChannelMergeView.vue'),
           },
         ]
       : []),

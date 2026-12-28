@@ -231,6 +231,8 @@ const guides: GuideDefinition[] = [
   { slug: 'sprite-pack', route: '/tools/sprite-pack', key: 'sprite-pack', titleKey: 'tools.spritePack.name', summaryKey: 'tools.spritePack.description' },
   { slug: 'exposure-detect', route: '/tools/exposure-detect', key: 'exposure-detect', titleKey: 'tools.exposureDetect.name', summaryKey: 'tools.exposureDetect.description' },
   { slug: 'scale-measure', route: '/tools/scale-measure', key: 'scale-measure', titleKey: 'tools.scaleMeasure.name', summaryKey: 'tools.scaleMeasure.description' },
+  { slug: 'percent-crop', route: '/tools/percent-crop', key: 'percent-crop', titleKey: 'tools.percentCrop.name', summaryKey: 'tools.percentCrop.description' },
+  { slug: 'channel-merge', route: '/tools/channel-merge', key: 'channel-merge', titleKey: 'tools.channelMerge.name', summaryKey: 'tools.channelMerge.description' },
 ]
 
 const toolGuides = guides.filter((guide): guide is ToolGuideDefinition => Boolean(guide.titleKey && guide.summaryKey))

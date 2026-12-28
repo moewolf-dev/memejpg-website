@@ -55,49 +55,11 @@ function failureFrom(error: unknown, tool: ToolkitTool): BatchFailure {
   return { id: '', name: '', code: mapped.code, message: mapped.message }
 }
 
-const NAMESPACES: Record<ToolkitApiTool, Parameters<typeof installToolkitApi>[2]> = {
-  'exif-cleaner': 'memejpgExifCleaner',
-  'trim-image-borders': 'memejpgBorderTrimmer',
-  'image-diff': 'memejpgImageDiff',
-  'image-size-report': 'memejpgImageSizeReport',
-  'nine-grid-slice': 'memejpgNineGridSlicer',
-  'colorblind-sim': 'memejpgColorblindSim',
-  'region-mosaic': 'memejpgRegionMosaic',
-  'palette-css': 'memejpgPaletteCss',
-  blurhash: 'memejpgBlurhash',
-  'icc-viewer': 'memejpgIccViewer',
-  'color-replace': 'memejpgColorReplace',
-  'animation-frames': 'memejpgAnimationFrames',
-  'extract-thumbnail': 'memejpgExtractThumbnail',
-  'histogram-view': 'memejpgHistogramView',
-  watermark: 'memejpgWatermark',
-  'metadata-compare': 'memejpgMetadataCompare',
-  'unsharp-mask': 'memejpgUnsharpMask',
-  'chroma-key': 'memejpgChromaKey',
-  'exif-rename': 'memejpgExifRename',
-  'long-image-slice': 'memejpgLongImageSlice',
-  'rgb-split': 'memejpgRgbSplit',
-  'magic-format-detect': 'memejpgMagicFormatDetect',
-  'flatten-background': 'memejpgFlattenBackground',
-  'pixel-nearest': 'memejpgPixelNearest',
-  'circle-crop': 'memejpgCircleCrop',
-  threshold: 'memejpgThreshold',
-  'color-picker-contrast': 'memejpgColorPickerContrast',
-  'exif-copyright': 'memejpgExifCopyright',
-  'batch-flip': 'memejpgBatchFlip',
-  'normal-map': 'memejpgNormalMap',
-  'add-border': 'memejpgAddBorder',
-  duotone: 'memejpgDuotone',
-  'alpha-extract': 'memejpgAlphaExtract',
-  'color-correct': 'memejpgColorCorrect',
-  'pwa-icons': 'memejpgPwaIcons',
-  'blank-detect': 'memejpgBlankDetect',
-  'blend-modes': 'memejpgBlendModes',
-  'sprite-split': 'memejpgSpriteSplit',
-  'blur-detect': 'memejpgBlurDetect',
-  'sprite-pack': 'memejpgSpritePack',
-  'exposure-detect': 'memejpgExposureDetect',
-  'scale-measure': 'memejpgScaleMeasure',
+export function toolkitNamespace(tool: ToolkitApiTool): Parameters<typeof installToolkitApi>[2] {
+  if (tool === 'trim-image-borders') return 'memejpgBorderTrimmer'
+  if (tool === 'nine-grid-slice') return 'memejpgNineGridSlicer'
+  const name = tool.split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join('')
+  return `memejpg${name}` as Parameters<typeof installToolkitApi>[2]
 }
 
 export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends BatchResultLike, TConfig>(
@@ -286,7 +248,7 @@ export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends Bat
       ...(options.minFiles !== undefined ? { minFiles: options.minFiles } : {}),
     }
     if (options.inspect) host.inspect = options.inspect
-    installedApi = installToolkitApi(window, host, NAMESPACES[options.tool])
+    installedApi = installToolkitApi(window, host, toolkitNamespace(options.tool))
   }
 
   onMounted(installApi)

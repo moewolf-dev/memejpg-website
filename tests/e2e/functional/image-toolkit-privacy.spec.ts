@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -345,7 +345,7 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8 + B9 + B10 + B11 + B12 + B13 + B14, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8 + B9 + B10 + B11 + B12 + B13 + B14 + B15, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
     test.setTimeout(600_000)
     const audit = createAudit(context, page)
@@ -1547,7 +1547,65 @@ test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('scale-measure', 'scale:nav', 'scale:process')
 
-    // 43. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 43. B15 percent-crop
+    audit.setPhase('percentcrop:nav')
+    await page.goto('/tools/percent-crop?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgPercentCrop')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const percentFile = `secret-crop-${nonce}.png`
+    const percentPng = await canvasPng(page, 24, 18, 'changed')
+    allMarkers.push(percentFile, nonce)
+    allSources.push(percentPng)
+    audit.setPhase('percentcrop:process')
+    await page.getByTestId('crop-file-input').setInputFiles({ name: percentFile, mimeType: 'image/png', buffer: percentPng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgPercentCrop: { v1: { configure(input: unknown): unknown } } }).memejpgPercentCrop.v1.configure({ x: 25, y: 0, width: 50, height: 100 }),
+    )
+    const percentStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgPercentCrop: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgPercentCrop.v1.process(),
+    )
+    expect(percentStarted.ok).toBe(true)
+    if (!percentStarted.ok || !percentStarted.value) return
+    await waitForJob(page, 'memejpgPercentCrop', percentStarted.value.jobId)
+    await clickDownload(page, 'crop-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('percent-crop', 'percentcrop:nav', 'percentcrop:process')
+
+    // 44. B15 channel-merge
+    audit.setPhase('merge:nav')
+    await page.goto('/tools/channel-merge?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgChannelMerge')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const mergeRed = `secret-r-${nonce}.png`
+    const mergeGreen = `secret-g-${nonce}.png`
+    const mergeBlue = `secret-b-${nonce}.png`
+    const mergeR = await canvasPng(page, 20, 16, 'changed')
+    const mergeG = await canvasPng(page, 20, 16, 'black')
+    const mergeB = await canvasPng(page, 20, 16, 'transparent-border')
+    allMarkers.push(mergeRed, mergeGreen, mergeBlue, nonce)
+    allSources.push(mergeR, mergeG, mergeB)
+    audit.setPhase('merge:process')
+    await page.getByTestId('merge-file-input').setInputFiles([
+      { name: mergeRed, mimeType: 'image/png', buffer: mergeR },
+      { name: mergeGreen, mimeType: 'image/png', buffer: mergeG },
+      { name: mergeBlue, mimeType: 'image/png', buffer: mergeB },
+    ])
+    await page.evaluate(() =>
+      (window as unknown as { memejpgChannelMerge: { v1: { configure(input: unknown): unknown } } }).memejpgChannelMerge.v1.configure({ alpha: false }),
+    )
+    const mergeStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgChannelMerge: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgChannelMerge.v1.process(),
+    )
+    expect(mergeStarted.ok).toBe(true)
+    if (!mergeStarted.ok || !mergeStarted.value) return
+    await waitForJob(page, 'memejpgChannelMerge', mergeStarted.value.jobId)
+    await clickDownload(page, 'merge-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('channel-merge', 'merge:nav', 'merge:process')
+
+    // 45. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

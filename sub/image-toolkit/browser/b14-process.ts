@@ -1,5 +1,7 @@
 import { analyzeExposurePixels, normalizeExposureConfig, type ExposureConfig, type ExposureResult } from '../core/exposure-detect'
 import { asToolkitError, ToolkitError } from '../core/errors'
+import { mergeChannels, normalizeChannelMergeConfig, type ChannelMergeConfig, type GrayChannelSource } from '../core/channel-merge'
+import { cropPercentPixels, normalizePercentCropConfig, type PercentCropConfig } from '../core/percent-crop'
 import { measureScale, normalizeScaleMeasureConfig, type ScaleMeasureConfig, type ScaleMeasureResult, type ScaleMeasurement } from '../core/scale-measure'
 import { normalizeSpritePackConfig, packSprites, safeSpritePackName, type SpritePackConfig } from '../core/sprite-pack'
 import type { SpriteFrame } from '../core/sprite-split'
@@ -50,6 +52,38 @@ export interface B14ProcessedResult {
   tool?: string
   version?: string
   deviceIndependent?: boolean
+  sourceWidth?: number
+  sourceHeight?: number
+  rect?: { x: number; y: number; width: number; height: number }
+  channels?: number
+  hasAlpha?: boolean
+  partialAlphaPixels?: number
+  mode?: string
+  align?: string
+  offsetX?: number
+  offsetY?: number
+  baseWidth?: number
+  baseHeight?: number
+  topWidth?: number
+  topHeight?: number
+  blendedPixels?: number
+  score?: number
+  threshold?: number
+  blurred?: boolean
+  kind?: string
+  validNeighborhoods?: number
+  sampleWidth?: number
+  sampleHeight?: number
+  visiblePixels?: number
+  top?: number
+  right?: number
+  bottom?: number
+  left?: number
+  color?: string
+  transparent?: boolean
+  shadow?: string
+  highlight?: string
+  alphaPreserved?: boolean
 }
 
 export async function processSpritePackFiles(
@@ -177,5 +211,77 @@ export async function processScaleMeasureFile(
     }
   } catch (error) {
     throw asToolkitError(error, 'scale')
+  }
+}
+
+function assertFileSize(file: File, prefix: 'CROP' | 'MERGE'): void {
+  if (file.size > MAX_TOOLKIT_FILE_BYTES) {
+    throw new ToolkitError(`${prefix}-1004` as 'CROP-1004', `${file.name} is larger than ${Math.round(MAX_TOOLKIT_FILE_BYTES / 1024 / 1024)} MB`)
+  }
+}
+
+export async function processPercentCropFile(
+  file: File,
+  rawConfig: unknown,
+  options: { id: string; usedNames: Set<string>; isCancelled?: () => boolean },
+): Promise<B14ProcessedResult> {
+  try {
+    assertFileSize(file, 'CROP')
+    const { config }: { config: PercentCropConfig } = normalizePercentCropConfig(rawConfig)
+    const decoded = await decodeFileToRgba(file)
+    if (options.isCancelled?.()) throw new ToolkitError('CROP-9001', 'cancelled')
+    const result = cropPercentPixels(decoded.data, decoded.width, decoded.height, config)
+    const blob = await sanitizedPng(result.data, result.width, result.height, 'CROP-1002')
+    return {
+      id: options.id,
+      name: uniqueName(`${baseName(file.name)}-cropped.png`, options.usedNames),
+      mime: 'image/png',
+      bytes: blob.size,
+      width: result.width,
+      height: result.height,
+      blob,
+      sourceWidth: result.sourceWidth,
+      sourceHeight: result.sourceHeight,
+      rect: { x: result.x, y: result.y, width: result.width, height: result.height },
+    }
+  } catch (error) {
+    throw asToolkitError(error, 'crop')
+  }
+}
+
+export async function processChannelMergeFiles(
+  files: File[],
+  rawConfig: unknown,
+  options: { id: string; usedNames: Set<string>; isCancelled?: () => boolean },
+): Promise<B14ProcessedResult> {
+  try {
+    const { config }: { config: ChannelMergeConfig } = normalizeChannelMergeConfig(rawConfig)
+    const expected = config.alpha ? 4 : 3
+    if (files.length !== expected) throw new ToolkitError('MERGE-1006', `channel-merge needs exactly ${expected} files`)
+    for (const file of files) assertFileSize(file, 'MERGE')
+    const sources: GrayChannelSource[] = []
+    for (const file of files) {
+      const decoded = await decodeFileToRgba(file)
+      if (options.isCancelled?.()) throw new ToolkitError('MERGE-9001', 'cancelled')
+      sources.push({ data: decoded.data, width: decoded.width, height: decoded.height })
+    }
+    const result = mergeChannels(sources, config)
+    const blob = await sanitizedPng(result.data, result.width, result.height, 'MERGE-1002')
+    return {
+      id: options.id,
+      name: uniqueName(`${baseName(files[0].name)}-merged.png`, options.usedNames),
+      mime: 'image/png',
+      bytes: blob.size,
+      width: result.width,
+      height: result.height,
+      blob,
+      channels: result.channels,
+      hasAlpha: result.hasAlpha,
+      transparentPixels: result.transparentPixels,
+      partialAlphaPixels: result.partialAlphaPixels,
+      opaquePixels: result.opaquePixels,
+    }
+  } catch (error) {
+    throw asToolkitError(error, 'merge')
   }
 }
