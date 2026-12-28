@@ -1,6 +1,6 @@
 # Image toolkit (shared module)
 
-Shared source for the B1–B18 in-site tools:
+Shared source for the B1–B19 in-site tools:
 
 - `sub/exif-cleaner/` → `/tools/exif-cleaner`
 - `sub/trim-image-borders/` → `/tools/trim-image-borders`
@@ -49,8 +49,9 @@ Shared source for the B1–B18 in-site tools:
 - `sub/rotate-expand/` → `/tools/rotate-expand`
 - `sub/mask-coverage/` → `/tools/mask-coverage`
 - `sub/median-denoise/` → `/tools/median-denoise`
+- `sub/alpha-mask/` → `/tools/alpha-mask`
 
-It is a source module, not a separate app. All forty-seven routes ship in the main Vite
+It is a source module, not a separate app. All forty-eight routes ship in the main Vite
 build and Cloudflare Pages deployment. This module must not gain a `package.json`,
 `vite.config.*` or `wrangler.*` (see `sub/README.md`). B1 routes share the
 `VITE_IMAGE_TOOLKIT_ENABLED` rollback switch; B2 routes share
@@ -64,9 +65,9 @@ build and Cloudflare Pages deployment. This module must not gain a `package.json
 `VITE_IMAGE_TOOLKIT_B9_ENABLED`; B10 routes share
 `VITE_IMAGE_TOOLKIT_B10_ENABLED`; B11 routes share
 `VITE_IMAGE_TOOLKIT_B11_ENABLED`; B12 routes share
-`VITE_IMAGE_TOOLKIT_B12_ENABLED`; B13 routes share `VITE_IMAGE_TOOLKIT_B13_ENABLED`; B14 routes share `VITE_IMAGE_TOOLKIT_B14_ENABLED`; B15 routes share `VITE_IMAGE_TOOLKIT_B15_ENABLED`; B16 routes share `VITE_IMAGE_TOOLKIT_B16_ENABLED`; B17 routes share `VITE_IMAGE_TOOLKIT_B17_ENABLED`; B18 routes share `VITE_IMAGE_TOOLKIT_B18_ENABLED`. All forty-seven toolkit views are emitted as one
+`VITE_IMAGE_TOOLKIT_B12_ENABLED`; B13 routes share `VITE_IMAGE_TOOLKIT_B13_ENABLED`; B14 routes share `VITE_IMAGE_TOOLKIT_B14_ENABLED`; B15 routes share `VITE_IMAGE_TOOLKIT_B15_ENABLED`; B16 routes share `VITE_IMAGE_TOOLKIT_B16_ENABLED`; B17 routes share `VITE_IMAGE_TOOLKIT_B17_ENABLED`; B18 routes share `VITE_IMAGE_TOOLKIT_B18_ENABLED`; B19 routes share `VITE_IMAGE_TOOLKIT_B19_ENABLED`. All forty-eight toolkit views are emitted as one
 lazy `toolkit-views` chunk (still loaded only on a toolkit route) so the frozen
-total gzip budget does not pay per-chunk dictionary overhead forty-seven times;
+total gzip budget does not pay per-chunk dictionary overhead forty-eight times;
 other small lazy families (site public/auth, Vuetify form fields, collage async
 panels) are likewise grouped into lazy chunks without changing route URLs or UI.
 
@@ -74,7 +75,7 @@ panels) are likewise grouped into lazy chunks without changing route URLs or UI.
 
 | Layer | Responsibility |
 | --- | --- |
-| `core/` | Pure JPEG/EXIF parsing and rewriting (`exif.ts`), trim bounds (`trim.ts`), compact RGBA pixel diff (`diff.ts`), header size probe/report (`size-report.ts`), nine-grid geometry (`slice.ts`), colour-blind simulation (`colorblind.ts`), region masking (`mosaic.ts`), palette extraction/OKLCH (`palette.ts`), BlurHash encode/decode (`blurhash.ts`), ICC header/tag/container parsing (`icc.ts`), tolerance colour replacement (`replace.ts`), GIF/APNG compositing and thumbnails (`gif.ts`, `apng.ts`, `animation.ts`), EXIF IFD1 thumbnail extraction (`exif.ts`), RGB/luminance histograms (`histogram.ts`), watermark config/placement (`watermark.ts`), metadata diff/redaction (`metadata-compare.ts`), USM sharpen (`unsharp.ts`), chroma key (`chroma.ts`), EXIF date rename plan (`exif-rename.ts`), long-image ranges (`long-slice.ts`), RGB channel split (`rgb-split.ts`), magic-byte signature detection (`magic-detect.ts`), solid-background flatten (`flatten.ts`), nearest-neighbor upscale (`pixel-nearest.ts`), circle/rounded crop (`circle-crop.ts`), binary threshold/Otsu (`threshold.ts`), sRGB contrast (`contrast.ts`), JPEG Artist/Copyright writer/verifier (`exif.ts`), exact RGBA flip (`flip.ts`), tangent-space normal map (`normal-map.ts`), generic border padding (`border.ts`), Oklab duotone gradient map (`duotone.ts`), opaque alpha mask (`alpha-extract.ts`), reference colour offsets (`color-correct.ts`), PWA icon plan/manifest (`pwa-icons.ts`), blank detector (`blank-detect.ts`), blend modes (`blend-modes.ts`), sprite frame table/crop (`sprite-split.ts`), Laplacian blur analysis (`blur-detect.ts`), deterministic sprite packing (`sprite-pack.ts`), exposure markers/stats (`exposure-detect.ts`), calibrated planar measurement (`scale-measure.ts`), percentage rectangle crop (`percent-crop.ts`), channel merge (`channel-merge.ts`), arbitrary rotate/expand (`rotate-expand.ts`), mask coverage (`mask-coverage.ts`), fixed 3×3 median denoise (`median-denoise.ts`), stable errors and config normalization |
+| `core/` | Pure JPEG/EXIF parsing and rewriting (`exif.ts`), trim bounds (`trim.ts`), compact RGBA pixel diff (`diff.ts`), header size probe/report (`size-report.ts`), nine-grid geometry (`slice.ts`), colour-blind simulation (`colorblind.ts`), region masking (`mosaic.ts`), palette extraction/OKLCH (`palette.ts`), BlurHash encode/decode (`blurhash.ts`), ICC header/tag/container parsing (`icc.ts`), tolerance colour replacement (`replace.ts`), GIF/APNG compositing and thumbnails (`gif.ts`, `apng.ts`, `animation.ts`), EXIF IFD1 thumbnail extraction (`exif.ts`), RGB/luminance histograms (`histogram.ts`), watermark config/placement (`watermark.ts`), metadata diff/redaction (`metadata-compare.ts`), USM sharpen (`unsharp.ts`), chroma key (`chroma.ts`), EXIF date rename plan (`exif-rename.ts`), long-image ranges (`long-slice.ts`), RGB channel split (`rgb-split.ts`), magic-byte signature detection (`magic-detect.ts`), solid-background flatten (`flatten.ts`), nearest-neighbor upscale (`pixel-nearest.ts`), circle/rounded crop (`circle-crop.ts`), binary threshold/Otsu (`threshold.ts`), sRGB contrast (`contrast.ts`), JPEG Artist/Copyright writer/verifier (`exif.ts`), exact RGBA flip (`flip.ts`), tangent-space normal map (`normal-map.ts`), generic border padding (`border.ts`), Oklab duotone gradient map (`duotone.ts`), opaque alpha mask (`alpha-extract.ts`), reference colour offsets (`color-correct.ts`), PWA icon plan/manifest (`pwa-icons.ts`), blank detector (`blank-detect.ts`), blend modes (`blend-modes.ts`), sprite frame table/crop (`sprite-split.ts`), Laplacian blur analysis (`blur-detect.ts`), deterministic sprite packing (`sprite-pack.ts`), exposure markers/stats (`exposure-detect.ts`), calibrated planar measurement (`scale-measure.ts`), percentage rectangle crop (`percent-crop.ts`), channel merge (`channel-merge.ts`), arbitrary rotate/expand (`rotate-expand.ts`), mask coverage (`mask-coverage.ts`), fixed 3×3 median denoise (`median-denoise.ts`), grayscale alpha mask (`alpha-mask.ts`), stable errors and config normalization |
 | `browser/` | Decode/encode via Canvas, file/ZIP download helpers, sequential pipelines |
 | `composables/` | Shared batch queue, job snapshots, cancellation and versioned page-API host |
 | `automation/` | Versioned page API (`window.*.v1`) and JSON-schema method descriptors |
@@ -264,6 +265,14 @@ panels) are likewise grouped into lazy chunks without changing route URLs or UI.
   (hidden transparent RGB never leaks); even RGB sample counts average middle two with
   `Math.round`; cancellable row yields (`MEDIAN-9001`); metadata-stripped PNG
   `*-denoised.png`; not Gaussian blur, sharpening, AI beauty or quality diagnosis.
+- **Apply grayscale alpha mask (B19).** Two same-size rasters in order base then
+  grayscale mask (each ≤64 MB / 8192 px / 16.7 MP; mismatch `ALPHAMASK-1005`, no
+  resize/pad/crop); mask luma rounded Rec.709 (`round(0.2126R+0.7152G+0.0722B)`),
+  mask alpha 0 yields mask 0, else `M = round(L*maskAlpha/255)`, output
+  `A = round(baseAlpha*M/255)`; base alpha 0 never resurrected; output alpha 0
+  clears RGB to 0; metadata-stripped transparent PNG `*-alpha-mask.png`; cancellable
+  row yields. Not `alpha-extract` (#61), `mask-coverage` (#93), `chroma-key` (#63) or
+  three-image background composite (#68).
 - **ZIP writer.** All toolkit/collage/image-fit archives use the shared store-only
   writer in `src/lib/zip-store.ts` (images are already compressed; no runtime fflate
   import), keeping the total JS budget below 380 kB gzip.
@@ -287,8 +296,8 @@ panels) are likewise grouped into lazy chunks without changing route URLs or UI.
   1 image (64 MB, integer factor 2–16, output ≤8192 px / 16.7 MP); circle crop:
   1 image (64 MB); threshold: 1 image (64 MB); colour contrast: 1 image (64 MB,
   click sampling, no file output); EXIF copyright: 1 JPEG (64 MB, only Artist/Copyright);
-  batch flip: up to 20 images (64 MB each); normal map: 1 image (64 MB); blend modes: exactly 2 images (64 MB each, base then top); sprite split: 1 sheet + 1–128 frames (64 MB, 64M total cropped pixels); blur detector: up to 20 images (64 MB each, 256px analysis scale); sprite pack: 1–20 images (64 MB each, atlas ≤8192 px / 16.7 MP, maxWidth 4–8192, padding 0–16); exposure detector: 1 image (64 MB, thresholds 0–255); scale measure: 1 image (64 MB, 1–20 segments, planar only). percent crop: 1 image (64 MB, percentage rect, min 1×1 px); channel merge: 3 or 4 same-size images (64 MB each, R/G/B (or A) luma → PNG). rotate expand: 1 image (64 MB, rotated canvas ≤8192 px / 16,777,216 px, transparent background, nearest-neighbor); mask coverage: 1 image (64 MB, read-only alpha counts/ratios and nonzero bounding box JSON); median denoise: 1 image (64 MB, 4096 px / 2 MP / 18M operations, fixed 3×3 median PNG).
-- All eighteen batches deliberately use compact first-party implementations (EXIF
+  batch flip: up to 20 images (64 MB each); normal map: 1 image (64 MB); blend modes: exactly 2 images (64 MB each, base then top); sprite split: 1 sheet + 1–128 frames (64 MB, 64M total cropped pixels); blur detector: up to 20 images (64 MB each, 256px analysis scale); sprite pack: 1–20 images (64 MB each, atlas ≤8192 px / 16.7 MP, maxWidth 4–8192, padding 0–16); exposure detector: 1 image (64 MB, thresholds 0–255); scale measure: 1 image (64 MB, 1–20 segments, planar only). percent crop: 1 image (64 MB, percentage rect, min 1×1 px); channel merge: 3 or 4 same-size images (64 MB each, R/G/B (or A) luma → PNG). rotate expand: 1 image (64 MB, rotated canvas ≤8192 px / 16,777,216 px, transparent background, nearest-neighbor); mask coverage: 1 image (64 MB, read-only alpha counts/ratios and nonzero bounding box JSON); median denoise: 1 image (64 MB, 4096 px / 2 MP / 18M operations, fixed 3×3 median PNG); alpha mask: 2 same-size images (64 MB each, 8192 px / 16.7 MP each, alpha multiply PNG).
+- All nineteen batches deliberately use compact first-party implementations (EXIF
   parser/rewriter/thumbnail extractor, RGBA diff, masking, palette and BlurHash codecs,
   histogram, Canvas watermark compositor, metadata diff, USM core, chroma key, EXIF
   rename planner, long-image ranges, RGB channel splitter, magic-byte detector,

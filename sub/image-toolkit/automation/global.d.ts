@@ -49,6 +49,7 @@ declare global {
     memejpgRotateExpand?: { apiVersion: string; v1: ToolkitApi }
     memejpgMaskCoverage?: { apiVersion: string; v1: ToolkitApi }
     memejpgMedianDenoise?: { apiVersion: string; v1: ToolkitApi }
+    memejpgAlphaMask?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

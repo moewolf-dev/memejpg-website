@@ -20,6 +20,7 @@ import {
   isImageToolkitB16Enabled,
   isImageToolkitB17Enabled,
   isImageToolkitB18Enabled,
+  isImageToolkitB19Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -454,6 +455,16 @@ const router = createRouter({
             path: '/tools/median-denoise',
             name: 'median-denoise',
             component: () => import('../../sub/median-denoise/views/MedianDenoiseView.vue'),
+          },
+        ]
+      : []),
+    // B19 image toolkit page (source: sub/alpha-mask).
+    ...(isImageToolkitB19Enabled()
+      ? [
+          {
+            path: '/tools/alpha-mask',
+            name: 'alpha-mask',
+            component: () => import('../../sub/alpha-mask/views/AlphaMaskView.vue'),
           },
         ]
       : []),

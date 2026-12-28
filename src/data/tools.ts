@@ -79,6 +79,7 @@ const ROWS: Array<[number, string, string, string?]> = [
   [68, 'rotateExpand', 'mdi-crop'],
   [69, 'maskCoverage', 'mdi-shield-check'],
   [70, 'medianDenoise', 'mdi-auto-fix'],
+  [71, 'alphaMask', 'mdi-image-edit'],
 ]
 
 export const tools: Tool[] = ROWS.map(([id, key, icon, target]) => ({

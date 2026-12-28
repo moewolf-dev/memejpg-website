@@ -3,7 +3,7 @@
     <ToolkitHeader :title-key="titleKey" :description-key="descriptionKey" :automation-test-id="`${prefix}-automation-open`" @open="showApi = true" />
     <div class="toolkit-grid" style="margin-top: 18px">
       <div class="tk-col">
-        <ToolkitSingleFilePicker :prefix="prefix" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.avif,.bmp" :entries="entries" :rejected="lastAdd?.rejected" :is-running="isRunning" :multiple="tool === 'sprite-pack' || tool === 'channel-merge' || tool === 'blend-modes' || tool === 'blur-detect'" @add="onPick" @remove="removeFile" @clear="clearFiles" />
+        <ToolkitSingleFilePicker :prefix="prefix" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.avif,.bmp" :entries="entries" :rejected="lastAdd?.rejected" :is-running="isRunning" :multiple="tool === 'sprite-pack' || tool === 'channel-merge' || tool === 'blend-modes' || tool === 'blur-detect' || tool === 'alpha-mask'" @add="onPick" @remove="removeFile" @clear="clearFiles" />
         <section class="tk-card">
           <template v-if="tool === 'add-border'">
             <div class="tk-row" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
@@ -108,7 +108,7 @@
             <span>{{ $t('merge.alpha') }}</span>
           </label>
           <div class="tk-row">
-            <button type="button" class="tk-btn tk-btn-primary" :disabled="!entries.length || isRunning || (tool === 'blend-modes' && entries.length !== 2)" :data-testid="`${prefix}-process`" @click="runFromButton">{{ $t('imageToolkit.process') }}</button>
+            <button type="button" class="tk-btn tk-btn-primary" :disabled="!entries.length || isRunning || ((tool === 'blend-modes' || tool === 'alpha-mask') && entries.length !== 2)" :data-testid="`${prefix}-process`" @click="runFromButton">{{ $t('imageToolkit.process') }}</button>
             <button v-if="isRunning" type="button" class="tk-btn tk-btn-danger" :data-testid="`${prefix}-cancel`" @click="cancelJob()">{{ $t('imageToolkit.cancel') }}</button>
           </div>
         </section>
@@ -125,7 +125,7 @@
             </div>
           </div>
         </section>
-        <ToolkitPreviewCard v-if="tool === 'exposure-detect' || tool === 'percent-crop' || tool === 'rotate-expand' || tool === 'median-denoise' || tool === 'channel-merge' || tool === 'blend-modes' || tool === 'add-border' || tool === 'duotone' || tool === 'alpha-extract'" :url="previewUrl" :test-id="tool === 'exposure-detect' ? 'exposure-preview' : `${prefix}-preview`" />
+        <ToolkitPreviewCard v-if="tool === 'exposure-detect' || tool === 'percent-crop' || tool === 'rotate-expand' || tool === 'median-denoise' || tool === 'alpha-mask' || tool === 'channel-merge' || tool === 'blend-modes' || tool === 'add-border' || tool === 'duotone' || tool === 'alpha-extract'" :url="previewUrl" :test-id="tool === 'exposure-detect' ? 'exposure-preview' : `${prefix}-preview`" />
         <ToolkitStatusCard :prefix="prefix" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
             <span style="flex: 1"></span>
@@ -198,17 +198,18 @@ import { DEFAULT_PERCENT_CROP_CONFIG, normalizePercentCropConfig, type PercentCr
 import { DEFAULT_ROTATE_EXPAND_CONFIG, normalizeRotateExpandConfig, type RotateExpandConfig } from '../core/rotate-expand'
 import { MASK_ALPHA_SEMANTICS } from '../core/mask-coverage'
 import { MAX_MEDIAN_EDGE, MAX_MEDIAN_PIXELS, MEDIAN_ALPHA_SEMANTICS } from '../core/median-denoise'
+import { ALPHA_MASK_SEMANTICS } from '../core/alpha-mask'
 import { DEFAULT_CHANNEL_MERGE_CONFIG, normalizeChannelMergeConfig, type ChannelMergeConfig } from '../core/channel-merge'
 import { BLEND_MODES, DEFAULT_BLEND_CONFIG, normalizeBlendConfig, type BlendAlign, type BlendConfig, type BlendMode } from '../core/blend-modes'
 import { DEFAULT_SPRITE_SPLIT_CONFIG, normalizeSpriteSplitConfig, parseSpriteConfigText, type SpriteFrame, type SpriteSplitConfig } from '../core/sprite-split'
 import { BLUR_ALGORITHM, BLUR_ALPHA_SEMANTICS, BLUR_NOTICE, BLUR_SAMPLE_EDGE, DEFAULT_BLUR_DETECT_CONFIG, MAX_BLUR_THRESHOLD, normalizeBlurDetectConfig, type BlurDetectConfig } from '../core/blur-detect'
 import { downloadBlob, formatBytes, isSupportedRasterFile, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_FILES, MAX_TOOLKIT_PIXELS } from '../browser/image-io'
-import { processChannelMergeFiles, processExposureFile, processMaskCoverageFile, processMedianDenoiseFile, processPercentCropFile, processRotateExpandFile, processScaleMeasureFile, processSpritePackFiles, type B14ProcessedResult } from '../browser/b14-process'
+import { processAlphaMaskFiles, processChannelMergeFiles, processExposureFile, processMaskCoverageFile, processMedianDenoiseFile, processPercentCropFile, processRotateExpandFile, processScaleMeasureFile, processSpritePackFiles, type B14ProcessedResult } from '../browser/b14-process'
 import { processBlendFiles, processBlurDetectFile, processSpriteSplitFile } from '../browser/b13-process'
 import { processB11File } from '../browser/b11-process'
 import { toolkitNamespace, useBatchWorkbench } from '../composables/useBatchWorkbench'
 
-type B14Tool = 'add-border' | 'duotone' | 'alpha-extract' | 'sprite-pack' | 'exposure-detect' | 'scale-measure' | 'percent-crop' | 'rotate-expand' | 'channel-merge' | 'mask-coverage' | 'median-denoise' | 'blend-modes' | 'sprite-split' | 'blur-detect'
+type B14Tool = 'add-border' | 'duotone' | 'alpha-extract' | 'sprite-pack' | 'exposure-detect' | 'scale-measure' | 'percent-crop' | 'rotate-expand' | 'channel-merge' | 'mask-coverage' | 'median-denoise' | 'alpha-mask' | 'blend-modes' | 'sprite-split' | 'blur-detect'
 interface B14Config { top?: number; right?: number; bottom?: number; left?: number; color?: string; transparent?: boolean; shadow?: string; highlight?: string; maxWidth?: number; padding?: number; low?: number; high?: number; reference?: ScaleLine; unitLength?: number; unit?: string; segments?: ScaleSegment[]; x?: number; y?: number; width?: number; height?: number; angle?: number; alpha?: boolean; mode?: BlendMode; align?: BlendAlign; frames?: SpriteFrame[]; threshold?: number }
 interface B14Entry { id: string; file: File }
 
@@ -227,6 +228,7 @@ const TOOL_META = {
   'channel-merge': ['merge', 'MERGE'],
   'mask-coverage': ['mask', 'MASK'],
   'median-denoise': ['median', 'MEDIAN'],
+  'alpha-mask': ['amask', 'ALPHAMASK'],
   'blend-modes': ['blend', 'BLEND'],
   'sprite-split': ['sprite', 'SPRITE'],
   'blur-detect': ['blur', 'FOCUS'],
@@ -248,6 +250,7 @@ function initialConfig(): B14Config {
   if (props.tool === 'channel-merge') return { ...DEFAULT_CHANNEL_MERGE_CONFIG }
   if (props.tool === 'mask-coverage') return {}
   if (props.tool === 'median-denoise') return {}
+  if (props.tool === 'alpha-mask') return {}
   if (props.tool === 'blend-modes') return { ...DEFAULT_BLEND_CONFIG }
   if (props.tool === 'sprite-split') return { ...DEFAULT_SPRITE_SPLIT_CONFIG, frames: [] }
   return { ...DEFAULT_BLUR_DETECT_CONFIG }
@@ -281,6 +284,7 @@ function normalize(input: unknown, base: B14Config): { config: B14Config; warnin
   if (props.tool === 'channel-merge') return normalizeChannelMergeConfig(input, base as ChannelMergeConfig)
   if (props.tool === 'mask-coverage') return normalizeAlphaExtractConfig(input, {})
   if (props.tool === 'median-denoise') return normalizeAlphaExtractConfig(input, {})
+  if (props.tool === 'alpha-mask') return normalizeAlphaExtractConfig(input, {})
   if (props.tool === 'blend-modes') return normalizeBlendConfig(input, base as BlendConfig)
   if (props.tool === 'sprite-split') return normalizeSpriteSplitConfig(input, base as SpriteSplitConfig)
   return normalizeBlurDetectConfig(input, base as BlurDetectConfig)
@@ -299,6 +303,9 @@ function processFile(entry: B14Entry, jobConfig: B14Config, usedNames: Set<strin
 }
 async function processEntries(batchEntries: B14Entry[], jobConfig: B14Config, usedNames: Set<string>, context: { isCancelled: () => boolean }): Promise<B14ProcessedResult[]> {
   const files = batchEntries.map((entry) => entry.file)
+  if (props.tool === 'alpha-mask') {
+    return [await processAlphaMaskFiles(files, jobConfig, { id: batchEntries[0]?.id ?? 'alpha-mask', usedNames, isCancelled: context.isCancelled })]
+  }
   if (props.tool === 'blend-modes') {
     return [await processBlendFiles(files, jobConfig, { id: batchEntries[0]?.id ?? 'blend', usedNames, isCancelled: context.isCancelled })]
   }
@@ -334,6 +341,7 @@ function capabilities(): Record<string, unknown> {
   if (props.tool === 'channel-merge') return api(4, ['image/png'], { expectedFiles: config.value.alpha ? 4 : 3, optionalAlpha: true, sourceOrder: ['red', 'green', 'blue', 'alpha'], grayscale: 'Rec.709 luma; source alpha ignored', sizeMustMatch: true })
   if (props.tool === 'mask-coverage') return api(1, ['application/json'], { alphaSemantics: MASK_ALPHA_SEMANTICS, exportsReport: 'mask-coverage.json' })
   if (props.tool === 'median-denoise') return api(1, ['image/png'], { mode: '3x3', radius: 1, edge: 'clamp-replicate', alphaSemantics: MEDIAN_ALPHA_SEMANTICS, maxOperations: 18_000_000 }, { maxPixels: MAX_MEDIAN_PIXELS, maxEdge: MAX_MEDIAN_EDGE })
+  if (props.tool === 'alpha-mask') return api(2, ['image/png'], { order: ['base', 'mask'], mask: 'rounded-rec709-luma', alpha: 'round(baseAlpha*maskValue/255)', alphaSemantics: ALPHA_MASK_SEMANTICS, rejectsSizeMismatch: true })
   return api(1, ['application/json'], { maxSegments: MAX_SCALE_SEGMENTS, unitPattern: '^[A-Za-z]{1,8}$', rejectsZeroLength: true, deviceIndependent: true, assumption: SCALE_ASSUMPTION, exportsReport: 'scale-report.json' })
 }
 
@@ -347,7 +355,7 @@ const { results, failures, selectedResult, status, percent, isRunning, lastError
     config,
     normalizeConfig: normalize,
     processFile,
-    ...(props.tool === 'sprite-pack' || props.tool === 'channel-merge' || props.tool === 'blend-modes' ? { processEntries, minFiles: props.tool === 'blend-modes' ? 2 : 1 } : {}),
+    ...(props.tool === 'sprite-pack' || props.tool === 'channel-merge' || props.tool === 'blend-modes' || props.tool === 'alpha-mask' ? { processEntries, minFiles: props.tool === 'blend-modes' || props.tool === 'alpha-mask' ? 2 : 1 } : {}),
     resultMeta,
     listFiles,
     capabilities,
@@ -437,14 +445,14 @@ function onPick(files: File[]): void {
     entries.value = [...entries.value, ...accepted.map((file) => ({ id: `${prefix}-${++idSequence}`, file }))]
     return
   }
-  if (props.tool === 'sprite-pack' || props.tool === 'channel-merge' || props.tool === 'blend-modes' || props.tool === 'sprite-split') {
+  if (props.tool === 'sprite-pack' || props.tool === 'channel-merge' || props.tool === 'blend-modes' || props.tool === 'sprite-split' || props.tool === 'alpha-mask') {
     if (props.tool === 'blend-modes' || props.tool === 'sprite-split') clearFiles()
-    const max = props.tool === 'channel-merge' ? 4 : props.tool === 'blend-modes' ? 2 : props.tool === 'sprite-split' ? 1 : MAX_SPRITE_PACK_FILES
+    const max = props.tool === 'channel-merge' ? 4 : props.tool === 'blend-modes' || props.tool === 'alpha-mask' ? 2 : props.tool === 'sprite-split' ? 1 : MAX_SPRITE_PACK_FILES
     const limit = Math.max(0, max - entries.value.length)
     const accepted = files.filter(isSupportedRasterFile).slice(0, limit)
     lastAdd.value = { rejected: files.length - accepted.length }
     if (accepted.length === 0) return
-    if (props.tool === 'sprite-pack' || props.tool === 'channel-merge') clearResults()
+    if (props.tool === 'sprite-pack' || props.tool === 'channel-merge' || props.tool === 'alpha-mask') clearResults()
     entries.value = [
       ...entries.value,
       ...accepted.map((file) => {

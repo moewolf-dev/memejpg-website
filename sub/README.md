@@ -97,8 +97,9 @@ sub/<slug>/
 | `sub/rotate-expand/` | `/tools/rotate-expand` | 任意有限角旋转扩画布：透明背景、最近邻、直角精确、超预算拒绝，`window.memejpgRotateExpand.v1` |
 | `sub/mask-coverage/` | `/tools/mask-coverage` | 蒙版覆盖率统计：全透明/半透明/全不透明像素数与比例、非零 alpha 包围盒、无 alpha 全不透明，`window.memejpgMaskCoverage.v1` |
 | `sub/median-denoise/` | `/tools/median-denoise` | 中值降噪：固定 3×3 邻域中和椒盐噪点、边缘复制、透明像素隐藏色不参与 RGB 中值、可取消，`window.memejpgMedianDenoise.v1` |
+| `sub/alpha-mask/` | `/tools/alpha-mask` | 灰度图应用为透明蒙版：原图+等尺寸灰度蒙版→透明 PNG、Alpha 相乘不复活透明、零 Alpha 清零隐藏 RGB、尺寸不合拒绝，`window.memejpgAlphaMask.v1` |
 | `sub/image-fit-tools/` | （共享模块） | 上述两个 image-fit 工具共享的几何、配置、预置、渲染、任务和 MCP 页面 API |
-| `sub/image-toolkit/` | （共享模块） | B1–B18 四十七个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
+| `sub/image-toolkit/` | （共享模块） | B1–B19 四十八个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
 
 ## 上线前检查
 
