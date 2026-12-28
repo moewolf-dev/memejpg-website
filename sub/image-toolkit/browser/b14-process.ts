@@ -6,6 +6,7 @@ import { normalizeRotateExpandConfig, rotateExpandPixels, type RotateExpandConfi
 import { analyzeMaskCoverage, MASK_ALPHA_SEMANTICS } from '../core/mask-coverage'
 import { MAX_MEDIAN_EDGE, MAX_MEDIAN_PIXELS, medianDenoisePixels } from '../core/median-denoise'
 import { applyAlphaMaskPixels } from '../core/alpha-mask'
+import { equalizeHistogramPixels } from '../core/histogram-equalize'
 import { measureScale, normalizeScaleMeasureConfig, type ScaleMeasureConfig, type ScaleMeasureResult, type ScaleMeasurement } from '../core/scale-measure'
 import { normalizeSpritePackConfig, packSprites, safeSpritePackName, type SpritePackConfig } from '../core/sprite-pack'
 import type { SpriteFrame } from '../core/sprite-split'
@@ -232,9 +233,35 @@ export async function processScaleMeasureFile(
   }
 }
 
-function assertFileSize(file: File, prefix: 'CROP' | 'MERGE' | 'ROTATE' | 'MASK' | 'MEDIAN' | 'ALPHAMASK'): void {
+function assertFileSize(file: File, prefix: 'CROP' | 'MERGE' | 'ROTATE' | 'MASK' | 'MEDIAN' | 'ALPHAMASK' | 'HISTEQ'): void {
   if (file.size > MAX_TOOLKIT_FILE_BYTES) {
-    throw new ToolkitError(`${prefix}-1004` as 'CROP-1004' | 'MERGE-1004' | 'ROTATE-1004' | 'MASK-1004' | 'MEDIAN-1004' | 'ALPHAMASK-1004', `${file.name} is larger than ${Math.round(MAX_TOOLKIT_FILE_BYTES / 1024 / 1024)} MB`)
+    throw new ToolkitError(`${prefix}-1004` as 'CROP-1004' | 'MERGE-1004' | 'ROTATE-1004' | 'MASK-1004' | 'MEDIAN-1004' | 'ALPHAMASK-1004' | 'HISTEQ-1004', `${file.name} is larger than ${Math.round(MAX_TOOLKIT_FILE_BYTES / 1024 / 1024)} MB`)
+  }
+}
+
+export async function processHistogramEqualizeFile(
+  file: File,
+  rawConfig: unknown,
+  options: { id: string; usedNames: Set<string>; isCancelled?: () => boolean },
+): Promise<B14ProcessedResult> {
+  try {
+    void rawConfig
+    assertFileSize(file, 'HISTEQ')
+    const decoded = await decodeFileToRgba(file)
+    if (options.isCancelled?.()) throw new ToolkitError('HISTEQ-9001', 'cancelled')
+    const result = await equalizeHistogramPixels(decoded.data, decoded.width, decoded.height, { shouldCancel: options.isCancelled })
+    const blob = await sanitizedPng(result.data, result.width, result.height, 'HISTEQ-1002')
+    return {
+      id: options.id,
+      name: uniqueName(`${baseName(file.name)}-equalized.png`, options.usedNames),
+      mime: 'image/png',
+      bytes: blob.size,
+      width: result.width,
+      height: result.height,
+      blob,
+    }
+  } catch (error) {
+    throw asToolkitError(error, 'histeq')
   }
 }
 

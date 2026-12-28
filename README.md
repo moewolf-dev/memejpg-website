@@ -86,13 +86,14 @@ routed at `/tools/<slug>`:
 - `/tools/mask-coverage` → `sub/mask-coverage` (read-only alpha coverage statistics with nonzero-alpha bounding box)
 - `/tools/median-denoise` → `sub/median-denoise` (fixed 3×3 median denoise with edge and alpha semantics)
 - `/tools/alpha-mask` → `sub/alpha-mask` (apply same-size grayscale mask to base alpha, transparent PNG)
+- `/tools/histogram-equalize` → `sub/histogram-equalize` (global grayscale histogram/CDF equalization with preserved alpha)
 - `/tools/color-tone` → prebuilt `public/tools/color-tone/` bundle (source in
   `../memejpg-sub-project/color-tone-website`; hash-routed static app)
 - `/docs` → user-facing help hub for the in-browser tools
 
-The B1–B19 toolkit tools share `sub/image-toolkit/` and can be rolled back without
+The B1–B20 toolkit tools share `sub/image-toolkit/` and can be rolled back without
 a code change with `VITE_IMAGE_TOOLKIT_ENABLED=false` (B1) or the matching
-`VITE_IMAGE_TOOLKIT_B2_ENABLED` … `VITE_IMAGE_TOOLKIT_B19_ENABLED` flag (same
+`VITE_IMAGE_TOOLKIT_B2_ENABLED` … `VITE_IMAGE_TOOLKIT_B20_ENABLED` flag (same
 semantics as the collage flag). The open-source candidate catalogue and verification evidence live in
 [`docs/OPEN-SOURCE-IMAGE-TOOLS-CATALOG.md`](./docs/OPEN-SOURCE-IMAGE-TOOLS-CATALOG.md)
 and [`docs/open-source-image-tools-catalog.json`](./docs/open-source-image-tools-catalog.json);

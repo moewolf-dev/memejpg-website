@@ -50,6 +50,7 @@ declare global {
     memejpgMaskCoverage?: { apiVersion: string; v1: ToolkitApi }
     memejpgMedianDenoise?: { apiVersion: string; v1: ToolkitApi }
     memejpgAlphaMask?: { apiVersion: string; v1: ToolkitApi }
+    memejpgHistogramEqualize?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

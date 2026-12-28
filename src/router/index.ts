@@ -21,6 +21,7 @@ import {
   isImageToolkitB17Enabled,
   isImageToolkitB18Enabled,
   isImageToolkitB19Enabled,
+  isImageToolkitB20Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -465,6 +466,16 @@ const router = createRouter({
             path: '/tools/alpha-mask',
             name: 'alpha-mask',
             component: () => import('../../sub/alpha-mask/views/AlphaMaskView.vue'),
+          },
+        ]
+      : []),
+    // B20 image toolkit page (source: sub/histogram-equalize).
+    ...(isImageToolkitB20Enabled()
+      ? [
+          {
+            path: '/tools/histogram-equalize',
+            name: 'histogram-equalize',
+            component: () => import('../../sub/histogram-equalize/views/HistogramEqualizeView.vue'),
           },
         ]
       : []),
