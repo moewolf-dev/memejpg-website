@@ -47,6 +47,7 @@ declare global {
     memejpgPercentCrop?: { apiVersion: string; v1: ToolkitApi }
     memejpgChannelMerge?: { apiVersion: string; v1: ToolkitApi }
     memejpgRotateExpand?: { apiVersion: string; v1: ToolkitApi }
+    memejpgMaskCoverage?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

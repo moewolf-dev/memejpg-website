@@ -48,7 +48,8 @@ export type ToolkitApiTool =
   | 'percent-crop'
   | 'channel-merge'
   | 'rotate-expand'
-export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA' | 'CORRECT' | 'PWA' | 'BLANK' | 'BLEND' | 'SPRITE' | 'FOCUS' | 'PACK' | 'EXPOSE' | 'SCALE' | 'MERGE' | 'ROTATE'
+  | 'mask-coverage'
+export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA' | 'CORRECT' | 'PWA' | 'BLANK' | 'BLEND' | 'SPRITE' | 'FOCUS' | 'PACK' | 'EXPOSE' | 'SCALE' | 'MERGE' | 'ROTATE' | 'MASK'
 
 export interface ToolkitMethodDescriptor {
   name: string
@@ -59,370 +60,132 @@ export interface ToolkitMethodDescriptor {
 
 const emptyInput = { type: 'object', properties: {}, additionalProperties: false }
 
-const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
-  'exif-cleaner': {
-    type: 'object',
-    properties: {
-      mode: { enum: ['gps', 'all'] },
-      fixOrientation: { type: 'boolean' },
-      keepColorProfile: { type: 'boolean' },
-    },
-    additionalProperties: false,
-  },
-  'trim-image-borders': {
-    type: 'object',
-    properties: {
-      mode: { enum: ['transparent', 'color'] },
-      tolerance: { type: 'integer', minimum: 0, maximum: 255 },
-      format: { enum: ['auto', 'png', 'jpeg'] },
-    },
-    additionalProperties: false,
-  },
-  'image-diff': {
-    type: 'object',
-    properties: {
-      threshold: { type: 'number', minimum: 0, maximum: 1 },
-      diffColor: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
-      mismatch: { enum: ['reject', 'pad'] },
-    },
-    additionalProperties: false,
-  },
-  'image-size-report': { type: 'object', properties: {}, additionalProperties: false },
-  'nine-grid-slice': {
-    type: 'object',
-    properties: {
-      fit: { enum: ['cover', 'contain'] },
-      format: { enum: ['png', 'jpeg'] },
-    },
-    additionalProperties: false,
-  },
-  'colorblind-sim': {
-    type: 'object',
-    properties: {
-      type: { enum: ['protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia'] },
-      anomalize: { type: 'boolean' },
-    },
-    additionalProperties: false,
-  },
-  'region-mosaic': {
-    type: 'object',
-    properties: {
-      mode: { enum: ['solid', 'pixelate', 'blur'] },
-      color: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
-      strength: { type: 'integer', minimum: 2, maximum: 64 },
-      regions: {
-        type: 'array',
-        maxItems: 20,
-        items: {
-          type: 'object',
-          properties: {
-            x: { type: 'integer', minimum: 0 },
-            y: { type: 'integer', minimum: 0 },
-            width: { type: 'integer', minimum: 1 },
-            height: { type: 'integer', minimum: 1 },
-          },
-          required: ['x', 'y', 'width', 'height'],
-        },
-      },
-    },
-    additionalProperties: false,
-  },
-  'palette-css': {
-    type: 'object',
-    properties: { count: { type: 'integer', minimum: 2, maximum: 10 } },
-    additionalProperties: false,
-  },
-  blurhash: {
-    type: 'object',
-    properties: {
-      componentX: { type: 'integer', minimum: 1, maximum: 9 },
-      componentY: { type: 'integer', minimum: 1, maximum: 9 },
-    },
-    additionalProperties: false,
-  },
-  'icc-viewer': { type: 'object', properties: {}, additionalProperties: false },
-  'color-replace': {
-    type: 'object',
-    properties: {
-      target: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
-      replacement: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
-      tolerance: { type: 'integer', minimum: 0, maximum: 100 },
-    },
-    additionalProperties: false,
-  },
-  'animation-frames': { type: 'object', properties: {}, additionalProperties: false },
-  'extract-thumbnail': { type: 'object', properties: {}, additionalProperties: false },
-  'histogram-view': { type: 'object', properties: {}, additionalProperties: false },
-  watermark: {
-    type: 'object',
-    properties: {
-      type: { enum: ['text', 'image'] },
-      text: { type: 'string', maxLength: 200 },
-      fontSize: { type: 'integer', minimum: 8, maximum: 200 },
-      color: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
-      opacity: { type: 'integer', minimum: 0, maximum: 100 },
-      rotation: { type: 'integer', minimum: -180, maximum: 180 },
-      position: { enum: ['top-left', 'top-right', 'bottom-left', 'bottom-right', 'center'] },
-      tile: { type: 'boolean' },
-      scale: { type: 'integer', minimum: 5, maximum: 200 },
-    },
-    additionalProperties: false,
-  },
-  'metadata-compare': {
-    type: 'object',
-    properties: { revealSensitive: { type: 'boolean' } },
-    additionalProperties: false,
-  },
-  'unsharp-mask': {
-    type: 'object',
-    properties: {
-      radius: { type: 'integer', minimum: 1, maximum: 12 },
-      amount: { type: 'integer', minimum: 0, maximum: 300 },
-      threshold: { type: 'integer', minimum: 0, maximum: 255 },
-    },
-    additionalProperties: false,
-  },
-  'chroma-key': {
-    type: 'object',
-    properties: {
-      keyColor: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
-      tolerance: { type: 'integer', minimum: 0, maximum: 100 },
-      edgeMode: { enum: ['hard', 'soft', 'despill'] },
-      softness: { type: 'integer', minimum: 0, maximum: 100 },
-    },
-    additionalProperties: false,
-  },
-  'exif-rename': {
-    type: 'object',
-    properties: {
-      prefix: { type: 'string', maxLength: 32 },
-      includeOriginalName: { type: 'boolean' },
-    },
-    additionalProperties: false,
-  },
-  'long-image-slice': {
-    type: 'object',
-    properties: {
-      height: { type: 'integer', minimum: 64, maximum: 4096 },
-      format: { enum: ['png', 'jpeg'] },
-    },
-    additionalProperties: false,
-  },
-  'rgb-split': { type: 'object', properties: {}, additionalProperties: false },
-  'magic-format-detect': { type: 'object', properties: {}, additionalProperties: false },
-  'flatten-background': {
-    type: 'object',
-    properties: {
-      background: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
-      format: { enum: ['png', 'jpeg'] },
-    },
-    additionalProperties: false,
-  },
-  'pixel-nearest': {
-    type: 'object',
-    properties: { factor: { type: 'integer', minimum: 2, maximum: 16 } },
-    additionalProperties: false,
-  },
-  'circle-crop': {
-    type: 'object',
-    properties: {
-      shape: { enum: ['circle', 'rounded'] },
-      radius: { type: 'integer', minimum: 0, maximum: 50 },
-      offsetX: { type: 'integer', minimum: 0, maximum: 100 },
-      offsetY: { type: 'integer', minimum: 0, maximum: 100 },
-    },
-    additionalProperties: false,
-  },
-  threshold: {
-    type: 'object',
-    properties: {
-      mode: { enum: ['manual', 'otsu'] },
-      threshold: { type: 'integer', minimum: 0, maximum: 255 },
-    },
-    additionalProperties: false,
-  },
-  'color-picker-contrast': {
-    type: 'object',
-    properties: {
-      backdrop: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
-      text: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
-      background: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
-      active: { enum: ['text', 'background'] },
-    },
-    additionalProperties: false,
-  },
-  'exif-copyright': {
-    type: 'object',
-    properties: {
-      artist: { type: 'string', maxLength: 256 },
-      copyright: { type: 'string', maxLength: 256 },
-    },
-    additionalProperties: false,
-  },
-  'batch-flip': {
-    type: 'object',
-    properties: {
-      horizontal: { type: 'boolean' },
-      vertical: { type: 'boolean' },
-    },
-    additionalProperties: false,
-  },
-  'normal-map': {
-    type: 'object',
-    properties: {
-      strength: { type: 'integer', minimum: 1, maximum: 20 },
-      boundary: { enum: ['clamp', 'wrap'] },
-      green: { enum: ['opengl', 'directx'] },
-    },
-    additionalProperties: false,
-  },
-  'add-border': {
-    type: 'object',
-    properties: {
-      top: { type: 'integer', minimum: 0, maximum: 4096 },
-      right: { type: 'integer', minimum: 0, maximum: 4096 },
-      bottom: { type: 'integer', minimum: 0, maximum: 4096 },
-      left: { type: 'integer', minimum: 0, maximum: 4096 },
-      color: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
-      transparent: { type: 'boolean' },
-    },
-    additionalProperties: false,
-  },
-  duotone: {
-    type: 'object',
-    properties: {
-      shadow: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
-      highlight: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
-    },
-    additionalProperties: false,
-  },
-  'alpha-extract': { type: 'object', properties: {}, additionalProperties: false },
-  'color-correct': {
-    type: 'object',
-    properties: { reference: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' } },
-    additionalProperties: false,
-  },
-  'pwa-icons': {
-    type: 'object',
-    properties: {
-      maskable: { type: 'boolean' },
-      background: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
-    },
-    additionalProperties: false,
-  },
-  'blank-detect': {
-    type: 'object',
-    properties: { tolerance: { type: 'integer', minimum: 0, maximum: 64 } },
-    additionalProperties: false,
-  },
-  'blend-modes': {
-    type: 'object',
-    properties: {
-      mode: { enum: ['multiply', 'screen', 'overlay'] },
-      align: { enum: ['center', 'top-left', 'bottom-right'] },
-    },
-    additionalProperties: false,
-  },
-  'sprite-split': {
-    type: 'object',
-    properties: {
-      frames: {
-        type: 'array',
-        minItems: 1,
-        maxItems: 128,
-        items: {
-          type: 'object',
-          properties: {
-            name: { type: 'string', maxLength: 60, pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$' },
-            x: { type: 'integer', minimum: 0 },
-            y: { type: 'integer', minimum: 0 },
-            w: { type: 'integer', minimum: 1 },
-            h: { type: 'integer', minimum: 1 },
-          },
-          required: ['name', 'x', 'y', 'w', 'h'],
-          additionalProperties: false,
-        },
-      },
-    },
-    additionalProperties: false,
-  },
-  'blur-detect': {
-    type: 'object',
-    properties: { threshold: { type: 'integer', minimum: 0, maximum: 100000 } },
-    additionalProperties: false,
-  },
-  'sprite-pack': {
-    type: 'object',
-    properties: {
-      maxWidth: { type: 'integer', minimum: 4, maximum: 8192 },
-      padding: { type: 'integer', minimum: 0, maximum: 16 },
-    },
-    additionalProperties: false,
-  },
-  'exposure-detect': {
-    type: 'object',
-    properties: {
-      low: { type: 'integer', minimum: 0, maximum: 255 },
-      high: { type: 'integer', minimum: 0, maximum: 255 },
-    },
-    additionalProperties: false,
-  },
-  'scale-measure': {
-    type: 'object',
-    properties: {
-      reference: {
-        type: 'object',
-        properties: {
-          x1: { type: 'number' },
-          y1: { type: 'number' },
-          x2: { type: 'number' },
-          y2: { type: 'number' },
-        },
-        required: ['x1', 'y1', 'x2', 'y2'],
-        additionalProperties: false,
-      },
-      unitLength: { type: 'number', exclusiveMinimum: 0, maximum: 1000000000 },
-      unit: { type: 'string', pattern: '^[A-Za-z]{1,8}$' },
-      segments: {
-        type: 'array',
-        maxItems: 20,
-        items: {
-          type: 'object',
-          properties: {
-            name: { type: 'string', maxLength: 64 },
-            x1: { type: 'number' },
-            y1: { type: 'number' },
-            x2: { type: 'number' },
-            y2: { type: 'number' },
-          },
-          required: ['x1', 'y1', 'x2', 'y2'],
-          additionalProperties: false,
-        },
-      },
-    },
-    additionalProperties: false,
-  },
+const bool = { type: 'boolean' }
+const num = { type: 'number' }
+const hex = { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' }
+const int = (minimum: number, maximum: number) => ({ type: 'integer', minimum, maximum })
+const intMin = (minimum: number) => ({ type: 'integer', minimum })
+const en = (...values: string[]) => ({ enum: values })
+const str = (maxLength: number, pattern?: string) => ({ type: 'string', maxLength, ...(pattern ? { pattern } : {}) })
+const o = (properties: Record<string, unknown>, required?: string[], allowExtra = false) => ({
+  type: 'object',
+  properties,
+  ...(required ? { required } : {}),
+  ...(allowExtra ? {} : { additionalProperties: false }),
+})
 
-  'percent-crop': {
-    type: 'object',
-    properties: {
-      x: { type: 'number', minimum: 0, maximum: 100 },
-      y: { type: 'number', minimum: 0, maximum: 100 },
-      width: { type: 'number', exclusiveMinimum: 0, maximum: 100 },
-      height: { type: 'number', exclusiveMinimum: 0, maximum: 100 },
+const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
+  'exif-cleaner': o({ mode: en('gps', 'all'), fixOrientation: bool, keepColorProfile: bool }),
+  'trim-image-borders': o({ mode: en('transparent', 'color'), tolerance: int(0, 255), format: en('auto', 'png', 'jpeg') }),
+  'image-diff': o({ threshold: { type: 'number', minimum: 0, maximum: 1 }, diffColor: hex, mismatch: en('reject', 'pad') }),
+  'image-size-report': emptyInput,
+  'nine-grid-slice': o({ fit: en('cover', 'contain'), format: en('png', 'jpeg') }),
+  'colorblind-sim': o({ type: en('protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia'), anomalize: bool }),
+  'region-mosaic': o({
+    mode: en('solid', 'pixelate', 'blur'),
+    color: hex,
+    strength: int(2, 64),
+    regions: {
+      type: 'array',
+      maxItems: 20,
+      items: o(
+        { x: intMin(0), y: intMin(0), width: intMin(1), height: intMin(1) },
+        ['x', 'y', 'width', 'height'],
+        true,
+      ),
     },
-    additionalProperties: false,
-  },
-  'channel-merge': {
-    type: 'object',
-    properties: { alpha: { type: 'boolean' } },
-    additionalProperties: false,
-  },
-  'rotate-expand': {
-    type: 'object',
-    properties: { angle: { type: 'number' } },
-    additionalProperties: false,
-  },
+  }),
+  'palette-css': o({ count: int(2, 10) }),
+  blurhash: o({ componentX: int(1, 9), componentY: int(1, 9) }),
+  'icc-viewer': emptyInput,
+  'color-replace': o({ target: hex, replacement: hex, tolerance: int(0, 100) }),
+  'animation-frames': emptyInput,
+  'extract-thumbnail': emptyInput,
+  'histogram-view': emptyInput,
+  watermark: o({
+    type: en('text', 'image'),
+    text: { type: 'string', maxLength: 200 },
+    fontSize: int(8, 200),
+    color: hex,
+    opacity: int(0, 100),
+    rotation: int(-180, 180),
+    position: en('top-left', 'top-right', 'bottom-left', 'bottom-right', 'center'),
+    tile: bool,
+    scale: int(5, 200),
+  }),
+  'metadata-compare': o({ revealSensitive: bool }),
+  'unsharp-mask': o({ radius: int(1, 12), amount: int(0, 300), threshold: int(0, 255) }),
+  'chroma-key': o({ keyColor: hex, tolerance: int(0, 100), edgeMode: en('hard', 'soft', 'despill'), softness: int(0, 100) }),
+  'exif-rename': o({ prefix: { type: 'string', maxLength: 32 }, includeOriginalName: bool }),
+  'long-image-slice': o({ height: int(64, 4096), format: en('png', 'jpeg') }),
+  'rgb-split': emptyInput,
+  'magic-format-detect': emptyInput,
+  'flatten-background': o({ background: hex, format: en('png', 'jpeg') }),
+  'pixel-nearest': o({ factor: int(2, 16) }),
+  'circle-crop': o({ shape: en('circle', 'rounded'), radius: int(0, 50), offsetX: int(0, 100), offsetY: int(0, 100) }),
+  threshold: o({ mode: en('manual', 'otsu'), threshold: int(0, 255) }),
+  'color-picker-contrast': o({ backdrop: hex, text: hex, background: hex, active: en('text', 'background') }),
+  'exif-copyright': o({ artist: { type: 'string', maxLength: 256 }, copyright: { type: 'string', maxLength: 256 } }),
+  'batch-flip': o({ horizontal: bool, vertical: bool }),
+  'normal-map': o({ strength: int(1, 20), boundary: en('clamp', 'wrap'), green: en('opengl', 'directx') }),
+  'add-border': o({ top: int(0, 4096), right: int(0, 4096), bottom: int(0, 4096), left: int(0, 4096), color: hex, transparent: bool }),
+  duotone: o({ shadow: hex, highlight: hex }),
+  'alpha-extract': emptyInput,
+  'color-correct': o({ reference: hex }),
+  'pwa-icons': o({ maskable: bool, background: hex }),
+  'blank-detect': o({ tolerance: int(0, 64) }),
+  'blend-modes': o({ mode: en('multiply', 'screen', 'overlay'), align: en('center', 'top-left', 'bottom-right') }),
+  'sprite-split': o({
+    frames: {
+      type: 'array',
+      minItems: 1,
+      maxItems: 128,
+      items: o(
+        {
+          name: str(60, '^[A-Za-z0-9][A-Za-z0-9._-]*$'),
+          x: intMin(0),
+          y: intMin(0),
+          w: intMin(1),
+          h: intMin(1),
+        },
+        ['name', 'x', 'y', 'w', 'h'],
+      ),
+    },
+  }),
+  'blur-detect': o({ threshold: int(0, 100000) }),
+  'sprite-pack': o({ maxWidth: int(4, 8192), padding: int(0, 16) }),
+  'exposure-detect': o({ low: int(0, 255), high: int(0, 255) }),
+  'scale-measure': o({
+    reference: o(
+      { x1: num, y1: num, x2: num, y2: num },
+      ['x1', 'y1', 'x2', 'y2'],
+    ),
+    unitLength: { type: 'number', exclusiveMinimum: 0, maximum: 1000000000 },
+    unit: { type: 'string', pattern: '^[A-Za-z]{1,8}$' },
+    segments: {
+      type: 'array',
+      maxItems: 20,
+      items: o(
+        {
+          name: { type: 'string', maxLength: 64 },
+          x1: num,
+          y1: num,
+          x2: num,
+          y2: num,
+        },
+        ['x1', 'y1', 'x2', 'y2'],
+      ),
+    },
+  }),
+  'percent-crop': o({
+    x: { type: 'number', minimum: 0, maximum: 100 },
+    y: { type: 'number', minimum: 0, maximum: 100 },
+    width: { type: 'number', exclusiveMinimum: 0, maximum: 100 },
+    height: { type: 'number', exclusiveMinimum: 0, maximum: 100 },
+  }),
+  'channel-merge': o({ alpha: bool }),
+  'rotate-expand': o({ angle: num }),
+  'mask-coverage': emptyInput,
 }
 
 export const toolkitLimits = {

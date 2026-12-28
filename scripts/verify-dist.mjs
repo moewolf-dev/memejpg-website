@@ -114,6 +114,7 @@ requireFile(
     text.includes('/tools/scale-measure') &&
     text.includes('/tools/percent-crop') &&
     text.includes('/tools/rotate-expand') &&
+    text.includes('/tools/mask-coverage') &&
     text.includes('/tools/channel-merge') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',

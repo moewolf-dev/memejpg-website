@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -345,7 +345,7 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8 + B9 + B10 + B11 + B12 + B13 + B14 + B15 + B16, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8 + B9 + B10 + B11 + B12 + B13 + B14 + B15 + B16 + B17, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
     test.setTimeout(600_000)
     const audit = createAudit(context, page)
@@ -1630,7 +1630,29 @@ test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('rotate-expand', 'rotate:nav', 'rotate:process')
 
-    // 46. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 46. B17 mask-coverage
+    audit.setPhase('mask:nav')
+    await page.goto('/tools/mask-coverage?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgMaskCoverage')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const maskFile = `secret-mask-${nonce}.png`
+    const maskPng = await canvasPng(page, 20, 16, 'changed')
+    allMarkers.push(maskFile, nonce)
+    allSources.push(maskPng)
+    audit.setPhase('mask:process')
+    await page.getByTestId('mask-file-input').setInputFiles({ name: maskFile, mimeType: 'image/png', buffer: maskPng })
+    const maskStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgMaskCoverage: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgMaskCoverage.v1.process(),
+    )
+    expect(maskStarted.ok).toBe(true)
+    if (!maskStarted.ok || !maskStarted.value) return
+    await waitForJob(page, 'memejpgMaskCoverage', maskStarted.value.jobId)
+    await clickDownload(page, 'mask-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('mask-coverage', 'mask:nav', 'mask:process')
+
+    // 47. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

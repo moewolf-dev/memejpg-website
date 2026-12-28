@@ -18,6 +18,7 @@ import {
   isImageToolkitB14Enabled,
   isImageToolkitB15Enabled,
   isImageToolkitB16Enabled,
+  isImageToolkitB17Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -432,6 +433,16 @@ const router = createRouter({
             path: '/tools/rotate-expand',
             name: 'rotate-expand',
             component: () => import('../../sub/rotate-expand/views/RotateExpandView.vue'),
+          },
+        ]
+      : []),
+    // B17 image toolkit page (source: sub/mask-coverage).
+    ...(isImageToolkitB17Enabled()
+      ? [
+          {
+            path: '/tools/mask-coverage',
+            name: 'mask-coverage',
+            component: () => import('../../sub/mask-coverage/views/MaskCoverageView.vue'),
           },
         ]
       : []),

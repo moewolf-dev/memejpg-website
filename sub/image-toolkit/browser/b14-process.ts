@@ -3,6 +3,7 @@ import { asToolkitError, ToolkitError } from '../core/errors'
 import { mergeChannels, normalizeChannelMergeConfig, type ChannelMergeConfig, type GrayChannelSource } from '../core/channel-merge'
 import { cropPercentPixels, normalizePercentCropConfig, type PercentCropConfig } from '../core/percent-crop'
 import { normalizeRotateExpandConfig, rotateExpandPixels, type RotateExpandConfig } from '../core/rotate-expand'
+import { analyzeMaskCoverage, MASK_ALPHA_SEMANTICS } from '../core/mask-coverage'
 import { measureScale, normalizeScaleMeasureConfig, type ScaleMeasureConfig, type ScaleMeasureResult, type ScaleMeasurement } from '../core/scale-measure'
 import { normalizeSpritePackConfig, packSprites, safeSpritePackName, type SpritePackConfig } from '../core/sprite-pack'
 import type { SpriteFrame } from '../core/sprite-split'
@@ -90,6 +91,13 @@ export interface B14ProcessedResult {
   interpolation?: string
   mappedPixels?: number
   backgroundPixels?: number
+  semiTransparentPixels?: number
+  transparentRatio?: number
+  semiTransparentRatio?: number
+  opaqueRatio?: number
+  nonzeroAlphaPixels?: number
+  nonzeroRatio?: number
+  boundingBox?: { x: number; y: number; width: number; height: number } | null
 }
 
 export async function processSpritePackFiles(
@@ -220,9 +228,37 @@ export async function processScaleMeasureFile(
   }
 }
 
-function assertFileSize(file: File, prefix: 'CROP' | 'MERGE' | 'ROTATE'): void {
+function assertFileSize(file: File, prefix: 'CROP' | 'MERGE' | 'ROTATE' | 'MASK'): void {
   if (file.size > MAX_TOOLKIT_FILE_BYTES) {
-    throw new ToolkitError(`${prefix}-1004` as 'CROP-1004' | 'MERGE-1004' | 'ROTATE-1004', `${file.name} is larger than ${Math.round(MAX_TOOLKIT_FILE_BYTES / 1024 / 1024)} MB`)
+    throw new ToolkitError(`${prefix}-1004` as 'CROP-1004' | 'MERGE-1004' | 'ROTATE-1004' | 'MASK-1004', `${file.name} is larger than ${Math.round(MAX_TOOLKIT_FILE_BYTES / 1024 / 1024)} MB`)
+  }
+}
+
+export async function processMaskCoverageFile(
+  file: File,
+  rawConfig: unknown,
+  options: { id: string; usedNames: Set<string>; isCancelled?: () => boolean },
+): Promise<B14ProcessedResult> {
+  try {
+    assertFileSize(file, 'MASK')
+    void rawConfig
+    const decoded = await decodeFileToRgba(file)
+    if (options.isCancelled?.()) throw new ToolkitError('MASK-9001', 'cancelled')
+    const result = analyzeMaskCoverage(decoded.data, decoded.width, decoded.height)
+    const payload = { tool: 'mask-coverage', version: '1.0', file: file.name, ...result, alphaSemantics: MASK_ALPHA_SEMANTICS }
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+    return {
+      id: options.id,
+      name: uniqueName(`${baseName(file.name)}-mask-coverage.json`, options.usedNames),
+      mime: 'application/json',
+      bytes: blob.size,
+      blob,
+      ...result,
+      tool: 'mask-coverage',
+      version: '1.0',
+    }
+  } catch (error) {
+    throw asToolkitError(error, 'mask')
   }
 }
 

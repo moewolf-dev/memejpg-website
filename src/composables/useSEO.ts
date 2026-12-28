@@ -17,6 +17,55 @@ interface SEOData {
   twitterImage?: string
 }
 
+const TOOL_SEO: Record<string, string> = {
+  'exif-cleaner': 'remove exif, remove gps, metadata cleaner, EXIF 隐私清理',
+  'trim-image-borders': 'trim border, autocrop, remove white border, 自动裁边',
+  'image-diff': 'image diff, compare images, diff heatmap, 图片对比',
+  'image-size-report': 'image size report, image dimensions csv, batch image size, 图片尺寸清单',
+  'nine-grid-slice': 'nine grid slice, 3x3 image splitter, instagram grid, 九宫格切图',
+  'colorblind-sim': 'color blindness simulator, deuteranopia, protanopia, tritanopia, 色觉模拟',
+  'region-mosaic': 'redact image, mosaic privacy mask, hide image area, 图片打码',
+  'palette-css': 'color palette from image, dominant colors css, css variables, 主色提取',
+  blurhash: 'blurhash generator, image placeholder, blurhash encode, BlurHash 占位符',
+  'icc-viewer': 'icc profile viewer, colour profile, jpeg icc, png icc, 色彩配置查看',
+  'color-replace': 'replace color, color tolerance, recolor image, 指定颜色替换',
+  'animation-frames': 'gif frame extractor, apng frames, animation to png, 动图逐帧导出',
+  'extract-thumbnail': 'exif thumbnail extractor, embedded thumbnail, jpeg thumbnail, EXIF 缩略图提取',
+  'histogram-view': 'histogram viewer, luminance histogram, exposure check, 直方图检查',
+  watermark: 'add watermark, image watermark, text watermark, batch watermark, 批量加水印',
+  'metadata-compare': 'metadata compare, exif comparison, image metadata diff, 元数据对比',
+  'unsharp-mask': 'unsharp mask, sharpen image, usm radius amount threshold, USM 锐化',
+  'chroma-key': 'chroma key, color key transparency, green screen removal, 手动色键透明化',
+  'exif-rename': 'batch rename exif date, photo rename, DateTimeOriginal, EXIF 时间批量重命名',
+  'long-image-slice': 'long screenshot slicer, split long image, tall image split, 长图等宽分片',
+  'rgb-split': 'rgb channel split, grayscale channels, channel extractor, RGB 通道拆分',
+  'magic-format-detect': 'magic bytes, file signature, image format detector, 文件签名识别',
+  'flatten-background': 'flatten transparent png, solid background, composite alpha, 透明图合成背景',
+  'pixel-nearest': 'nearest neighbor upscale, pixel art upscaler, integer scale, 像素画最近邻放大',
+  'circle-crop': 'circle crop, rounded corners, transparent png crop, 圆形圆角裁切',
+  threshold: 'black white threshold, otsu threshold, binary image, 黑白阈值化',
+  'color-picker-contrast': 'color picker, wcag contrast checker, accessibility contrast, 取色器对比度',
+  'exif-copyright': 'write exif artist, copyright exif, jpeg metadata writer, 写入作者版权 EXIF',
+  'batch-flip': 'flip image, mirror image, batch flip, 批量翻转镜像',
+  'normal-map': 'normal map generator, height to normal, tangent space normal, 法线贴图生成',
+  'add-border': 'add border to image, image padding, transparent border, 添加边框留白',
+  duotone: 'duotone gradient map, shadow highlight colors, duotone effect, 双色调渐变映射',
+  'alpha-extract': 'extract alpha channel, alpha mask, transparency mask, 提取 Alpha 蒙版',
+  'color-correct': 'reference color correction, white balance reference, neutral color cast, 参考色卡白平衡 色彩校正',
+  'pwa-icons': 'pwa icons, maskable icon generator, manifest json, PWA 图标包 manifest',
+  'blank-detect': 'blank image detector, solid color check, near blank tolerance, 纯色 空白图片检测',
+  'blend-modes': 'blend modes, multiply screen overlay, two image compositing, 两图混合模式',
+  'sprite-split': 'sprite sheet splitter, frame json, sprite frames zip, 精灵表 帧表拆分',
+  'blur-detect': 'blur detector, laplacian variance, batch sharpness filter, 批量失焦筛选',
+  'sprite-pack': 'sprite sheet packer, json atlas, sprite frames zip, 精灵表打包 帧表',
+  'exposure-detect': 'overexposure detector, underexposure detection, highlight shadow mask, 过曝 欠曝 区域检测',
+  'scale-measure': 'calibrated distance measure, reference line scale, image ruler, 标尺校准 图像距离测量',
+  'percent-crop': 'percentage rectangle crop, explicit crop region, 百分比矩形裁剪',
+  'channel-merge': 'merge rgb channels, grayscale channel combine, 通道重新组合',
+  'rotate-expand': 'rotate image, expand canvas, arbitrary angle rotation, transparent background, 任意角度旋转 扩画布',
+  'mask-coverage': 'alpha coverage, transparency statistics, mask coverage, bounding box, 蒙版覆盖率 透明面积统计',
+}
+
 export function useSEO() {
   const { locale, t } = useI18n()
   const route = useRoute()
@@ -312,107 +361,16 @@ export function useSEO() {
           url: `https://memejpg.com${route.path}`,
         },
       )
-    } else if (
-      route.name === 'exif-cleaner' ||
-      route.name === 'trim-image-borders' ||
-      route.name === 'image-diff' ||
-      route.name === 'image-size-report' ||
-      route.name === 'nine-grid-slice' ||
-      route.name === 'colorblind-sim' ||
-      route.name === 'region-mosaic' ||
-      route.name === 'palette-css' ||
-      route.name === 'blurhash' ||
-      route.name === 'icc-viewer' ||
-      route.name === 'color-replace' ||
-      route.name === 'animation-frames' ||
-      route.name === 'extract-thumbnail' ||
-      route.name === 'histogram-view' ||
-      route.name === 'watermark' ||
-      route.name === 'metadata-compare' ||
-      route.name === 'unsharp-mask' ||
-      route.name === 'chroma-key' ||
-      route.name === 'exif-rename' ||
-      route.name === 'long-image-slice' ||
-      route.name === 'rgb-split' ||
-      route.name === 'magic-format-detect' ||
-      route.name === 'flatten-background' ||
-      route.name === 'pixel-nearest' ||
-      route.name === 'circle-crop' ||
-      route.name === 'threshold' ||
-      route.name === 'color-picker-contrast' ||
-      route.name === 'exif-copyright' ||
-      route.name === 'batch-flip' ||
-      route.name === 'normal-map' ||
-      route.name === 'add-border' ||
-      route.name === 'duotone' ||
-      route.name === 'alpha-extract' ||
-      route.name === 'color-correct' ||
-      route.name === 'pwa-icons' ||
-      route.name === 'blank-detect' ||
-      route.name === 'blend-modes' ||
-      route.name === 'sprite-split' ||
-      route.name === 'blur-detect' ||
-      route.name === 'sprite-pack' ||
-      route.name === 'exposure-detect' ||
-      route.name === 'scale-measure' ||
-      route.name === 'percent-crop' ||
-      route.name === 'rotate-expand' ||
-      route.name === 'channel-merge'
-    ) {
-      const meta = {
-        'exif-cleaner': ['exifCleaner', 'remove exif, remove gps, metadata cleaner, EXIF 隐私清理'],
-        'trim-image-borders': ['trimBorders', 'trim border, autocrop, remove white border, 自动裁边'],
-        'image-diff': ['imageDiff', 'image diff, compare images, diff heatmap, 图片对比'],
-        'image-size-report': ['imageSizeReport', 'image size report, image dimensions csv, batch image size, 图片尺寸清单'],
-        'nine-grid-slice': ['nineGridSlice', 'nine grid slice, 3x3 image splitter, instagram grid, 九宫格切图'],
-        'colorblind-sim': ['colorblindSim', 'color blindness simulator, deuteranopia, protanopia, tritanopia, 色觉模拟'],
-        'region-mosaic': ['regionMosaic', 'redact image, mosaic privacy mask, hide image area, 图片打码'],
-        'palette-css': ['paletteCss', 'color palette from image, dominant colors css, css variables, 主色提取'],
-        blurhash: ['blurhash', 'blurhash generator, image placeholder, blurhash encode, BlurHash 占位符'],
-        'icc-viewer': ['iccViewer', 'icc profile viewer, colour profile, jpeg icc, png icc, 色彩配置查看'],
-        'color-replace': ['colorReplace', 'replace color, color tolerance, recolor image, 指定颜色替换'],
-        'animation-frames': ['animationFrames', 'gif frame extractor, apng frames, animation to png, 动图逐帧导出'],
-        'extract-thumbnail': ['extractThumbnail', 'exif thumbnail extractor, embedded thumbnail, jpeg thumbnail, EXIF 缩略图提取'],
-        'histogram-view': ['histogramView', 'histogram viewer, luminance histogram, exposure check, 直方图检查'],
-        watermark: ['watermark', 'add watermark, image watermark, text watermark, batch watermark, 批量加水印'],
-        'metadata-compare': ['metadataCompare', 'metadata compare, exif comparison, image metadata diff, 元数据对比'],
-        'unsharp-mask': ['unsharpMask', 'unsharp mask, sharpen image, usm radius amount threshold, USM 锐化'],
-        'chroma-key': ['chromaKey', 'chroma key, color key transparency, green screen removal, 手动色键透明化'],
-        'exif-rename': ['exifRename', 'batch rename exif date, photo rename, DateTimeOriginal, EXIF 时间批量重命名'],
-        'long-image-slice': ['longImageSlice', 'long screenshot slicer, split long image, tall image split, 长图等宽分片'],
-        'rgb-split': ['rgbSplit', 'rgb channel split, grayscale channels, channel extractor, RGB 通道拆分'],
-        'magic-format-detect': ['magicFormatDetect', 'magic bytes, file signature, image format detector, 文件签名识别'],
-        'flatten-background': ['flattenBackground', 'flatten transparent png, solid background, composite alpha, 透明图合成背景'],
-        'pixel-nearest': ['pixelNearest', 'nearest neighbor upscale, pixel art upscaler, integer scale, 像素画最近邻放大'],
-        'circle-crop': ['circleCrop', 'circle crop, rounded corners, transparent png crop, 圆形圆角裁切'],
-        threshold: ['threshold', 'black white threshold, otsu threshold, binary image, 黑白阈值化'],
-        'color-picker-contrast': ['colorPickerContrast', 'color picker, wcag contrast checker, accessibility contrast, 取色器对比度'],
-        'exif-copyright': ['exifCopyright', 'write exif artist, copyright exif, jpeg metadata writer, 写入作者版权 EXIF'],
-        'batch-flip': ['batchFlip', 'flip image, mirror image, batch flip, 批量翻转镜像'],
-        'normal-map': ['normalMap', 'normal map generator, height to normal, tangent space normal, 法线贴图生成'],
-        'add-border': ['addBorder', 'add border to image, image padding, transparent border, 添加边框留白'],
-        duotone: ['duotone', 'duotone gradient map, shadow highlight colors, duotone effect, 双色调渐变映射'],
-        'alpha-extract': ['alphaExtract', 'extract alpha channel, alpha mask, transparency mask, 提取 Alpha 蒙版'],
-        'color-correct': ['colorCorrect', 'reference color correction, white balance reference, neutral color cast, 参考色卡白平衡 色彩校正'],
-        'pwa-icons': ['pwaIcons', 'pwa icons, maskable icon generator, manifest json, PWA 图标包 manifest'],
-        'blank-detect': ['blankDetect', 'blank image detector, solid color check, near blank tolerance, 纯色 空白图片检测'],
-        'blend-modes': ['blendModes', 'blend modes, multiply screen overlay, two image compositing, 两图混合模式'],
-        'sprite-split': ['spriteSplit', 'sprite sheet splitter, frame json, sprite frames zip, 精灵表 帧表拆分'],
-        'blur-detect': ['blurDetect', 'blur detector, laplacian variance, batch sharpness filter, 批量失焦筛选'],
-        'sprite-pack': ['spritePack', 'sprite sheet packer, json atlas, sprite frames zip, 精灵表打包 帧表'],
-        'exposure-detect': ['exposureDetect', 'overexposure detector, underexposure detection, highlight shadow mask, 过曝 欠曝 区域检测'],
-        'scale-measure': ['scaleMeasure', 'calibrated distance measure, reference line scale, image ruler, 标尺校准 图像距离测量'],
-        'percent-crop': ['percentCrop', 'percentage rectangle crop, explicit crop region, 百分比矩形裁剪'],
-        'channel-merge': ['channelMerge', 'merge rgb channels, grayscale channel combine, 通道重新组合'],
-        'rotate-expand': ['rotateExpand', 'rotate image, expand canvas, arbitrary angle rotation, transparent background, 任意角度旋转 扩画布'],
-      }[route.name]
-      const name = t(`tools.${meta[0]}.name`)
-      const description = t(`tools.${meta[0]}.description`)
+    } else if (typeof route.name === 'string' && TOOL_SEO[route.name]) {
+      const slug = route.name
+      const toolKey = slug === 'trim-image-borders' ? 'trimBorders' : slug.replace(/-([a-z])/g, (_, char: string) => char.toUpperCase())
+      const name = t(`tools.${toolKey}.name`)
+      const description = t(`tools.${toolKey}.description`)
       const title = `${name} | MemeJPG`
       updateSEO({
         title,
         description,
-        keywords: meta[1],
+        keywords: TOOL_SEO[slug],
         ogTitle: title,
         ogDescription: description,
         twitterTitle: title,
