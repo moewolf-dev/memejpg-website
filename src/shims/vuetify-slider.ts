@@ -16,10 +16,8 @@ export const VSlider = defineComponent({
     trackFillColor: String,
     thumbColor: String,
     density: { type: String, default: 'default' },
-    hideDetails: Boolean,
+    hideDetails: [Boolean, String],
     name: String,
-    disabled: Boolean,
-    readonly: Boolean,
   },
   emits: { 'update:modelValue': (_value: number) => true },
   setup(props, { emit }) {
@@ -44,7 +42,6 @@ export const VSlider = defineComponent({
       emit('update:modelValue', clamp(round(min() + ratio * (max() - min()))))
     }
     const onPointerDown = (event: PointerEvent) => {
-      if (props.disabled || props.readonly) return
       event.preventDefault()
       setFromClientX(event.clientX)
       const move = (next: PointerEvent) => setFromClientX(next.clientX)
@@ -56,7 +53,6 @@ export const VSlider = defineComponent({
       window.addEventListener('pointerup', up)
     }
     const onKeydown = (event: KeyboardEvent) => {
-      if (props.disabled || props.readonly) return
       let next = value()
       if (event.key === 'ArrowRight' || event.key === 'ArrowUp') next += step()
       else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') next -= step()
@@ -83,7 +79,6 @@ export const VSlider = defineComponent({
             'v-input--dirty',
             'v-slider',
             'v-locale--is-ltr',
-            { 'v-input--disabled': props.disabled },
           ],
         }),
         [
@@ -99,11 +94,11 @@ export const VSlider = defineComponent({
                 {
                   class: ['v-slider-thumb', 'v-locale--is-ltr'],
                   role: 'slider',
-                  tabindex: props.disabled ? -1 : 0,
+                  tabindex: 0,
                   'aria-valuemin': String(min()),
                   'aria-valuemax': String(max()),
                   'aria-valuenow': String(current),
-                  'aria-readonly': String(Boolean(props.readonly)),
+                  'aria-readonly': 'false',
                   'aria-orientation': 'horizontal',
                   'aria-label': props.name,
                   elevation: '2',

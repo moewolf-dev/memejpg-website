@@ -69,6 +69,7 @@ const TOOL_SEO: Record<string, string> = {
   'histogram-equalize': 'histogram equalization, contrast enhancement, cdf remap, 直方图均衡 对比度增强',
   emboss: 'emboss filter, 3x3 emboss, grayscale relief, 浮雕滤镜 边缘浮雕',
   'connected-components': 'connected components, 4-connectivity, 连通域标记 组件计数',
+  dither: 'image dithering, bayer, floyd-steinberg, error diffusion, 图片抖动 降色 灰度级',
 }
 
 export function useSEO() {

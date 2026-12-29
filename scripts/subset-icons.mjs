@@ -35,8 +35,18 @@ function walk(directory, out) {
   return out
 }
 
+/**
+ * Vuetify runtime aliases are prefixed with `mdi-` inside `useIcon` (`$clear`, `$dropdown`),
+ * so the literal source scan below cannot discover their glyph names. Keep this explicit
+ * allowlist limited to runtime aliases currently rendered by the app:
+ * - `$clear` -> VField clearIcon / InputIcon (docs and collage clearable search)
+ * - `$dropdown` -> VSelect menuIcon (collage dropdowns)
+ * Update this list when another runtime alias is used; do not embed the whole alias table.
+ */
+const RUNTIME_ALIAS_ICONS = ['mdi-close-circle', 'mdi-menu-down']
+
 const sources = SOURCE_DIRS.flatMap((directory) => walk(path.join(ROOT, directory), []))
-const used = new Set()
+const used = new Set(RUNTIME_ALIAS_ICONS)
 for (const file of sources) {
   const text = readFileSync(file, 'utf8')
   for (const match of text.matchAll(/mdi-[a-z0-9-]+/g)) used.add(match[0])

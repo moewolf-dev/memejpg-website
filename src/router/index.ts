@@ -24,6 +24,7 @@ import {
   isImageToolkitB20Enabled,
   isImageToolkitB21Enabled,
   isImageToolkitB22Enabled,
+  isImageToolkitB23Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -498,6 +499,16 @@ const router = createRouter({
             path: '/tools/connected-components',
             name: 'connected-components',
             component: () => import('../../sub/connected-components/views/ConnectedComponentsView.vue'),
+          },
+        ]
+      : []),
+    // B23 image toolkit page (source: sub/dither).
+    ...(isImageToolkitB23Enabled()
+      ? [
+          {
+            path: '/tools/dither',
+            name: 'dither',
+            component: () => import('../../sub/dither/views/DitherView.vue'),
           },
         ]
       : []),

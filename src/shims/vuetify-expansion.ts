@@ -10,9 +10,6 @@ const VExpansionPanels = defineComponent({
   props: {
     variant: { type: String, default: 'default' },
     multiple: Boolean,
-    flat: Boolean,
-    tile: Boolean,
-    tag: { type: String, default: 'div' },
   },
   setup(props, { slots }) {
     const attrs = useAttrs()
@@ -27,14 +24,9 @@ const VExpansionPanels = defineComponent({
     provide(KEY, { selected, toggle, themeClasses })
     return () =>
       h(
-        props.tag,
+        'div',
         mergeProps(attrs, {
-          class: [
-            'v-expansion-panels',
-            themeClasses.value,
-            { 'v-expansion-panels--flat': props.flat, 'v-expansion-panels--tile': props.tile },
-            `v-expansion-panels--variant-${props.variant}`,
-          ],
+          class: ['v-expansion-panels', themeClasses.value, `v-expansion-panels--variant-${props.variant}`],
         }),
         slots.default?.(),
       )
@@ -43,39 +35,25 @@ const VExpansionPanels = defineComponent({
 
 const VExpansionPanel = defineComponent({
   name: 'VExpansionPanel',
-  props: {
-    title: String,
-    text: String,
-    disabled: Boolean,
-    readonly: Boolean,
-    hideActions: Boolean,
-    tag: { type: String, default: 'div' },
-  },
+  props: { title: String },
   setup(props, { slots }) {
     const attrs = useAttrs()
     const panels = inject(KEY) as { selected: { value: number[] }; toggle: (id: number) => void; themeClasses: { value?: string } }
     const id = ++sequence
     const selected = computed(() => panels.selected.value.includes(id))
-    const toggle = () => {
-      if (!props.disabled && !props.readonly) panels.toggle(id)
-    }
-    provide(KEY, { ...panels, selected, toggle, disabled: computed(() => props.disabled), themeClasses: panels.themeClasses })
+    const toggle = () => panels.toggle(id)
+    provide(KEY, { ...panels, selected, toggle, themeClasses: panels.themeClasses })
     return () =>
       h(
-        props.tag,
+        'div',
         mergeProps(attrs, {
-          class: [
-            'v-expansion-panel',
-            panels.themeClasses.value,
-            { 'v-expansion-panel--active': selected.value, 'v-expansion-panel--disabled': props.disabled },
-          ],
+          class: ['v-expansion-panel', panels.themeClasses.value, { 'v-expansion-panel--active': selected.value }],
         }),
         [
           h('div', { class: 'v-expansion-panel__shadow' }),
           (slots.title || props.title) &&
             h(VExpansionPanelTitle, null, { default: () => (slots.title ? slots.title() : props.title) }),
-          (slots.text || props.text) &&
-            h(VExpansionPanelText, null, { default: () => (slots.text ? slots.text() : props.text) }),
+          slots.text && h(VExpansionPanelText, null, { default: () => slots.text?.() }),
           slots.default?.(),
         ],
       )
@@ -84,19 +62,11 @@ const VExpansionPanel = defineComponent({
 
 const VExpansionPanelTitle = defineComponent({
   name: 'VExpansionPanelTitle',
-  props: {
-    hideActions: Boolean,
-    focusable: Boolean,
-    static: Boolean,
-    readonly: Boolean,
-    tag: { type: String, default: 'button' },
-  },
-  setup(props, { slots }) {
+  setup(_props, { slots }) {
     const attrs = useAttrs()
     const panel = inject(KEY) as {
       selected: { value: boolean }
       toggle: () => void
-      disabled: { value: boolean }
       themeClasses: { value?: string }
     }
     return () =>
@@ -106,34 +76,28 @@ const VExpansionPanelTitle = defineComponent({
           class: [
             'v-expansion-panel-title',
             panel.themeClasses.value,
-            {
-              'v-expansion-panel-title--active': panel.selected.value,
-              'v-expansion-panel-title--focusable': props.focusable,
-              'v-expansion-panel-title--static': props.static,
-            },
+            { 'v-expansion-panel-title--active': panel.selected.value },
           ],
           type: 'button',
-          disabled: panel.disabled.value,
           'aria-expanded': panel.selected.value,
           onClick: panel.toggle,
         }),
         [
           h('span', { class: 'v-expansion-panel-title__overlay' }),
           slots.default?.(),
-          !props.hideActions &&
-            h('span', { class: 'v-expansion-panel-title__icon' }, [
-              h('i', {
-                class: [
-                  panel.selected.value ? 'mdi-chevron-up' : 'mdi-chevron-down',
-                  'mdi',
-                  'v-icon',
-                  'notranslate',
-                  panel.themeClasses.value,
-                  'v-icon--size-default',
-                ],
-                'aria-hidden': 'true',
-              }),
-            ]),
+          h('span', { class: 'v-expansion-panel-title__icon' }, [
+            h('i', {
+              class: [
+                panel.selected.value ? 'mdi-chevron-up' : 'mdi-chevron-down',
+                'mdi',
+                'v-icon',
+                'notranslate',
+                panel.themeClasses.value,
+                'v-icon--size-default',
+              ],
+              'aria-hidden': 'true',
+            }),
+          ]),
         ],
       )
   },
@@ -141,8 +105,7 @@ const VExpansionPanelTitle = defineComponent({
 
 const VExpansionPanelText = defineComponent({
   name: 'VExpansionPanelText',
-  props: { tag: { type: String, default: 'div' } },
-  setup(props, { slots }) {
+  setup(_props, { slots }) {
     const attrs = useAttrs()
     const panel = inject(KEY) as { selected: { value: boolean } }
     return () =>

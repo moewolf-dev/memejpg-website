@@ -63,6 +63,10 @@ function compactVuetifyUnused(): Plugin {
   const gridShim = fileURLToPath(new URL('./src/shims/vuetify-grid.ts', import.meta.url))
   const cardShim = fileURLToPath(new URL('./src/shims/vuetify-card.ts', import.meta.url))
   const buttonShim = fileURLToPath(new URL('./src/shims/vuetify-button.ts', import.meta.url))
+  const iconShim = fileURLToPath(new URL('./src/shims/vuetify-icon.ts', import.meta.url))
+  const avatarShim = fileURLToPath(new URL('./src/shims/vuetify-avatar.ts', import.meta.url))
+  const dividerShim = fileURLToPath(new URL('./src/shims/vuetify-divider.ts', import.meta.url))
+  const tableShim = fileURLToPath(new URL('./src/shims/vuetify-table.ts', import.meta.url))
   return {
     name: 'compact-vuetify-unused',
     enforce: 'pre',
@@ -72,6 +76,10 @@ function compactVuetifyUnused(): Plugin {
       if ((source === './VCheckbox.js' && importer?.includes('/VCheckbox/')) || (source === './VSwitch.js' && importer?.includes('/VSwitch/'))) return selectionShim
       if (source === 'vuetify/components/VAlert' || (source === './VAlert.js' && importer?.includes('/VAlert/'))) return alertShim
       if (source === 'vuetify/components/VBtn' || source === 'vuetify/components/VBtnToggle') return buttonShim
+      if (source === 'vuetify/components/VIcon' || (importer?.includes('/vuetify/') && (source === '../VIcon/index.js' || source === '../VIcon/VIcon.js' || source.endsWith('/VIcon/index.js')))) return iconShim
+      if (source === 'vuetify/components/VAvatar' || (importer?.includes('/vuetify/') && (source === '../VAvatar/index.js' || source === '../VAvatar/VAvatar.js' || source.endsWith('/VAvatar/index.js')))) return avatarShim
+      if (source === 'vuetify/components/VDivider' || (importer?.includes('/vuetify/') && (source === '../VDivider/index.js' || source === '../VDivider/VDivider.js' || source.endsWith('/VDivider/index.js')))) return dividerShim
+      if (source === 'vuetify/components/VTable' || (importer?.includes('/vuetify/') && (source === '../VTable/index.js' || source === '../VTable/VTable.js' || source.endsWith('/VTable/index.js') || source.endsWith('/VTable/VTable.js')))) return tableShim
       if (source.endsWith('/VExpansionPanel/index.js') || source === 'vuetify/components/VExpansionPanel') return expansionShim
       if (source.endsWith('/VCheckbox/index.js') && importer?.includes('/vuetify/')) return selectionShim
       if (source.endsWith('/transitions/index.js') && importer?.includes('/vuetify/')) return transitionsShim
@@ -127,7 +135,7 @@ function compactVuetifyLoader(): Plugin {
 }
 
 const TOOLKIT_VIEW_PATH =
-  /\/sub\/(?:exif-cleaner|trim-image-borders|image-diff|image-size-report|nine-grid-slice|colorblind-sim|region-mosaic|palette-css|blurhash|icc-viewer|color-replace|animation-frames|extract-thumbnail|histogram-view|watermark|metadata-compare|unsharp-mask|chroma-key|exif-rename|long-image-slice|rgb-split|magic-format-detect|flatten-background|pixel-nearest|circle-crop|threshold|color-picker-contrast|exif-copyright|batch-flip|normal-map|add-border|duotone|alpha-extract|color-correct|pwa-icons|blank-detect|blend-modes|sprite-split|blur-detect|sprite-pack|exposure-detect|scale-measure|percent-crop|rotate-expand|channel-merge|mask-coverage|median-denoise|alpha-mask|histogram-equalize|emboss|connected-components)\//
+  /\/sub\/(?:exif-cleaner|trim-image-borders|image-diff|image-size-report|nine-grid-slice|colorblind-sim|region-mosaic|palette-css|blurhash|icc-viewer|color-replace|animation-frames|extract-thumbnail|histogram-view|watermark|metadata-compare|unsharp-mask|chroma-key|exif-rename|long-image-slice|rgb-split|magic-format-detect|flatten-background|pixel-nearest|circle-crop|threshold|color-picker-contrast|exif-copyright|batch-flip|normal-map|add-border|duotone|alpha-extract|color-correct|pwa-icons|blank-detect|blend-modes|sprite-split|blur-detect|sprite-pack|exposure-detect|scale-measure|percent-crop|rotate-expand|channel-merge|mask-coverage|median-denoise|alpha-mask|histogram-equalize|emboss|connected-components|dither)\//
 const SITE_PUBLIC_VIEW = /\/src\/views\/(?:AboutView|DownloadView|PricingView|ToolsView|HistoryView|PrivacyView|TermsView|NotFound|DocsView)\.vue/
 const SITE_AUTH_VIEW = /\/src\/views\/(?:LoginView|RegisterView|ProfileView|ForgotPasswordView|ClientAuthView)\.vue/
 const COLLAGE_ASYNC = /\/sub\/(?:batch-image-collage|image-fit-tools)\/components\/(?:AnimationSettings|AutomationDialog|DiagnosticsPanel|PresetPicker|ToolFaq)\.vue/

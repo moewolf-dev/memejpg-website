@@ -53,6 +53,7 @@ declare global {
     memejpgHistogramEqualize?: { apiVersion: string; v1: ToolkitApi }
     memejpgEmboss?: { apiVersion: string; v1: ToolkitApi }
     memejpgConnectedComponents?: { apiVersion: string; v1: ToolkitApi }
+    memejpgDither?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

@@ -83,6 +83,7 @@ const ROWS: Array<[number, string, string, string?]> = [
   [72, 'histogramEqualize', 'mdi-chart-line'],
   [73, 'emboss', 'mdi-image-edit'],
   [74, 'connectedComponents', 'mdi-view-grid-plus'],
+  [75, 'dither', 'mdi-image-filter-hdr'],
 ]
 
 export const tools: Tool[] = ROWS.map(([id, key, icon, target]) => ({

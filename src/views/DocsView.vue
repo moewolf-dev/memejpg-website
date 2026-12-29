@@ -206,7 +206,7 @@ const fallbackGuides = [
 ]
 
 const { t, te } = useI18n()
-const query = ref('')
+const query = ref<string | null>('')
 const docsState = ref<'loading' | 'ready' | 'failed'>('loading')
 let docsLoadToken = 0
 
@@ -235,7 +235,7 @@ function tipsFor(key: string): string[] {
 }
 
 function matches(parts: string[]): boolean {
-  const needle = query.value.trim().toLowerCase()
+  const needle = (query.value ?? '').trim().toLowerCase()
   if (needle === '') return true
   return parts.some((part) => part.toLowerCase().includes(needle))
 }

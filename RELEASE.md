@@ -32,6 +32,7 @@
 | `VITE_IMAGE_TOOLKIT_B20_ENABLED` | `false` / `0` / `off` | 不注册 B20 站内工具路由：`/tools/histogram-equalize` |
 | `VITE_IMAGE_TOOLKIT_B21_ENABLED` | `false` / `0` / `off` | 不注册 B21 站内工具路由：`/tools/emboss` |
 | `VITE_IMAGE_TOOLKIT_B22_ENABLED` | `false` / `0` / `off` | 不注册 B22 站内工具路由：`/tools/connected-components` |
+| `VITE_IMAGE_TOOLKIT_B23_ENABLED` | `false` / `0` / `off` | 不注册 B23 站内工具路由：`/tools/dither` |
 
 这是**不改代码的回滚路径**：在 Cloudflare Pages 设置里改变量 → 重新部署。若发现是构建产物本身的问题，再用部署历史一键回滚。
 

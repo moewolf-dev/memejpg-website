@@ -220,7 +220,8 @@ export function installToolkitApi(
     | 'memejpgAlphaMask'
     | 'memejpgHistogramEqualize'
     | 'memejpgEmboss'
-    | 'memejpgConnectedComponents',
+    | 'memejpgConnectedComponents'
+    | 'memejpgDither',
 ): InstalledToolkitApi {
   const api = createToolkitApi(host)
   const holder = { apiVersion: TOOLKIT_API_VERSION, v1: api }

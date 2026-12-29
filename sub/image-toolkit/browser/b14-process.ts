@@ -1,14 +1,15 @@
 import { analyzeExposurePixels, normalizeExposureConfig, type ExposureConfig, type ExposureResult } from '../core/exposure-detect'
 import { asToolkitError, ToolkitError } from '../core/errors'
 import { mergeChannels, normalizeChannelMergeConfig, type ChannelMergeConfig, type GrayChannelSource } from '../core/channel-merge'
-import { cropPercentPixels, normalizePercentCropConfig, type PercentCropConfig } from '../core/percent-crop'
-import { normalizeRotateExpandConfig, rotateExpandPixels, type RotateExpandConfig } from '../core/rotate-expand'
+import { cropPercentPixels, normalizePercentCropConfig } from '../core/percent-crop'
+import { normalizeRotateExpandConfig, rotateExpandPixels } from '../core/rotate-expand'
 import { analyzeMaskCoverage, MASK_ALPHA_SEMANTICS } from '../core/mask-coverage'
 import { MAX_MEDIAN_EDGE, MAX_MEDIAN_PIXELS, medianDenoisePixels } from '../core/median-denoise'
 import { applyAlphaMaskPixels } from '../core/alpha-mask'
 import { equalizeHistogramPixels } from '../core/histogram-equalize'
 import { embossPixels } from '../core/emboss'
 import { CONNECTED_COMPONENTS_SEMANTICS, MAX_CC_EDGE, MAX_CC_PIXELS, connectedComponentsPixels, normalizeConnectedComponentsConfig, type ConnectedComponentStat } from '../core/connected-components'
+import { MAX_DITHER_EDGE, MAX_DITHER_PIXELS, ditherPixels, normalizeDitherConfig } from '../core/dither'
 import { measureScale, normalizeScaleMeasureConfig, type ScaleMeasureConfig, type ScaleMeasureResult, type ScaleMeasurement } from '../core/scale-measure'
 import { normalizeSpritePackConfig, packSprites, safeSpritePackName, type SpritePackConfig } from '../core/sprite-pack'
 import type { SpriteFrame } from '../core/sprite-split'
@@ -110,6 +111,7 @@ export interface B14ProcessedResult {
   components?: ConnectedComponentStat[]
   reportBlob?: Blob
   reportName?: string
+  levels?: number
 }
 
 export async function processSpritePackFiles(
@@ -240,9 +242,9 @@ export async function processScaleMeasureFile(
   }
 }
 
-function assertFileSize(file: File, prefix: 'CROP' | 'MERGE' | 'ROTATE' | 'MASK' | 'MEDIAN' | 'ALPHAMASK' | 'HISTEQ' | 'EMBOSS' | 'CC'): void {
+function assertFileSize(file: File, prefix: 'CROP' | 'MERGE' | 'ROTATE' | 'MASK' | 'MEDIAN' | 'ALPHAMASK' | 'HISTEQ' | 'EMBOSS' | 'CC' | 'DITHER'): void {
   if (file.size > MAX_TOOLKIT_FILE_BYTES) {
-    throw new ToolkitError(`${prefix}-1004` as 'CROP-1004' | 'MERGE-1004' | 'ROTATE-1004' | 'MASK-1004' | 'MEDIAN-1004' | 'ALPHAMASK-1004' | 'HISTEQ-1004' | 'EMBOSS-1004' | 'CC-1004', `${file.name} is larger than ${Math.round(MAX_TOOLKIT_FILE_BYTES / 1024 / 1024)} MB`)
+    throw new ToolkitError(`${prefix}-1004` as 'CROP-1004' | 'MERGE-1004' | 'ROTATE-1004' | 'MASK-1004' | 'MEDIAN-1004' | 'ALPHAMASK-1004' | 'HISTEQ-1004' | 'EMBOSS-1004' | 'CC-1004' | 'DITHER-1004', `${file.name} is larger than ${Math.round(MAX_TOOLKIT_FILE_BYTES / 1024 / 1024)} MB`)
   }
 }
 
@@ -250,18 +252,18 @@ async function processSinglePngFile<T extends { data: Uint8ClampedArray; width: 
   file: File,
   rawConfig: unknown,
   options: { id: string; usedNames: Set<string>; isCancelled?: () => boolean },
-  prefix: 'HISTEQ' | 'EMBOSS' | 'CC',
-  tool: 'histeq' | 'emboss' | 'cc',
+  prefix: 'HISTEQ' | 'EMBOSS' | 'CC' | 'DITHER' | 'MEDIAN' | 'ROTATE' | 'CROP',
+  tool: 'histeq' | 'emboss' | 'cc' | 'dither' | 'median' | 'rotate' | 'crop',
   outputSuffix: string,
   run: (decoded: { data: Uint8ClampedArray; width: number; height: number }) => Promise<T>,
   limits?: { maxPixels?: number; maxEdge?: number },
-  extras?: (result: T, file: File, name: string, usedNames: Set<string>) => Partial<B14ProcessedResult>,
+  extras?: (result: T, file: File, name: string, usedNames: Set<string>, decoded: { data: Uint8ClampedArray; width: number; height: number }) => Partial<B14ProcessedResult>,
 ): Promise<B14ProcessedResult> {
   try {
     void rawConfig
     assertFileSize(file, prefix)
     const decoded = await decodeFileToRgba(file, 'from-image', limits)
-    if (options.isCancelled?.()) throw new ToolkitError(`${prefix}-9001` as 'HISTEQ-9001' | 'EMBOSS-9001' | 'CC-9001', 'cancelled')
+    if (options.isCancelled?.()) throw new ToolkitError(`${prefix}-9001` as 'HISTEQ-9001' | 'EMBOSS-9001' | 'CC-9001' | 'DITHER-9001' | 'MEDIAN-9001' | 'ROTATE-9001' | 'CROP-9001', 'cancelled')
     const result = await run(decoded)
     const blob = await sanitizedPng(result.data, result.width, result.height, `${prefix}-1002`)
     const name = uniqueName(`${baseName(file.name)}-${outputSuffix}.png`, options.usedNames)
@@ -273,7 +275,7 @@ async function processSinglePngFile<T extends { data: Uint8ClampedArray; width: 
       width: result.width,
       height: result.height,
       blob,
-      ...(extras ? extras(result, file, name, options.usedNames) : {}),
+      ...(extras ? extras(result, file, name, options.usedNames, decoded) : {}),
     }
   } catch (error) {
     throw asToolkitError(error, tool)
@@ -351,6 +353,25 @@ export function processConnectedComponentsFile(
   )
 }
 
+export function processDitherFile(
+  file: File,
+  rawConfig: unknown,
+  options: { id: string; usedNames: Set<string>; isCancelled?: () => boolean },
+): Promise<B14ProcessedResult> {
+  const { config } = normalizeDitherConfig(rawConfig)
+  return processSinglePngFile(
+    file,
+    null,
+    options,
+    'DITHER',
+    'dither',
+    'dithered',
+    (decoded) => ditherPixels(decoded.data, decoded.width, decoded.height, config, { shouldCancel: options.isCancelled }),
+    { maxPixels: MAX_DITHER_PIXELS, maxEdge: MAX_DITHER_EDGE },
+    () => ({ mode: config.mode, levels: config.levels }),
+  )
+}
+
 export async function processAlphaMaskFiles(
   files: File[],
   rawConfig: unknown,
@@ -380,33 +401,25 @@ export async function processAlphaMaskFiles(
   }
 }
 
-export async function processMedianDenoiseFile(
+export function processMedianDenoiseFile(
   file: File,
   rawConfig: unknown,
   options: { id: string; usedNames: Set<string>; isCancelled?: () => boolean },
 ): Promise<B14ProcessedResult> {
-  try {
-    void rawConfig
-    assertFileSize(file, 'MEDIAN')
-    const decoded = await decodeFileToRgba(file, 'from-image', { maxPixels: MAX_MEDIAN_PIXELS, maxEdge: MAX_MEDIAN_EDGE })
-    if (options.isCancelled?.()) throw new ToolkitError('MEDIAN-9001', 'cancelled')
-    const result = await medianDenoisePixels(decoded.data, decoded.width, decoded.height, { shouldCancel: options.isCancelled })
-    const blob = await sanitizedPng(result.data, decoded.width, decoded.height, 'MEDIAN-1002')
-    return {
-      id: options.id,
-      name: uniqueName(`${baseName(file.name)}-denoised.png`, options.usedNames),
-      mime: 'image/png',
-      bytes: blob.size,
-      width: decoded.width,
-      height: decoded.height,
-      blob,
-      modifiedPixels: result.modifiedPixels,
-      totalPixels: result.totalPixels,
-      operations: result.operations,
-    }
-  } catch (error) {
-    throw asToolkitError(error, 'median')
-  }
+  return processSinglePngFile(
+    file,
+    rawConfig,
+    options,
+    'MEDIAN',
+    'median',
+    'denoised',
+    async (decoded) => {
+      const result = await medianDenoisePixels(decoded.data, decoded.width, decoded.height, { shouldCancel: options.isCancelled })
+      return { ...result, width: decoded.width, height: decoded.height }
+    },
+    { maxPixels: MAX_MEDIAN_PIXELS, maxEdge: MAX_MEDIAN_EDGE },
+    (result) => ({ modifiedPixels: result.modifiedPixels, totalPixels: result.totalPixels, operations: result.operations }),
+  )
 }
 
 export async function processMaskCoverageFile(
@@ -437,26 +450,22 @@ export async function processMaskCoverageFile(
   }
 }
 
-export async function processRotateExpandFile(
+export function processRotateExpandFile(
   file: File,
   rawConfig: unknown,
   options: { id: string; usedNames: Set<string>; isCancelled?: () => boolean },
 ): Promise<B14ProcessedResult> {
-  try {
-    assertFileSize(file, 'ROTATE')
-    const { config }: { config: RotateExpandConfig } = normalizeRotateExpandConfig(rawConfig)
-    const decoded = await decodeFileToRgba(file)
-    if (options.isCancelled?.()) throw new ToolkitError('ROTATE-9001', 'cancelled')
-    const result = rotateExpandPixels(decoded.data, decoded.width, decoded.height, config)
-    const blob = await sanitizedPng(result.data, result.width, result.height, 'ROTATE-1002')
-    return {
-      id: options.id,
-      name: uniqueName(`${baseName(file.name)}-rotated.png`, options.usedNames),
-      mime: 'image/png',
-      bytes: blob.size,
-      width: result.width,
-      height: result.height,
-      blob,
+  const { config } = normalizeRotateExpandConfig(rawConfig)
+  return processSinglePngFile(
+    file,
+    null,
+    options,
+    'ROTATE',
+    'rotate',
+    'rotated',
+    (decoded) => Promise.resolve(rotateExpandPixels(decoded.data, decoded.width, decoded.height, config)),
+    undefined,
+    (result, _file, _name, _used, decoded) => ({
       sourceWidth: decoded.width,
       sourceHeight: decoded.height,
       angle: result.angle,
@@ -464,39 +473,31 @@ export async function processRotateExpandFile(
       interpolation: 'nearest-neighbor',
       mappedPixels: result.mappedPixels,
       backgroundPixels: result.backgroundPixels,
-    }
-  } catch (error) {
-    throw asToolkitError(error, 'rotate')
-  }
+    }),
+  )
 }
 
-export async function processPercentCropFile(
+export function processPercentCropFile(
   file: File,
   rawConfig: unknown,
   options: { id: string; usedNames: Set<string>; isCancelled?: () => boolean },
 ): Promise<B14ProcessedResult> {
-  try {
-    assertFileSize(file, 'CROP')
-    const { config }: { config: PercentCropConfig } = normalizePercentCropConfig(rawConfig)
-    const decoded = await decodeFileToRgba(file)
-    if (options.isCancelled?.()) throw new ToolkitError('CROP-9001', 'cancelled')
-    const result = cropPercentPixels(decoded.data, decoded.width, decoded.height, config)
-    const blob = await sanitizedPng(result.data, result.width, result.height, 'CROP-1002')
-    return {
-      id: options.id,
-      name: uniqueName(`${baseName(file.name)}-cropped.png`, options.usedNames),
-      mime: 'image/png',
-      bytes: blob.size,
-      width: result.width,
-      height: result.height,
-      blob,
+  const { config } = normalizePercentCropConfig(rawConfig)
+  return processSinglePngFile(
+    file,
+    null,
+    options,
+    'CROP',
+    'crop',
+    'cropped',
+    (decoded) => Promise.resolve(cropPercentPixels(decoded.data, decoded.width, decoded.height, config)),
+    undefined,
+    (result) => ({
       sourceWidth: result.sourceWidth,
       sourceHeight: result.sourceHeight,
       rect: { x: result.x, y: result.y, width: result.width, height: result.height },
-    }
-  } catch (error) {
-    throw asToolkitError(error, 'crop')
-  }
+    }),
+  )
 }
 
 export async function processChannelMergeFiles(

@@ -61,6 +61,20 @@
             <label for="components-threshold">{{ $t('threshold.value', { value: config.threshold ?? 128 }) }}</label>
             <input id="components-threshold" class="tk-input" type="number" min="0" max="255" step="1" :value="config.threshold ?? 128" data-testid="components-threshold" @input="setThreshold" />
           </div>
+          <div v-if="tool === 'dither'" class="tk-row" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+            <div class="tk-field" style="margin:0">
+              <label for="dither-mode">{{ $t('dither.mode') }}</label>
+              <select id="dither-mode" class="tk-input" :value="config.mode" data-testid="dither-mode" @change="setSelect('mode', $event)">
+                <option v-for="mode in DITHER_MODES" :key="mode" :value="mode">{{ mode === 'bayer' ? 'Bayer' : 'Floyd–Steinberg' }}</option>
+              </select>
+            </div>
+            <div class="tk-field" style="margin:0">
+              <label for="dither-levels">{{ $t('dither.levels') }}</label>
+              <select id="dither-levels" class="tk-input" :value="config.levels" data-testid="dither-levels" @change="setNumber('levels', $event)">
+                <option v-for="level in DITHER_LEVELS" :key="level" :value="level">{{ level }}</option>
+              </select>
+            </div>
+          </div>
           <template v-if="tool === 'sprite-pack'">
             <div class="tk-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
               <div class="tk-field" style="margin:0">
@@ -129,7 +143,7 @@
             </div>
           </div>
         </section>
-        <ToolkitPreviewCard v-if="tool === 'exposure-detect' || tool === 'percent-crop' || tool === 'rotate-expand' || tool === 'median-denoise' || tool === 'alpha-mask' || tool === 'histogram-equalize' || tool === 'emboss' || tool === 'connected-components' || tool === 'channel-merge' || tool === 'blend-modes' || tool === 'add-border' || tool === 'duotone' || tool === 'alpha-extract'" :url="previewUrl" :test-id="tool === 'exposure-detect' ? 'exposure-preview' : `${prefix}-preview`" />
+        <ToolkitPreviewCard v-if="tool === 'exposure-detect' || tool === 'percent-crop' || tool === 'rotate-expand' || tool === 'median-denoise' || tool === 'alpha-mask' || tool === 'histogram-equalize' || tool === 'emboss' || tool === 'connected-components' || tool === 'dither' || tool === 'channel-merge' || tool === 'blend-modes' || tool === 'add-border' || tool === 'duotone' || tool === 'alpha-extract'" :url="previewUrl" :test-id="tool === 'exposure-detect' ? 'exposure-preview' : `${prefix}-preview`" />
         <ToolkitStatusCard :prefix="prefix" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
             <span style="flex: 1"></span>
@@ -210,19 +224,20 @@ import { MAX_MEDIAN_EDGE, MAX_MEDIAN_PIXELS, MEDIAN_ALPHA_SEMANTICS } from '../c
 import { ALPHA_MASK_SEMANTICS } from '../core/alpha-mask'
 import { HISTOGRAM_EQUALIZE_SEMANTICS } from '../core/histogram-equalize'
 import { EMBOSS_SEMANTICS } from '../core/emboss'
+import { DEFAULT_DITHER_CONFIG, DITHER_BAYER4, DITHER_LEVELS, DITHER_MODES, DITHER_SEMANTICS, MAX_DITHER_EDGE, MAX_DITHER_PIXELS, normalizeDitherConfig, type DitherConfig, type DitherMode } from '../core/dither'
 import { CONNECTED_COMPONENTS_SEMANTICS, DEFAULT_CONNECTED_COMPONENTS_CONFIG, MAX_CC_EDGE, MAX_CC_LABELS, MAX_CC_PIXELS, normalizeConnectedComponentsConfig, type ConnectedComponentsConfig } from '../core/connected-components'
 import { DEFAULT_CHANNEL_MERGE_CONFIG, normalizeChannelMergeConfig, type ChannelMergeConfig } from '../core/channel-merge'
 import { BLEND_MODES, DEFAULT_BLEND_CONFIG, normalizeBlendConfig, type BlendAlign, type BlendConfig, type BlendMode } from '../core/blend-modes'
 import { DEFAULT_SPRITE_SPLIT_CONFIG, normalizeSpriteSplitConfig, parseSpriteConfigText, type SpriteFrame, type SpriteSplitConfig } from '../core/sprite-split'
 import { BLUR_ALGORITHM, BLUR_ALPHA_SEMANTICS, BLUR_NOTICE, BLUR_SAMPLE_EDGE, DEFAULT_BLUR_DETECT_CONFIG, MAX_BLUR_THRESHOLD, normalizeBlurDetectConfig, type BlurDetectConfig } from '../core/blur-detect'
 import { downloadBlob, formatBytes, isSupportedRasterFile, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_FILES, MAX_TOOLKIT_PIXELS } from '../browser/image-io'
-import { processAlphaMaskFiles, processChannelMergeFiles, processConnectedComponentsFile, processEmbossFile, processExposureFile, processHistogramEqualizeFile, processMaskCoverageFile, processMedianDenoiseFile, processPercentCropFile, processRotateExpandFile, processScaleMeasureFile, processSpritePackFiles, type B14ProcessedResult } from '../browser/b14-process'
+import { processAlphaMaskFiles, processChannelMergeFiles, processConnectedComponentsFile, processDitherFile, processEmbossFile, processExposureFile, processHistogramEqualizeFile, processMaskCoverageFile, processMedianDenoiseFile, processPercentCropFile, processRotateExpandFile, processScaleMeasureFile, processSpritePackFiles, type B14ProcessedResult } from '../browser/b14-process'
 import { processBlendFiles, processBlurDetectFile, processSpriteSplitFile } from '../browser/b13-process'
 import { processB11File } from '../browser/b11-process'
 import { toolkitNamespace, useBatchWorkbench } from '../composables/useBatchWorkbench'
 
-type B14Tool = 'add-border' | 'duotone' | 'alpha-extract' | 'sprite-pack' | 'exposure-detect' | 'scale-measure' | 'percent-crop' | 'rotate-expand' | 'channel-merge' | 'mask-coverage' | 'median-denoise' | 'alpha-mask' | 'histogram-equalize' | 'emboss' | 'connected-components' | 'blend-modes' | 'sprite-split' | 'blur-detect'
-interface B14Config { top?: number; right?: number; bottom?: number; left?: number; color?: string; transparent?: boolean; shadow?: string; highlight?: string; maxWidth?: number; padding?: number; low?: number; high?: number; reference?: ScaleLine; unitLength?: number; unit?: string; segments?: ScaleSegment[]; x?: number; y?: number; width?: number; height?: number; angle?: number; alpha?: boolean; mode?: BlendMode; align?: BlendAlign; frames?: SpriteFrame[]; threshold?: number }
+type B14Tool = 'add-border' | 'duotone' | 'alpha-extract' | 'sprite-pack' | 'exposure-detect' | 'scale-measure' | 'percent-crop' | 'rotate-expand' | 'channel-merge' | 'mask-coverage' | 'median-denoise' | 'alpha-mask' | 'histogram-equalize' | 'emboss' | 'connected-components' | 'dither' | 'blend-modes' | 'sprite-split' | 'blur-detect'
+interface B14Config { top?: number; right?: number; bottom?: number; left?: number; color?: string; transparent?: boolean; shadow?: string; highlight?: string; maxWidth?: number; padding?: number; low?: number; high?: number; reference?: ScaleLine; unitLength?: number; unit?: string; segments?: ScaleSegment[]; x?: number; y?: number; width?: number; height?: number; angle?: number; alpha?: boolean; mode?: BlendMode | DitherMode; align?: BlendAlign; frames?: SpriteFrame[]; threshold?: number; levels?: number }
 interface B14Entry { id: string; file: File }
 
 const props = defineProps<{ tool: B14Tool }>()
@@ -244,6 +259,7 @@ const TOOL_META = {
   'histogram-equalize': ['histeq', 'HISTEQ'],
   'emboss': ['emboss', 'EMBOSS'],
   'connected-components': ['components', 'CC'],
+  'dither': ['dither', 'DITHER'],
   'blend-modes': ['blend', 'BLEND'],
   'sprite-split': ['sprite', 'SPRITE'],
   'blur-detect': ['blur', 'FOCUS'],
@@ -265,6 +281,7 @@ function initialConfig(): B14Config {
   if (props.tool === 'rotate-expand') return { ...DEFAULT_ROTATE_EXPAND_CONFIG }
   if (props.tool === 'channel-merge') return { ...DEFAULT_CHANNEL_MERGE_CONFIG }
   if (props.tool === 'connected-components') return { ...DEFAULT_CONNECTED_COMPONENTS_CONFIG }
+  if (props.tool === 'dither') return { ...DEFAULT_DITHER_CONFIG }
   if (props.tool === 'blend-modes') return { ...DEFAULT_BLEND_CONFIG }
   if (props.tool === 'sprite-split') return { ...DEFAULT_SPRITE_SPLIT_CONFIG, frames: [] }
   return { ...DEFAULT_BLUR_DETECT_CONFIG }
@@ -297,6 +314,7 @@ function normalize(input: unknown, base: B14Config): { config: B14Config; warnin
   if (props.tool === 'rotate-expand') return normalizeRotateExpandConfig(input, base as RotateExpandConfig)
   if (props.tool === 'channel-merge') return normalizeChannelMergeConfig(input, base as ChannelMergeConfig)
   if (props.tool === 'connected-components') return normalizeConnectedComponentsConfig(input, base as ConnectedComponentsConfig)
+  if (props.tool === 'dither') return normalizeDitherConfig(input, base as DitherConfig)
   if (props.tool === 'blend-modes') return normalizeBlendConfig(input, base as BlendConfig)
   if (props.tool === 'sprite-split') return normalizeSpriteSplitConfig(input, base as SpriteSplitConfig)
   return normalizeBlurDetectConfig(input, base as BlurDetectConfig)
@@ -310,6 +328,7 @@ function processFile(entry: B14Entry, jobConfig: B14Config, usedNames: Set<strin
   if (props.tool === 'histogram-equalize') return processHistogramEqualizeFile(entry.file, jobConfig, { id: entry.id, usedNames, isCancelled: context?.isCancelled })
   if (props.tool === 'emboss') return processEmbossFile(entry.file, jobConfig, { id: entry.id, usedNames, isCancelled: context?.isCancelled })
   if (props.tool === 'connected-components') return processConnectedComponentsFile(entry.file, jobConfig, { id: entry.id, usedNames, isCancelled: context?.isCancelled })
+  if (props.tool === 'dither') return processDitherFile(entry.file, jobConfig, { id: entry.id, usedNames, isCancelled: context?.isCancelled })
   if (props.tool === 'sprite-split') return processSpriteSplitFile(entry.file, jobConfig, { id: entry.id, usedNames, isCancelled: context?.isCancelled })
   if (props.tool === 'blur-detect') return processBlurDetectFile(entry.file, jobConfig, { id: entry.id })
   return props.tool === 'exposure-detect'
@@ -362,6 +381,7 @@ function capabilities(): Record<string, unknown> {
   if (props.tool === 'histogram-equalize') return api(1, ['image/png'], { grayscale: 'rounded-rec709-luma', semantics: HISTOGRAM_EQUALIZE_SEMANTICS, maxOperations: 33_554_432 })
   if (props.tool === 'emboss') return api(1, ['image/png'], { grayscale: 'rounded-rec709-luma', kernel: [-2, -1, 0, -1, 0, 1, 0, 1, 2], offset: 128, edge: 'clamp+transparent-center-luma', semantics: EMBOSS_SEMANTICS, maxOperations: 36_000_000 }, { maxPixels: 4_000_000, maxEdge: 8192 })
   if (props.tool === 'connected-components') return api(1, ['image/png', 'application/json'], { thresholdRange: [0, 255], connectivity: 4, semantics: CONNECTED_COMPONENTS_SEMANTICS, maxLabels: MAX_CC_LABELS }, { maxPixels: MAX_CC_PIXELS, maxEdge: MAX_CC_EDGE })
+  if (props.tool === 'dither') return api(1, ['image/png'], { modes: [...DITHER_MODES], levels: [...DITHER_LEVELS], palette: '2/4/8 grayscale', bayerMatrix: [...DITHER_BAYER4], bayerOrigin: 'top-left', bayerOffset: '(M+.5)/16-.5', bayerSpread: '255/(levels-1)', floydWeights: [7, 3, 5, 1], floydDivisor: 16, floydScan: 'L->R top->bottom', floydBuffer: 'two rows', alpha: 'kept; zero=RGB0/no-propagation', semantics: DITHER_SEMANTICS }, { maxPixels: MAX_DITHER_PIXELS, maxEdge: MAX_DITHER_EDGE })
   return api(1, ['application/json'], { maxSegments: MAX_SCALE_SEGMENTS, unitPattern: '^[A-Za-z]{1,8}$', rejectsZeroLength: true, deviceIndependent: true, assumption: SCALE_ASSUMPTION, exportsReport: 'scale-report.json' })
 }
 
@@ -410,7 +430,7 @@ const summaryText = computed(() => {
   return t('blur.summary', { blurred: countKind('blurred'), sharp: countKind('sharp'), transparent: countKind('transparent'), failed: failures.value.length })
 })
 
-function setNumber(field: 'top' | 'right' | 'bottom' | 'left' | 'maxWidth' | 'padding' | 'low' | 'high' | 'unitLength' | 'x' | 'y' | 'width' | 'height' | 'angle', event: Event): void {
+function setNumber(field: 'top' | 'right' | 'bottom' | 'left' | 'maxWidth' | 'padding' | 'low' | 'high' | 'unitLength' | 'x' | 'y' | 'width' | 'height' | 'angle' | 'levels', event: Event): void {
   config.value = { ...config.value, [field]: Number((event.target as HTMLInputElement).value) }
 }
 function setBool(field: 'alpha' | 'transparent', event: Event): void {
