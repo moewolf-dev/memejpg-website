@@ -118,6 +118,7 @@ requireFile(
     text.includes('/tools/median-denoise') &&
     text.includes('/tools/alpha-mask') &&
     text.includes('/tools/histogram-equalize') &&
+    text.includes('/tools/emboss') &&
     text.includes('/tools/channel-merge') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',

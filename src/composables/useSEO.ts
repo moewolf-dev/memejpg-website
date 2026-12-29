@@ -67,6 +67,7 @@ const TOOL_SEO: Record<string, string> = {
   'median-denoise': 'median filter, median denoise, salt and pepper noise, 中值降噪 椒盐噪点',
   'alpha-mask': 'grayscale alpha mask, apply mask transparency, alpha multiply, 灰度图 透明蒙版',
   'histogram-equalize': 'histogram equalization, contrast enhancement, cdf remap, 直方图均衡 对比度增强',
+  emboss: 'emboss filter, 3x3 emboss, grayscale relief, 浮雕滤镜 边缘浮雕',
 }
 
 export function useSEO() {

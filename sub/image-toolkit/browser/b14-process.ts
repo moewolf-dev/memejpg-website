@@ -7,6 +7,7 @@ import { analyzeMaskCoverage, MASK_ALPHA_SEMANTICS } from '../core/mask-coverage
 import { MAX_MEDIAN_EDGE, MAX_MEDIAN_PIXELS, medianDenoisePixels } from '../core/median-denoise'
 import { applyAlphaMaskPixels } from '../core/alpha-mask'
 import { equalizeHistogramPixels } from '../core/histogram-equalize'
+import { embossPixels } from '../core/emboss'
 import { measureScale, normalizeScaleMeasureConfig, type ScaleMeasureConfig, type ScaleMeasureResult, type ScaleMeasurement } from '../core/scale-measure'
 import { normalizeSpritePackConfig, packSprites, safeSpritePackName, type SpritePackConfig } from '../core/sprite-pack'
 import type { SpriteFrame } from '../core/sprite-split'
@@ -233,27 +234,32 @@ export async function processScaleMeasureFile(
   }
 }
 
-function assertFileSize(file: File, prefix: 'CROP' | 'MERGE' | 'ROTATE' | 'MASK' | 'MEDIAN' | 'ALPHAMASK' | 'HISTEQ'): void {
+function assertFileSize(file: File, prefix: 'CROP' | 'MERGE' | 'ROTATE' | 'MASK' | 'MEDIAN' | 'ALPHAMASK' | 'HISTEQ' | 'EMBOSS'): void {
   if (file.size > MAX_TOOLKIT_FILE_BYTES) {
-    throw new ToolkitError(`${prefix}-1004` as 'CROP-1004' | 'MERGE-1004' | 'ROTATE-1004' | 'MASK-1004' | 'MEDIAN-1004' | 'ALPHAMASK-1004' | 'HISTEQ-1004', `${file.name} is larger than ${Math.round(MAX_TOOLKIT_FILE_BYTES / 1024 / 1024)} MB`)
+    throw new ToolkitError(`${prefix}-1004` as 'CROP-1004' | 'MERGE-1004' | 'ROTATE-1004' | 'MASK-1004' | 'MEDIAN-1004' | 'ALPHAMASK-1004' | 'HISTEQ-1004' | 'EMBOSS-1004', `${file.name} is larger than ${Math.round(MAX_TOOLKIT_FILE_BYTES / 1024 / 1024)} MB`)
   }
 }
 
-export async function processHistogramEqualizeFile(
+async function processSinglePngFile(
   file: File,
   rawConfig: unknown,
   options: { id: string; usedNames: Set<string>; isCancelled?: () => boolean },
+  prefix: 'HISTEQ' | 'EMBOSS',
+  tool: 'histeq' | 'emboss',
+  outputSuffix: string,
+  run: (decoded: { data: Uint8ClampedArray; width: number; height: number }) => Promise<{ data: Uint8ClampedArray; width: number; height: number }>,
+  limits?: { maxPixels?: number; maxEdge?: number },
 ): Promise<B14ProcessedResult> {
   try {
     void rawConfig
-    assertFileSize(file, 'HISTEQ')
-    const decoded = await decodeFileToRgba(file)
-    if (options.isCancelled?.()) throw new ToolkitError('HISTEQ-9001', 'cancelled')
-    const result = await equalizeHistogramPixels(decoded.data, decoded.width, decoded.height, { shouldCancel: options.isCancelled })
-    const blob = await sanitizedPng(result.data, result.width, result.height, 'HISTEQ-1002')
+    assertFileSize(file, prefix)
+    const decoded = await decodeFileToRgba(file, 'from-image', limits)
+    if (options.isCancelled?.()) throw new ToolkitError(`${prefix}-9001` as 'HISTEQ-9001' | 'EMBOSS-9001', 'cancelled')
+    const result = await run(decoded)
+    const blob = await sanitizedPng(result.data, result.width, result.height, `${prefix}-1002`)
     return {
       id: options.id,
-      name: uniqueName(`${baseName(file.name)}-equalized.png`, options.usedNames),
+      name: uniqueName(`${baseName(file.name)}-${outputSuffix}.png`, options.usedNames),
       mime: 'image/png',
       bytes: blob.size,
       width: result.width,
@@ -261,8 +267,35 @@ export async function processHistogramEqualizeFile(
       blob,
     }
   } catch (error) {
-    throw asToolkitError(error, 'histeq')
+    throw asToolkitError(error, tool)
   }
+}
+
+export function processHistogramEqualizeFile(
+  file: File,
+  rawConfig: unknown,
+  options: { id: string; usedNames: Set<string>; isCancelled?: () => boolean },
+): Promise<B14ProcessedResult> {
+  return processSinglePngFile(file, rawConfig, options, 'HISTEQ', 'histeq', 'equalized', (decoded) =>
+    equalizeHistogramPixels(decoded.data, decoded.width, decoded.height, { shouldCancel: options.isCancelled }),
+  )
+}
+
+export function processEmbossFile(
+  file: File,
+  rawConfig: unknown,
+  options: { id: string; usedNames: Set<string>; isCancelled?: () => boolean },
+): Promise<B14ProcessedResult> {
+  return processSinglePngFile(
+    file,
+    rawConfig,
+    options,
+    'EMBOSS',
+    'emboss',
+    'embossed',
+    (decoded) => embossPixels(decoded.data, decoded.width, decoded.height, { shouldCancel: options.isCancelled }),
+    { maxPixels: 4_000_000, maxEdge: 8192 },
+  )
 }
 
 export async function processAlphaMaskFiles(

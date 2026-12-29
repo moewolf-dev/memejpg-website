@@ -22,6 +22,7 @@ import {
   isImageToolkitB18Enabled,
   isImageToolkitB19Enabled,
   isImageToolkitB20Enabled,
+  isImageToolkitB21Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -476,6 +477,16 @@ const router = createRouter({
             path: '/tools/histogram-equalize',
             name: 'histogram-equalize',
             component: () => import('../../sub/histogram-equalize/views/HistogramEqualizeView.vue'),
+          },
+        ]
+      : []),
+    // B21 image toolkit page (source: sub/emboss).
+    ...(isImageToolkitB21Enabled()
+      ? [
+          {
+            path: '/tools/emboss',
+            name: 'emboss',
+            component: () => import('../../sub/emboss/views/EmbossView.vue'),
           },
         ]
       : []),

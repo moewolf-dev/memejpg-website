@@ -30,6 +30,7 @@ export interface FeatureEnvironment {
   VITE_IMAGE_TOOLKIT_B18_ENABLED?: string
   VITE_IMAGE_TOOLKIT_B19_ENABLED?: string
   VITE_IMAGE_TOOLKIT_B20_ENABLED?: string
+  VITE_IMAGE_TOOLKIT_B21_ENABLED?: string
 }
 
 function flagEnabled(value: string | undefined): boolean {
@@ -152,4 +153,9 @@ export function isImageToolkitB19Enabled(env: FeatureEnvironment = import.meta.e
 /** Rollback switch for the B20 image-toolkit page (histogram-equalize). */
 export function isImageToolkitB20Enabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
   return flagEnabled(env.VITE_IMAGE_TOOLKIT_B20_ENABLED)
+}
+
+/** Rollback switch for the B21 image-toolkit page (emboss). */
+export function isImageToolkitB21Enabled(env: FeatureEnvironment = import.meta.env as FeatureEnvironment): boolean {
+  return flagEnabled(env.VITE_IMAGE_TOOLKIT_B21_ENABLED)
 }
