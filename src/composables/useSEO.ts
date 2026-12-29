@@ -68,6 +68,7 @@ const TOOL_SEO: Record<string, string> = {
   'alpha-mask': 'grayscale alpha mask, apply mask transparency, alpha multiply, 灰度图 透明蒙版',
   'histogram-equalize': 'histogram equalization, contrast enhancement, cdf remap, 直方图均衡 对比度增强',
   emboss: 'emboss filter, 3x3 emboss, grayscale relief, 浮雕滤镜 边缘浮雕',
+  'connected-components': 'connected components, 4-connectivity, 连通域标记 组件计数',
 }
 
 export function useSEO() {

@@ -100,8 +100,9 @@ sub/<slug>/
 | `sub/alpha-mask/` | `/tools/alpha-mask` | 灰度图应用为透明蒙版：原图+等尺寸灰度蒙版→透明 PNG、Alpha 相乘不复活透明、零 Alpha 清零隐藏 RGB、尺寸不合拒绝，`window.memejpgAlphaMask.v1` |
 | `sub/histogram-equalize/` | `/tools/histogram-equalize` | 全局直方图均衡：舍入 Rec.709 亮度、全透明排除、CDF LUT 最低非空亮度→0、单亮度/全透明不变、保留 Alpha、零 Alpha 清零隐藏 RGB，`window.memejpgHistogramEqualize.v1` |
 | `sub/emboss/` | `/tools/emboss` | 浮雕滤镜：固定 3×3 方向灰度核、+128 中性灰、裁切钳制、边缘复制、透明邻居以中心亮度替代并忽略隐藏 RGB、保留 Alpha、零 Alpha 清零隐藏 RGB，`window.memejpgEmboss.v1` |
+| `sub/connected-components/` | `/tools/connected-components` | 连通域标记与计数：舍入 Rec.709 亮度阈值、alpha=0 背景忽略隐藏 RGB、半透明全权参与、固定 4 邻接、行优先稳定 ID、透明背景伪彩标签 PNG + 完整 JSON 像素/边界框统计，`window.memejpgConnectedComponents.v1` |
 | `sub/image-fit-tools/` | （共享模块） | 上述两个 image-fit 工具共享的几何、配置、预置、渲染、任务和 MCP 页面 API |
-| `sub/image-toolkit/` | （共享模块） | B1–B21 五十个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
+| `sub/image-toolkit/` | （共享模块） | B1–B22 五十一个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

@@ -1,3 +1,4 @@
+import { isImageToolkitErrorCode } from '../core/errors'
 import { TOOLKIT_API_VERSION, toolkitMethods, type ToolkitApiPrefix, type ToolkitApiTool, type ToolkitMethodDescriptor } from './schema'
 
 export interface ToolkitApiError {
@@ -51,11 +52,9 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function errorSuffix(prefix: string, error: unknown): { code: string; message: string } {
+function errorSuffix(_prefix: string, error: unknown): { code: string; message: string } {
   const raw = error as { code?: unknown; message?: unknown }
-  const matched = typeof raw?.code === 'string' ? /^(?:EXIF|TRIM|DIFF|SIZE|SLICE|COLOR|MOSAIC|PALETTE|BLUR|ICC|REPLACE|FRAMES|THUMB|HIST|WATERMARK|META|USM|CHROMA|RENAME|LONGSLICE|RGB|MAGIC|FLATTEN|PIXEL|CROP|THRESH|CONTRAST|COPYRIGHT|FLIP|NORMAL|BORDER|DUOTONE|ALPHA|CORRECT|PWA|BLANK|BLEND|SPRITE|FOCUS|PACK|EXPOSE|SCALE|MERGE|ROTATE|MASK|MEDIAN|ALPHAMASK|HISTEQ|EMBOSS)-(\d+)$/.exec(raw.code) : null
-  const code = matched ? matched[1] : '9001'
-  void prefix
+  const code = typeof raw?.code === 'string' && isImageToolkitErrorCode(raw.code) ? raw.code.slice(raw.code.lastIndexOf('-') + 1) : '9001'
   return { code, message: typeof raw?.message === 'string' ? raw.message : error instanceof Error ? error.message : String(error) }
 }
 
@@ -220,7 +219,8 @@ export function installToolkitApi(
     | 'memejpgMedianDenoise'
     | 'memejpgAlphaMask'
     | 'memejpgHistogramEqualize'
-    | 'memejpgEmboss',
+    | 'memejpgEmboss'
+    | 'memejpgConnectedComponents',
 ): InstalledToolkitApi {
   const api = createToolkitApi(host)
   const holder = { apiVersion: TOOLKIT_API_VERSION, v1: api }

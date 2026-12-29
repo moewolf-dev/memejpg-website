@@ -8,6 +8,7 @@ import { MAX_MEDIAN_EDGE, MAX_MEDIAN_PIXELS, medianDenoisePixels } from '../core
 import { applyAlphaMaskPixels } from '../core/alpha-mask'
 import { equalizeHistogramPixels } from '../core/histogram-equalize'
 import { embossPixels } from '../core/emboss'
+import { CONNECTED_COMPONENTS_SEMANTICS, MAX_CC_EDGE, MAX_CC_PIXELS, connectedComponentsPixels, normalizeConnectedComponentsConfig, type ConnectedComponentStat } from '../core/connected-components'
 import { measureScale, normalizeScaleMeasureConfig, type ScaleMeasureConfig, type ScaleMeasureResult, type ScaleMeasurement } from '../core/scale-measure'
 import { normalizeSpritePackConfig, packSprites, safeSpritePackName, type SpritePackConfig } from '../core/sprite-pack'
 import type { SpriteFrame } from '../core/sprite-split'
@@ -104,6 +105,11 @@ export interface B14ProcessedResult {
   boundingBox?: { x: number; y: number; width: number; height: number } | null
   modifiedPixels?: number
   operations?: number
+  totalComponents?: number
+  foregroundPixels?: number
+  components?: ConnectedComponentStat[]
+  reportBlob?: Blob
+  reportName?: string
 }
 
 export async function processSpritePackFiles(
@@ -234,37 +240,40 @@ export async function processScaleMeasureFile(
   }
 }
 
-function assertFileSize(file: File, prefix: 'CROP' | 'MERGE' | 'ROTATE' | 'MASK' | 'MEDIAN' | 'ALPHAMASK' | 'HISTEQ' | 'EMBOSS'): void {
+function assertFileSize(file: File, prefix: 'CROP' | 'MERGE' | 'ROTATE' | 'MASK' | 'MEDIAN' | 'ALPHAMASK' | 'HISTEQ' | 'EMBOSS' | 'CC'): void {
   if (file.size > MAX_TOOLKIT_FILE_BYTES) {
-    throw new ToolkitError(`${prefix}-1004` as 'CROP-1004' | 'MERGE-1004' | 'ROTATE-1004' | 'MASK-1004' | 'MEDIAN-1004' | 'ALPHAMASK-1004' | 'HISTEQ-1004' | 'EMBOSS-1004', `${file.name} is larger than ${Math.round(MAX_TOOLKIT_FILE_BYTES / 1024 / 1024)} MB`)
+    throw new ToolkitError(`${prefix}-1004` as 'CROP-1004' | 'MERGE-1004' | 'ROTATE-1004' | 'MASK-1004' | 'MEDIAN-1004' | 'ALPHAMASK-1004' | 'HISTEQ-1004' | 'EMBOSS-1004' | 'CC-1004', `${file.name} is larger than ${Math.round(MAX_TOOLKIT_FILE_BYTES / 1024 / 1024)} MB`)
   }
 }
 
-async function processSinglePngFile(
+async function processSinglePngFile<T extends { data: Uint8ClampedArray; width: number; height: number }>(
   file: File,
   rawConfig: unknown,
   options: { id: string; usedNames: Set<string>; isCancelled?: () => boolean },
-  prefix: 'HISTEQ' | 'EMBOSS',
-  tool: 'histeq' | 'emboss',
+  prefix: 'HISTEQ' | 'EMBOSS' | 'CC',
+  tool: 'histeq' | 'emboss' | 'cc',
   outputSuffix: string,
-  run: (decoded: { data: Uint8ClampedArray; width: number; height: number }) => Promise<{ data: Uint8ClampedArray; width: number; height: number }>,
+  run: (decoded: { data: Uint8ClampedArray; width: number; height: number }) => Promise<T>,
   limits?: { maxPixels?: number; maxEdge?: number },
+  extras?: (result: T, file: File, name: string, usedNames: Set<string>) => Partial<B14ProcessedResult>,
 ): Promise<B14ProcessedResult> {
   try {
     void rawConfig
     assertFileSize(file, prefix)
     const decoded = await decodeFileToRgba(file, 'from-image', limits)
-    if (options.isCancelled?.()) throw new ToolkitError(`${prefix}-9001` as 'HISTEQ-9001' | 'EMBOSS-9001', 'cancelled')
+    if (options.isCancelled?.()) throw new ToolkitError(`${prefix}-9001` as 'HISTEQ-9001' | 'EMBOSS-9001' | 'CC-9001', 'cancelled')
     const result = await run(decoded)
     const blob = await sanitizedPng(result.data, result.width, result.height, `${prefix}-1002`)
+    const name = uniqueName(`${baseName(file.name)}-${outputSuffix}.png`, options.usedNames)
     return {
       id: options.id,
-      name: uniqueName(`${baseName(file.name)}-${outputSuffix}.png`, options.usedNames),
+      name,
       mime: 'image/png',
       bytes: blob.size,
       width: result.width,
       height: result.height,
       blob,
+      ...(extras ? extras(result, file, name, options.usedNames) : {}),
     }
   } catch (error) {
     throw asToolkitError(error, tool)
@@ -295,6 +304,50 @@ export function processEmbossFile(
     'embossed',
     (decoded) => embossPixels(decoded.data, decoded.width, decoded.height, { shouldCancel: options.isCancelled }),
     { maxPixels: 4_000_000, maxEdge: 8192 },
+  )
+}
+
+export function processConnectedComponentsFile(
+  file: File,
+  rawConfig: unknown,
+  options: { id: string; usedNames: Set<string>; isCancelled?: () => boolean },
+): Promise<B14ProcessedResult> {
+  const { config } = normalizeConnectedComponentsConfig(rawConfig)
+  return processSinglePngFile(
+    file,
+    null,
+    options,
+    'CC',
+    'cc',
+    'labeled',
+    (decoded) => connectedComponentsPixels(decoded.data, decoded.width, decoded.height, config, { shouldCancel: options.isCancelled }),
+    { maxPixels: MAX_CC_PIXELS, maxEdge: MAX_CC_EDGE },
+    (result, source, _name, usedNames) => {
+      const backgroundPixels = result.width * result.height - result.foregroundPixels
+      const report = {
+        tool: 'connected-components',
+        version: '1.0',
+        file: source.name,
+        width: result.width,
+        height: result.height,
+        threshold: result.threshold,
+        connectivity: 4,
+        semantics: CONNECTED_COMPONENTS_SEMANTICS,
+        totalComponents: result.totalComponents,
+        foregroundPixels: result.foregroundPixels,
+        backgroundPixels,
+        components: result.components,
+      }
+      return {
+        threshold: result.threshold,
+        totalComponents: result.totalComponents,
+        foregroundPixels: result.foregroundPixels,
+        backgroundPixels,
+        components: result.components,
+        reportBlob: new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }),
+        reportName: uniqueName(`${baseName(source.name)}-components.json`, usedNames),
+      }
+    },
   )
 }
 

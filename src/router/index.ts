@@ -23,6 +23,7 @@ import {
   isImageToolkitB19Enabled,
   isImageToolkitB20Enabled,
   isImageToolkitB21Enabled,
+  isImageToolkitB22Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -487,6 +488,16 @@ const router = createRouter({
             path: '/tools/emboss',
             name: 'emboss',
             component: () => import('../../sub/emboss/views/EmbossView.vue'),
+          },
+        ]
+      : []),
+    // B22 image toolkit page (source: sub/connected-components).
+    ...(isImageToolkitB22Enabled()
+      ? [
+          {
+            path: '/tools/connected-components',
+            name: 'connected-components',
+            component: () => import('../../sub/connected-components/views/ConnectedComponentsView.vue'),
           },
         ]
       : []),
