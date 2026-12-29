@@ -2,7 +2,7 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.magicFormatDetect.name" description-key="tools.magicFormatDetect.description" automation-test-id="magic-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker
           prefix="magic"
@@ -30,17 +30,17 @@
       <div class="tk-col">
         <ToolkitStatusCard prefix="magic" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="magic-download" @click="downloadResult(selectedResult)">
               {{ $t('nav.download') }}
             </button>
           </template>
-          <p v-if="!selectedResult" class="tk-muted" style="margin: 0">{{ $t('imageToolkit.inputHint') }}</p>
+          <p v-if="!selectedResult" class="tk-muted tk-i7" >{{ $t('imageToolkit.inputHint') }}</p>
           <template v-else>
-            <p style="margin: 0 0 6px; font-size: 13px; font-weight: 700" data-testid="magic-result">
+            <p  data-testid="magic-result" class="tk-i26">
               {{ selectedResult.name }} · {{ formatBytes(selectedResult.bytes) }}
             </p>
-            <p style="margin: 0 0 6px" data-testid="magic-detected">
+            <p  data-testid="magic-detected" class="tk-i47">
               {{
                 $t('magic.result', {
                   detected: selectedResult.detected ? `${selectedResult.detected.label} · ${selectedResult.detected.mime}` : $t('magic.unknown'),
@@ -52,7 +52,7 @@
             <p v-if="selectedResult.extensionMatches === false || selectedResult.mimeMatches === false" class="tk-chip warn" data-testid="magic-mismatch">
               {{ $t('magic.mismatch') }}
             </p>
-            <p v-if="selectedResult.warnings.length" class="tk-error" style="margin-top: 6px" data-testid="magic-warnings">
+            <p v-if="selectedResult.warnings.length" class="tk-error tk-i48"  data-testid="magic-warnings">
               {{ selectedResult.warnings.join(', ') }}
             </p>
           </template>

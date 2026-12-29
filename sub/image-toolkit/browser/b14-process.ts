@@ -10,6 +10,7 @@ import { equalizeHistogramPixels } from '../core/histogram-equalize'
 import { embossPixels } from '../core/emboss'
 import { CONNECTED_COMPONENTS_SEMANTICS, MAX_CC_EDGE, MAX_CC_PIXELS, connectedComponentsPixels, normalizeConnectedComponentsConfig, type ConnectedComponentStat } from '../core/connected-components'
 import { MAX_DITHER_EDGE, MAX_DITHER_PIXELS, ditherPixels, normalizeDitherConfig } from '../core/dither'
+import { MAX_CLAHE_EDGE, MAX_CLAHE_PIXELS, clahePixels, normalizeClaheConfig } from '../core/clahe'
 import { measureScale, normalizeScaleMeasureConfig, type ScaleMeasureConfig, type ScaleMeasureResult, type ScaleMeasurement } from '../core/scale-measure'
 import { normalizeSpritePackConfig, packSprites, safeSpritePackName, type SpritePackConfig } from '../core/sprite-pack'
 import type { SpriteFrame } from '../core/sprite-split'
@@ -112,6 +113,10 @@ export interface B14ProcessedResult {
   reportBlob?: Blob
   reportName?: string
   levels?: number
+  clipLimit?: number
+  tiles?: number
+  tileWidth?: number
+  tileHeight?: number
 }
 
 export async function processSpritePackFiles(
@@ -242,9 +247,9 @@ export async function processScaleMeasureFile(
   }
 }
 
-function assertFileSize(file: File, prefix: 'CROP' | 'MERGE' | 'ROTATE' | 'MASK' | 'MEDIAN' | 'ALPHAMASK' | 'HISTEQ' | 'EMBOSS' | 'CC' | 'DITHER'): void {
+function assertFileSize(file: File, prefix: 'CROP' | 'MERGE' | 'ROTATE' | 'MASK' | 'MEDIAN' | 'ALPHAMASK' | 'HISTEQ' | 'EMBOSS' | 'CC' | 'DITHER' | 'CLAHE'): void {
   if (file.size > MAX_TOOLKIT_FILE_BYTES) {
-    throw new ToolkitError(`${prefix}-1004` as 'CROP-1004' | 'MERGE-1004' | 'ROTATE-1004' | 'MASK-1004' | 'MEDIAN-1004' | 'ALPHAMASK-1004' | 'HISTEQ-1004' | 'EMBOSS-1004' | 'CC-1004' | 'DITHER-1004', `${file.name} is larger than ${Math.round(MAX_TOOLKIT_FILE_BYTES / 1024 / 1024)} MB`)
+    throw new ToolkitError(`${prefix}-1004` as 'CROP-1004' | 'MERGE-1004' | 'ROTATE-1004' | 'MASK-1004' | 'MEDIAN-1004' | 'ALPHAMASK-1004' | 'HISTEQ-1004' | 'EMBOSS-1004' | 'CC-1004' | 'DITHER-1004' | 'CLAHE-1004', `${file.name} is larger than ${Math.round(MAX_TOOLKIT_FILE_BYTES / 1024 / 1024)} MB`)
   }
 }
 
@@ -252,8 +257,8 @@ async function processSinglePngFile<T extends { data: Uint8ClampedArray; width: 
   file: File,
   rawConfig: unknown,
   options: { id: string; usedNames: Set<string>; isCancelled?: () => boolean },
-  prefix: 'HISTEQ' | 'EMBOSS' | 'CC' | 'DITHER' | 'MEDIAN' | 'ROTATE' | 'CROP',
-  tool: 'histeq' | 'emboss' | 'cc' | 'dither' | 'median' | 'rotate' | 'crop',
+  prefix: 'HISTEQ' | 'EMBOSS' | 'CC' | 'DITHER' | 'CLAHE' | 'MEDIAN' | 'ROTATE' | 'CROP',
+  tool: 'histeq' | 'emboss' | 'cc' | 'dither' | 'clahe' | 'median' | 'rotate' | 'crop',
   outputSuffix: string,
   run: (decoded: { data: Uint8ClampedArray; width: number; height: number }) => Promise<T>,
   limits?: { maxPixels?: number; maxEdge?: number },
@@ -263,7 +268,7 @@ async function processSinglePngFile<T extends { data: Uint8ClampedArray; width: 
     void rawConfig
     assertFileSize(file, prefix)
     const decoded = await decodeFileToRgba(file, 'from-image', limits)
-    if (options.isCancelled?.()) throw new ToolkitError(`${prefix}-9001` as 'HISTEQ-9001' | 'EMBOSS-9001' | 'CC-9001' | 'DITHER-9001' | 'MEDIAN-9001' | 'ROTATE-9001' | 'CROP-9001', 'cancelled')
+    if (options.isCancelled?.()) throw new ToolkitError(`${prefix}-9001` as 'HISTEQ-9001' | 'EMBOSS-9001' | 'CC-9001' | 'DITHER-9001' | 'CLAHE-9001' | 'MEDIAN-9001' | 'ROTATE-9001' | 'CROP-9001', 'cancelled')
     const result = await run(decoded)
     const blob = await sanitizedPng(result.data, result.width, result.height, `${prefix}-1002`)
     const name = uniqueName(`${baseName(file.name)}-${outputSuffix}.png`, options.usedNames)
@@ -369,6 +374,31 @@ export function processDitherFile(
     (decoded) => ditherPixels(decoded.data, decoded.width, decoded.height, config, { shouldCancel: options.isCancelled }),
     { maxPixels: MAX_DITHER_PIXELS, maxEdge: MAX_DITHER_EDGE },
     () => ({ mode: config.mode, levels: config.levels }),
+  )
+}
+
+export function processClaheFile(
+  file: File,
+  rawConfig: unknown,
+  options: { id: string; usedNames: Set<string>; isCancelled?: () => boolean },
+): Promise<B14ProcessedResult> {
+  const { config } = normalizeClaheConfig(rawConfig)
+  return processSinglePngFile(
+    file,
+    null,
+    options,
+    'CLAHE',
+    'clahe',
+    'clahe',
+    (decoded) => clahePixels(decoded.data, decoded.width, decoded.height, config, { shouldCancel: options.isCancelled }),
+    { maxPixels: MAX_CLAHE_PIXELS, maxEdge: MAX_CLAHE_EDGE },
+    (result) => ({
+      clipLimit: result.clipLimit,
+      tiles: result.tiles,
+      tileWidth: result.tileWidth,
+      tileHeight: result.tileHeight,
+      operations: result.operations,
+    }),
   )
 }
 

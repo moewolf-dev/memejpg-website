@@ -1,7 +1,7 @@
 <template>
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.colorCorrect.name" description-key="tools.colorCorrect.description" automation-test-id="correct-automation-open" @open="showApi = true" />
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker prefix="correct" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.avif,.bmp" :entries="entries" :rejected="lastAdd?.rejected" :is-running="isRunning" @add="onPick" @clear="clearFiles">
         </ToolkitSingleFilePicker>
@@ -21,21 +21,21 @@
       </div>
       <div class="tk-col">
         <section v-if="sourceUrl" class="tk-card">
-          <div class="tk-preview" style="cursor: crosshair" @click="onImageClick">
+          <div class="tk-preview tk-i10"  @click="onImageClick">
             <img ref="sourceImage" :src="sourceUrl" alt="" data-testid="correct-source" />
           </div>
         </section>
         <ToolkitPreviewCard :url="previewUrl" test-id="correct-preview" />
         <ToolkitStatusCard prefix="correct" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="correct-download" @click="downloadResult(selectedResult)">{{ $t('nav.download') }}</button>
           </template>
           <template v-if="selectedResult">
-            <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" data-testid="correct-result">{{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}</p>
-            <p class="tk-muted" style="margin: 0" data-testid="correct-summary">{{ selectedResult.reference }}→{{ targetHex(selectedResult.target) }} · {{ selectedResult.width }}×{{ selectedResult.height }}</p>
+            <p  data-testid="correct-result" class="tk-i5">{{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}</p>
+            <p class="tk-muted tk-i7"  data-testid="correct-summary">{{ selectedResult.reference }}→{{ targetHex(selectedResult.target) }} · {{ selectedResult.width }}×{{ selectedResult.height }}</p>
           </template>
-          <p v-else class="tk-muted" style="margin: 0">{{ $t('imageToolkit.inputHint') }}</p>
+          <p v-else class="tk-muted tk-i7" >{{ $t('imageToolkit.inputHint') }}</p>
         </ToolkitStatusCard>
       </div>
     </div>

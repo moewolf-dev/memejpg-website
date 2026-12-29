@@ -1,7 +1,7 @@
 <template>
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.colorPickerContrast.name" description-key="tools.colorPickerContrast.description" automation-test-id="contrast-automation-open" @open="showApi = true" />
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker prefix="contrast" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.avif,.bmp" :entries="entries" :is-running="false" @add="onPick" @clear="clearFiles">
         </ToolkitSingleFilePicker>
@@ -13,7 +13,7 @@
               <span class="tk-mono tk-muted" data-testid="contrast-backdrop-value">{{ backdrop }}</span>
             </div>
           </div>
-          <div v-for="row in colorRows" :key="row.key" class="tk-row" style="margin-bottom: 8px">
+          <div v-for="row in colorRows" :key="row.key" class="tk-row tk-i11" >
             <button type="button" class="tk-btn tk-btn-sm" :class="{ 'tk-btn-primary': active === row.key }" :data-testid="`contrast-target-${row.key}`" @click="active = row.key">{{ $t(row.label) }}</button>
             <span class="tk-mono" :data-testid="`contrast-${row.key}-hex`">{{ row.hex }}</span>
             <span v-if="row.alpha < 255" class="tk-chip warn" :data-testid="`contrast-${row.key}-alpha`">a={{ row.alpha }}</span>
@@ -23,19 +23,19 @@
       </div>
       <div class="tk-col">
         <section class="tk-card">
-          <div v-if="sourceUrl" class="tk-preview" style="min-height: 0">
-            <img :src="sourceUrl" alt="" style="cursor: crosshair" data-testid="contrast-image" @click="onImageClick" />
+          <div v-if="sourceUrl" class="tk-preview tk-i12" >
+            <img :src="sourceUrl" alt=""  data-testid="contrast-image" @click="onImageClick" class="tk-i10" />
           </div>
-          <p v-else class="tk-muted" style="margin: 0">{{ $t('imageToolkit.inputHint') }}</p>
+          <p v-else class="tk-muted tk-i7" >{{ $t('imageToolkit.inputHint') }}</p>
         </section>
         <section class="tk-card">
           <p v-if="lastError" class="tk-error" data-testid="contrast-error"><strong>{{ $t('imageToolkit.error.generic') }}</strong> {{ $t(errorMessageKey(lastError.code)) }}</p>
-          <div class="tk-row" style="margin-bottom: 8px">
-            <span style="font-size: 20px; font-weight: 700" data-testid="contrast-ratio">{{ ratioText }}</span>
-            <span style="flex: 1"></span>
+          <div class="tk-row tk-i11" >
+            <span  data-testid="contrast-ratio" class="tk-i13">{{ ratioText }}</span>
+            <span class="tk-i2"></span>
             <button type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="contrast-copy-ratio" @click="copyValue(ratioText)">{{ $t('contrast.copy') }}</button>
           </div>
-          <div v-for="row in thresholdRows" :key="row.key" class="tk-row" style="margin-bottom: 6px">
+          <div v-for="row in thresholdRows" :key="row.key" class="tk-row tk-i14" >
             <span class="tk-chip">{{ $t(row.label) }}</span>
             <span class="tk-chip" :class="row.aa ? 'ok' : 'warn'" :data-testid="`contrast-${row.key}-aa`">{{ row.aaLabel }} · {{ row.aa ? $t('contrast.pass') : $t('contrast.fail') }}</span>
             <span class="tk-chip" :class="row.aaa ? 'ok' : 'warn'" :data-testid="`contrast-${row.key}-aaa`">{{ row.aaaLabel }} · {{ row.aaa ? $t('contrast.pass') : $t('contrast.fail') }}</span>

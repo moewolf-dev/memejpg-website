@@ -3,7 +3,7 @@
     <div v-if="url" class="tk-preview">
       <img :src="url" alt="" :data-testid="testId" />
     </div>
-    <p v-else class="tk-muted" style="margin: 0">{{ empty || '—' }}</p>
+    <p v-else class="tk-muted tk-i7" >{{ empty || '—' }}</p>
   </section>
 </template>
 

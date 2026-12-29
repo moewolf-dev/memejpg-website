@@ -54,6 +54,7 @@ declare global {
     memejpgEmboss?: { apiVersion: string; v1: ToolkitApi }
     memejpgConnectedComponents?: { apiVersion: string; v1: ToolkitApi }
     memejpgDither?: { apiVersion: string; v1: ToolkitApi }
+    memejpgClahe?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

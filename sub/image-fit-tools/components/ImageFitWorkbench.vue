@@ -338,12 +338,11 @@
                   variant="outlined"
                   hide-details
                   hide-spin-buttons
-                  style="max-width: 200px"
+
                   data-testid="imagefit-dpi"
                   @update:model-value="onDpiInput"
                   @blur="commitDpi"
-                  @keydown.enter="commitDpi"
-                />
+                  @keydown.enter="commitDpi" class="mj-g19" />
                 <span class="text-caption text-medium-emphasis mb-2" data-testid="imagefit-output-size">
                   {{ $t('imageFit.preset.pixels', { width: config.width, height: config.height }) }}
                 </span>
@@ -363,10 +362,9 @@
                   variant="outlined"
                   hide-details
                   hide-spin-buttons
-                  style="max-width: 160px"
+
                   data-testid="imagefit-custom-width-mm"
-                  @update:model-value="applyCustomMm"
-                />
+                  @update:model-value="applyCustomMm" class="mj-g20" />
                 <v-text-field
                   v-model.number="customHeightMm"
                   :label="$t('imageFit.output.heightMm')"
@@ -378,10 +376,9 @@
                   variant="outlined"
                   hide-details
                   hide-spin-buttons
-                  style="max-width: 160px"
+
                   data-testid="imagefit-custom-height-mm"
-                  @update:model-value="applyCustomMm"
-                />
+                  @update:model-value="applyCustomMm" class="mj-g20" />
               </div>
               <div class="d-flex flex-wrap align-end ga-3 mb-2">
                 <v-text-field
@@ -394,12 +391,11 @@
                   variant="outlined"
                   hide-details
                   hide-spin-buttons
-                  style="max-width: 200px"
+
                   data-testid="imagefit-dpi"
                   @update:model-value="onDpiInput"
                   @blur="commitDpi"
-                  @keydown.enter="commitDpi"
-                />
+                  @keydown.enter="commitDpi" class="mj-g19" />
                 <span class="text-caption text-medium-emphasis mb-2" data-testid="imagefit-output-size">
                   {{ $t('imageFit.preset.pixels', { width: config.width, height: config.height }) }}
                 </span>
@@ -421,8 +417,8 @@
               variant="outlined"
               hide-details
               hide-spin-buttons
-              style="max-width: 220px"
-              class="mb-3"
+
+              class="mb-3 mj-g21"
               data-testid="imagefit-custom-square"
               @update:model-value="applyCustomSquare"
             />

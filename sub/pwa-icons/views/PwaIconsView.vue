@@ -1,17 +1,17 @@
 <template>
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.pwaIcons.name" description-key="tools.pwaIcons.description" automation-test-id="pwa-automation-open" @open="showApi = true" />
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker prefix="pwa" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.avif,.bmp" :entries="entries" :rejected="lastAdd?.rejected" :is-running="isRunning" @add="onPick" @clear="clearFiles">
         </ToolkitSingleFilePicker>
         <section class="tk-card">
           <div class="tk-row">
-            <label class="tk-row" style="margin: 0; gap: 6px; align-items: center">
+            <label class="tk-row tk-i50" >
               <input v-model="config.maskable" type="checkbox" data-testid="pwa-maskable" />
               <span>{{ $t('pwa.maskable') }}</span>
             </label>
-            <div class="tk-field" style="margin: 0">
+            <div class="tk-field tk-i7" >
               <label for="pwa-background">{{ $t('pwa.background') }}</label>
               <input id="pwa-background" v-model="config.background" type="color" class="tk-color" data-testid="pwa-background" />
             </div>
@@ -25,14 +25,14 @@
       <div class="tk-col">
         <ToolkitStatusCard prefix="pwa" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="pwa-download" @click="downloadResult(selectedResult)">{{ $t('nav.download') }}</button>
           </template>
           <template v-if="selectedResult">
-            <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" data-testid="pwa-result">{{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}</p>
-            <p class="tk-muted" style="margin: 0" data-testid="pwa-summary">{{ selectedResult.iconCount }} PNG · 72–512</p>
+            <p  data-testid="pwa-result" class="tk-i5">{{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}</p>
+            <p class="tk-muted tk-i7"  data-testid="pwa-summary">{{ selectedResult.iconCount }} PNG · 72–512</p>
           </template>
-          <p v-else class="tk-muted" style="margin: 0">{{ $t('imageToolkit.inputHint') }}</p>
+          <p v-else class="tk-muted tk-i7" >{{ $t('imageToolkit.inputHint') }}</p>
         </ToolkitStatusCard>
       </div>
     </div>

@@ -411,10 +411,9 @@
               density="compact"
               variant="outlined"
               hide-details
-              style="max-width: 180px"
+
               :data-field-label="$t('collage.output.format')"
-            data-testid="collage-format"
-            />
+            data-testid="collage-format" class="mj-g18" />
             <v-checkbox
               v-model="config.allowDuplicate"
               :label="$t('collage.output.allowDuplicate')"

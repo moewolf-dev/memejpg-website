@@ -2,7 +2,7 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.flattenBackground.name" description-key="tools.flattenBackground.description" automation-test-id="flatten-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker
           prefix="flatten"
@@ -18,13 +18,13 @@
 
         <section class="tk-card">
           <div class="tk-row">
-            <div class="tk-field" style="margin: 0">
+            <div class="tk-field tk-i7" >
               <label for="flatten-color-input">{{ $t('flatten.color') }}</label>
               <input id="flatten-color-input" v-model="config.background" type="color" class="tk-color" data-testid="flatten-color" />
             </div>
             <span class="tk-mono tk-muted" data-testid="flatten-color-value">{{ config.background }}</span>
           </div>
-          <div class="tk-field" style="margin-top: 12px">
+          <div class="tk-field tk-i9" >
             <span class="tk-label">{{ $t('slice.format') }}</span>
             <div class="tk-segment" role="group">
               <button type="button" class="tk-seg" :class="{ active: config.format === 'png' }" :aria-pressed="config.format === 'png'" data-testid="flatten-format-png" @click="config.format = 'png'">PNG</button>
@@ -47,20 +47,20 @@
 
         <ToolkitStatusCard prefix="flatten" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="flatten-download" @click="downloadResult(selectedResult)">
               {{ $t('nav.download') }}
             </button>
           </template>
           <template v-if="selectedResult">
-            <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" data-testid="flatten-result">
+            <p  data-testid="flatten-result" class="tk-i5">
               {{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}
             </p>
-            <p class="tk-muted" style="margin: 0" data-testid="flatten-summary">
+            <p class="tk-muted tk-i7"  data-testid="flatten-summary">
               {{ $t('flatten.summary', { blended: selectedResult.blendedPixels, transparent: selectedResult.transparentPixels }) }}
             </p>
           </template>
-          <p v-else class="tk-muted" style="margin: 0">{{ $t('imageToolkit.inputHint') }}</p>
+          <p v-else class="tk-muted tk-i7" >{{ $t('imageToolkit.inputHint') }}</p>
         </ToolkitStatusCard>
       </div>
     </div>

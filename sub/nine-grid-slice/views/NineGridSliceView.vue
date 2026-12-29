@@ -2,7 +2,7 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.nineGridSlice.name" description-key="tools.nineGridSlice.description" automation-test-id="slice-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker
           prefix="slice"
@@ -73,16 +73,16 @@
 
         <ToolkitStatusCard prefix="slice" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="slice-download-zip" @click="downloadSliceZip">
               {{ $t('imageToolkit.downloadZip') }}
             </button>
           </template>
           <template v-if="selectedResult">
-            <p style="margin: 0 0 8px; font-size: 13px; font-weight: 700" data-testid="slice-result">
+            <p  data-testid="slice-result" class="tk-i3">
               {{ $t('slice.summary', { count: selectedResult.tiles.length, width: selectedResult.width, height: selectedResult.height }) }}
             </p>
-            <div style="max-height: 230px; overflow-y: auto" data-testid="slice-tiles">
+            <div  data-testid="slice-tiles" class="tk-i49">
               <div v-for="(tile, index) in selectedResult.tiles" :key="tile.name" class="tk-result-row">
                 <span class="tk-name">{{ tile.name }}</span>
                 <span class="tk-muted">{{ formatBytes(tile.bytes) }}</span>

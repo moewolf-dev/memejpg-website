@@ -3,7 +3,7 @@
     <header class="mb-8">
       <v-chip color="primary" variant="tonal" size="small" class="mb-3">{{ $t('docs.updated') }}</v-chip>
       <h1 class="text-h3 font-weight-bold text-high-emphasis font-modern mb-3">{{ $t('docs.title') }}</h1>
-      <p class="text-body-1 text-medium-emphasis mb-5" style="max-width: 760px">{{ $t('docs.subtitle') }}</p>
+      <p class="text-body-1 text-medium-emphasis mb-5 mj-g8" >{{ $t('docs.subtitle') }}</p>
       <v-text-field
         v-model="query"
         :label="$t('docs.search')"
@@ -12,9 +12,8 @@
         variant="outlined"
         density="comfortable"
         hide-details
-        style="max-width: 520px"
-        data-testid="docs-search"
-      />
+
+        data-testid="docs-search" class="mj-g9" />
     </header>
 
     <section class="mb-10" aria-labelledby="docs-in-site-title">
@@ -97,7 +96,7 @@
   <v-container v-else-if="docsState === 'failed'" class="py-10 docs-page" data-testid="docs-page">
     <header class="mb-8" data-testid="docs-fallback">
       <h1 class="text-h3 font-weight-bold text-high-emphasis font-modern mb-3">{{ $t('nav.docs') }}</h1>
-      <p class="text-body-1 text-medium-emphasis mb-5" style="max-width: 760px">{{ $t('docsLoadError') }}</p>
+      <p class="text-body-1 text-medium-emphasis mb-5 mj-g8" >{{ $t('docsLoadError') }}</p>
       <v-btn color="primary" variant="tonal" data-testid="docs-retry" @click="loadDocs">
         {{ $t('download.retry') }}
       </v-btn>

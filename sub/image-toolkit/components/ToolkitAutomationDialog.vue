@@ -12,7 +12,7 @@
           ×
         </button>
       </div>
-      <div class="tk-row" style="margin: 10px 0">
+      <div class="tk-row tk-i30" >
         <code class="tk-mono" :data-testid="`${testIdPrefix}-api-namespace`">{{ namespace }}</code>
       </div>
       <pre :data-testid="`${testIdPrefix}-api-example`"><code>{{ example }}</code></pre>

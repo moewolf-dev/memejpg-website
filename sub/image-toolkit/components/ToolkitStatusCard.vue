@@ -1,6 +1,6 @@
 <template>
   <section class="tk-card">
-    <div class="tk-row" aria-live="polite" style="margin-bottom: 10px" :data-testid="`${prefix}-status`">
+    <div class="tk-row tk-i45" aria-live="polite"  :data-testid="`${prefix}-status`">
       <span v-if="status !== 'idle'" class="tk-chip" :class="statusClass">{{ statusLabel }}</span>
       <slot name="actions" />
     </div>
@@ -9,7 +9,7 @@
       <strong>{{ $t('imageToolkit.error.generic') }}</strong> {{ $t(errorMessageKey(lastError.code)) }}
     </div>
     <slot />
-    <div v-if="failures.length" style="margin-top: 10px" :data-testid="`${prefix}-failures`">
+    <div v-if="failures.length"  :data-testid="`${prefix}-failures`" class="tk-i25">
       <div v-for="failure in failures" :key="failure.id" class="tk-failure">
         <strong>{{ failure.name }}</strong> — {{ $t(errorMessageKey(failure.code)) }}
       </div>

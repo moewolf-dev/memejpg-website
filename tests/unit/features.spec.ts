@@ -1,6 +1,32 @@
 import { describe, expect, it } from 'vitest'
 
-import { isCollageEnabled, isImageToolkitB2Enabled, isImageToolkitB3Enabled, isImageToolkitB4Enabled, isImageToolkitB5Enabled, isImageToolkitB6Enabled, isImageToolkitB7Enabled, isImageToolkitB8Enabled, isImageToolkitB9Enabled, isImageToolkitB10Enabled, isImageToolkitB11Enabled, isImageToolkitB12Enabled, isImageToolkitB13Enabled, isImageToolkitB14Enabled, isImageToolkitB15Enabled, isImageToolkitB16Enabled, isImageToolkitB17Enabled, isImageToolkitB18Enabled, isImageToolkitB19Enabled, isImageToolkitB20Enabled, isImageToolkitB21Enabled, isImageToolkitB22Enabled, isImageToolkitB23Enabled, isImageToolkitEnabled } from '../../src/config/features'
+import {
+  isImageToolkitB24Enabled,
+  isCollageEnabled,
+  isImageToolkitB2Enabled,
+  isImageToolkitB3Enabled,
+  isImageToolkitB4Enabled,
+  isImageToolkitB5Enabled,
+  isImageToolkitB6Enabled,
+  isImageToolkitB7Enabled,
+  isImageToolkitB8Enabled,
+  isImageToolkitB9Enabled,
+  isImageToolkitB10Enabled,
+  isImageToolkitB11Enabled,
+  isImageToolkitB12Enabled,
+  isImageToolkitB13Enabled,
+  isImageToolkitB14Enabled,
+  isImageToolkitB15Enabled,
+  isImageToolkitB16Enabled,
+  isImageToolkitB17Enabled,
+  isImageToolkitB18Enabled,
+  isImageToolkitB19Enabled,
+  isImageToolkitB20Enabled,
+  isImageToolkitB21Enabled,
+  isImageToolkitB22Enabled,
+  isImageToolkitB23Enabled,
+  isImageToolkitEnabled,
+} from '../../src/config/features'
 
 describe('isCollageEnabled', () => {
   it('is enabled by default', () => {
@@ -229,5 +255,14 @@ describe('isImageToolkitB23Enabled', () => {
     expect(isImageToolkitB23Enabled({ VITE_IMAGE_TOOLKIT_B23_ENABLED: 'off' })).toBe(false)
     expect(isImageToolkitB23Enabled({ VITE_IMAGE_TOOLKIT_B23_ENABLED: 'false' })).toBe(false)
     expect(isImageToolkitB23Enabled({ VITE_IMAGE_TOOLKIT_B23_ENABLED: 'maybe' })).toBe(true)
+  })
+})
+
+describe('isImageToolkitB24Enabled', () => {
+  it('is enabled by default and has a real off switch', () => {
+    expect(isImageToolkitB24Enabled({})).toBe(true)
+    expect(isImageToolkitB24Enabled({ VITE_IMAGE_TOOLKIT_B24_ENABLED: 'off' })).toBe(false)
+    expect(isImageToolkitB24Enabled({ VITE_IMAGE_TOOLKIT_B24_ENABLED: 'false' })).toBe(false)
+    expect(isImageToolkitB24Enabled({ VITE_IMAGE_TOOLKIT_B24_ENABLED: 'maybe' })).toBe(true)
   })
 })

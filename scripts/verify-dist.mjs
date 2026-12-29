@@ -121,6 +121,7 @@ requireFile(
     text.includes('/tools/emboss') &&
     text.includes('/tools/connected-components') &&
     text.includes('/tools/dither') &&
+    text.includes('/tools/clahe') &&
     text.includes('/tools/channel-merge') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',

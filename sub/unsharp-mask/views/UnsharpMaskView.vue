@@ -2,7 +2,7 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.unsharpMask.name" description-key="tools.unsharpMask.description" automation-test-id="usm-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker
           prefix="usm"
@@ -45,20 +45,20 @@
 
         <ToolkitStatusCard prefix="usm" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="usm-download" @click="downloadResult(selectedResult)">
               {{ $t('nav.download') }}
             </button>
           </template>
           <template v-if="selectedResult">
-            <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" data-testid="usm-result">
+            <p  data-testid="usm-result" class="tk-i5">
               {{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}
             </p>
-            <p class="tk-muted" style="margin: 0" data-testid="usm-summary">
+            <p class="tk-muted tk-i7"  data-testid="usm-summary">
               {{ $t('usm.result', { modified: selectedResult.modifiedPixels, total: selectedResult.totalPixels }) }}
             </p>
           </template>
-          <p v-else class="tk-muted" style="margin: 0">{{ $t('usm.empty') }}</p>
+          <p v-else class="tk-muted tk-i7" >{{ $t('usm.empty') }}</p>
         </ToolkitStatusCard>
       </div>
     </div>

@@ -1,34 +1,34 @@
 <template>
   <main class="toolkit-page">
     <ToolkitHeader :title-key="titleKey" :description-key="descriptionKey" :automation-test-id="`${prefix}-automation-open`" @open="showApi = true" />
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker :prefix="prefix" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.avif,.bmp" :entries="entries" :rejected="lastAdd?.rejected" :is-running="isRunning" :multiple="tool === 'sprite-pack' || tool === 'channel-merge' || tool === 'blend-modes' || tool === 'blur-detect' || tool === 'alpha-mask'" @add="onPick" @remove="removeFile" @clear="clearFiles" />
         <section class="tk-card">
           <template v-if="tool === 'add-border'">
-            <div class="tk-row" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
-              <div v-for="side in sides" :key="side" class="tk-field" style="margin:0">
+            <div class="tk-row tk-i31" >
+              <div v-for="side in sides" :key="side" class="tk-field tk-i32" >
                 <label :for="`border-${side}`">{{ $t(`border.${side}`) }}</label>
                 <input :id="`border-${side}`" :value="config[side] ?? 0" class="tk-input" type="number" min="0" max="4096" step="1" :data-testid="`border-${side}`" @input="setNumber(side, $event)" />
               </div>
             </div>
-            <div class="tk-row" style="margin-top:12px">
-              <div class="tk-field" style="margin:0">
+            <div class="tk-row tk-i33" >
+              <div class="tk-field tk-i32" >
                 <label for="border-color">{{ $t('border.color') }}</label>
                 <input id="border-color" :value="config.color ?? '#ffffff'" type="color" class="tk-color" :disabled="Boolean(config.transparent)" data-testid="border-color" @input="setText('color', $event)" />
               </div>
-              <label class="tk-row" style="margin:0;gap:6px;align-items:center">
+              <label class="tk-row tk-i34" >
                 <input type="checkbox" :checked="Boolean(config.transparent)" data-testid="border-transparent" @change="setBool('transparent', $event)" />
                 <span>{{ $t('border.transparent') }}</span>
               </label>
             </div>
           </template>
           <div v-if="tool === 'duotone'" class="tk-row">
-            <div class="tk-field" style="margin:0">
+            <div class="tk-field tk-i32" >
               <label for="duotone-shadow-input">{{ $t('duotone.shadow') }}</label>
               <input id="duotone-shadow-input" :value="config.shadow ?? '#1b1b3a'" type="color" class="tk-color" data-testid="duotone-shadow" @input="setText('shadow', $event)" />
             </div>
-            <div class="tk-field" style="margin:0">
+            <div class="tk-field tk-i32" >
               <label for="duotone-highlight-input">{{ $t('duotone.highlight') }}</label>
               <input id="duotone-highlight-input" :value="config.highlight ?? '#ffd166'" type="color" class="tk-color" data-testid="duotone-highlight" @input="setText('highlight', $event)" />
             </div>
@@ -51,7 +51,7 @@
           </template>
           <div v-if="tool === 'sprite-split'" class="tk-field">
             <label for="sprite-json">{{ $t('sprite.frames') }}</label>
-            <textarea id="sprite-json" class="tk-input" rows="5" spellcheck="false" style="font-family: monospace; font-size: 12px" :value="framesText" placeholder='{"frames":[{"name":"idle","x":0,"y":0,"w":16,"h":16}]}' data-testid="sprite-json" @input="onFramesInput"></textarea>
+            <textarea id="sprite-json" class="tk-input tk-i35" rows="5" spellcheck="false"  :value="framesText" placeholder='{"frames":[{"name":"idle","x":0,"y":0,"w":16,"h":16}]}' data-testid="sprite-json" @input="onFramesInput"></textarea>
           </div>
           <div v-if="tool === 'blur-detect'" class="tk-field">
             <label for="blur-threshold">{{ $t('blur.threshold') }}</label>
@@ -61,67 +61,77 @@
             <label for="components-threshold">{{ $t('threshold.value', { value: config.threshold ?? 128 }) }}</label>
             <input id="components-threshold" class="tk-input" type="number" min="0" max="255" step="1" :value="config.threshold ?? 128" data-testid="components-threshold" @input="setThreshold" />
           </div>
-          <div v-if="tool === 'dither'" class="tk-row" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
-            <div class="tk-field" style="margin:0">
+          <div v-if="tool === 'dither'" class="tk-row tk-i36" >
+            <div class="tk-field tk-i32" >
               <label for="dither-mode">{{ $t('dither.mode') }}</label>
               <select id="dither-mode" class="tk-input" :value="config.mode" data-testid="dither-mode" @change="setSelect('mode', $event)">
                 <option v-for="mode in DITHER_MODES" :key="mode" :value="mode">{{ mode === 'bayer' ? 'Bayer' : 'Floyd–Steinberg' }}</option>
               </select>
             </div>
-            <div class="tk-field" style="margin:0">
+            <div class="tk-field tk-i32" >
               <label for="dither-levels">{{ $t('dither.levels') }}</label>
               <select id="dither-levels" class="tk-input" :value="config.levels" data-testid="dither-levels" @change="setNumber('levels', $event)">
                 <option v-for="level in DITHER_LEVELS" :key="level" :value="level">{{ level }}</option>
               </select>
             </div>
           </div>
+          <div v-if="tool === 'clahe'" class="tk-row tk-i36" >
+            <div class="tk-field tk-i32" >
+              <label for="clahe-clip-limit">{{ $t('clahe.clipLimit') }}</label>
+              <input id="clahe-clip-limit" class="tk-input" type="number" min="1" max="10" step="0.5" :value="config.clipLimit" data-testid="clahe-clip-limit" @input="setNumber('clipLimit', $event)" />
+            </div>
+            <div class="tk-field tk-i32" >
+              <label for="clahe-tiles">{{ $t('clahe.tiles') }}</label>
+              <input id="clahe-tiles" class="tk-input" type="number" min="2" max="16" step="1" :value="config.tiles" data-testid="clahe-tiles" @input="setNumber('tiles', $event)" />
+            </div>
+          </div>
           <template v-if="tool === 'sprite-pack'">
-            <div class="tk-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
-              <div class="tk-field" style="margin:0">
+            <div class="tk-row tk-i37" >
+              <div class="tk-field tk-i32" >
                 <label for="pack-max-width">{{ $t('pack.maxWidth') }}</label>
                 <input id="pack-max-width" class="tk-input" type="number" min="4" max="8192" step="1" :value="config.maxWidth" data-testid="pack-max-width" @input="setNumber('maxWidth', $event)" />
               </div>
-              <div class="tk-field" style="margin:0">
+              <div class="tk-field tk-i32" >
                 <label for="pack-padding">{{ $t('pack.padding') }}</label>
                 <input id="pack-padding" class="tk-input" type="number" min="0" max="16" step="1" :value="config.padding" data-testid="pack-padding" @input="setNumber('padding', $event)" />
               </div>
             </div>
           </template>
           <template v-if="tool === 'exposure-detect'">
-            <div class="tk-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
-              <div class="tk-field" style="margin:0">
+            <div class="tk-row tk-i37" >
+              <div class="tk-field tk-i32" >
                 <label for="exposure-low">{{ $t('exposure.low') }}</label>
                 <input id="exposure-low" class="tk-input" type="number" min="0" max="255" step="1" :value="config.low" data-testid="exposure-low" @input="setNumber('low', $event)" />
               </div>
-              <div class="tk-field" style="margin:0">
+              <div class="tk-field tk-i32" >
                 <label for="exposure-high">{{ $t('exposure.high') }}</label>
                 <input id="exposure-high" class="tk-input" type="number" min="0" max="255" step="1" :value="config.high" data-testid="exposure-high" @input="setNumber('high', $event)" />
               </div>
             </div>
           </template>
           <template v-if="tool === 'scale-measure'">
-            <div class="tk-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
-              <div class="tk-field" style="margin:0">
+            <div class="tk-row tk-i37" >
+              <div class="tk-field tk-i32" >
                 <label for="scale-unit-length">{{ $t('scale.length') }}</label>
                 <input id="scale-unit-length" class="tk-input" type="number" min="0" step="any" :value="config.unitLength" data-testid="scale-unit-length" @input="setNumber('unitLength', $event)" />
               </div>
-              <div class="tk-field" style="margin:0">
+              <div class="tk-field tk-i32" >
                 <label for="scale-unit">{{ $t('scale.unit') }}</label>
                 <input id="scale-unit" class="tk-input" type="text" maxlength="8" :value="config.unit" data-testid="scale-unit" @input="setText('unit', $event)" />
               </div>
             </div>
-            <div class="tk-segment" role="group" style="margin-top: 10px">
+            <div class="tk-segment tk-i25" role="group" >
               <button type="button" class="tk-seg" :class="{ active: scaleMode === 'reference' }" :aria-pressed="scaleMode === 'reference'" data-testid="scale-pick-reference" @click="setScaleMode('reference')">{{ $t('scale.reference') }}</button>
               <button type="button" class="tk-seg" :class="{ active: scaleMode === 'measure' }" :aria-pressed="scaleMode === 'measure'" data-testid="scale-pick-measure" @click="setScaleMode('measure')">{{ $t('scale.measure') }}</button>
             </div>
           </template>
-          <div v-if="b15Fields.length" :class="tool === 'percent-crop' ? 'tk-row' : ''" :style="tool === 'percent-crop' ? 'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px' : ''">
-            <div v-for="field in b15Fields" :key="field" class="tk-field" :style="tool === 'percent-crop' ? 'margin:0' : ''">
+          <div v-if="b15Fields.length" :class="tool === 'percent-crop' ? 'tk-row tk-i37' : ''">
+            <div v-for="field in b15Fields" :key="field" class="tk-field" :class="tool === 'percent-crop' ? 'tk-i32' : ''">
               <label :for="`b15-${field}`">{{ $t(`${tool === 'rotate-expand' ? 'rotate' : 'crop'}.${field}`) }}</label>
               <input :id="`b15-${field}`" class="tk-input" type="number" step="any" :value="config[field]" :data-testid="`${tool === 'rotate-expand' ? 'rotate' : 'crop'}-${field}`" @input="setNumber(field, $event)" />
             </div>
           </div>
-          <label v-if="tool === 'channel-merge'" for="merge-alpha" class="tk-field" style="display:flex;align-items:center;gap:8px;margin:0 0 12px">
+          <label v-if="tool === 'channel-merge'" for="merge-alpha" class="tk-field tk-i38" >
             <input id="merge-alpha" type="checkbox" :checked="config.alpha" data-testid="merge-alpha" @change="setBool('alpha', $event)" />
             <span>{{ $t('merge.alpha') }}</span>
           </label>
@@ -133,20 +143,20 @@
       </div>
       <div class="tk-col">
         <section v-if="tool === 'scale-measure' && sourceUrl" class="tk-card">
-          <div class="tk-preview" style="min-height: 0; cursor: crosshair" @click="onScaleClick">
-            <div style="position: relative; display: inline-block; line-height: 0">
-              <img ref="sourceImage" :src="sourceUrl" alt="" data-testid="scale-source" style="display: block; max-width: 100%; max-height: 340px; width: auto; height: auto; border-radius: 4px; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.16)" @load="onSourceLoad" />
-              <svg v-if="sourceSize.width" :viewBox="`0 0 ${sourceSize.width} ${sourceSize.height}`" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none">
+          <div class="tk-preview tk-i39"  @click="onScaleClick">
+            <div class="tk-i40">
+              <img ref="sourceImage" :src="sourceUrl" alt="" data-testid="scale-source"  @load="onSourceLoad" class="tk-i41" />
+              <svg v-if="sourceSize.width" :viewBox="`0 0 ${sourceSize.width} ${sourceSize.height}`" preserveAspectRatio="none" class="tk-i42">
                 <line v-if="referenceVisible" :x1="config.reference?.x1" :y1="config.reference?.y1" :x2="config.reference?.x2" :y2="config.reference?.y2" stroke="#ff5252" stroke-width="2" />
                 <line v-for="(segment, index) in config.segments" :key="index" :x1="segment.x1" :y1="segment.y1" :x2="segment.x2" :y2="segment.y2" stroke="#2196f3" stroke-width="2" />
               </svg>
             </div>
           </div>
         </section>
-        <ToolkitPreviewCard v-if="tool === 'exposure-detect' || tool === 'percent-crop' || tool === 'rotate-expand' || tool === 'median-denoise' || tool === 'alpha-mask' || tool === 'histogram-equalize' || tool === 'emboss' || tool === 'connected-components' || tool === 'dither' || tool === 'channel-merge' || tool === 'blend-modes' || tool === 'add-border' || tool === 'duotone' || tool === 'alpha-extract'" :url="previewUrl" :test-id="tool === 'exposure-detect' ? 'exposure-preview' : `${prefix}-preview`" />
+        <ToolkitPreviewCard v-if="tool === 'exposure-detect' || tool === 'percent-crop' || tool === 'rotate-expand' || tool === 'median-denoise' || tool === 'alpha-mask' || tool === 'histogram-equalize' || tool === 'emboss' || tool === 'connected-components' || tool === 'dither' || tool === 'clahe' || tool === 'channel-merge' || tool === 'blend-modes' || tool === 'add-border' || tool === 'duotone' || tool === 'alpha-extract'" :url="previewUrl" :test-id="tool === 'exposure-detect' ? 'exposure-preview' : `${prefix}-preview`" />
         <ToolkitStatusCard :prefix="prefix" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <template v-if="tool === 'exposure-detect'">
               <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="exposure-download-report" @click="downloadExposureReport">{{ $t('nav.download') }} JSON</button>
               <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="exposure-download" @click="downloadResult(selectedResult)">{{ $t('nav.download') }}</button>
@@ -156,7 +166,7 @@
             <button v-if="tool === 'connected-components' && selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="components-download-report" @click="downloadComponentsReport">{{ $t('sizeReport.exportJson') }}</button>
           </template>
           <template v-if="tool === 'blur-detect' && (results.length || failures.length)">
-            <p style="margin: 0 0 8px; font-size: 13px; font-weight: 700" data-testid="blur-summary">{{ summaryText }}</p>
+            <p  data-testid="blur-summary" class="tk-i3">{{ summaryText }}</p>
             <div v-for="(result, index) in sortedResults" :key="result.id" class="tk-result-row" :data-testid="`blur-row-${index}`">
               <span class="tk-name">{{ result.name }}</span>
               <span class="tk-muted">{{ result.width }}×{{ result.height }}</span>
@@ -165,34 +175,34 @@
             </div>
           </template>
           <template v-else-if="tool === 'sprite-pack' && selectedResult">
-            <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" data-testid="pack-result">{{ selectedResult.name }} · {{ formatBytes(selectedResult.bytes) }}</p>
-            <p class="tk-muted" style="margin: 0" data-testid="pack-summary">{{ selectedResult.frameCount }} PNG + JSON · {{ selectedResult.width }}×{{ selectedResult.height }}</p>
+            <p  data-testid="pack-result" class="tk-i5">{{ selectedResult.name }} · {{ formatBytes(selectedResult.bytes) }}</p>
+            <p class="tk-muted tk-i7"  data-testid="pack-summary">{{ selectedResult.frameCount }} PNG + JSON · {{ selectedResult.width }}×{{ selectedResult.height }}</p>
           </template>
           <template v-else-if="tool === 'exposure-detect' && selectedResult">
-            <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" data-testid="exposure-result">{{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}</p>
-            <p class="tk-muted" style="margin: 0" data-testid="exposure-summary">{{ exposureSummary }}</p>
+            <p  data-testid="exposure-result" class="tk-i5">{{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}</p>
+            <p class="tk-muted tk-i7"  data-testid="exposure-summary">{{ exposureSummary }}</p>
           </template>
           <template v-else-if="tool === 'scale-measure' && selectedResult">
-            <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" data-testid="scale-result">{{ selectedResult.name }} · {{ formatBytes(selectedResult.bytes) }}</p>
-            <p class="tk-muted" style="margin: 0" data-testid="scale-summary">{{ scaleSummary }}</p>
+            <p  data-testid="scale-result" class="tk-i5">{{ selectedResult.name }} · {{ formatBytes(selectedResult.bytes) }}</p>
+            <p class="tk-muted tk-i7"  data-testid="scale-summary">{{ scaleSummary }}</p>
           </template>
           <template v-else-if="(tool === 'blend-modes' || tool === 'sprite-split') && selectedResult">
-            <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" :data-testid="`${prefix}-result`">{{ selectedResult.name }} · {{ tool === 'blend-modes' ? `${selectedResult.width} × ${selectedResult.height} · ` : '' }}{{ formatBytes(selectedResult.bytes) }}</p>
-            <p class="tk-muted" style="margin: 0" :data-testid="`${prefix}-summary`">{{ tool === 'blend-modes' ? `${selectedResult.mode} · ${selectedResult.align} · (${selectedResult.offsetX},${selectedResult.offsetY})` : `${selectedResult.frameCount} PNG · ${selectedResult.width}×${selectedResult.height}` }}</p>
+            <p  :data-testid="`${prefix}-result`" class="tk-i5">{{ selectedResult.name }} · {{ tool === 'blend-modes' ? `${selectedResult.width} × ${selectedResult.height} · ` : '' }}{{ formatBytes(selectedResult.bytes) }}</p>
+            <p class="tk-muted tk-i7"  :data-testid="`${prefix}-summary`">{{ tool === 'blend-modes' ? `${selectedResult.mode} · ${selectedResult.align} · (${selectedResult.offsetX},${selectedResult.offsetY})` : `${selectedResult.frameCount} PNG · ${selectedResult.width}×${selectedResult.height}` }}</p>
           </template>
           <template v-else-if="(tool === 'add-border' || tool === 'duotone' || tool === 'alpha-extract' || tool === 'mask-coverage' || tool === 'median-denoise') && selectedResult">
-            <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" :data-testid="`${prefix}-result`">{{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}</p>
-            <p class="tk-muted" style="margin: 0" :data-testid="`${prefix}-summary`">{{ summaryText }}</p>
+            <p  :data-testid="`${prefix}-result`" class="tk-i5">{{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}</p>
+            <p class="tk-muted tk-i7"  :data-testid="`${prefix}-summary`">{{ summaryText }}</p>
           </template>
           <template v-else-if="selectedResult">
-            <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" :data-testid="`${prefix}-result`">{{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}</p>
-            <p class="tk-muted" style="margin: 0" :data-testid="`${prefix}-summary`">{{ tool === 'connected-components' ? `${selectedResult.totalComponents} · ${selectedResult.foregroundPixels} px · ${$t('threshold.value', { value: selectedResult.threshold })}` : `${tool === 'rotate-expand' ? `${selectedResult.angle}° · ` : ''}${selectedResult.width}×${selectedResult.height} px` }}</p>
+            <p  :data-testid="`${prefix}-result`" class="tk-i5">{{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}</p>
+            <p class="tk-muted tk-i7"  :data-testid="`${prefix}-summary`">{{ tool === 'connected-components' ? `${selectedResult.totalComponents} · ${selectedResult.foregroundPixels} px · ${$t('threshold.value', { value: selectedResult.threshold })}` : `${tool === 'rotate-expand' ? `${selectedResult.angle}° · ` : ''}${selectedResult.width}×${selectedResult.height} px` }}</p>
             <template v-if="tool === 'connected-components'">
-              <pre v-if="componentList" class="tk-mono" style="margin: 6px 0 0; white-space: pre-wrap; max-height: 240px; overflow-y: auto" data-testid="components-list">{{ componentList }}</pre>
-              <p v-if="(selectedResult.totalComponents ?? 0) > 200" class="tk-muted" style="margin: 6px 0 0" data-testid="components-more">200 / {{ selectedResult.totalComponents }}</p>
+              <pre v-if="componentList" class="tk-mono tk-i43"  data-testid="components-list">{{ componentList }}</pre>
+              <p v-if="(selectedResult.totalComponents ?? 0) > 200" class="tk-muted tk-i44"  data-testid="components-more">200 / {{ selectedResult.totalComponents }}</p>
             </template>
           </template>
-          <p v-else class="tk-muted" style="margin: 0">{{ $t('imageToolkit.inputHint') }}</p>
+          <p v-else class="tk-muted tk-i7" >{{ $t('imageToolkit.inputHint') }}</p>
         </ToolkitStatusCard>
       </div>
     </div>
@@ -225,19 +235,20 @@ import { ALPHA_MASK_SEMANTICS } from '../core/alpha-mask'
 import { HISTOGRAM_EQUALIZE_SEMANTICS } from '../core/histogram-equalize'
 import { EMBOSS_SEMANTICS } from '../core/emboss'
 import { DEFAULT_DITHER_CONFIG, DITHER_BAYER4, DITHER_LEVELS, DITHER_MODES, DITHER_SEMANTICS, MAX_DITHER_EDGE, MAX_DITHER_PIXELS, normalizeDitherConfig, type DitherConfig, type DitherMode } from '../core/dither'
+import { CLAHE_MAX_CLIP, CLAHE_MAX_TILES, CLAHE_MIN_CLIP, CLAHE_MIN_TILES, CLAHE_SEMANTICS, DEFAULT_CLAHE_CONFIG, MAX_CLAHE_EDGE, MAX_CLAHE_PIXELS, MAX_CLAHE_OPERATIONS, normalizeClaheConfig, type ClaheConfig } from '../core/clahe'
 import { CONNECTED_COMPONENTS_SEMANTICS, DEFAULT_CONNECTED_COMPONENTS_CONFIG, MAX_CC_EDGE, MAX_CC_LABELS, MAX_CC_PIXELS, normalizeConnectedComponentsConfig, type ConnectedComponentsConfig } from '../core/connected-components'
 import { DEFAULT_CHANNEL_MERGE_CONFIG, normalizeChannelMergeConfig, type ChannelMergeConfig } from '../core/channel-merge'
 import { BLEND_MODES, DEFAULT_BLEND_CONFIG, normalizeBlendConfig, type BlendAlign, type BlendConfig, type BlendMode } from '../core/blend-modes'
 import { DEFAULT_SPRITE_SPLIT_CONFIG, normalizeSpriteSplitConfig, parseSpriteConfigText, type SpriteFrame, type SpriteSplitConfig } from '../core/sprite-split'
 import { BLUR_ALGORITHM, BLUR_ALPHA_SEMANTICS, BLUR_NOTICE, BLUR_SAMPLE_EDGE, DEFAULT_BLUR_DETECT_CONFIG, MAX_BLUR_THRESHOLD, normalizeBlurDetectConfig, type BlurDetectConfig } from '../core/blur-detect'
 import { downloadBlob, formatBytes, isSupportedRasterFile, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_FILES, MAX_TOOLKIT_PIXELS } from '../browser/image-io'
-import { processAlphaMaskFiles, processChannelMergeFiles, processConnectedComponentsFile, processDitherFile, processEmbossFile, processExposureFile, processHistogramEqualizeFile, processMaskCoverageFile, processMedianDenoiseFile, processPercentCropFile, processRotateExpandFile, processScaleMeasureFile, processSpritePackFiles, type B14ProcessedResult } from '../browser/b14-process'
+import { processAlphaMaskFiles, processChannelMergeFiles, processClaheFile, processConnectedComponentsFile, processDitherFile, processEmbossFile, processExposureFile, processHistogramEqualizeFile, processMaskCoverageFile, processMedianDenoiseFile, processPercentCropFile, processRotateExpandFile, processScaleMeasureFile, processSpritePackFiles, type B14ProcessedResult } from '../browser/b14-process'
 import { processBlendFiles, processBlurDetectFile, processSpriteSplitFile } from '../browser/b13-process'
 import { processB11File } from '../browser/b11-process'
 import { toolkitNamespace, useBatchWorkbench } from '../composables/useBatchWorkbench'
 
-type B14Tool = 'add-border' | 'duotone' | 'alpha-extract' | 'sprite-pack' | 'exposure-detect' | 'scale-measure' | 'percent-crop' | 'rotate-expand' | 'channel-merge' | 'mask-coverage' | 'median-denoise' | 'alpha-mask' | 'histogram-equalize' | 'emboss' | 'connected-components' | 'dither' | 'blend-modes' | 'sprite-split' | 'blur-detect'
-interface B14Config { top?: number; right?: number; bottom?: number; left?: number; color?: string; transparent?: boolean; shadow?: string; highlight?: string; maxWidth?: number; padding?: number; low?: number; high?: number; reference?: ScaleLine; unitLength?: number; unit?: string; segments?: ScaleSegment[]; x?: number; y?: number; width?: number; height?: number; angle?: number; alpha?: boolean; mode?: BlendMode | DitherMode; align?: BlendAlign; frames?: SpriteFrame[]; threshold?: number; levels?: number }
+type B14Tool = 'add-border' | 'duotone' | 'alpha-extract' | 'sprite-pack' | 'exposure-detect' | 'scale-measure' | 'percent-crop' | 'rotate-expand' | 'channel-merge' | 'mask-coverage' | 'median-denoise' | 'alpha-mask' | 'histogram-equalize' | 'emboss' | 'connected-components' | 'dither' | 'clahe' | 'blend-modes' | 'sprite-split' | 'blur-detect'
+interface B14Config { clipLimit?: number; tiles?: number; top?: number; right?: number; bottom?: number; left?: number; color?: string; transparent?: boolean; shadow?: string; highlight?: string; maxWidth?: number; padding?: number; low?: number; high?: number; reference?: ScaleLine; unitLength?: number; unit?: string; segments?: ScaleSegment[]; x?: number; y?: number; width?: number; height?: number; angle?: number; alpha?: boolean; mode?: BlendMode | DitherMode; align?: BlendAlign; frames?: SpriteFrame[]; threshold?: number; levels?: number }
 interface B14Entry { id: string; file: File }
 
 const props = defineProps<{ tool: B14Tool }>()
@@ -260,6 +271,7 @@ const TOOL_META = {
   'emboss': ['emboss', 'EMBOSS'],
   'connected-components': ['components', 'CC'],
   'dither': ['dither', 'DITHER'],
+  'clahe': ['clahe', 'CLAHE'],
   'blend-modes': ['blend', 'BLEND'],
   'sprite-split': ['sprite', 'SPRITE'],
   'blur-detect': ['blur', 'FOCUS'],
@@ -282,6 +294,7 @@ function initialConfig(): B14Config {
   if (props.tool === 'channel-merge') return { ...DEFAULT_CHANNEL_MERGE_CONFIG }
   if (props.tool === 'connected-components') return { ...DEFAULT_CONNECTED_COMPONENTS_CONFIG }
   if (props.tool === 'dither') return { ...DEFAULT_DITHER_CONFIG }
+  if (props.tool === 'clahe') return { ...DEFAULT_CLAHE_CONFIG }
   if (props.tool === 'blend-modes') return { ...DEFAULT_BLEND_CONFIG }
   if (props.tool === 'sprite-split') return { ...DEFAULT_SPRITE_SPLIT_CONFIG, frames: [] }
   return { ...DEFAULT_BLUR_DETECT_CONFIG }
@@ -315,6 +328,7 @@ function normalize(input: unknown, base: B14Config): { config: B14Config; warnin
   if (props.tool === 'channel-merge') return normalizeChannelMergeConfig(input, base as ChannelMergeConfig)
   if (props.tool === 'connected-components') return normalizeConnectedComponentsConfig(input, base as ConnectedComponentsConfig)
   if (props.tool === 'dither') return normalizeDitherConfig(input, base as DitherConfig)
+  if (props.tool === 'clahe') return normalizeClaheConfig(input, base as ClaheConfig)
   if (props.tool === 'blend-modes') return normalizeBlendConfig(input, base as BlendConfig)
   if (props.tool === 'sprite-split') return normalizeSpriteSplitConfig(input, base as SpriteSplitConfig)
   return normalizeBlurDetectConfig(input, base as BlurDetectConfig)
@@ -329,6 +343,7 @@ function processFile(entry: B14Entry, jobConfig: B14Config, usedNames: Set<strin
   if (props.tool === 'emboss') return processEmbossFile(entry.file, jobConfig, { id: entry.id, usedNames, isCancelled: context?.isCancelled })
   if (props.tool === 'connected-components') return processConnectedComponentsFile(entry.file, jobConfig, { id: entry.id, usedNames, isCancelled: context?.isCancelled })
   if (props.tool === 'dither') return processDitherFile(entry.file, jobConfig, { id: entry.id, usedNames, isCancelled: context?.isCancelled })
+  if (props.tool === 'clahe') return processClaheFile(entry.file, jobConfig, { id: entry.id, usedNames, isCancelled: context?.isCancelled })
   if (props.tool === 'sprite-split') return processSpriteSplitFile(entry.file, jobConfig, { id: entry.id, usedNames, isCancelled: context?.isCancelled })
   if (props.tool === 'blur-detect') return processBlurDetectFile(entry.file, jobConfig, { id: entry.id })
   return props.tool === 'exposure-detect'
@@ -382,6 +397,7 @@ function capabilities(): Record<string, unknown> {
   if (props.tool === 'emboss') return api(1, ['image/png'], { grayscale: 'rounded-rec709-luma', kernel: [-2, -1, 0, -1, 0, 1, 0, 1, 2], offset: 128, edge: 'clamp+transparent-center-luma', semantics: EMBOSS_SEMANTICS, maxOperations: 36_000_000 }, { maxPixels: 4_000_000, maxEdge: 8192 })
   if (props.tool === 'connected-components') return api(1, ['image/png', 'application/json'], { thresholdRange: [0, 255], connectivity: 4, semantics: CONNECTED_COMPONENTS_SEMANTICS, maxLabels: MAX_CC_LABELS }, { maxPixels: MAX_CC_PIXELS, maxEdge: MAX_CC_EDGE })
   if (props.tool === 'dither') return api(1, ['image/png'], { modes: [...DITHER_MODES], levels: [...DITHER_LEVELS], palette: '2/4/8 grayscale', bayerMatrix: [...DITHER_BAYER4], bayerOrigin: 'top-left', bayerOffset: '(M+.5)/16-.5', bayerSpread: '255/(levels-1)', floydWeights: [7, 3, 5, 1], floydDivisor: 16, floydScan: 'L->R top->bottom', floydBuffer: 'two rows', alpha: 'kept; zero=RGB0/no-propagation', semantics: DITHER_SEMANTICS }, { maxPixels: MAX_DITHER_PIXELS, maxEdge: MAX_DITHER_EDGE })
+  if (props.tool === 'clahe') return api(1, ['image/png'], { clip: [CLAHE_MIN_CLIP, CLAHE_MAX_CLIP], tiles: [CLAHE_MIN_TILES, CLAHE_MAX_TILES], defaults: DEFAULT_CLAHE_CONFIG, alpha: 'kept; zero=excluded/RGB0', semantics: CLAHE_SEMANTICS, maxOperations: MAX_CLAHE_OPERATIONS }, { maxPixels: MAX_CLAHE_PIXELS, maxEdge: MAX_CLAHE_EDGE })
   return api(1, ['application/json'], { maxSegments: MAX_SCALE_SEGMENTS, unitPattern: '^[A-Za-z]{1,8}$', rejectsZeroLength: true, deviceIndependent: true, assumption: SCALE_ASSUMPTION, exportsReport: 'scale-report.json' })
 }
 
@@ -430,7 +446,7 @@ const summaryText = computed(() => {
   return t('blur.summary', { blurred: countKind('blurred'), sharp: countKind('sharp'), transparent: countKind('transparent'), failed: failures.value.length })
 })
 
-function setNumber(field: 'top' | 'right' | 'bottom' | 'left' | 'maxWidth' | 'padding' | 'low' | 'high' | 'unitLength' | 'x' | 'y' | 'width' | 'height' | 'angle' | 'levels', event: Event): void {
+function setNumber(field: 'top' | 'right' | 'bottom' | 'left' | 'maxWidth' | 'padding' | 'low' | 'high' | 'unitLength' | 'x' | 'y' | 'width' | 'height' | 'angle' | 'levels' | 'clipLimit' | 'tiles', event: Event): void {
   config.value = { ...config.value, [field]: Number((event.target as HTMLInputElement).value) }
 }
 function setBool(field: 'alpha' | 'transparent', event: Event): void {

@@ -221,7 +221,8 @@ export function installToolkitApi(
     | 'memejpgHistogramEqualize'
     | 'memejpgEmboss'
     | 'memejpgConnectedComponents'
-    | 'memejpgDither',
+    | 'memejpgDither'
+    | 'memejpgClahe',
 ): InstalledToolkitApi {
   const api = createToolkitApi(host)
   const holder = { apiVersion: TOOLKIT_API_VERSION, v1: api }

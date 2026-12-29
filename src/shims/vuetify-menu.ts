@@ -44,8 +44,8 @@ export const VMenu = defineComponent({
             h(
               'div',
               {
-                class: ['v-overlay__content', 'v-menu__content', props.contentClass],
-                style: { position: 'fixed', top: '64px', left: '16px', zIndex: 2000, maxHeight: props.maxHeight ? `${props.maxHeight}px` : undefined, overflow: 'auto' },
+                class: ['v-overlay__content', 'v-menu__content', props.contentClass, 'v-menu-content'],
+                style: { maxHeight: props.maxHeight ? `${props.maxHeight}px` : undefined },
                 onClick: () => { if (props.closeOnContentClick) setOpen(false) },
               },
               [slots.default?.()],

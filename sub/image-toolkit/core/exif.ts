@@ -493,11 +493,6 @@ class ByteWriter {
     this.length += bytes.length
   }
 
-  u8(value: number): void {
-    this.ensure(1)
-    this.buffer[this.length++] = value & 0xff
-  }
-
   u16(value: number, little: boolean): void {
     this.ensure(2)
     if (little) {
@@ -531,7 +526,7 @@ class ByteWriter {
   }
 
   writeAt(at: number, bytes: Uint8Array): void {
-    for (let index = 0; index < 4; index += 1) this.buffer[at + index] = index < bytes.length ? bytes[index] : 0
+    this.buffer.set(bytes, at)
   }
 
   align(boundary: number): void {
@@ -806,42 +801,17 @@ export function applyOrientation(data: Uint8ClampedArray, width: number, height:
   const outWidth = swapped ? height : width
   const outHeight = swapped ? width : height
   const out = new Uint8ClampedArray(data.length)
+  const n = normalized - 1
+  const flipX = (n ^ (n >> 1)) & 1
+  const flipY = (n >> 1) & 1
+  const maxX = outWidth - 1
+  const maxY = outHeight - 1
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
-      let dx = x
-      let dy = y
-      switch (normalized) {
-        case 2:
-          dx = width - 1 - x
-          dy = y
-          break
-        case 3:
-          dx = width - 1 - x
-          dy = height - 1 - y
-          break
-        case 4:
-          dx = x
-          dy = height - 1 - y
-          break
-        case 5:
-          dx = y
-          dy = x
-          break
-        case 6:
-          dx = height - 1 - y
-          dy = x
-          break
-        case 7:
-          dx = height - 1 - y
-          dy = width - 1 - x
-          break
-        case 8:
-          dx = y
-          dy = width - 1 - x
-          break
-        default:
-          break
-      }
+      const x0 = swapped ? y : x
+      const y0 = swapped ? x : y
+      const dx = flipX ? maxX - x0 : x0
+      const dy = flipY ? maxY - y0 : y0
       const src = (y * width + x) * 4
       const dst = (dy * outWidth + dx) * 4
       out[dst] = data[src]
@@ -1185,33 +1155,23 @@ export function writeJpegCopyright(bytes: Uint8Array, rawConfig: unknown): Copyr
   } catch {
     throw new ToolkitError('COPYRIGHT-1002', 'invalid JPEG structure')
   }
+  const app1 = (tiff: Uint8Array): Uint8Array => {
+    const payloadLength = 6 + tiff.length
+    if (payloadLength + 2 > 0xffff) throw new ToolkitError('COPYRIGHT-1004', 'EXIF block is too large')
+    const segment = new Uint8Array(4 + payloadLength)
+    segment.set([0xff, 0xe1, (payloadLength + 2) >> 8, (payloadLength + 2) & 0xff, 0x45, 0x78, 0x69, 0x66, 0, 0])
+    segment.set(tiff, 10)
+    return segment
+  }
   let output: Uint8Array
   try {
     const exif = jpeg.segments.find((segment) => isExifSegment(bytes, segment))
     if (exif) {
-      const newTiff = writeTiffTextTags(bytes.subarray(exif.dataStart + 6, exif.dataEnd), updates)
-      const payloadLength = 6 + newTiff.length
-      if (payloadLength + 2 > 0xffff) throw new ToolkitError('COPYRIGHT-1004', 'EXIF block is too large')
-      const segment = new Uint8Array(4 + payloadLength)
-      segment[0] = 0xff
-      segment[1] = 0xe1
-      segment[2] = (payloadLength + 2) >> 8
-      segment[3] = (payloadLength + 2) & 0xff
-      segment.set([0x45, 0x78, 0x69, 0x66, 0, 0], 4)
-      segment.set(newTiff, 10)
+      const segment = app1(writeTiffTextTags(bytes.subarray(exif.dataStart + 6, exif.dataEnd), updates))
       output = concatBytes([bytes.subarray(0, exif.start), segment, bytes.subarray(exif.end)])
     } else {
       const base = new Uint8Array([0x49, 0x49, 42, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0])
-      const newTiff = writeTiffTextTags(base, updates)
-      const payloadLength = 6 + newTiff.length
-      if (payloadLength + 2 > 0xffff) throw new ToolkitError('COPYRIGHT-1004', 'EXIF block is too large')
-      const segment = new Uint8Array(4 + payloadLength)
-      segment[0] = 0xff
-      segment[1] = 0xe1
-      segment[2] = (payloadLength + 2) >> 8
-      segment[3] = (payloadLength + 2) & 0xff
-      segment.set([0x45, 0x78, 0x69, 0x66, 0, 0], 4)
-      segment.set(newTiff, 10)
+      const segment = app1(writeTiffTextTags(base, updates))
       const first = jpeg.segments[0]
       const insertAt = first && first.marker === 0xe0 && first.start === 2 ? first.end : 2
       output = concatBytes([bytes.subarray(0, insertAt), segment, bytes.subarray(insertAt)])

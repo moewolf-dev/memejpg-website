@@ -1,5 +1,5 @@
 <template>
-  <v-container class="py-16 d-flex align-center justify-center" style="min-height: calc(100vh - 200px);">
+  <v-container class="py-16 d-flex align-center justify-center mj-g10" >
     <v-card class="pa-8" max-width="450" width="100%" elevation="4">
       <div class="text-center mb-6">
         <v-avatar size="64" color="primary" class="mb-4">

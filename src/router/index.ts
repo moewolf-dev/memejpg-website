@@ -25,6 +25,7 @@ import {
   isImageToolkitB21Enabled,
   isImageToolkitB22Enabled,
   isImageToolkitB23Enabled,
+  isImageToolkitB24Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -509,6 +510,16 @@ const router = createRouter({
             path: '/tools/dither',
             name: 'dither',
             component: () => import('../../sub/dither/views/DitherView.vue'),
+          },
+        ]
+      : []),
+    // B24 image toolkit page (source: sub/clahe).
+    ...(isImageToolkitB24Enabled()
+      ? [
+          {
+            path: '/tools/clahe',
+            name: 'clahe',
+            component: () => import('../../sub/clahe/views/ClaheView.vue'),
           },
         ]
       : []),

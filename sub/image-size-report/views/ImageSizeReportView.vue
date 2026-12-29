@@ -2,12 +2,12 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.imageSizeReport.name" description-key="tools.imageSizeReport.description" automation-test-id="size-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <section class="tk-card">
           <div class="tk-dropzone" data-testid="size-drop-zone">
             <p class="tk-muted">{{ $t('imageToolkit.inputHint') }}</p>
-            <div class="tk-row" style="justify-content: center">
+            <div class="tk-row tk-i15" >
               <button type="button" class="tk-btn tk-btn-primary" @click="fileInput?.click()">{{ $t('imageToolkit.choose') }}</button>
               <button v-if="entries.length" type="button" class="tk-btn tk-btn-text" :disabled="isRunning" data-testid="size-clear-files" @click="clearFiles">
                 {{ $t('imageToolkit.clear') }}
@@ -24,12 +24,12 @@
             :aria-label="$t('imageToolkit.choose')"
             @change="onPick"
           />
-          <p v-if="entries.length" class="tk-muted" style="margin: 8px 0 0" data-testid="size-file-count">
+          <p v-if="entries.length" class="tk-muted tk-i8"  data-testid="size-file-count">
             {{ $t('imageToolkit.count', { count: entries.length }) }}
           </p>
-          <p v-if="lastAdd?.rejected" class="tk-error" style="margin-top: 8px">{{ $t('imageToolkit.error.unsupported') }}</p>
+          <p v-if="lastAdd?.rejected" class="tk-error tk-i16" >{{ $t('imageToolkit.error.unsupported') }}</p>
           <div v-if="entries.length" class="tk-file-list" role="group">
-            <div v-for="entry in entries" :key="entry.id" class="tk-file-row" style="cursor: default" :data-testid="`size-file-${entry.id}`">
+            <div v-for="entry in entries" :key="entry.id" class="tk-file-row tk-i17"  :data-testid="`size-file-${entry.id}`">
               <span class="tk-name">{{ entry.file.name }}</span>
               <span class="tk-muted">{{ formatBytes(entry.file.size) }}</span>
               <button
@@ -43,7 +43,7 @@
               </button>
             </div>
           </div>
-          <p class="tk-muted" style="margin: 10px 0 0">{{ $t('features.privacy.description') }}</p>
+          <p class="tk-muted tk-i18" >{{ $t('features.privacy.description') }}</p>
         </section>
 
         <section class="tk-card">
@@ -62,7 +62,7 @@
         <ToolkitStatusCard prefix="size" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
             <span v-if="total > 0" class="tk-muted">{{ $t('imageToolkit.progress', { completed, total }) }}</span>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="rows.length" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="size-export-csv" @click="exportReport('csv')">
               {{ $t('sizeReport.exportCsv') }}
             </button>
@@ -70,7 +70,7 @@
               {{ $t('sizeReport.exportJson') }}
             </button>
           </template>
-          <p v-if="!rows.length" class="tk-muted" style="margin: 0">{{ $t('sizeReport.empty') }}</p>
+          <p v-if="!rows.length" class="tk-muted tk-i7" >{{ $t('sizeReport.empty') }}</p>
           <table v-else class="tk-tag-table" data-testid="size-report-table">
             <thead>
               <tr>
@@ -84,7 +84,7 @@
               <tr v-for="row in rows" :key="row.name + row.bytes" :data-testid="`size-row-${row.name}`">
                 <td>
                   {{ row.name }}
-                  <span v-if="row.error" class="tk-error" style="display: block; margin: 4px 0 0">{{ $t(errorMessageKey(row.error)) }}</span>
+                  <span v-if="row.error" class="tk-error tk-i29" >{{ $t(errorMessageKey(row.error)) }}</span>
                 </td>
                 <td>{{ row.format ? row.format.toUpperCase() : '—' }}</td>
                 <td>{{ row.width ? `${row.width} × ${row.height}` : '—' }}</td>

@@ -1,7 +1,7 @@
 <template>
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.blankDetect.name" description-key="tools.blankDetect.description" automation-test-id="blank-automation-open" @open="showApi = true" />
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker prefix="blank" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.avif,.bmp" :entries="entries" :rejected="lastAdd?.rejected" :is-running="isRunning" multiple @add="onPick" @remove="removeFile" @clear="clearFiles">
         </ToolkitSingleFilePicker>
@@ -19,11 +19,11 @@
       <div class="tk-col">
         <ToolkitStatusCard prefix="blank" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="results.length || failures.length" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="blank-download-report" @click="downloadReport">{{ $t('nav.download') }}</button>
           </template>
           <template v-if="results.length || failures.length">
-            <p style="margin: 0 0 8px; font-size: 13px; font-weight: 700" data-testid="blank-summary">{{ summaryText }}</p>
+            <p  data-testid="blank-summary" class="tk-i3">{{ summaryText }}</p>
             <div v-for="(result, index) in results" :key="result.id" class="tk-result-row" :data-testid="`blank-row-${index}`">
               <span class="tk-name">{{ result.name }}</span>
               <span class="tk-muted">{{ result.width }}×{{ result.height }}</span>
@@ -31,7 +31,7 @@
               <span class="tk-mono">{{ result.dominantColor }} ±{{ result.maxDeviation }}</span>
             </div>
           </template>
-          <p v-else class="tk-muted" style="margin: 0">{{ $t('imageToolkit.inputHint') }}</p>
+          <p v-else class="tk-muted tk-i7" >{{ $t('imageToolkit.inputHint') }}</p>
         </ToolkitStatusCard>
       </div>
     </div>

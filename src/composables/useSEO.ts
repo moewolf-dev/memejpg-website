@@ -70,6 +70,7 @@ const TOOL_SEO: Record<string, string> = {
   emboss: 'emboss filter, 3x3 emboss, grayscale relief, 浮雕滤镜 边缘浮雕',
   'connected-components': 'connected components, 4-connectivity, 连通域标记 组件计数',
   dither: 'image dithering, bayer, floyd-steinberg, error diffusion, 图片抖动 降色 灰度级',
+  clahe: 'CLAHE, local contrast enhancement, limited adaptive histogram equalization, 局部对比度增强',
 }
 
 export function useSEO() {

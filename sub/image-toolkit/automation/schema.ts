@@ -55,7 +55,8 @@ export type ToolkitApiTool =
   | 'emboss'
   | 'connected-components'
   | 'dither'
-export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA' | 'CORRECT' | 'PWA' | 'BLANK' | 'BLEND' | 'SPRITE' | 'FOCUS' | 'PACK' | 'EXPOSE' | 'SCALE' | 'MERGE' | 'ROTATE' | 'MASK' | 'MEDIAN' | 'ALPHAMASK' | 'HISTEQ' | 'EMBOSS' | 'CC' | 'DITHER'
+  | 'clahe'
+export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA' | 'CORRECT' | 'PWA' | 'BLANK' | 'BLEND' | 'SPRITE' | 'FOCUS' | 'PACK' | 'EXPOSE' | 'SCALE' | 'MERGE' | 'ROTATE' | 'MASK' | 'MEDIAN' | 'ALPHAMASK' | 'HISTEQ' | 'EMBOSS' | 'CC' | 'DITHER' | 'CLAHE'
 
 export interface ToolkitMethodDescriptor {
   name: string
@@ -70,6 +71,7 @@ const bool = { type: 'boolean' }
 const num = { type: 'number' }
 const hex = { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' }
 const int = (minimum: number, maximum: number) => ({ type: 'integer', minimum, maximum })
+const numIn = (minimum: number, maximum: number, exclusive = false) => ({ type: 'number', ...(exclusive ? { exclusiveMinimum: minimum } : { minimum }), maximum })
 const intMin = (minimum: number) => ({ type: 'integer', minimum })
 const en = (...values: string[]) => ({ enum: values })
 const str = (maxLength: number, pattern?: string) => ({ type: 'string', maxLength, ...(pattern ? { pattern } : {}) })
@@ -83,7 +85,7 @@ const o = (properties: Record<string, unknown>, required?: string[], allowExtra 
 const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
   'exif-cleaner': o({ mode: en('gps', 'all'), fixOrientation: bool, keepColorProfile: bool }),
   'trim-image-borders': o({ mode: en('transparent', 'color'), tolerance: int(0, 255), format: en('auto', 'png', 'jpeg') }),
-  'image-diff': o({ threshold: { type: 'number', minimum: 0, maximum: 1 }, diffColor: hex, mismatch: en('reject', 'pad') }),
+  'image-diff': o({ threshold: numIn(0, 1), diffColor: hex, mismatch: en('reject', 'pad') }),
   'image-size-report': emptyInput,
   'nine-grid-slice': o({ fit: en('cover', 'contain'), format: en('png', 'jpeg') }),
   'colorblind-sim': o({ type: en('protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia'), anomalize: bool }),
@@ -110,7 +112,7 @@ const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
   'histogram-view': emptyInput,
   watermark: o({
     type: en('text', 'image'),
-    text: { type: 'string', maxLength: 200 },
+    text: str(200),
     fontSize: int(8, 200),
     color: hex,
     opacity: int(0, 100),
@@ -122,7 +124,7 @@ const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
   'metadata-compare': o({ revealSensitive: bool }),
   'unsharp-mask': o({ radius: int(1, 12), amount: int(0, 300), threshold: int(0, 255) }),
   'chroma-key': o({ keyColor: hex, tolerance: int(0, 100), edgeMode: en('hard', 'soft', 'despill'), softness: int(0, 100) }),
-  'exif-rename': o({ prefix: { type: 'string', maxLength: 32 }, includeOriginalName: bool }),
+  'exif-rename': o({ prefix: str(32), includeOriginalName: bool }),
   'long-image-slice': o({ height: int(64, 4096), format: en('png', 'jpeg') }),
   'rgb-split': emptyInput,
   'magic-format-detect': emptyInput,
@@ -131,7 +133,7 @@ const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
   'circle-crop': o({ shape: en('circle', 'rounded'), radius: int(0, 50), offsetX: int(0, 100), offsetY: int(0, 100) }),
   threshold: o({ mode: en('manual', 'otsu'), threshold: int(0, 255) }),
   'color-picker-contrast': o({ backdrop: hex, text: hex, background: hex, active: en('text', 'background') }),
-  'exif-copyright': o({ artist: { type: 'string', maxLength: 256 }, copyright: { type: 'string', maxLength: 256 } }),
+  'exif-copyright': o({ artist: str(256), copyright: str(256) }),
   'batch-flip': o({ horizontal: bool, vertical: bool }),
   'normal-map': o({ strength: int(1, 20), boundary: en('clamp', 'wrap'), green: en('opengl', 'directx') }),
   'add-border': o({ top: int(0, 4096), right: int(0, 4096), bottom: int(0, 4096), left: int(0, 4096), color: hex, transparent: bool }),
@@ -166,14 +168,14 @@ const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
       { x1: num, y1: num, x2: num, y2: num },
       ['x1', 'y1', 'x2', 'y2'],
     ),
-    unitLength: { type: 'number', exclusiveMinimum: 0, maximum: 1000000000 },
-    unit: { type: 'string', pattern: '^[A-Za-z]{1,8}$' },
+    unitLength: numIn(0, 1000000000, true),
+    unit: str(8, '^[A-Za-z]{1,8}$'),
     segments: {
       type: 'array',
       maxItems: 20,
       items: o(
         {
-          name: { type: 'string', maxLength: 64 },
+          name: str(64),
           x1: num,
           y1: num,
           x2: num,
@@ -184,10 +186,10 @@ const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
     },
   }),
   'percent-crop': o({
-    x: { type: 'number', minimum: 0, maximum: 100 },
-    y: { type: 'number', minimum: 0, maximum: 100 },
-    width: { type: 'number', exclusiveMinimum: 0, maximum: 100 },
-    height: { type: 'number', exclusiveMinimum: 0, maximum: 100 },
+    x: numIn(0, 100),
+    y: numIn(0, 100),
+    width: numIn(0, 100, true),
+    height: numIn(0, 100, true),
   }),
   'channel-merge': o({ alpha: bool }),
   'rotate-expand': o({ angle: num }),
@@ -198,6 +200,7 @@ const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
   'emboss': emptyInput,
   'connected-components': o({ threshold: int(0, 255) }),
   dither: o({ mode: en('bayer', 'floyd-steinberg'), levels: { type: 'integer', enum: [2, 4, 8] } }),
+  clahe: o({ clipLimit: numIn(1, 10), tiles: int(2, 16) }),
 }
 
 export const toolkitLimits = {
@@ -207,72 +210,24 @@ export const toolkitLimits = {
   maxEdge: MAX_TOOLKIT_EDGE,
 } as const
 
+const method = (name: string, kind: 'read' | 'write', summary: string, input: Record<string, unknown> = emptyInput): ToolkitMethodDescriptor => ({ name, kind, summary, input })
+
 export function toolkitMethods(tool: ToolkitApiTool): ToolkitMethodDescriptor[] {
   const methods: ToolkitMethodDescriptor[] = [
-    {
-      name: 'capabilities',
-      kind: 'read',
-      summary: 'List input formats, limits, current files and whether this tool can process now.',
-      input: emptyInput,
-    },
-    {
-      name: 'getConfig',
-      kind: 'read',
-      summary: 'Read a copy of the current tool configuration.',
-      input: emptyInput,
-    },
-    {
-      name: 'configure',
-      kind: 'write',
-      summary: 'Partially update configuration. Invalid values are ignored or clamped and warnings are returned.',
-      input: { type: 'object', properties: configureSchema[tool], additionalProperties: false },
-    },
-    {
-      name: 'listFiles',
-      kind: 'read',
-      summary: 'List files already authorised by the user. Local paths are never exposed.',
-      input: emptyInput,
-    },
+    method('capabilities', 'read', 'List input formats, limits, current files and whether this tool can process now.'),
+    method('getConfig', 'read', 'Read a copy of the current tool configuration.'),
+    method('configure', 'write', 'Partially update configuration. Invalid values are ignored or clamped and warnings are returned.', { type: 'object', properties: configureSchema[tool], additionalProperties: false }),
+    method('listFiles', 'read', 'List files already authorised by the user. Local paths are never exposed.'),
   ]
   if (tool === 'exif-cleaner' || tool === 'color-picker-contrast') {
-    methods.push({
-      name: 'inspect',
-      kind: 'read',
-      summary: 'Return parsed metadata for the selected files (no paths, no image bytes).',
-      input: emptyInput,
-    })
+    methods.push(method('inspect', 'read', 'Return parsed metadata for the selected files (no paths, no image bytes).'))
   }
   methods.push(
-    {
-      name: 'process',
-      kind: 'write',
-      summary: 'Start processing the selected and authorised files with the current config or a config patch.',
-      input: { type: 'object', properties: { config: { type: 'object', description: 'Optional partial configuration applied before processing.' } } },
-    },
-    {
-      name: 'getJob',
-      kind: 'read',
-      summary: 'Read status, progress, failures and result metadata for a process job.',
-      input: { type: 'object', properties: { jobId: { type: 'string' } }, required: ['jobId'] },
-    },
-    {
-      name: 'cancel',
-      kind: 'write',
-      summary: 'Request cancellation of a running job at the next safe boundary.',
-      input: { type: 'object', properties: { jobId: { type: 'string' } }, required: ['jobId'] },
-    },
-    {
-      name: 'getLastError',
-      kind: 'read',
-      summary: 'Return the most recent stable error code and message, if any.',
-      input: emptyInput,
-    },
-    {
-      name: 'schema',
-      kind: 'read',
-      summary: 'Return this machine-readable method contract.',
-      input: emptyInput,
-    },
+    method('process', 'write', 'Start processing the selected and authorised files with the current config or a config patch.', { type: 'object', properties: { config: { type: 'object', description: 'Optional partial configuration applied before processing.' } } }),
+    method('getJob', 'read', 'Read status, progress, failures and result metadata for a process job.', { type: 'object', properties: { jobId: { type: 'string' } }, required: ['jobId'] }),
+    method('cancel', 'write', 'Request cancellation of a running job at the next safe boundary.', { type: 'object', properties: { jobId: { type: 'string' } }, required: ['jobId'] }),
+    method('getLastError', 'read', 'Return the most recent stable error code and message, if any.'),
+    method('schema', 'read', 'Return this machine-readable method contract.'),
   )
   return methods
 }

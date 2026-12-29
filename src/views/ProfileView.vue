@@ -30,7 +30,7 @@
             <v-card-item>
               <div class="d-flex align-center">
                 <v-avatar size="80" color="primary" class="mr-4">
-                  <img v-if="userStore.user?.avatar_url" :src="userStore.user.avatar_url" alt="" style="width: 100%; height: 100%; object-fit: cover" />
+                  <img v-if="userStore.user?.avatar_url" :src="userStore.user.avatar_url" alt="" class="mj-g15" />
                   <v-icon v-else size="40" color="white">mdi-account</v-icon>
                 </v-avatar>
                 <div>
@@ -56,8 +56,8 @@
             </v-card-title>
             <v-divider />
             <v-card-text>
-              <div class="d-flex align-center justify-space-between flex-wrap" style="gap: 12px;">
-                <div class="d-flex align-center" style="gap: 10px;">
+              <div class="d-flex align-center justify-space-between flex-wrap mj-g16" >
+                <div class="d-flex align-center mj-g17" >
                   <v-chip v-if="planLoading" size="small" variant="outlined">{{ $t('ui.loading') }}</v-chip>
                   <v-chip
                     v-else

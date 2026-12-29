@@ -2,7 +2,7 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.colorReplace.name" description-key="tools.colorReplace.description" automation-test-id="replace-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker
           prefix="replace"
@@ -18,16 +18,16 @@
 
         <section class="tk-card">
           <div class="tk-row">
-            <div class="tk-field" style="margin: 0">
+            <div class="tk-field tk-i7" >
               <label for="replace-target-input">{{ $t('replace.target') }}</label>
               <input id="replace-target-input" v-model="config.target" type="color" class="tk-color" data-testid="replace-target" />
             </div>
-            <div class="tk-field" style="margin: 0">
+            <div class="tk-field tk-i7" >
               <label for="replace-replacement-input">{{ $t('replace.replacement') }}</label>
               <input id="replace-replacement-input" v-model="config.replacement" type="color" class="tk-color" data-testid="replace-replacement" />
             </div>
           </div>
-          <div class="tk-field" style="margin-top: 12px">
+          <div class="tk-field tk-i9" >
             <label for="replace-tolerance-range">{{ $t('replace.tolerance', { value: config.tolerance }) }}</label>
             <input id="replace-tolerance-range" v-model.number="config.tolerance" type="range" min="0" max="100" step="1" data-testid="replace-tolerance" />
           </div>
@@ -47,18 +47,18 @@
 
         <ToolkitStatusCard prefix="replace" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="replace-download" @click="downloadResult(selectedResult)">
               {{ $t('nav.download') }}
             </button>
           </template>
           <template v-if="selectedResult">
-            <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" data-testid="replace-result">{{ selectedResult.name }} · {{ formatBytes(selectedResult.bytes) }}</p>
-            <p class="tk-muted" style="margin: 0 0 8px" data-testid="replace-summary">
+            <p  data-testid="replace-result" class="tk-i5">{{ selectedResult.name }} · {{ formatBytes(selectedResult.bytes) }}</p>
+            <p class="tk-muted tk-i6"  data-testid="replace-summary">
               {{ $t('replace.resultSummary', { count: selectedResult.replaced, total: selectedResult.total }) }}
             </p>
           </template>
-          <p v-else class="tk-muted" style="margin: 0">{{ $t('replace.empty') }}</p>
+          <p v-else class="tk-muted tk-i7" >{{ $t('replace.empty') }}</p>
         </ToolkitStatusCard>
       </div>
     </div>

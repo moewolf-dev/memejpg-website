@@ -2,7 +2,7 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.extractThumbnail.name" description-key="tools.extractThumbnail.description" automation-test-id="thumb-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker
           prefix="thumb"
@@ -33,21 +33,21 @@
 
         <ToolkitStatusCard prefix="thumb" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="thumb-download" @click="downloadResult(selectedResult)">
               {{ $t('nav.download') }}
             </button>
           </template>
-          <p v-if="!selectedResult" class="tk-muted" style="margin: 0">{{ $t('thumb.empty') }}</p>
+          <p v-if="!selectedResult" class="tk-muted tk-i7" >{{ $t('thumb.empty') }}</p>
           <template v-else-if="selectedResult.found">
-            <p style="margin: 0; font-size: 13px; font-weight: 700" data-testid="thumb-result">
+            <p  data-testid="thumb-result" class="tk-i24">
               {{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}
             </p>
           </template>
           <div v-else data-testid="thumb-empty">
-            <p class="tk-muted" style="margin: 0 0 4px">{{ $t('thumb.none') }}</p>
-            <p class="tk-muted" style="margin: 0">{{ $t('thumb.reason') }}: <strong data-testid="thumb-reason">{{ selectedResult.reason }}</strong></p>
-            <div v-if="selectedResult.warnings.length" class="tk-error" style="margin-top: 8px" data-testid="thumb-warnings">{{ selectedResult.warnings.join(', ') }}</div>
+            <p class="tk-muted tk-i22" >{{ $t('thumb.none') }}</p>
+            <p class="tk-muted tk-i7" >{{ $t('thumb.reason') }}: <strong data-testid="thumb-reason">{{ selectedResult.reason }}</strong></p>
+            <div v-if="selectedResult.warnings.length" class="tk-error tk-i16"  data-testid="thumb-warnings">{{ selectedResult.warnings.join(', ') }}</div>
           </div>
         </ToolkitStatusCard>
       </div>

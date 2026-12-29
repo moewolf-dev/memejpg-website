@@ -1,7 +1,7 @@
 <template>
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.normalMap.name" description-key="tools.normalMap.description" automation-test-id="normal-automation-open" @open="showApi = true" />
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker prefix="normal" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.avif,.bmp" :entries="entries" :rejected="lastAdd?.rejected" :is-running="isRunning" @add="onPick" @clear="clearFiles">
           <p class="tk-note">{{ $t('normal.note') }}</p>
@@ -35,14 +35,14 @@
         <ToolkitPreviewCard :url="previewUrl" test-id="normal-preview" />
         <ToolkitStatusCard prefix="normal" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="normal-download" @click="downloadResult(selectedResult)">{{ $t('nav.download') }}</button>
           </template>
           <template v-if="selectedResult">
-            <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" data-testid="normal-result">{{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}</p>
-            <p class="tk-muted" style="margin: 0" data-testid="normal-summary">{{ $t('normal.summary', { strength: selectedResult.strength, boundary: selectedResult.boundary === 'wrap' ? $t('normal.wrap') : $t('normal.clamp'), green: selectedResult.green === 'directx' ? $t('normal.directx') : $t('normal.opengl'), width: selectedResult.width, height: selectedResult.height }) }}</p>
+            <p  data-testid="normal-result" class="tk-i5">{{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}</p>
+            <p class="tk-muted tk-i7"  data-testid="normal-summary">{{ $t('normal.summary', { strength: selectedResult.strength, boundary: selectedResult.boundary === 'wrap' ? $t('normal.wrap') : $t('normal.clamp'), green: selectedResult.green === 'directx' ? $t('normal.directx') : $t('normal.opengl'), width: selectedResult.width, height: selectedResult.height }) }}</p>
           </template>
-          <p v-else class="tk-muted" style="margin: 0">{{ $t('imageToolkit.inputHint') }}</p>
+          <p v-else class="tk-muted tk-i7" >{{ $t('imageToolkit.inputHint') }}</p>
         </ToolkitStatusCard>
       </div>
     </div>

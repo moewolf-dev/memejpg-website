@@ -2,7 +2,7 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.watermark.name" description-key="tools.watermark.description" automation-test-id="watermark-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker
           prefix="watermark"
@@ -48,8 +48,8 @@
             <div class="tk-field">
               <label for="watermark-logo-input">{{ $t('watermark.logo') }}</label>
               <input id="watermark-logo-input" class="tk-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.avif,.bmp" data-testid="watermark-logo-input" @change="onLogoPick" />
-              <p v-if="watermarkFile" class="tk-muted" style="margin: 4px 0 0" data-testid="watermark-logo-name">{{ watermarkFile.name }}</p>
-              <p v-if="logoRejected" class="tk-error" style="margin-top: 4px">{{ $t('imageToolkit.error.unsupported') }}</p>
+              <p v-if="watermarkFile" class="tk-muted tk-i53"  data-testid="watermark-logo-name">{{ watermarkFile.name }}</p>
+              <p v-if="logoRejected" class="tk-error tk-i54" >{{ $t('imageToolkit.error.unsupported') }}</p>
             </div>
             <div class="tk-field">
               <label for="watermark-scale-range">{{ $t('watermark.scale', { value: config.scale }) }}</label>
@@ -71,7 +71,7 @@
                 <option v-for="pos in POSITIONS" :key="pos.value" :value="pos.value">{{ $t(pos.labelKey) }}</option>
               </select>
             </div>
-            <label class="tk-check" style="margin: 16px 0 0 8px">
+            <label class="tk-check tk-i55" >
               <input v-model="config.tile" type="checkbox" data-testid="watermark-tile" />
               <span>{{ $t('watermark.tile') }}</span>
             </label>
@@ -93,12 +93,12 @@
         <ToolkitStatusCard prefix="watermark" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
             <span v-if="total > 0" class="tk-muted">{{ $t('imageToolkit.progress', { completed, total }) }}</span>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="results.length" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="watermark-download-zip" @click="downloadZip">
               {{ $t('imageToolkit.downloadZip') }}
             </button>
           </template>
-          <p v-if="!results.length" class="tk-muted" style="margin: 0">{{ $t('watermark.empty') }}</p>
+          <p v-if="!results.length" class="tk-muted tk-i7" >{{ $t('watermark.empty') }}</p>
           <template v-else>
             <div v-for="(result, index) in results" :key="result.id" class="tk-result-row" :data-testid="`watermark-result-${index}`">
               <button type="button" class="tk-result-select" :class="{ selected: selectedResultId === result.id }" @click="selectedResultId = result.id">

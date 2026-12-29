@@ -2,12 +2,12 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.trimBorders.name" description-key="tools.trimBorders.description" automation-test-id="trim-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <section class="tk-card">
           <div class="tk-dropzone">
             <p class="tk-muted">{{ $t('imageToolkit.inputHint') }}</p>
-            <div class="tk-row" style="justify-content: center">
+            <div class="tk-row tk-i15" >
               <button type="button" class="tk-btn tk-btn-primary" @click="fileInput?.click()">{{ $t('imageToolkit.choose') }}</button>
               <button v-if="entries.length" type="button" class="tk-btn tk-btn-text" :disabled="isRunning" data-testid="trim-clear-files" @click="clearFiles">
                 {{ $t('imageToolkit.clear') }}
@@ -24,12 +24,12 @@
             :aria-label="$t('imageToolkit.choose')"
             @change="onPick"
           />
-          <p v-if="entries.length" class="tk-muted" style="margin: 8px 0 0" data-testid="trim-file-count">
+          <p v-if="entries.length" class="tk-muted tk-i8"  data-testid="trim-file-count">
             {{ $t('imageToolkit.count', { count: entries.length }) }}
           </p>
-          <p v-if="lastAdd?.rejected" class="tk-error" style="margin-top: 8px">{{ $t('imageToolkit.error.unsupported') }}</p>
+          <p v-if="lastAdd?.rejected" class="tk-error tk-i16" >{{ $t('imageToolkit.error.unsupported') }}</p>
           <div v-if="entries.length" class="tk-file-list" role="group">
-            <div v-for="entry in entries" :key="entry.id" class="tk-file-row" style="cursor: default" :data-testid="`trim-file-${entry.id}`">
+            <div v-for="entry in entries" :key="entry.id" class="tk-file-row tk-i17"  :data-testid="`trim-file-${entry.id}`">
               <span class="tk-name">{{ entry.file.name }}</span>
               <span class="tk-muted">{{ formatBytes(entry.file.size) }}</span>
               <button
@@ -43,11 +43,11 @@
               </button>
             </div>
           </div>
-          <p class="tk-muted" style="margin: 10px 0 0">{{ $t('features.privacy.description') }}</p>
+          <p class="tk-muted tk-i18" >{{ $t('features.privacy.description') }}</p>
         </section>
 
         <section class="tk-card">
-          <div class="tk-segment" role="group" style="margin-bottom: 12px">
+          <div class="tk-segment tk-i51" role="group" >
             <button
               type="button"
               class="tk-seg"
@@ -73,7 +73,7 @@
             <label for="trim-tolerance-range" data-testid="trim-tolerance-label">{{ $t('trimBorders.tolerance', { value: config.tolerance }) }}</label>
             <input id="trim-tolerance-range" v-model.number="config.tolerance" type="range" min="0" max="255" step="1" data-testid="trim-tolerance" />
           </div>
-          <div class="tk-segment" role="group" style="margin-bottom: 12px">
+          <div class="tk-segment tk-i51" role="group" >
             <button
               type="button"
               class="tk-seg"
@@ -122,7 +122,7 @@
         <ToolkitStatusCard prefix="trim" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
             <span v-if="total > 0" class="tk-muted">{{ $t('imageToolkit.progress', { completed, total }) }}</span>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="results.length" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="trim-download-zip" @click="downloadZip">
               {{ $t('imageToolkit.downloadZip') }}
             </button>
@@ -143,8 +143,8 @@
                 ↓
               </button>
             </div>
-            <div v-if="selectedResult" style="margin-top: 10px" data-testid="trim-result-detail">
-              <p style="margin: 0 0 2px; font-size: 13px; font-weight: 700">
+            <div v-if="selectedResult"  data-testid="trim-result-detail" class="tk-i25">
+              <p class="tk-i52">
                 {{ $t('trimBorders.trimmed', { width: selectedResult.width, height: selectedResult.height }) }}
               </p>
             </div>

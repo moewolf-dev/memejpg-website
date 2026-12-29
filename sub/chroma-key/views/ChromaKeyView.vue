@@ -2,7 +2,7 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.chromaKey.name" description-key="tools.chromaKey.description" automation-test-id="chroma-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker
           prefix="chroma"
@@ -14,25 +14,25 @@
           @clear="clearFiles"
         >
           <p class="tk-note">{{ $t('chroma.note') }}</p>
-          <p v-if="entries.length" class="tk-muted" style="margin: 8px 0 0" data-testid="chroma-sample-hint">{{ $t('chroma.sampleHint') }}</p>
+          <p v-if="entries.length" class="tk-muted tk-i8"  data-testid="chroma-sample-hint">{{ $t('chroma.sampleHint') }}</p>
           <canvas
             ref="sourceCanvas"
             data-testid="chroma-source"
             :style="{ display: entries.length && sourceReady ? 'block' : 'none' }"
-            style="max-width: 100%; max-height: 220px; border-radius: 8px; cursor: crosshair; margin-top: 8px"
+            class="tk-i56"
             @click="sampleColor"
           />
         </ToolkitSingleFilePicker>
 
         <section class="tk-card">
           <div class="tk-row">
-            <div class="tk-field" style="margin: 0">
+            <div class="tk-field tk-i7" >
               <label for="chroma-color-input">{{ $t('chroma.color') }}</label>
               <input id="chroma-color-input" v-model="config.keyColor" type="color" class="tk-color" data-testid="chroma-color" />
             </div>
             <span class="tk-mono tk-muted" data-testid="chroma-color-value">{{ config.keyColor }}</span>
           </div>
-          <div class="tk-field" style="margin-top: 12px">
+          <div class="tk-field tk-i9" >
             <label for="chroma-tolerance-range">{{ $t('chroma.tolerance', { value: config.tolerance }) }}</label>
             <input id="chroma-tolerance-range" v-model.number="config.tolerance" type="range" min="0" max="100" step="1" data-testid="chroma-tolerance" />
           </div>
@@ -73,20 +73,20 @@
 
         <ToolkitStatusCard prefix="chroma" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="chroma-download" @click="downloadResult(selectedResult)">
               {{ $t('nav.download') }}
             </button>
           </template>
           <template v-if="selectedResult">
-            <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" data-testid="chroma-result">
+            <p  data-testid="chroma-result" class="tk-i5">
               {{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}
             </p>
-            <p class="tk-muted" style="margin: 0" data-testid="chroma-summary">
+            <p class="tk-muted tk-i7"  data-testid="chroma-summary">
               {{ $t('chroma.result', { keyed: selectedResult.keyedPixels, soft: selectedResult.softPixels }) }}
             </p>
           </template>
-          <p v-else class="tk-muted" style="margin: 0">{{ $t('chroma.empty') }}</p>
+          <p v-else class="tk-muted tk-i7" >{{ $t('chroma.empty') }}</p>
         </ToolkitStatusCard>
       </div>
     </div>

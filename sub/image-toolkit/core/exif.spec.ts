@@ -341,6 +341,48 @@ describe('EXIF thumbnail extraction', () => {
     expect(MAX_THUMBNAIL_BYTES).toBe(1024 * 1024)
   })
 
+  it('preserves legacy thumbnail dimension parsing: skips non-marker bytes and standalone SOI, and stops at first valid SOF', () => {
+    const sof = (marker: number, width: number, height: number) =>
+      segment(marker, [8, (height >> 8) & 255, height & 255, (width >> 8) & 255, width & 255, 1, 1, 0x11, 0])
+    const scan = (...parts: number[]) =>
+      new Uint8Array([0xff, 0xd8, ...parts, ...segment(0xda, [1, 1, 0, 0, 63, 0]), 0x12, 0xff, 0xd9])
+
+    // Legacy jpegDimensions scans non-marker bytes one at a time instead of stopping early.
+    const withLeadingJunk = scan(0x00, 0x11, ...segment(0xc0, [8, 0, 5, 0, 7, 1, 1, 0x11, 0]))
+    expect(extractExifThumbnail(buildJpegWithTiff(makeTiffWithThumbnail(withLeadingJunk)))).toMatchObject({
+      found: true,
+      reason: 'found',
+      width: 7,
+      height: 5,
+    })
+
+    // Legacy parser skips a standalone SOI marker inside the stream and continues to SOF.
+    const withStandaloneSoi = scan(0xff, 0xd8, ...sof(0xc0, 7, 5))
+    expect(extractExifThumbnail(buildJpegWithTiff(makeTiffWithThumbnail(withStandaloneSoi)))).toMatchObject({
+      found: true,
+      reason: 'found',
+      width: 7,
+      height: 5,
+    })
+
+    // Legacy parser returns the first valid SOF immediately instead of taking a later SOF.
+    const multipleSof = scan(...sof(0xc0, 7, 5), ...sof(0xc2, 9, 8))
+    expect(extractExifThumbnail(buildJpegWithTiff(makeTiffWithThumbnail(multipleSof)))).toMatchObject({
+      found: true,
+      reason: 'found',
+      width: 7,
+      height: 5,
+    })
+
+    // A first SOF with zero dimensions is rejected without falling through to a later SOF.
+    const zeroThenValid = scan(...sof(0xc0, 0, 0), ...sof(0xc0, 9, 8))
+    expect(extractExifThumbnail(buildJpegWithTiff(makeTiffWithThumbnail(zeroThenValid)))).toMatchObject({
+      found: false,
+      reason: 'invalid-thumbnail',
+      warnings: ['invalid-thumbnail'],
+    })
+  })
+
   it('reports explicit empty results when EXIF or an IFD1 thumbnail is absent', () => {
     expect(extractExifThumbnail(buildJpegWithTiff(makeTiffWithThumbnail(thumbnail, { withIfd1: false })))).toMatchObject({
       found: false,

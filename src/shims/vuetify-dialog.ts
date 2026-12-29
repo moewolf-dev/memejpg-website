@@ -24,16 +24,15 @@ export const VDialog = defineComponent({
       return h(
         'div',
         {
-          class: ['v-overlay', 'v-overlay--active', 'v-dialog', 'v-dialog--active'],
-          style: { position: 'fixed', inset: '0', zIndex: 2400, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.32)' },
+          class: ['v-overlay', 'v-overlay--active', 'v-dialog', 'v-dialog--active', 'v-dialog-overlay'],
           onClick: (event: MouseEvent) => { if (event.target === event.currentTarget) close() },
         },
         [
           h(
             'div',
             {
-              class: ['v-overlay__content', 'v-dialog__content'],
-              style: { width, maxWidth, maxHeight: props.fullscreen ? '100vh' : '90vh', overflow: props.scrollable ? 'auto' : undefined, background: '#fff', borderRadius: '8px', boxShadow: '0 12px 40px rgba(0,0,0,0.28)' },
+              class: ['v-overlay__content', 'v-dialog__content', 'v-dialog-content'],
+              style: { width, maxWidth, maxHeight: props.fullscreen ? '100vh' : '90vh', overflow: props.scrollable ? 'auto' : undefined },
             },
             [slots.default?.()],
           ),

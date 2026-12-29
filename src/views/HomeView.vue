@@ -3,7 +3,7 @@
     <!-- Modern Hero Section -->
     <div class="hero-gradient pt-16 pb-16 pt-md-24 pb-md-24 px-4 position-relative">
       <v-container>
-        <v-row class="align-center justify-center position-relative" style="z-index: 1;">
+        <v-row class="align-center justify-center position-relative mj-g11" >
           <v-col cols="12" md="10" lg="8" class="text-center">
              <div class="d-inline-flex align-center glass-effect px-4 py-1 rounded-pill mb-6 border">
                 <v-icon icon="mdi-star" color="amber" size="small" class="mr-2"></v-icon>
@@ -15,11 +15,11 @@
               <div class="text-gradient">{{ $t('home.heroTitleHighlight') }}</div>
             </h1>
 
-            <p class="text-h6 text-medium-emphasis mb-8 font-weight-regular" style="max-width: 600px; margin: 0 auto;">
+            <p class="text-h6 text-medium-emphasis mb-8 font-weight-regular mj-g12" >
               {{ $t('hero.subtitle') || $t('home.heroSubtitleFallback') }}
             </p>
 
-            <div class="d-flex justify-center flex-wrap" style="gap: 16px;">
+            <div class="d-flex justify-center flex-wrap mj-g13" >
               <v-btn
                 color="primary"
                 size="large"
@@ -35,10 +35,10 @@
                 to="/download"
                 variant="outlined"
                 color="white"
-                class="bg-white text-grey-darken-3 px-8 border-opacity-100 hero-cta-btn"
+                class="bg-white text-grey-darken-3 px-8 border-opacity-100 hero-cta-btn mj-g14"
                 rounded="xl"
                 height="54"
-                style="border-color: #e5e7eb;"
+
               >
                 <v-icon size="18" class="mr-2" color="blue">mdi-microsoft-windows</v-icon>
                 <v-icon size="18" class="mr-2" color="grey-darken-3">mdi-apple</v-icon>

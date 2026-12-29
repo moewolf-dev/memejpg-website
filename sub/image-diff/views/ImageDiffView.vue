@@ -2,12 +2,12 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.imageDiff.name" description-key="tools.imageDiff.description" automation-test-id="diff-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <section class="tk-card">
           <div class="tk-diff-files">
             <div class="tk-dropzone" data-testid="diff-drop-a">
-              <p style="margin: 0 0 6px; font-weight: 600; font-size: 13px">{{ $t('imageDiff.fileA') }}</p>
+              <p class="tk-i27">{{ $t('imageDiff.fileA') }}</p>
               <p class="tk-muted tk-name" data-testid="diff-file-info-a">{{ fileA ? fileA.name : '—' }}</p>
               <button type="button" class="tk-btn tk-btn-primary tk-btn-sm" data-testid="diff-choose-a" @click="inputA?.click()">
                 {{ $t('imageToolkit.choose') }}
@@ -23,7 +23,7 @@
               />
             </div>
             <div class="tk-dropzone" data-testid="diff-drop-b">
-              <p style="margin: 0 0 6px; font-weight: 600; font-size: 13px">{{ $t('imageDiff.fileB') }}</p>
+              <p class="tk-i27">{{ $t('imageDiff.fileB') }}</p>
               <p class="tk-muted tk-name" data-testid="diff-file-info-b">{{ fileB ? fileB.name : '—' }}</p>
               <button type="button" class="tk-btn tk-btn-primary tk-btn-sm" data-testid="diff-choose-b" @click="inputB?.click()">
                 {{ $t('imageToolkit.choose') }}
@@ -39,13 +39,13 @@
               />
             </div>
           </div>
-          <div class="tk-row" style="margin-top: 10px">
+          <div class="tk-row tk-i25" >
             <button v-if="fileA || fileB" type="button" class="tk-btn tk-btn-text tk-btn-sm" :disabled="isRunning" data-testid="diff-clear" @click="clearPair">
               {{ $t('imageToolkit.clear') }}
             </button>
             <span v-if="lastAddRejected" class="tk-chip warn">{{ $t('imageToolkit.error.unsupported') }}</span>
           </div>
-          <p class="tk-muted" style="margin: 8px 0 0">{{ $t('features.privacy.description') }}</p>
+          <p class="tk-muted tk-i8" >{{ $t('features.privacy.description') }}</p>
         </section>
 
         <section class="tk-card">
@@ -54,7 +54,7 @@
             <input id="diff-threshold-range" v-model.number="config.threshold" type="range" min="0" max="1" step="0.01" data-testid="diff-threshold" />
           </div>
           <div class="tk-row tk-field">
-            <label for="diff-color-input" style="margin: 0; font-size: 13px; font-weight: 600">{{ $t('imageDiff.diffColor') }}</label>
+            <label for="diff-color-input" class="tk-i28">{{ $t('imageDiff.diffColor') }}</label>
             <input id="diff-color-input" v-model="config.diffColor" type="color" class="tk-color" data-testid="diff-color" />
           </div>
           <div class="tk-field">
@@ -98,13 +98,13 @@
 
         <ToolkitStatusCard prefix="diff" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="result" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="diff-download" @click="downloadResult">
               {{ $t('nav.download') }}
             </button>
           </template>
           <div v-if="result" data-testid="diff-result">
-            <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" data-testid="diff-summary">
+            <p  data-testid="diff-summary" class="tk-i5">
               {{
                 result.identical
                   ? $t('imageDiff.identical')
@@ -115,7 +115,7 @@
                     })
               }}
             </p>
-            <p v-if="result.padded" class="tk-chip warn" style="margin-bottom: 6px">{{ $t('imageDiff.pad') }}</p>
+            <p v-if="result.padded" class="tk-chip warn tk-i14" >{{ $t('imageDiff.pad') }}</p>
           </div>
         </ToolkitStatusCard>
       </div>

@@ -2,7 +2,7 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.histogramView.name" description-key="tools.histogramView.description" automation-test-id="hist-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker
           prefix="hist"
@@ -13,7 +13,7 @@
           @add="onPick"
           @clear="clearFiles"
         >
-          <div v-if="sourceUrl" class="tk-preview" style="margin-top: 10px">
+          <div v-if="sourceUrl" class="tk-preview tk-i25" >
             <img :src="sourceUrl" alt="" data-testid="hist-source" />
           </div>
           <p class="tk-note">{{ $t('hist.note') }}</p>
@@ -34,14 +34,14 @@
       <div class="tk-col">
         <ToolkitStatusCard prefix="hist" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="hist-download" @click="downloadResult(selectedResult)">
               {{ $t('nav.download') }}
             </button>
           </template>
-          <p v-if="!selectedResult" class="tk-muted" style="margin: 0">{{ $t('hist.empty') }}</p>
+          <p v-if="!selectedResult" class="tk-muted tk-i7" >{{ $t('hist.empty') }}</p>
           <template v-else>
-            <p style="margin: 0 0 6px; font-size: 13px; font-weight: 700" data-testid="hist-result">
+            <p  data-testid="hist-result" class="tk-i26">
               {{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }}
             </p>
             <div class="tk-chips" data-testid="hist-stats">

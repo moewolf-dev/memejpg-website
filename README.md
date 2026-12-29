@@ -90,13 +90,14 @@ routed at `/tools/<slug>`:
 - `/tools/emboss` → `sub/emboss` (fixed 3×3 grayscale emboss with neutral gray offset and preserved alpha)
 - `/tools/connected-components` → `sub/connected-components` (4-connected foreground labeling with pseudo-color PNG labels and JSON stats)
 - `/tools/dither` → `sub/dither` (Bayer ordered and Floyd–Steinberg error-diffusion dithering with 2/4/8 gray levels)
+- `/tools/clahe` → `sub/clahe` (CLAHE tiled local contrast enhancement with clipped histograms and bilinear tile blending)
 - `/tools/color-tone` → prebuilt `public/tools/color-tone/` bundle (source in
   `../memejpg-sub-project/color-tone-website`; hash-routed static app)
 - `/docs` → user-facing help hub for the in-browser tools
 
-The B1–B23 toolkit tools share `sub/image-toolkit/` and can be rolled back without
+The B1–B24 toolkit tools share `sub/image-toolkit/` and can be rolled back without
 a code change with `VITE_IMAGE_TOOLKIT_ENABLED=false` (B1) or the matching
-`VITE_IMAGE_TOOLKIT_B2_ENABLED` … `VITE_IMAGE_TOOLKIT_B23_ENABLED` flag (same
+`VITE_IMAGE_TOOLKIT_B2_ENABLED` … `VITE_IMAGE_TOOLKIT_B24_ENABLED` flag (same
 semantics as the collage flag). The open-source candidate catalogue and verification evidence live in
 [`docs/OPEN-SOURCE-IMAGE-TOOLS-CATALOG.md`](./docs/OPEN-SOURCE-IMAGE-TOOLS-CATALOG.md)
 and [`docs/open-source-image-tools-catalog.json`](./docs/open-source-image-tools-catalog.json);

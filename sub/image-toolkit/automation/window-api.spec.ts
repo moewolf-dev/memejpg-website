@@ -57,6 +57,18 @@ describe('image toolkit page API', () => {
         'getLastError',
         'schema',
       ])
+      expect(schema.value.methods.map((method) => method.summary)).toEqual([
+        'List input formats, limits, current files and whether this tool can process now.',
+        'Read a copy of the current tool configuration.',
+        'Partially update configuration. Invalid values are ignored or clamped and warnings are returned.',
+        'List files already authorised by the user. Local paths are never exposed.',
+        'Return parsed metadata for the selected files (no paths, no image bytes).',
+        'Start processing the selected and authorised files with the current config or a config patch.',
+        'Read status, progress, failures and result metadata for a process job.',
+        'Request cancellation of a running job at the next safe boundary.',
+        'Return the most recent stable error code and message, if any.',
+        'Return this machine-readable method contract.',
+      ])
     }
   })
 

@@ -1,7 +1,7 @@
 <template>
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.circleCrop.name" description-key="tools.circleCrop.description" automation-test-id="crop-automation-open" @open="showApi = true" />
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker prefix="crop" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.avif,.bmp" :entries="entries" :is-running="isRunning" @add="onPick" @clear="clearFiles" />
         <section class="tk-card">
@@ -33,14 +33,14 @@
         <ToolkitPreviewCard :url="previewUrl" test-id="crop-preview" />
         <ToolkitStatusCard prefix="crop" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="crop-download" @click="downloadResult(selectedResult)">{{ $t('nav.download') }}</button>
           </template>
           <template v-if="selectedResult">
-            <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" data-testid="crop-result">{{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}</p>
-            <p class="tk-muted" style="margin: 0" data-testid="crop-summary">{{ selectedResult.shape === 'circle' ? $t('crop.circle') : $t('crop.rounded') }} · {{ selectedResult.offsetX }},{{ selectedResult.offsetY }} · {{ selectedResult.radius }}%</p>
+            <p  data-testid="crop-result" class="tk-i5">{{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}</p>
+            <p class="tk-muted tk-i7"  data-testid="crop-summary">{{ selectedResult.shape === 'circle' ? $t('crop.circle') : $t('crop.rounded') }} · {{ selectedResult.offsetX }},{{ selectedResult.offsetY }} · {{ selectedResult.radius }}%</p>
           </template>
-          <p v-else class="tk-muted" style="margin: 0">{{ $t('imageToolkit.inputHint') }}</p>
+          <p v-else class="tk-muted tk-i7" >{{ $t('imageToolkit.inputHint') }}</p>
         </ToolkitStatusCard>
       </div>
     </div>

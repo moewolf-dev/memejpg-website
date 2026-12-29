@@ -1,7 +1,7 @@
 <template>
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.batchFlip.name" description-key="tools.batchFlip.description" automation-test-id="flip-automation-open" @open="showApi = true" />
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker prefix="flip" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.avif,.bmp" :entries="entries" :rejected="lastAdd?.rejected" :is-running="isRunning" multiple @add="onPick" @remove="removeFile" @clear="clearFiles">
           <p class="tk-note">{{ $t('flip.note') }}</p>
@@ -23,20 +23,20 @@
         <ToolkitPreviewCard :url="previewUrl" test-id="flip-preview" />
         <ToolkitStatusCard prefix="flip" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="flip-download" @click="downloadResult(selectedResult)">{{ $t('nav.download') }}</button>
             <button v-if="results.length" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="flip-download-zip" @click="downloadZip">{{ $t('imageToolkit.downloadZip') }}</button>
           </template>
           <template v-if="selectedResult">
-            <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" data-testid="flip-result">{{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}</p>
-            <p class="tk-muted" style="margin: 0 0 8px" data-testid="flip-summary">{{ $t('flip.summary', { count: results.length, mode: modeLabel, width: selectedResult.width, height: selectedResult.height }) }}</p>
+            <p  data-testid="flip-result" class="tk-i5">{{ selectedResult.name }} · {{ selectedResult.width }} × {{ selectedResult.height }} · {{ formatBytes(selectedResult.bytes) }}</p>
+            <p class="tk-muted tk-i6"  data-testid="flip-summary">{{ $t('flip.summary', { count: results.length, mode: modeLabel, width: selectedResult.width, height: selectedResult.height }) }}</p>
             <div v-for="(result, index) in results" :key="result.id" class="tk-result-row" :data-testid="`flip-row-${index}`">
               <span class="tk-name">{{ result.name }}</span>
               <span class="tk-muted">{{ formatBytes(result.bytes) }}</span>
               <button type="button" class="tk-btn tk-btn-xs" :aria-label="$t('nav.download')" :data-testid="`flip-download-${index}`" @click="downloadResult(result)">↓</button>
             </div>
           </template>
-          <p v-else class="tk-muted" style="margin: 0">{{ $t('imageToolkit.inputHint') }}</p>
+          <p v-else class="tk-muted tk-i7" >{{ $t('imageToolkit.inputHint') }}</p>
         </ToolkitStatusCard>
       </div>
     </div>

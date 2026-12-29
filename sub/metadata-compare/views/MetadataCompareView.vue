@@ -2,12 +2,12 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.metadataCompare.name" description-key="tools.metadataCompare.description" automation-test-id="meta-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <section class="tk-card">
           <div class="tk-diff-files">
             <div class="tk-dropzone" data-testid="meta-drop-a">
-              <p style="margin: 0 0 6px; font-weight: 600; font-size: 13px">{{ $t('meta.fileA') }}</p>
+              <p class="tk-i27">{{ $t('meta.fileA') }}</p>
               <p class="tk-muted tk-name" data-testid="meta-file-info-a">{{ fileA ? fileA.name : '—' }}</p>
               <button type="button" class="tk-btn tk-btn-primary tk-btn-sm" data-testid="meta-choose-a" @click="inputA?.click()">
                 {{ $t('imageToolkit.choose') }}
@@ -23,7 +23,7 @@
               />
             </div>
             <div class="tk-dropzone" data-testid="meta-drop-b">
-              <p style="margin: 0 0 6px; font-weight: 600; font-size: 13px">{{ $t('meta.fileB') }}</p>
+              <p class="tk-i27">{{ $t('meta.fileB') }}</p>
               <p class="tk-muted tk-name" data-testid="meta-file-info-b">{{ fileB ? fileB.name : '—' }}</p>
               <button type="button" class="tk-btn tk-btn-primary tk-btn-sm" data-testid="meta-choose-b" @click="inputB?.click()">
                 {{ $t('imageToolkit.choose') }}
@@ -39,14 +39,14 @@
               />
             </div>
           </div>
-          <div class="tk-row" style="margin-top: 10px">
+          <div class="tk-row tk-i25" >
             <button v-if="fileA || fileB" type="button" class="tk-btn tk-btn-text tk-btn-sm" :disabled="isRunning" data-testid="meta-clear" @click="clearPair">
               {{ $t('imageToolkit.clear') }}
             </button>
             <span v-if="lastAddRejected" class="tk-chip warn">{{ $t('imageToolkit.error.unsupported') }}</span>
           </div>
           <p class="tk-note">{{ $t('meta.note') }}</p>
-          <p class="tk-muted" style="margin: 8px 0 0">{{ $t('features.privacy.description') }}</p>
+          <p class="tk-muted tk-i8" >{{ $t('features.privacy.description') }}</p>
         </section>
 
         <section class="tk-card">
@@ -68,17 +68,17 @@
       <div class="tk-col">
         <ToolkitStatusCard prefix="meta" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="meta-download" @click="downloadResult(selectedResult)">
               {{ $t('nav.download') }}
             </button>
           </template>
-          <p v-if="!selectedResult" class="tk-muted" style="margin: 0">{{ $t('meta.empty') }}</p>
+          <p v-if="!selectedResult" class="tk-muted tk-i7" >{{ $t('meta.empty') }}</p>
           <template v-else>
-            <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" data-testid="meta-result">
+            <p  data-testid="meta-result" class="tk-i5">
               {{ selectedResult.name }} · {{ formatBytes(selectedResult.bytes) }}
             </p>
-            <p class="tk-muted" style="margin: 0 0 8px" data-testid="meta-summary">
+            <p class="tk-muted tk-i6"  data-testid="meta-summary">
               {{
                 $t('meta.result', {
                   different: selectedResult.summary.different,

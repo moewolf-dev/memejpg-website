@@ -2,7 +2,7 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.regionMosaic.name" description-key="tools.regionMosaic.description" automation-test-id="mosaic-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker
           prefix="mosaic"
@@ -26,7 +26,7 @@
             <div v-for="(region, index) in config.regions" :key="index" class="mosaic-box" :style="regionStyle(region)" />
             <div v-if="dragRegion" class="mosaic-box active" :style="regionStyle(dragRegion)" />
           </div>
-          <p v-if="entries.length" class="tk-muted" style="margin: 8px 0 0">{{ $t('mosaic.selectHint') }}</p>
+          <p v-if="entries.length" class="tk-muted tk-i8" >{{ $t('mosaic.selectHint') }}</p>
           <p class="tk-note tk-warn">{{ $t('mosaic.warning') }}</p>
         </ToolkitSingleFilePicker>
 
@@ -74,12 +74,12 @@
 
         <ToolkitStatusCard prefix="mosaic" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="mosaic-download" @click="downloadResult(selectedResult)">
               {{ $t('nav.download') }}
             </button>
           </template>
-          <p v-if="selectedResult" style="margin: 0; font-size: 13px; font-weight: 700" data-testid="mosaic-result">
+          <p v-if="selectedResult"  data-testid="mosaic-result" class="tk-i24">
             {{ selectedResult.name }} · {{ formatBytes(selectedResult.bytes) }}
           </p>
         </ToolkitStatusCard>

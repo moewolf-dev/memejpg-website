@@ -2,7 +2,7 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.paletteCss.name" description-key="tools.paletteCss.description" automation-test-id="palette-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker
           prefix="palette"
@@ -13,7 +13,7 @@
           @add="onPick"
           @clear="clearFiles"
         >
-          <div v-if="sourceUrl" class="tk-preview" style="margin-top: 10px">
+          <div v-if="sourceUrl" class="tk-preview tk-i25" >
             <img :src="sourceUrl" alt="" data-testid="palette-source" />
           </div>
         </ToolkitSingleFilePicker>
@@ -37,12 +37,12 @@
       <div class="tk-col">
         <ToolkitStatusCard prefix="palette" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="palette-download-css" @click="downloadResult(selectedResult)">
               {{ $t('palette.download') }}
             </button>
           </template>
-          <p v-if="!selectedResult" class="tk-muted" style="margin: 0">{{ $t('palette.empty') }}</p>
+          <p v-if="!selectedResult" class="tk-muted tk-i7" >{{ $t('palette.empty') }}</p>
           <template v-else>
             <div data-testid="palette-swatches">
               <div v-for="(color, index) in selectedResult.colors" :key="`${color.hex}-${index}`" class="tk-result-row" :data-testid="`palette-swatch-${index}`">

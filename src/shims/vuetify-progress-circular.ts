@@ -31,7 +31,7 @@ export const VProgressCircular = defineComponent({
           role: 'progressbar',
         },
         [
-          h('svg', { style: { transform: 'rotate(-90deg)' }, viewBox: `0 0 ${d} ${d}` }, [
+          h('svg', { class: 'v-progress-circular-svg', viewBox: `0 0 ${d} ${d}` }, [
             h('circle', { class: 'v-progress-circular__underlay', fill: 'transparent', cx: '50%', cy: '50%', r: 20, 'stroke-width': sw }),
             h('circle', { class: 'v-progress-circular__overlay', fill: 'transparent', cx: '50%', cy: '50%', r: 20, 'stroke-width': sw }),
           ]),

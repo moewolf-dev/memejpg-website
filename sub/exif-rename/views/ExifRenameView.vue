@@ -2,7 +2,7 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.exifRename.name" description-key="tools.exifRename.description" automation-test-id="rename-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker
           prefix="rename"
@@ -41,20 +41,20 @@
       <div class="tk-col">
         <ToolkitStatusCard prefix="rename" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="rename-download" @click="downloadResult(selectedResult)">
               {{ $t('nav.download') }}
             </button>
           </template>
-          <p v-if="!selectedResult" class="tk-muted" style="margin: 0">{{ $t('rename.empty') }}</p>
+          <p v-if="!selectedResult" class="tk-muted tk-i7" >{{ $t('rename.empty') }}</p>
           <template v-else>
-            <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" data-testid="rename-result">
+            <p  data-testid="rename-result" class="tk-i5">
               {{ selectedResult.name }} · {{ formatBytes(selectedResult.bytes) }}
             </p>
-            <p class="tk-muted" style="margin: 0 0 8px" data-testid="rename-summary">
+            <p class="tk-muted tk-i6"  data-testid="rename-summary">
               {{ $t('rename.summary', { count: selectedResult.fileCount, fallback: selectedResult.fallbackCount }) }}
             </p>
-            <div style="max-height: 280px; overflow-y: auto">
+            <div class="tk-i23">
               <table class="tk-tag-table" data-testid="rename-table">
                 <thead>
                   <tr>

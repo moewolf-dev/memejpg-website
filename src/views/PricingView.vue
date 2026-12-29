@@ -86,7 +86,7 @@ async function onBuyPro() {
         </v-col>
       </v-row>
 
-      <v-row class="justify-center mb-10" style="gap: 16px;">
+      <v-row class="justify-center mb-10 mj-pr1">
         <v-col cols="12" md="5" lg="4">
           <v-card class="glass-card pa-6 h-100" variant="flat">
             <div class="d-flex align-center justify-space-between mb-4">
@@ -113,7 +113,7 @@ async function onBuyPro() {
               <v-chip color="primary" size="small" variant="flat" class="font-weight-bold">{{ $t('ui.oneTime') }}</v-chip>
             </div>
 
-            <div class="d-flex align-end mb-4" style="gap: 10px;">
+            <div class="d-flex align-end mb-4 mj-pr2">
               <div class="text-h4 font-weight-black text-high-emphasis">{{ proPriceLabel }}</div>
               <div class="text-body-2 text-medium-emphasis">lifetime license (excl. tax)</div>
             </div>

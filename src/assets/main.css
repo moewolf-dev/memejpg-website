@@ -18,3 +18,33 @@
 @source '../index.html';
 @source '../src';
 @source '../sub';
+
+/* Shared global style utilities extracted from inline template styles (unique selectors). */
+.mj-s1 { top: 0px !important; z-index: 1004 !important; transform: translateY(0px) !important; position: fixed !important; left: 0px !important; width: 100% !important; }
+.mj-s2 { height: 70px !important; }
+.mj-s3 { --v-layout-left: 0px !important; --v-layout-right: 0px !important; --v-layout-top: 70px !important; --v-layout-bottom: 0px !important; }
+.mj-s4 { height: auto !important; }
+.mj-s5 { max-width: 300px !important; }
+.mj-s6 { gap: 12px !important; row-gap: 8px !important; }
+.mj-s7 { min-width: 140px !important; }
+.mj-g8 { max-width: 760px !important; }
+.mj-g9 { max-width: 520px !important; }
+.mj-g10 { min-height: calc(100vh - 200px) !important; }
+.mj-g11 { z-index: 1 !important; }
+.mj-g12 { max-width: 600px !important; margin: 0 auto !important; }
+.mj-g13 { gap: 16px !important; }
+.mj-g14 { border-color: #e5e7eb !important; }
+.mj-g15 { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+.mj-g16 { gap: 12px !important; }
+.mj-g17 { gap: 10px !important; }
+.mj-g18 { max-width: 180px !important; }
+.mj-g19 { max-width: 200px !important; }
+.mj-g20 { max-width: 160px !important; }
+.mj-g21 { max-width: 220px !important; }
+.mj-dl1 { top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) !important; width: 120px !important; height: 120px !important; background: radial-gradient(circle, rgba(0, 0, 0, 0.1) 0%, transparent 70%) !important; filter: blur(20px) !important; } /* Downloads logo shadow */
+.mj-pr1 { gap: 16px !important; } /* Pricing plans row */
+.mj-pr2 { gap: 10px !important; } /* Pricing price row */
+.v-dialog-overlay { position: fixed !important; inset: 0 !important; z-index: 2400 !important; display: flex !important; align-items: center !important; justify-content: center !important; background: rgba(0,0,0,0.32) !important; }
+.v-dialog-content { background: #fff !important; border-radius: 8px !important; box-shadow: 0 12px 40px rgba(0,0,0,0.28) !important; }
+.v-menu-content { position: fixed !important; top: 64px !important; left: 16px !important; z-index: 2000 !important; overflow: auto !important; }
+.v-progress-circular-svg { transform: rotate(-90deg); }

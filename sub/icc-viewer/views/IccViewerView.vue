@@ -2,7 +2,7 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.iccViewer.name" description-key="tools.iccViewer.description" automation-test-id="icc-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker
           prefix="icc"
@@ -31,14 +31,14 @@
       <div class="tk-col">
         <ToolkitStatusCard prefix="icc" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="icc-download" @click="downloadResult(selectedResult)">
               {{ $t('nav.download') }}
             </button>
           </template>
-          <p v-if="!selectedResult" class="tk-muted" style="margin: 0">{{ $t('icc.empty') }}</p>
+          <p v-if="!selectedResult" class="tk-muted tk-i7" >{{ $t('icc.empty') }}</p>
           <template v-else>
-            <p style="margin: 0 0 8px; font-size: 13px; font-weight: 700" data-testid="icc-result">
+            <p  data-testid="icc-result" class="tk-i3">
               {{ $t('icc.summary', { format: selectedResult.inputFormat.toUpperCase(), status: selectedResult.inspection.hasProfile ? $t('icc.found') : $t('icc.notFound') }) }}
             </p>
             <p v-if="!selectedResult.inspection.hasProfile" class="tk-muted" data-testid="icc-no-profile">{{ $t('icc.noProfile') }}</p>
@@ -55,7 +55,7 @@
                 <span v-for="tag in profile.tags.slice(0, 24)" :key="tag.signature + tag.offset" class="tk-chip">{{ tag.signature }}</span>
               </div>
             </template>
-            <div v-if="selectedResult.inspection.warnings.length" class="tk-error" style="margin-top: 8px" data-testid="icc-warnings">
+            <div v-if="selectedResult.inspection.warnings.length" class="tk-error tk-i16"  data-testid="icc-warnings">
               <strong>{{ $t('icc.warnings') }}:</strong> {{ selectedResult.inspection.warnings.join(', ') }}
             </div>
           </template>

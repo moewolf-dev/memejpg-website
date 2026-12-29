@@ -2,12 +2,12 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.exifCleaner.name" description-key="tools.exifCleaner.description" automation-test-id="exif-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <section class="tk-card">
           <div class="tk-dropzone" data-testid="exif-drop-zone">
             <p class="tk-muted">{{ $t('imageToolkit.inputHint') }}</p>
-            <div class="tk-row" style="justify-content: center">
+            <div class="tk-row tk-i15" >
               <button type="button" class="tk-btn tk-btn-primary" @click="fileInput?.click()">
                 {{ $t('imageToolkit.choose') }}
               </button>
@@ -26,10 +26,10 @@
             :aria-label="$t('imageToolkit.choose')"
             @change="onPick"
           />
-          <p v-if="entries.length" class="tk-muted" style="margin: 8px 0 0" data-testid="exif-file-count">
+          <p v-if="entries.length" class="tk-muted tk-i8"  data-testid="exif-file-count">
             {{ $t('imageToolkit.count', { count: entries.length }) }}
           </p>
-          <p v-if="lastAdd?.rejected" class="tk-error" style="margin-top: 8px">
+          <p v-if="lastAdd?.rejected" class="tk-error tk-i16" >
             {{ $t('imageToolkit.error.unsupported') }}
           </p>
           <div v-if="entries.length" class="tk-file-list" role="group">
@@ -59,11 +59,11 @@
               </button>
             </div>
           </div>
-          <p class="tk-muted" style="margin: 10px 0 0">{{ $t('features.privacy.description') }}</p>
+          <p class="tk-muted tk-i18" >{{ $t('features.privacy.description') }}</p>
         </section>
 
         <section class="tk-card">
-          <div class="tk-segment" role="group" style="margin-bottom: 8px">
+          <div class="tk-segment tk-i11" role="group" >
             <button
               type="button"
               class="tk-seg"
@@ -104,14 +104,14 @@
         </section>
 
         <section class="tk-card">
-          <div class="tk-row" style="justify-content: space-between; margin-bottom: 8px">
+          <div class="tk-row tk-i20" >
             <button type="button" class="tk-btn tk-btn-sm tk-btn-tonal" :disabled="!entries.length" data-testid="exif-export-json" @click="exportJson">
               {{ $t('exifCleaner.exportJson') }}
             </button>
           </div>
           <p v-if="!selectedEntry" class="tk-muted">{{ $t('exifCleaner.metadataEmpty') }}</p>
           <div v-else :data-testid="`exif-metadata-${selectedEntry.id}`">
-            <p style="margin: 0 0 6px; font-size: 13px; font-weight: 600">{{ selectedEntry.file.name }}</p>
+            <p class="tk-i21">{{ selectedEntry.file.name }}</p>
             <div v-if="selectedEntry.metadata" class="tk-chips">
               <span v-if="selectedEntry.metadata.hasExif" class="tk-chip">{{ 'EXIF' }}</span>
               <span v-if="selectedEntry.metadata.hasGps" class="tk-chip warn">{{ 'GPS' }}</span>
@@ -120,7 +120,7 @@
               <span v-if="selectedEntry.metadata.hasIcc" class="tk-chip">{{ 'ICC' }}</span>
             </div>
             <template v-if="selectedEntry.metadata">
-              <p class="tk-muted" style="margin: 0 0 4px" data-testid="exif-gps-status">
+              <p class="tk-muted tk-i22"  data-testid="exif-gps-status">
                 {{
                   selectedEntry.metadata.gps
                     ? $t('exifCleaner.gpsFound', {
@@ -130,7 +130,7 @@
                     : $t('exifCleaner.gpsNone')
                 }}
               </p>
-              <p class="tk-muted" style="margin: 0 0 8px" data-testid="exif-orientation-status">
+              <p class="tk-muted tk-i6"  data-testid="exif-orientation-status">
                 {{
                   selectedEntry.metadata.orientation
                     ? $t('exifCleaner.orientation', { value: selectedEntry.metadata.orientation })
@@ -159,7 +159,7 @@
         <ToolkitStatusCard prefix="exif" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
             <span v-if="total > 0" class="tk-muted">{{ $t('imageToolkit.progress', { completed, total }) }}</span>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="results.length" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="exif-download-zip" @click="downloadZip">
               {{ $t('imageToolkit.downloadZip') }}
             </button>

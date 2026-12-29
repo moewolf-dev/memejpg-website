@@ -2,7 +2,7 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.animationFrames.name" description-key="tools.animationFrames.description" automation-test-id="frames-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker
           prefix="frames"
@@ -33,16 +33,16 @@
 
         <ToolkitStatusCard prefix="frames" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="frames-download-zip" @click="downloadZip">
               {{ $t('imageToolkit.downloadZip') }}
             </button>
           </template>
           <template v-if="selectedResult">
-            <p style="margin: 0 0 8px; font-size: 13px; font-weight: 700" data-testid="frames-result">
+            <p  data-testid="frames-result" class="tk-i3">
               {{ $t('frames.summary', { format: selectedResult.format.toUpperCase(), frames: selectedResult.frameCount, duration: selectedResult.totalDurationMs }) }}
             </p>
-            <div style="max-height: 260px; overflow-y: auto" data-testid="frames-list">
+            <div  data-testid="frames-list" class="tk-i4">
               <div v-for="frame in selectedResult.frames" :key="frame.name" class="tk-result-row" :data-testid="`frames-row-${frame.index}`">
                 <span class="tk-name">{{ frame.name }}</span>
                 <span class="tk-muted">{{ $t('frames.delay', { value: frame.delayMs }) }}</span>

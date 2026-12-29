@@ -2,7 +2,7 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.longImageSlice.name" description-key="tools.longImageSlice.description" automation-test-id="longslice-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker
           prefix="longslice"
@@ -62,13 +62,13 @@
 
         <ToolkitStatusCard prefix="longslice" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="longslice-download-zip" @click="downloadZip">
               {{ $t('imageToolkit.downloadZip') }}
             </button>
           </template>
           <template v-if="selectedResult">
-            <p style="margin: 0 0 8px; font-size: 13px; font-weight: 700" data-testid="longslice-result">
+            <p  data-testid="longslice-result" class="tk-i3">
               {{
                 $t('longslice.summary', {
                   count: selectedResult.sliceCount,
@@ -78,7 +78,7 @@
                 })
               }}
             </p>
-            <div style="max-height: 250px; overflow-y: auto" data-testid="longslice-tiles">
+            <div  data-testid="longslice-tiles" class="tk-i46">
               <div v-for="(tile, index) in selectedResult.tiles" :key="tile.name" class="tk-result-row" :data-testid="`longslice-row-${index}`">
                 <span class="tk-name">{{ tile.name }}</span>
                 <span class="tk-muted">{{ tile.width }} × {{ tile.height }}</span>
@@ -95,7 +95,7 @@
               </div>
             </div>
           </template>
-          <p v-else class="tk-muted" style="margin: 0">{{ $t('longslice.empty') }}</p>
+          <p v-else class="tk-muted tk-i7" >{{ $t('longslice.empty') }}</p>
         </ToolkitStatusCard>
       </div>
     </div>

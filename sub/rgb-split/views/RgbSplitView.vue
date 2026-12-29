@@ -2,7 +2,7 @@
   <main class="toolkit-page">
     <ToolkitHeader title-key="tools.rgbSplit.name" description-key="tools.rgbSplit.description" automation-test-id="split-automation-open" @open="showApi = true" />
 
-    <div class="toolkit-grid" style="margin-top: 18px">
+    <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
         <ToolkitSingleFilePicker
           prefix="split"
@@ -33,16 +33,16 @@
 
         <ToolkitStatusCard prefix="split" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
-            <span style="flex: 1"></span>
+            <span class="tk-i2"></span>
             <button v-if="selectedResult" type="button" class="tk-btn tk-btn-sm tk-btn-tonal" data-testid="split-download-zip" @click="downloadZip">
               {{ $t('imageToolkit.downloadZip') }}
             </button>
           </template>
           <template v-if="selectedResult">
-            <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700" data-testid="split-result">
+            <p  data-testid="split-result" class="tk-i5">
               {{ selectedResult.name }} · {{ formatBytes(selectedResult.bytes) }}
             </p>
-            <p class="tk-muted" style="margin: 0 0 8px" data-testid="split-summary">
+            <p class="tk-muted tk-i6"  data-testid="split-summary">
               {{
                 $t('rgbsplit.summary', {
                   width: selectedResult.width,
@@ -69,7 +69,7 @@
               </div>
             </div>
           </template>
-          <p v-else class="tk-muted" style="margin: 0">{{ $t('rgbsplit.empty') }}</p>
+          <p v-else class="tk-muted tk-i7" >{{ $t('rgbsplit.empty') }}</p>
         </ToolkitStatusCard>
       </div>
     </div>

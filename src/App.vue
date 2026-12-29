@@ -2,8 +2,8 @@
   <div :class="['v-application', 'v-layout', 'v-layout--full-height', 'v-locale--is-ltr', 'font-modern', themeClass]">
     <div class="v-application__wrap">
     <!-- Modern Glass Navbar -->
-    <header :class="['v-toolbar', 'v-toolbar--density-default', 'elevation-0', themeClass, 'v-locale--is-ltr', 'v-app-bar', 'glass-effect']" style="top: 0px; z-index: 1004; transform: translateY(0px); position: fixed; left: 0px; width: 100%">
-      <div class="v-toolbar__content" style="height: 70px">
+    <header :class="['v-toolbar', 'v-toolbar--density-default', 'elevation-0', themeClass, 'v-locale--is-ltr', 'v-app-bar', 'glass-effect']" class="mj-s1">
+      <div class="v-toolbar__content mj-s2" >
       <v-container class="d-flex align-center py-0">
         <!-- Logo with Home Link -->
         <router-link to="/" class="d-flex align-center text-decoration-none mr-8">
@@ -148,12 +148,12 @@
       </div>
     </template>
 
-    <main class="v-main" style="--v-layout-left: 0px; --v-layout-right: 0px; --v-layout-top: 70px; --v-layout-bottom: 0px">
+    <main class="v-main mj-s3" >
       <RouterView />
     </main>
 
     <!-- Modern Footer -->
-    <footer :class="['v-footer', themeClass, 'bg-surface', 'border-t', 'pt-16', 'pb-8']" style="height: auto">
+    <footer :class="['v-footer', themeClass, 'bg-surface', 'border-t', 'pt-16', 'pb-8']" class="mj-s4">
       <v-container>
         <v-row>
           <v-col cols="12" md="3" class="mb-8 mb-md-0">
@@ -161,7 +161,7 @@
               <img src="/logo.svg" alt="" width="32" height="32" class="flex-grow-0 mr-2 d-block" />
               <span class="text-h6 font-weight-bold text-high-emphasis">MemeJPG</span>
             </div>
-            <p class="text-body-2 text-medium-emphasis mb-6" style="max-width: 300px;">
+            <p class="text-body-2 text-medium-emphasis mb-6 mj-s5" >
               {{ $t('nav.slogan') || 'Master your images with our professional suite of online tools.' }}
             </p>
             <div class="d-flex">
@@ -214,15 +214,15 @@
 
           <v-col cols="12" md="3">
             <h4 class="text-subtitle-2 font-weight-bold mb-4 text-high-emphasis">{{ $t('nav.onlineTools') }}</h4>
-            <div class="d-flex flex-wrap" style="gap: 12px; row-gap: 8px;">
+            <div class="d-flex flex-wrap mj-s6" >
               <component
                 :is="tool.route ? RouterLink : 'a'"
                 v-for="tool in tools.filter((entry) => entry.available !== false)"
                 :key="tool.id"
                 :to="tool.route"
                 v-bind="tool.route ? {} : { href: tool.url, target: '_blank', rel: 'noopener' }"
-                class="text-caption text-medium-emphasis text-decoration-none hover:text-primary"
-                style="min-width: 140px;"
+                class="text-caption text-medium-emphasis text-decoration-none hover:text-primary mj-s7"
+
               >
                 {{ $t(tool.nameKey) }}
               </component>
