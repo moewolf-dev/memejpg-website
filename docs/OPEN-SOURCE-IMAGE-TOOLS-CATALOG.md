@@ -4,11 +4,11 @@
 
 本清单是 `docs/OPEN-SOURCE-IMAGE-TOOLS-KICKOFF-2026-12-26.md` 第 2 步的存档，先于首批开发完成。机器可读版本见 [`open-source-image-tools-catalog.json`](./open-source-image-tools-catalog.json)（含每项完整上游、tag/commit、许可证、依赖许可、入口与验证字段）。
 
-## 交付状态（2026-12-30，B25 验收回填）
+## 交付状态（2026-12-30，B26 验收回填）
 
-- 正式计数：**独立新增 54 / 100 工具、清单功能 56 / 100**。
-- 最新批次 **B25** 交付 **#96 完全相同图片去重（`sha256-dedupe`）**，按用户口径只计 **1 款新增工具 / 1 项清单功能**；分包、100 款容量架构、SW/预加载恢复及已有工具兼容修复均**不**计为额外工具。
-- B25 产品提交 `80d7198c27aea74c2b04a25c4ba265557fffba4d`；生产验收、测试与回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B25 与 Gate log。
+- 正式计数：**独立新增 57 / 100 工具、清单功能 59 / 100**。
+- 最新批次 **B26** 交付 **#31 图片极坐标变换（`warp-polar`）**、**#45 CMYK 分色预览（`cmyk-separation`）**、**#99 批量损坏/不支持的图片检测（`damaged-detect`）**，按用户口径计 **3 款新增工具 / 3 项清单功能**；分包、100 款容量架构、SW/预加载恢复、测试 fixture/文档回填及已有工具兼容修复均**不**计为额外工具。
+- B26 产品提交 `796c83662d911832668fca7273dff435736405d4`；生产验收、测试、评审修正与回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B26 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §10。
 - 本清单其余条目的候选上游/差异/复杂度为 2026-12-26 预开发存档；实际已交付范围以进度台账为准。
 
 ## 约束与边界
@@ -407,6 +407,7 @@
 - **与现有站点差异**：无。
 - **复杂度**：中　**隐私/资源风险**：低：CPU 处理大图较慢，限制输出尺寸；适合低优先级创意工具。
 - **优先级**：P2　**建议批次**：B5
+- **交付状态**：**已交付（B26，2026-12-30）** — `/tools/warp-polar`，`window.memejpgWarpPolar.v1`；固定上游参考 `TechStark/opencv-js` **Apache-2.0** `v5.0.0-release.1` / `d6c1aa6ee58eba06a43514abe440aa3e736434ab`（对应 OpenCV `5.1.0` / `e4f78fbcf1a773fbed69e14500e8b734963eb585`）的 `cv.warpPolar`，仅算法语义参考；独立纯 TypeScript 实现，无 OpenCV/WASM/CDN/运行时依赖；只计这一款工具/一项功能（累计 57/100 新增工具、59/100 清单功能）。
 
 #### 32. 图片局部打码（马赛克/模糊隐私遮挡）（`region-mosaic`）
 
@@ -550,6 +551,7 @@
 - **与现有站点差异**：无分色/印刷预览；仅 Color Tone 的 sRGB 调色。
 - **复杂度**：中　**隐私/资源风险**：低：朴素转换不包含真实 ICC 分色/黑版生成（GCR），需在说明中标注。
 - **优先级**：P2　**建议批次**：B4
+- **交付状态**：**已交付（B26，2026-12-30）** — `/tools/cmyk-separation`，`window.memejpgCmykSeparation.v1`；固定上游参考 `Qix-/color-convert` **MIT** `3.1.3` / `5c106a633b5cd2de554d9c287ad31f9eeca7a271` 的 `rgb.cmyk` 数学语义，独立实现无运行时依赖；数学墨量 0=无墨/255=满墨，真实灰度 PNG 输出为 `255−墨量`（0=黑/满墨、255=白/无墨），alpha=0 四通道清零为 `(0,0,0,0)`；明确非 ICC/GCR 印刷分色；只计这一款工具/一项功能（累计 57/100 新增工具、59/100 清单功能）。
 
 #### 46. 色阶直方图与截断（`levels`）
 
@@ -1110,6 +1112,7 @@
 - **与现有站点差异**：现有工具逐个报错但不提供批量“可用性体检”清单。
 - **复杂度**：低　**隐私/资源风险**：低：只读尝试解码，不上传、不执行；限制文件大小/数量。
 - **优先级**：P2　**建议批次**：B4
+- **交付状态**：**已交付（B26，2026-12-30）** — `/tools/damaged-detect`，`window.memejpgDamagedDetect.v1`；固定上游参考 `image-js/image-js` **MIT** `v1.7.1` / `21d5baabc4f967f947948329a00983f16cf8a05d` 的 `decode(bytes)` 异常语义，仅语义参考、无代码/运行时依赖；仅对 4096 字节内解析出受限尺寸且基线探针通过的 PNG/JPEG/GIF/WebP/BMP 以安全 MIME Blob 切片实际解码（仅首帧/默认帧，不代表全文件完整/安全），TIFF/ICO/AVIF/HEIF 与未知尺寸/超限头不解码并按 `unsupported`/`uncertain`/`limited` 精确报告；只计这一款工具/一项功能（累计 57/100 新增工具、59/100 清单功能）。
 
 #### 100. 图片 OCR 文字识别（本地）（`ocr`）
 

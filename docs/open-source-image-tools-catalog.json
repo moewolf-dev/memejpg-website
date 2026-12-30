@@ -3,12 +3,12 @@
   "generated_at": "2026-12-26T04:29:21.974Z",
   "delivery_status": {
     "as_of": "2026-12-30",
-    "latest_batch": "B25",
-    "latest_items": [96],
-    "independent_new_tools": 54,
-    "catalog_items_delivered": 56,
-    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery and compatibility fixes are not additional tools.",
-    "product_commit": "80d7198c27aea74c2b04a25c4ba265557fffba4d"
+    "latest_batch": "B26",
+    "latest_items": [31, 45, 99],
+    "independent_new_tools": 57,
+    "catalog_items_delivered": 59,
+    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, test fixture/doc corrections and compatibility fixes are not additional tools.",
+    "product_commit": "796c83662d911832668fca7273dff435736405d4"
   },
   "method": "Upstream repos, tags, commits and licenses verified through GitHub REST API and npm registry; entries inspected in pinned package tarballs (2026-12-26).",
   "constraints": {
@@ -4060,7 +4060,13 @@
       "complexity": "中",
       "risk": "低：CPU 处理大图较慢，限制输出尺寸；适合低优先级创意工具。",
       "priority": "P2",
-      "batch": "B5"
+      "batch": "B5",
+      "delivery_status": "delivered",
+      "delivered_batch": "B26",
+      "delivered_tool": "warp-polar",
+      "delivered_at": "2026-12-30",
+      "delivered_commit": "796c83662d911832668fca7273dff435736405d4",
+      "delivered_implementation": "independent pure TypeScript Cartesian->linear polar warp; upstream TechStark/opencv-js v5.0.0-release.1 Apache-2.0 cv.warpPolar semantics reference only, no runtime dependency/WASM/CDN"
     },
     {
       "id": 32,
@@ -4580,7 +4586,13 @@
       "complexity": "中",
       "risk": "低：朴素转换不包含真实 ICC 分色/黑版生成（GCR），需在说明中标注。",
       "priority": "P2",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B26",
+      "delivered_tool": "cmyk-separation",
+      "delivered_at": "2026-12-30",
+      "delivered_commit": "796c83662d911832668fca7273dff435736405d4",
+      "delivered_implementation": "independent simple sRGB rgb.cmyk math; mathematical ink 0=no ink/255=full ink, PNG grayscale=255-ink (0=black/full ink, 255=white/no ink), alpha kept and alpha=0 RGBA 0; upstream Qix-/color-convert 3.1.3 MIT semantics reference only, no runtime dependency; not ICC/GCR"
     },
     {
       "id": 46,
@@ -6807,7 +6819,13 @@
       "complexity": "低",
       "risk": "低：只读尝试解码，不上传、不执行；限制文件大小/数量。",
       "priority": "P2",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B26",
+      "delivered_tool": "damaged-detect",
+      "delivered_at": "2026-12-30",
+      "delivered_commit": "796c83662d911832668fca7273dff435736405d4",
+      "delivered_implementation": "independent actual browser decode check gated by bounded in-limit 4096-byte header dimensions and passing format probe; safe raster MIME Blob slice; PNG/JPEG/GIF/WebP/BMP first/default frame only, TIFF/ICO/AVIF/HEIF and unknown/overlimit headers never decoded; upstream image-js/image-js v1.7.1 MIT decode semantics reference only, no runtime dependency"
     },
     {
       "id": 100,
