@@ -59,6 +59,9 @@ declare global {
     memejpgWarpPolar?: { apiVersion: string; v1: ToolkitApi }
     memejpgCmykSeparation?: { apiVersion: string; v1: ToolkitApi }
     memejpgDamagedDetect?: { apiVersion: string; v1: ToolkitApi }
+    memejpgLevels?: { apiVersion: string; v1: ToolkitApi }
+    memejpgDefringe?: { apiVersion: string; v1: ToolkitApi }
+    memejpgTemplateMatch?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

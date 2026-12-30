@@ -227,7 +227,10 @@ export function installToolkitApi(
     | 'memejpgSha256Dedupe'
     | 'memejpgWarpPolar'
     | 'memejpgCmykSeparation'
-    | 'memejpgDamagedDetect',
+    | 'memejpgDamagedDetect'
+    | 'memejpgLevels'
+    | 'memejpgDefringe'
+    | 'memejpgTemplateMatch',
 ): InstalledToolkitApi {
   const api = createToolkitApi(host)
   const holder = { apiVersion: TOOLKIT_API_VERSION, v1: api }

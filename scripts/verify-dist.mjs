@@ -173,6 +173,9 @@ requireFile(
     text.includes('/tools/warp-polar') &&
     text.includes('/tools/cmyk-separation') &&
     text.includes('/tools/damaged-detect') &&
+    text.includes('/tools/levels') &&
+    text.includes('/tools/defringe') &&
+    text.includes('/tools/template-match') &&
     text.includes('/tools/channel-merge') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',

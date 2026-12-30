@@ -13,7 +13,8 @@
         </section>
       </div>
       <div class="tk-col">
-        <ToolkitPreviewCard v-if="spec.preview" :url="previewUrl" :test-id="`${prefix}-preview`" />
+        <slot v-if="$slots.preview" name="preview" :entries="entries" :preview-url="previewUrl" :selected-result="selectedResult" :is-running="isRunning" />
+        <ToolkitPreviewCard v-else-if="spec.preview" :url="previewUrl" :test-id="`${prefix}-preview`" />
         <ToolkitStatusCard :prefix="prefix" :status="status" :percent="percent" :is-running="isRunning" :last-error="lastError" :failures="failures">
           <template #actions>
             <span class="tk-i2"></span>

@@ -345,7 +345,7 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1–B26, 57 tools, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1–B27, 60 tools, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
     test.setTimeout(600_000)
     const audit = createAudit(context, page)
@@ -1903,7 +1903,78 @@ test.describe('image toolkit privacy audit (B1–B26, 57 tools, unblocked reques
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('damaged-detect', 'damage:nav', 'damage:process')
 
-    // 58. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 58. B27 levels (manual levels mapping + real histogram)
+    audit.setPhase('levels:nav')
+    await page.goto('/tools/levels?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgLevels')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const levelsFile = `secret-levels-${nonce}.png`
+    const levelsPng = await canvasPng(page, 20, 16, '#446688')
+    allMarkers.push(levelsFile, nonce)
+    allSources.push(levelsPng)
+    audit.setPhase('levels:process')
+    await page.getByTestId('levels-file-input').setInputFiles({ name: levelsFile, mimeType: 'image/png', buffer: levelsPng })
+    const levelsStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgLevels: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgLevels.v1.process(),
+    )
+    expect(levelsStarted.ok).toBe(true)
+    if (!levelsStarted.ok || !levelsStarted.value) return
+    await waitForJob(page, 'memejpgLevels', levelsStarted.value.jobId)
+    await clickDownload(page, 'levels-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('levels', 'levels:nav', 'levels:process')
+
+    // 59. B27 defringe (trusted opaque neighbor edge color cleanup + before/after)
+    audit.setPhase('defringe:nav')
+    await page.goto('/tools/defringe?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgDefringe')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const defringeFile = `secret-defringe-${nonce}.png`
+    const defringePng = await canvasPng(page, 20, 16, '#446688')
+    allMarkers.push(defringeFile, nonce)
+    allSources.push(defringePng)
+    audit.setPhase('defringe:process')
+    await page.getByTestId('defringe-file-input').setInputFiles({ name: defringeFile, mimeType: 'image/png', buffer: defringePng })
+    const defringeStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgDefringe: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgDefringe.v1.process(),
+    )
+    expect(defringeStarted.ok).toBe(true)
+    if (!defringeStarted.ok || !defringeStarted.value) return
+    await waitForJob(page, 'memejpgDefringe', defringeStarted.value.jobId)
+    await clickDownload(page, 'defringe-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('defringe', 'defringe:nav', 'defringe:process')
+
+    // 60. B27 template-match (same-scale NCC report + marked PNG)
+    audit.setPhase('match:nav')
+    await page.goto('/tools/template-match?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgTemplateMatch')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const matchImageFile = `secret-match-image-${nonce}.png`
+    const matchTemplateFile = `secret-match-template-${nonce}.png`
+    const matchImagePng = await canvasPng(page, 20, 16, '#446688')
+    const matchTemplatePng = await canvasPng(page, 6, 6, '#446688')
+    allMarkers.push(matchImageFile, matchTemplateFile, nonce)
+    allSources.push(matchImagePng, matchTemplatePng)
+    audit.setPhase('match:process')
+    await page.getByTestId('match-file-input').setInputFiles([
+      { name: matchImageFile, mimeType: 'image/png', buffer: matchImagePng },
+      { name: matchTemplateFile, mimeType: 'image/png', buffer: matchTemplatePng },
+    ])
+    const matchStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgTemplateMatch: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgTemplateMatch.v1.process(),
+    )
+    expect(matchStarted.ok).toBe(true)
+    if (!matchStarted.ok || !matchStarted.value) return
+    await waitForJob(page, 'memejpgTemplateMatch', matchStarted.value.jobId)
+    await clickDownload(page, 'match-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('template-match', 'match:nav', 'match:process')
+
+    // 61. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

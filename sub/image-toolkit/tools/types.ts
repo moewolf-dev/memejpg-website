@@ -27,6 +27,9 @@ export type B14Tool =
   | 'warp-polar'
   | 'cmyk-separation'
   | 'damaged-detect'
+  | 'levels'
+  | 'defringe'
+  | 'template-match'
 
 export interface B14Config {
   centerX?: number
@@ -62,6 +65,12 @@ export interface B14Config {
   frames?: Array<{ name: string; x: number; y: number; w: number; h: number }>
   threshold?: number
   levels?: number
+  inputMin?: number
+  inputMax?: number
+  outputMin?: number
+  outputMax?: number
+  gamma?: number
+  radius?: number
 }
 
 export interface B14Entry {

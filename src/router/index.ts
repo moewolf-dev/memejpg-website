@@ -28,6 +28,7 @@ import {
   isImageToolkitB24Enabled,
   isImageToolkitB25Enabled,
   isImageToolkitB26Enabled,
+  isImageToolkitB27Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -552,6 +553,26 @@ const router = createRouter({
             path: '/tools/damaged-detect',
             name: 'damaged-detect',
             component: () => import('../../sub/damaged-detect/views/DamagedDetectView.vue'),
+          },
+        ]
+      : []),
+    // B27 image toolkit pages (source: sub/levels, sub/defringe, sub/template-match).
+    ...(isImageToolkitB27Enabled()
+      ? [
+          {
+            path: '/tools/levels',
+            name: 'levels',
+            component: () => import('../../sub/levels/views/LevelsView.vue'),
+          },
+          {
+            path: '/tools/defringe',
+            name: 'defringe',
+            component: () => import('../../sub/defringe/views/DefringeView.vue'),
+          },
+          {
+            path: '/tools/template-match',
+            name: 'template-match',
+            component: () => import('../../sub/template-match/views/TemplateMatchView.vue'),
           },
         ]
       : []),

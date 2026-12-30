@@ -1,6 +1,9 @@
 import type { ConnectedComponentStat } from '../core/connected-components'
 import type { CmykChannelKey, CmykReport } from '../core/cmyk-separation'
 import type { DamageReport } from '../core/damaged-detect'
+import type { DefringeReport } from '../core/defringe'
+import type { LevelsReport } from '../core/levels'
+import type { MatchReport } from '../core/template-match'
 import type { DedupeReport } from '../core/sha256-dedupe'
 import type { ScaleMeasureResult, ScaleMeasurement } from '../core/scale-measure'
 import type { SpriteFrame } from '../core/sprite-split'
@@ -110,4 +113,7 @@ export interface B14ProcessedResult {
   cmykFiles?: Array<{ key: CmykChannelKey; name: string; bytes: number; blob: Blob }>
   cmykZip?: Blob
   damaged?: DamageReport
+  levelsReport?: LevelsReport
+  defringe?: DefringeReport
+  match?: MatchReport
 }

@@ -48,6 +48,7 @@ const INPUTS: Partial<Record<ToolkitApiTool, string>> = {
   'blur-detect': 'blur-file-input:sharp.png,soft.png',
   'sprite-pack': 'pack-file-input:a.png,b.png',
   'channel-merge': 'merge-file-input:r.png,g.png,b.png',
+  'template-match': 'match-file-input:image.png,template.png',
 }
 const CLICKS: Partial<Record<ToolkitApiTool, string>> = {
   'image-size-report': 'size-export-json',
