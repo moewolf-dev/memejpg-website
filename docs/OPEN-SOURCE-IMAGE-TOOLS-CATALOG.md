@@ -4,11 +4,11 @@
 
 本清单是 `docs/OPEN-SOURCE-IMAGE-TOOLS-KICKOFF-2026-12-26.md` 第 2 步的存档，先于首批开发完成。机器可读版本见 [`open-source-image-tools-catalog.json`](./open-source-image-tools-catalog.json)（含每项完整上游、tag/commit、许可证、依赖许可、入口与验证字段）。
 
-## 交付状态（2026-12-30，B26 验收回填）
+## 交付状态（2026-12-31，B27 验收回填）
 
-- 正式计数：**独立新增 57 / 100 工具、清单功能 59 / 100**。
-- 最新批次 **B26** 交付 **#31 图片极坐标变换（`warp-polar`）**、**#45 CMYK 分色预览（`cmyk-separation`）**、**#99 批量损坏/不支持的图片检测（`damaged-detect`）**，按用户口径计 **3 款新增工具 / 3 项清单功能**；分包、100 款容量架构、SW/预加载恢复、测试 fixture/文档回填及已有工具兼容修复均**不**计为额外工具。
-- B26 产品提交 `796c83662d911832668fca7273dff435736405d4`；生产验收、测试、评审修正与回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B26 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §10。
+- 正式计数：**独立新增 60 / 100 工具、清单功能 62 / 100**。
+- 最新批次 **B27** 交付 **#46 色阶直方图与截断（`levels`）**、**#64 透明边缘去色溢（`defringe`）**、**#91 图片模板匹配（`template-match`）**，按用户口径计 **3 款新增工具 / 3 项清单功能**；分包、100 款容量架构、SW/预加载恢复、模板匹配取消修复、原生 Canvas 预乘夹具修正/断言加强、文档回填及已有工具兼容修复均**不**计为额外工具。
+- B27 产品提交 `c93f20b970e299eb792ac0c871e55dc82a4b3648`；生产验收、测试、评审与取消修复记录及回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B27 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §11。
 - 本清单其余条目的候选上游/差异/复杂度为 2026-12-26 预开发存档；实际已交付范围以进度台账为准。
 
 ## 约束与边界
@@ -562,6 +562,7 @@
 - **与现有站点差异**：Color Tone 有高光/阴影滑杆，但无直方图与输入/输出色阶端点控制。
 - **复杂度**：中　**隐私/资源风险**：低：gamma 范围与极值校验；预览节流。
 - **优先级**：P2　**建议批次**：B4
+- **交付状态**：**已交付（B27，2026-12-31）** — `/tools/levels`，`window.memejpgLevels.v1`；固定上游参考 `image-js/image-js` **MIT** `v1.7.1` / `21d5baabc4f967f947948329a00983f16cf8a05d`（包 `image-js@1.7.1`）的 `level(image, { inputMin, inputMax, outputMin, outputMax, gamma })` 公式语义，仅语义参考、无代码或运行时依赖；独立实现显式手动 0–255 输入/输出端（不使用上游按图像极值自动取端点的默认行为，不自动色阶/不均衡）；真实全量输入 RGB 与 Rec.709 亮度直方图；按 `clamp → ratio → ratio^(1/gamma) → Math.round` 输出并校验 `inputMin < inputMax`、`outputMin ≤ outputMax`、端点整数 0–255、gamma 0.1–10；保留 alpha、alpha=0 隐藏 RGB 清零，导出净化 PNG，错误 `LEVELS-*`；只计这一款工具/一项功能（累计 60/100 新增工具、62/100 清单功能）。
 
 #### 47. 双色调渐变映射（`duotone`）
 
@@ -749,6 +750,7 @@
 - **与现有站点差异**：无。
 - **复杂度**：中　**隐私/资源风险**：低：只改边缘半透明像素颜色，保留几何与 alpha；需预览对比。
 - **优先级**：P2　**建议批次**：B4
+- **交付状态**：**已交付（B27，2026-12-31）** — `/tools/defringe`，`window.memejpgDefringe.v1`；固定上游参考 `TechStark/opencv-js` **Apache-2.0** `v5.0.0-release.1` / `d6c1aa6ee58eba06a43514abe440aa3e736434ab`（包 `@techstark/opencv-js@5.0.0-release.1`；对应 OpenCV `5.1.0` / `e4f78fbcf1a773fbed69e14500e8b734963eb585`）的 `dilate/erode + GaussianBlur` 仅作高层参考；独立纯 TypeScript 实现，无 OpenCV/WASM/CDN/运行时依赖；仅用裁剪方形切比雪夫半径 1–8 内 `alpha=255` 可信不透明邻居的未预乘 RGB 舍入均值修正半透明边缘，透明/半透明邻居不作色源；不透明像素、几何与 Alpha 字节不变，无可信邻居保持原 RGB 不臆造，`alpha=0` 隐藏 RGB 清零为 `(0,0,0,0)`；提供原图/结果前后对比与净化 PNG，错误 `DEFRINGE-*`；只计这一款工具/一项功能（累计 60/100 新增工具、62/100 清单功能）。
 
 #### 65. 透明边缘羽化（`alpha-feather`）
 
@@ -1031,6 +1033,7 @@
 - **与现有站点差异**：无；专业向（找小图/水印位置）。
 - **复杂度**：中　**隐私/资源风险**：中：模板必须小于原图；耗时 O(N²)，需上限/Worker；输出坐标框。
 - **优先级**：P2　**建议批次**：B5
+- **交付状态**：**已交付（B27，2026-12-31）** — `/tools/template-match`，`window.memejpgTemplateMatch.v1`；固定上游参考 `TechStark/opencv-js` **Apache-2.0** `v5.0.0-release.1` / `d6c1aa6ee58eba06a43514abe440aa3e736434ab`（包 `@techstark/opencv-js@5.0.0-release.1`；对应 OpenCV `5.1.0` / `e4f78fbcf1a773fbed69e14500e8b734963eb585`）的 `matchTemplate(..., TM_CCOEFF_NORMED) + minMaxLoc` 仅作语义参考；独立同尺度灰度归一化互相关（NCC）实现，无 OpenCV/WASM/CDN/运行时依赖，不声称 AI 识别/目标检测/尺度或旋转不变；模板按搜索图后顺序输入，限制大图 ≤4096 px / 4,000,000 像素、模板 ≤4096 px / 1,000,000 像素且不超出大图、窗口 ≤1,000,000、最坏 `image+template+windows×template ≤100,000,000` 操作并提前拒绝（`MATCH-1004`，模板超界 `MATCH-1009`）；明确模板/图像 `alpha=0` 配对排除、常量零方差/空模板/无有效窗口边界、严格更高分替换与上→下/左→右同分先胜、`threshold` 默认 0.8；配套标记 PNG（命中时框内 2px 不透明红色边框）与 JSON 报告，错误 `MATCH-*`；取消修复：模板预处理每 65,536 个尝试像素、NCC 内循环每 1,000,000 次尝试配对（透明跳过也计数）让出事件循环，每次让出前后检查取消，使单大窗口/同高宽图/97 窗口/退化窗口可在匹配中途抛 `MATCH-9001` 且不产生结果，同时保持精确匹配语义；只计这一款工具/一项功能（累计 60/100 新增工具、62/100 清单功能）。
 
 #### 92. 批量纯色/空白图片检测（`blank-detect`）
 

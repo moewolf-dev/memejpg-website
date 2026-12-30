@@ -2,13 +2,13 @@
   "title": "MemeJPG 在线图片处理工具：已验证开源上游功能清单",
   "generated_at": "2026-12-26T04:29:21.974Z",
   "delivery_status": {
-    "as_of": "2026-12-30",
-    "latest_batch": "B26",
-    "latest_items": [31, 45, 99],
-    "independent_new_tools": 57,
-    "catalog_items_delivered": 59,
-    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, test fixture/doc corrections and compatibility fixes are not additional tools.",
-    "product_commit": "796c83662d911832668fca7273dff435736405d4"
+    "as_of": "2026-12-31",
+    "latest_batch": "B27",
+    "latest_items": [46, 64, 91],
+    "independent_new_tools": 60,
+    "catalog_items_delivered": 62,
+    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, template-match cancellation fixes, native Canvas fixture corrections/assertion strengthening, test fixture/doc corrections and compatibility fixes are not additional tools.",
+    "product_commit": "c93f20b970e299eb792ac0c871e55dc82a4b3648"
   },
   "method": "Upstream repos, tags, commits and licenses verified through GitHub REST API and npm registry; entries inspected in pinned package tarballs (2026-12-26).",
   "constraints": {
@@ -4627,7 +4627,13 @@
       "complexity": "中",
       "risk": "低：gamma 范围与极值校验；预览节流。",
       "priority": "P2",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B27",
+      "delivered_tool": "levels",
+      "delivered_at": "2026-12-31",
+      "delivered_commit": "c93f20b970e299eb792ac0c871e55dc82a4b3648",
+      "delivered_implementation": "independent explicit 8-bit manual levels mapping; real full input RGB/Rec.709 luma histogram, no auto-level/equalize; clamp then ratio^(1/gamma) and round 0..255, inputMin<inputMax, outputMin<=outputMax, gamma 0.1..10, alpha kept and alpha=0 clears hidden RGB; upstream image-js/image-js v1.7.1 MIT level() formula semantics reference only, no runtime dependency"
     },
     {
       "id": 47,
@@ -5346,7 +5352,13 @@
       "complexity": "中",
       "risk": "低：只改边缘半透明像素颜色，保留几何与 alpha；需预览对比。",
       "priority": "P2",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B27",
+      "delivered_tool": "defringe",
+      "delivered_at": "2026-12-31",
+      "delivered_commit": "c93f20b970e299eb792ac0c871e55dc82a4b3648",
+      "delivered_implementation": "independent pure TypeScript trusted opaque-neighbor defringe; semi-transparent RGB replaced by rounded mean of alpha=255 neighbors in clipped square radius 1..8, opaque/alpha/geometry unchanged, no opaque neighbor keeps original RGB without fabrication, alpha=0 clears hidden RGB; before/after preview and sanitized PNG; upstream TechStark/opencv-js v5.0.0-release.1 Apache-2.0 dilate/erode/GaussianBlur reference only, no runtime dependency/WASM/CDN"
     },
     {
       "id": 65,
@@ -6503,7 +6515,13 @@
       "complexity": "中",
       "risk": "中：模板必须小于原图；耗时 O(N²)，需上限/Worker；输出坐标框。",
       "priority": "P2",
-      "batch": "B5"
+      "batch": "B5",
+      "delivery_status": "delivered",
+      "delivered_batch": "B27",
+      "delivered_tool": "template-match",
+      "delivered_at": "2026-12-31",
+      "delivered_commit": "c93f20b970e299eb792ac0c871e55dc82a4b3648",
+      "delivered_implementation": "independent same-scale grayscale NCC template matching; image then template order, explicit alpha=0 pair exclusion, constant/zero-variance/empty/no-valid-window boundaries, top-left box and score, tie order top-to-bottom then left-to-right, threshold default 0.8, marked PNG + JSON; operation/window/pixel limits reject early; template preprocessing yields every 65536 attempted pixels and NCC loop every 1000000 attempted pairs including transparent skips with pre/post cancellation checks (MATCH-9001 no result); upstream TechStark/opencv-js v5.0.0-release.1 Apache-2.0 matchTemplate TM_CCOEFF_NORMED + minMaxLoc semantics reference only, no runtime dependency/WASM/CDN"
     },
     {
       "id": 92,
