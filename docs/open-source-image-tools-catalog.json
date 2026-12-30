@@ -1,6 +1,15 @@
 {
   "title": "MemeJPG 在线图片处理工具：已验证开源上游功能清单",
   "generated_at": "2026-12-26T04:29:21.974Z",
+  "delivery_status": {
+    "as_of": "2026-12-30",
+    "latest_batch": "B25",
+    "latest_items": [96],
+    "independent_new_tools": 54,
+    "catalog_items_delivered": 56,
+    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery and compatibility fixes are not additional tools.",
+    "product_commit": "80d7198c27aea74c2b04a25c4ba265557fffba4d"
+  },
   "method": "Upstream repos, tags, commits and licenses verified through GitHub REST API and npm registry; entries inspected in pinned package tarballs (2026-12-26).",
   "constraints": {
     "processing": "browser-local by default; no image upload; no third-party CDN; no new paid services; no SVG script or remote resource execution",
@@ -6677,7 +6686,13 @@
       "complexity": "低",
       "risk": "低：只算本地哈希；大文件计算可放 Worker；仅识别字节级相同，不替代感知哈希。",
       "priority": "P2",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B25",
+      "delivered_tool": "sha256-dedupe",
+      "delivered_at": "2026-12-30",
+      "delivered_commit": "80d7198c27aea74c2b04a25c4ba265557fffba4d",
+      "delivered_implementation": "native WebCrypto SHA-256 + 64 KiB raw-byte equality; upstream hash-wasm v4.13.0 MIT reference only, no runtime dependency/WASM/CDN/network"
     },
     {
       "id": 97,

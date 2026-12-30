@@ -2,7 +2,7 @@
 
 生成日期：2026-12-30
 基线：B24 `8a35c89`（旧 `389,120` 字节总门禁 / 380 KiB，浏览器首屏/分块预算不变）
-当前候选：B25 完全相同图片去重（SHA-256） + 每工具独立异步路由容量改造
+验收状态：B25 已于 2026-12-30 通过独立生产验收（产品提交 `80d7198c27aea74c2b04a25c4ba265557fffba4d`）；本文保留容量基线、公式与验收证据。
 
 本文是 100 款站内图片工具 JS 容量的冻结基线。**未来的新批次不得逐批抬高总门禁或 per-route 分档**；新工具必须装进本文的一次性总预算与固定路由分档，超出时应拆分/共享真实依赖/去重，而不是调高数字。计量统一使用 Node `zlib.gzipSync` 默认参数；`kB` 指 KiB（1024 字节）。
 
@@ -25,11 +25,11 @@
 - 证件照 / 社交头像：`index + vendor + ImageFitWorkbench`（37,582 B）= **176,865 B**；两路由自身 chunk 均为 **112 B re-export 空壳**。
 - 拼图路由：`index + vendor + ImageCollageView`（64,284 B）= **203,455 B**。
 
-## 3. 当前候选实测（拆分后）
+## 3. B25 验收快照实测（拆分后）
 
-当前构建：`dist/assets` **88 个 JS chunks / 480,956 B**；所有发布 JS 合计 **607,851 B**（`assets 480,956 + color-tone 109,994 + sw 4,154 + blog 12,747`）。旧分块仍全部通过：main 16.5/175、collage 67.0/90、image-fit workbench 37.8/45、document 0.9/12、social 0.7/12、html 1.5/4、initial 127.1/200 KiB。
+B25 验收构建：`dist/assets` **88 个 JS chunks / 480,955 B**；所有发布 JS 合计 **607,850 B**（`assets 480,955 + color-tone 109,994 + sw 4,154 + blog 12,747`；同源码早前候选测量为 480,956 B / 607,851 B，±1 B 来自 BUILD_ID 时间戳波动）。旧分块仍全部通过：main 16.5/175、collage 67.0/90、image-fit workbench 37.8/45、document 0.9/12、social 0.7/12、html 1.5/4、initial 127.1/200 KiB。
 
-| 指标 | B24 基线 | 当前候选 | 变化 |
+| 指标 | B24 基线 | B25 验收快照 | 变化 |
 | --- | ---: | ---: | ---: |
 | 主页 initial（index+vendor） | 139,171 B | 130,192 B（index 16,933 + vendor 113,259） | −8,979 B |
 | 典型 toolkit 首访 JS | 270,891 B | 约 152–177.1 KiB（页面闭包，含 initial；最大 `metadata-compare`） | 约 −90 KiB |
@@ -37,14 +37,14 @@
 | 社交头像首访 JS | 176,865 B | 约 165.2 KiB（页面闭包） | 约 −8 KiB |
 | 拼图路由首访 JS（含首屏立即渲染的 preset/diagnostics/faq 异步组件） | 203,455 B | 静态闭包 194.1 KiB（冷缓存实际含首屏异步组件约 198.9 KiB） | 约 −5 KiB |
 | `/tools` 公共页 JS | 155,278 B（同页） | 142.9 KiB（页面闭包） | 约 −9.1 KiB |
-| `dist/assets` 总 JS | 389,088 B | 480,956 B | **+91,868 B（拆分固定开销）** |
-| 所有发布 JS 合计（assets + color-tone + sw + blog） | 515,077 B | **607,851 B** | +92,774 B（含 SW 最小预缓存/等待生命周期、恢复与预览修复） |
+| `dist/assets` 总 JS | 389,088 B | 480,955 B | **+91,867 B（拆分固定开销；早前候选 +91,868 B，±1 B 为 BUILD_ID 波动）** |
+| 所有发布 JS 合计（assets + color-tone + sw + blog） | 515,077 B | **607,850 B** | +92,773 B（含 SW 最小预缓存/等待生命周期、恢复与预览修复） |
 
-拆分固定开销 +91,868 B 的构成（同 54 个工具，不含新增 B25 算法增量）：
+拆分固定开销明细（早前同源码候选合计 +91,868 B，与验收快照 ±1 B 为 BUILD_ID 时间戳波动；同 54 个工具，不含新增 B25 算法增量）：
 - toolkit 家族：`131,720 B`（一个超级 chunk）→ `159,591 B`（54 个独立入口）+ `56,984 B`（20 个共享 toolkit chunk）= `216,575 B`，**+84,855 B**。
 - 拼图家族：`64,284 B` → `68,583 B` 路由 + `9,227 B` 独立异步 components/encoders ≈ `77,810 B`，**+13,526 B**（部分从旧 vendor 移出）。
 - 证件照/头像家族：`37,582 + 112 + 112 = 37,806 B` → `38,670 + 931 + 675 = 40,276 B`，**+2,470 B**。
-- 初始 index+vendor：**−8,979 B**；site-public：**−3 B**。合计 **+91,868 B**（另 SW v6 增量 +906 B；全发布 JS 总差 +92,774 B）。
+- 初始 index+vendor：**−8,979 B**；site-public：**−3 B**。早前候选明细合计 **+91,868 B**（另 SW v6 增量 +906 B；早前候选全发布 JS 总差 +92,774 B；验收快照 total 为 +92,773 B，±1 B 同上）。
 
 ### 54 款工具增量/共享分布
 
@@ -82,7 +82,7 @@ Plan_100       = 968,413 B
 Frozen gate    = 972,800 B = 950 KiB gzip（向上取整到 50 KiB 档，余量 4,387 B）
 ```
 
-当前候选 **607,851 B = 593.6 KiB**，占新门禁 **62.5%**，余量 364,949 B。高复杂度若实际均值上下波动 4,000 B/款，对总估算影响 ±36,000 B，仍被 10% 预备量与最终取整覆盖。
+B25 验收快照 **607,850 B = 593.6 KiB**，占新门禁 **62.5%**，余量 364,950 B。高复杂度若实际均值上下波动 4,000 B/款，对总估算影响 ±36,000 B，仍被 10% 预备量与最终取整覆盖。
 
 ## 5. 冻结的 per-route 分档（`scripts/check-bundle.mjs`）
 
@@ -117,7 +117,7 @@ Frozen gate    = 972,800 B = 950 KiB gzip（向上取整到 50 KiB 档，余量 
 - **最小离线 precache 策略**：构建插件从真实 `.vite/manifest.json` 计算 `sw-manifest.json` v2：`root` 5 项（index/vendor 的 JS+CSS 与共享 woff2），`collage` 6 项（拼图入口 JS/CSS + 首屏 PresetPicker/DiagnosticsPanel/ToolFaq JS/CSS）。`AnimationSettings`、`AutomationDialog`、`apng`、`gif` 等交互才用动态 chunk 均不预缓存（仅按实际请求 cache-first）；所有其它 toolkit/fit 工具入口与共享算法（含 `window-api`、`ImageFitWorkbench`、`site-public`）均不在 manifest，也不在首次激活预下载。
 - **SW 更新 waiting 生命周期**：`install` 仅在首次安装（无 `registration.active`）调用 `skipWaiting()`；更新已有活跃 worker 时不抢占、不删旧缓存，旧页面（含 B24 v4 旧标签）可继续用旧缓存/旧 chunks，等待最后旧受控页面关闭后浏览器自然激活 v6，`activate` 再清理 v4 缓存并只预缓存 root（保留 140/30 天/同源/内容类型/防白屏）。新增 v4 active + v6 waiting 回归与同源两构建回放：旧标签等待期间点 CLAHE 仍可打开（0 失败 JS），旧标签关闭后 v6 激活，新访问 CLAHE 仅按需请求新 `ClaheView-*.js`，不重复加载全部工具。
 - **按访问拼图再预缓存（已采用并保留离线合同）**：SW `activate` 始终预缓存 `root` 组、两份文档壳（`/` 与 `/tools/batch-image-collage`）及静态 svg/ico 壳；仅当激活时窗口客户端 URL 是 `/tools/batch-image-collage` 才额外预缓存 `collage` 组。若用户先访问首页/其它页再进入拼图，已激活的 SW 通过 fetch handler 仅缓存实际请求的拼图路由、首屏异步组件与 CSS，离线重载与静态生成仍可用（已由 `service-worker.spec.ts` 的 root-first→collage 离线测试验证）。因此首页、`/tools` 与单工具首访的 SW 后台流量只含 root 资产（187.1 KiB gzip，5 项），拼图额外 6 项（72.9 KiB gzip）只在直接访问拼图激活时预取；若不延迟则在每次首访额外下载这 72.9 KiB，未采用。
-- 本地环境说明：本机普通 Chromium 启动受 macOS MachPort 限制，只能用临时 single-process 配置自测；该配置关闭 trace 且偶发 `Target page closed`（基础设施限制，非产品断言失败）。CI/独立验收应使用仓库默认 Playwright 配置的三引擎 production preview 运行完整套件。
+- 执行环境说明：开发机普通 Chromium 曾受 macOS MachPort 限制而使用临时 single-process 配置做定向自测；最终独立验收已在标准环境按默认配置完成三引擎定向、Chromium preview SW/路由、Firefox/WebKit 真实 HTTP 版本切换与全量冷 E2E（见 §8），不以单一进程结果替代默认验收。
 
 ## 7. 变更摘要（架构）
 
@@ -128,12 +128,14 @@ Frozen gate    = 972,800 B = 950 KiB gzip（向上取整到 50 KiB 档，余量 
 - 结构门禁：`check-bundle.mjs` 重写为 manifest 架构感知；新增冷缓存、动态导入、主页/移动端、chunk 恢复与跨路由导入下载 E2E。
 - `src/main.ts` 仅在 `sessionStorage` 标记可成功写入时对 `vite:preloadError` 调用 `preventDefault()` 并单次刷新；标记已存在或不可访问时不吞失败，交由路由错误界面显示八语可读提示与重试（`retryRouteLoad` 全页重试防模块失败缓存循环）。`public/sw.js` 缓存版本 `v4 → v6`，最小预缓存图 + 受保护离线资产 + 140 上限/年龄/内容类型/同源规则保持。
 
-## 8. 当前候选验收记录（2026-12-30，工作树未提交）
+## 8. B25 正式独立验收记录（2026-12-30）
 
-- `npm run check:bundle`：通过；`main 16.6/175`、`collage 67.0/90`、`image-fit workbench 37.8/45`、`document 0.9/12`、`avatar 0.7/12`、`initial 127.0/200`、`html 1.5/4`、`/tools 142.7/160`、`toolkit max 176.9/190`、`fit max 165.6/180`、`collage max 193.9/205`（静态闭包）、总发布 JS **607,479 B / 972,800 B**；57 条工具路由独立入口、own chunk 中位 2,844 B、无 re-export 空壳、跨家族共享 0。
-- 本地 Chromium 生产预览逐路由冷缓存静态闭包审计（临时单进程配置；每路由独立 context、禁用 service worker、阻断第三方）：**57/57 通过**；最大实际请求为拼图约 **198.7 KiB**（含首屏立即渲染的 `PresetPicker`/`DiagnosticsPanel`/`ToolFaq`），低于 205 KiB 分档。`architecture-routes.spec.ts` 5 项（旧 `image-diff`、B14 `add-border`、共享 image-fit `document-photo-resizer`、拼图、B25 `sha256-dedupe`）在本地单进程 Chromium 逐项通过；`route-bundles.spec.ts` 的拼图动态导入、证件照动态弹窗、主页/工具页桌面与手机、chunk 返回 HTML 单次刷新恢复逐项通过。
-- 本地真实 SW `serviceWorkers: 'allow'` 验证（单进程 Chromium 逐项通过）：`sw-manifest.json` v2 仅 11 项（root 187.2 KiB + collage 72.9 KiB）；根首访页面 5 文件/187.2 KiB + SW 后台 5 文件/187.2 KiB（仅 root）、缓存 11 条；`/tools` 首访页面 7 文件/203.2 KiB + SW 后台 5 文件/187.2 KiB（无 site-public/toolkit/fit/collage）；单工具首访仅自身闭包 + root 预取（后续受控 reload/第二工具按实际请求只缓存访问过的依赖，缓存 25 条 ≤140）；拼图直接首访预缓存 root+collage，root-first→collage 经 fetch handler 缓存后离线重载生成通过；v4 active→v6 waiting 迁移保持旧缓存/旧标签可用，旧客户端关闭后 v6 激活删除旧缓存、仅预缓存 root 并通过离线重载；SW 允许下 stale chunk 确定性单次恢复、第二次错误八语本地化+重试、sessionStorage 不可访问不吞错与 SPA 目标 fullPath 恢复均通过。
-- Palette/Histogram 源预览生命周期修复：共享 picker 新增 `onAccept` 回调，恢复有效选入创建 ObjectURL、替换/清空/拒绝/卸载 revoke 与原拒绝语义；新增 `useBatchWorkbench` 单测及 B3/B5 生命周期 E2E（替换/拒绝/清空/卸载 URL audit）。
-- `type-check`、`eslint --max-warnings=0`、`i18n:check`（toolkit 8×287 / site 8×312）、`locales:check`（89 components）、`icons:check`（92 glyphs）、`check:hygiene`（65 spec files）、`test:unit`（**137 files / 1,603 tests**）、`build-only`、`verify:dist`（335 files、12 headers、10 redirects）全部通过。
-- 回退开关验证：`VITE_IMAGE_TOOLKIT_B25_ENABLED=false` 构建中该环境值被注入为 `"false"`，router 条件仍可在无代码变更时移除 `/tools/sha256-dedupe` 注册（chunk 仍在构建产物中，和旧 flags 行为一致；`tests/unit/features.spec.ts` 覆盖 flags 解析）。
-- 环境限制与风险：本机 Firefox/WebKit 无法启动，Chromium 仅能使用 `--single-process` 且连续多用例偶发 `Target page closed`（基础设施故障，不是产品断言失败）；因此三引擎完整套件与默认 Playwright 配置的 `chromium-preview` 全量冷缓存/SW 运行需在有标准浏览器的 CI/独立验收环境补跑（本地上述新 SW 测试通过临时单进程配置逐项/重试通过）。当前测试逻辑与静态门禁已按三引擎/预览默认套件设计，未放宽任何断言。
+- **产品提交与源指纹**：产品提交 `80d7198c27aea74c2b04a25c4ba265557fffba4d`（父 `8a35c89cbb58ebfda9fbb27ea56c00d8bab3755e`）；独立验收源树指纹 `a6a8d67c7abb13e5c39e5c7ccda0542558137f36ec4f539f2149ed0279017afa`，最终产品提交与该快照唯一区别是 `sub/image-toolkit/browser/b14-shared.ts` 删除末尾单个 LF（无功能变化）；`git diff --check HEAD^ HEAD` 通过；验收时 `main` 与 `origin/main` 均指向该产品提交。
+- **CI 与生产发布（独立验收）**：GitHub Actions check run **52723149776** success；Cloudflare Pages production deployment **848e6217-8df5-4401-a01d-4c62a99df155** success；`https://memejpg.com/tools/sha256-dedupe?lang=en` HTTP 200；生产 `sitemap.xml` 与独立产物逐字节相同。
+- **生产验收范围（不声称生产所有路由/全量隐私已跑）**：生产 headless Chromium **8/8** — B25 真实导入、SHA-256 原始文件字节与分组、JSON/CSV 下载、20 文件/64 MiB 错误、API 九 hreflang/SEO/docs、八语移动 4/4。独立实际 SW/JS 网络 **4/4** — 根页面 5 资产/SW 5；`/tools` 页面 7 资产、SW 仅 5 根且无工具；B25 独立 `Sha256DedupeView-BuP3Q20D.js` 冷 JS 实际响应 gzip **174,610 B**，CLAHE 独立 `ClaheView-CLASD4km.js` **174,103 B**，均在 **190 KiB** 路由门禁内；工具路由仅自己+共享依赖；v6 首次 SW 仅根，再次访问仅缓存真实访问工具，未加载其他工具。
+- **生产 SW manifest 说明**：生产 `sw-manifest.json` v2 逻辑组相同（`root` 5 / `collage` 6）；`index`、`DiagnosticsPanel`、`ImageCollageView` 三个 JS 因构建标识时间等 hash 不同，**不宣称 manifest 字节相同**；其余实际工具/共享 JS（除 `index`）与独立构建字节匹配。
+- **本地独立验收**：unit **137 files / 1,604 tests**；三引擎定向 **144 通过 / 3 预期 skip**；Chromium preview SW/路由 **22**；Firefox/WebKit 真实 HTTP 版本切换 **6/6**；旧 B24→B25 旧标签普通升级、v6 waiting 保留 v4 cache/旧 CLAHE 可用、关闭旧标签后 v6 激活清理并仅按需加载独立 `ClaheView` JS；全量冷 E2E **1,077 通过 / 17 预期 skip / 0 失败**，`productRegressions=0`（这些本地结果不构成生产全路由或全量生产隐私已跑的声明）。
+- **容量与原门禁**：所有发布 JS gzip **607,850 / 972,800 B**（950 KiB 一次性冻结总门禁）；首屏 **127.1 KiB**（原 `initial 200 KiB` 门禁不变）；旧分块预算、per-route 固定分档、`check:bundle` manifest 闭包、`verify:dist`、type-check/lint/i18n/hygiene 等原门禁均不变。
+- **正式计数（只统计 B25 这一款）**：仅 **#96 `sha256-dedupe`** 计为新增 1 款工具 / 1 项清单功能；分包/容量架构/SW 预缓存/恢复/预览兼容修复均不计额外工具。累计真正独立新增 **54 / 100**、清单功能 **56 / 100**；`/tools` 卡片 **77** 张，站内 `/tools/*` Vue 路由 **57** 条（+ Color Tone 静态独立入口 = **58** 个入口）。
+- **回滚**：`VITE_IMAGE_TOOLKIT_B25_ENABLED=false` 可无代码变更移除 `/tools/sha256-dedupe` 注册；完整部署回滚使用 Cloudflare Pages 历史或回退到 B24 部署 `582a5b84-6997-48ca-baff-bfc0394ad749` / 产品提交 `fc863e75518b579a12b3b0c8c57a8df8d6239221`（详见进度台账）。
+- Palette/Histogram 源预览生命周期（`onAccept` + URL revoke）与 SW v6 waiting/最小离线 manifest v2/真实 HTTP 恢复测试等兼容修复均保留；八语、旧公共 API 文案与 B25 原有功能约束未退化。

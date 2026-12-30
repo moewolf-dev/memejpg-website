@@ -4,6 +4,13 @@
 
 本清单是 `docs/OPEN-SOURCE-IMAGE-TOOLS-KICKOFF-2026-12-26.md` 第 2 步的存档，先于首批开发完成。机器可读版本见 [`open-source-image-tools-catalog.json`](./open-source-image-tools-catalog.json)（含每项完整上游、tag/commit、许可证、依赖许可、入口与验证字段）。
 
+## 交付状态（2026-12-30，B25 验收回填）
+
+- 正式计数：**独立新增 54 / 100 工具、清单功能 56 / 100**。
+- 最新批次 **B25** 交付 **#96 完全相同图片去重（`sha256-dedupe`）**，按用户口径只计 **1 款新增工具 / 1 项清单功能**；分包、100 款容量架构、SW/预加载恢复及已有工具兼容修复均**不**计为额外工具。
+- B25 产品提交 `80d7198c27aea74c2b04a25c4ba265557fffba4d`；生产验收、测试与回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B25 与 Gate log。
+- 本清单其余条目的候选上游/差异/复杂度为 2026-12-26 预开发存档；实际已交付范围以进度台账为准。
+
 ## 约束与边界
 
 - 处理方式：browser-local by default; no image upload; no third-party CDN; no new paid services; no SVG script or remote resource execution。
@@ -1072,6 +1079,7 @@
 - **与现有站点差异**：Image Renamer 不基于内容去重；无重复检测工具。
 - **复杂度**：低　**隐私/资源风险**：低：只算本地哈希；大文件计算可放 Worker；仅识别字节级相同，不替代感知哈希。
 - **优先级**：P2　**建议批次**：B4
+- **交付状态**：**已交付（B25，2026-12-30）** — `/tools/sha256-dedupe`，`window.memejpgSha256Dedupe.v1`；独立实现固定 MIT 上游参考 `Daninet/hash-wasm` `v4.13.0` / `867bb9764fbff6dc4808a54f40e3249f474678f9`（仅 SHA-256 语义参考，实际使用原生 WebCrypto，无 hash-wasm 代码/WASM/运行时依赖）；只计这一款工具/这一项功能（累计 54/100 新增工具、56/100 清单功能）。
 
 #### 97. 标尺校准后测量图像距离（`scale-measure`）
 
