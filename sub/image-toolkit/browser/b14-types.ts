@@ -1,7 +1,10 @@
 import type { ConnectedComponentStat } from '../core/connected-components'
+import type { CmykChannelKey, CmykReport } from '../core/cmyk-separation'
+import type { DamageReport } from '../core/damaged-detect'
 import type { DedupeReport } from '../core/sha256-dedupe'
 import type { ScaleMeasureResult, ScaleMeasurement } from '../core/scale-measure'
 import type { SpriteFrame } from '../core/sprite-split'
+import type { WarpPolarResult } from '../core/warp-polar'
 
 export interface B14ProcessedResult {
   id: string
@@ -102,4 +105,9 @@ export interface B14ProcessedResult {
   csvBlob?: Blob
   csvName?: string
   dedupe?: DedupeReport
+  polar?: Omit<WarpPolarResult, 'data'>
+  cmyk?: CmykReport
+  cmykFiles?: Array<{ key: CmykChannelKey; name: string; bytes: number; blob: Blob }>
+  cmykZip?: Blob
+  damaged?: DamageReport
 }

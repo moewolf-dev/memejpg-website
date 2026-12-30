@@ -3,7 +3,7 @@
     <ToolkitHeader :title-key="titleKey" :description-key="descriptionKey" :automation-test-id="`${prefix}-automation-open`" @open="showApi = true" />
     <div class="toolkit-grid tk-i1" >
       <div class="tk-col">
-        <ToolkitSingleFilePicker :prefix="prefix" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.avif,.bmp" :entries="entries" :rejected="lastAdd?.rejected" :is-running="isRunning" :multiple="multiFile" @add="onPick" @remove="removeFile" @clear="clearFiles" />
+        <ToolkitSingleFilePicker :prefix="prefix" :accept="accept" :entries="entries" :rejected="lastAdd?.rejected" :is-running="isRunning" :multiple="multiFile" @add="onPick" @remove="removeFile" @clear="clearFiles" />
         <section class="tk-card">
           <slot name="controls" v-bind="controlSlot" />
           <div class="tk-row">
@@ -62,6 +62,8 @@ const apiTool = props.spec.apiTool
 const prefix = props.spec.prefix
 const apiPrefix = props.spec.apiPrefix
 const multiFile = props.spec.picker.mode !== 'single'
+const accept = props.spec.picker.accept ?? 'image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.avif,.bmp'
+const validateFile = props.spec.picker.validate ?? isSupportedRasterFile
 const toolKey = tool.replace(/-([a-z])/g, (_, char: string) => char.toUpperCase())
 const namespace = toolkitNamespace(apiTool)
 const titleKey = `tools.${toolKey}.name`
@@ -86,8 +88,8 @@ function processEntries(batchEntries: B14Entry[], jobConfig: B14Config, usedName
   return props.spec.processEntries!(batchEntries, jobConfig, usedNames, context)
 }
 function resultMeta(result: B14ProcessedResult): Record<string, unknown> {
-  const { blob: _blob, reportBlob: _reportBlob, csvBlob: _csvBlob, components: _components, ...rest } = result
-  void [_blob, _reportBlob, _csvBlob, _components]
+  const { blob: _blob, reportBlob: _reportBlob, csvBlob: _csvBlob, components: _components, cmykFiles: _cmykFiles, cmykZip: _cmykZip, ...rest } = result
+  void [_blob, _reportBlob, _csvBlob, _components, _cmykFiles, _cmykZip]
   return rest
 }
 function capabilities(): Record<string, unknown> {
@@ -156,7 +158,7 @@ function onPick(files: File[]): void {
   const picker = props.spec.picker
   if (picker.mode === 'single') {
     clearFiles()
-    if (!isSupportedRasterFile(files[0])) {
+    if (!validateFile(files[0])) {
       lastAdd.value = { rejected: 1 }
       return
     }
@@ -168,7 +170,7 @@ function onPick(files: File[]): void {
   if (picker.mode === 'replace') clearFiles()
   const max = picker.maxFiles ?? MAX_TOOLKIT_FILES
   const limit = Math.max(0, max - entries.value.length)
-  const accepted = files.filter(isSupportedRasterFile).slice(0, limit)
+  const accepted = files.filter(validateFile).slice(0, limit)
   lastAdd.value = { rejected: files.length - accepted.length }
   if (accepted.length === 0) return
   if (picker.mode === 'append') clearResults()

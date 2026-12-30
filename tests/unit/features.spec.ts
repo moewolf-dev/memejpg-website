@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   isImageToolkitB24Enabled,
   isImageToolkitB25Enabled,
+  isImageToolkitB26Enabled,
   isCollageEnabled,
   isImageToolkitB2Enabled,
   isImageToolkitB3Enabled,
@@ -274,5 +275,14 @@ describe('isImageToolkitB25Enabled', () => {
     expect(isImageToolkitB25Enabled({ VITE_IMAGE_TOOLKIT_B25_ENABLED: 'off' })).toBe(false)
     expect(isImageToolkitB25Enabled({ VITE_IMAGE_TOOLKIT_B25_ENABLED: 'false' })).toBe(false)
     expect(isImageToolkitB25Enabled({ VITE_IMAGE_TOOLKIT_B25_ENABLED: 'maybe' })).toBe(true)
+  })
+})
+
+describe('isImageToolkitB26Enabled', () => {
+  it('is enabled by default and has a real off switch', () => {
+    expect(isImageToolkitB26Enabled({})).toBe(true)
+    expect(isImageToolkitB26Enabled({ VITE_IMAGE_TOOLKIT_B26_ENABLED: 'off' })).toBe(false)
+    expect(isImageToolkitB26Enabled({ VITE_IMAGE_TOOLKIT_B26_ENABLED: 'false' })).toBe(false)
+    expect(isImageToolkitB26Enabled({ VITE_IMAGE_TOOLKIT_B26_ENABLED: 'maybe' })).toBe(true)
   })
 })

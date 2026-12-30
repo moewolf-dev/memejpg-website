@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25/B26 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -345,7 +345,7 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8 + B9 + B10 + B11 + B12 + B13 + B14 + B15 + B16 + B17 + B18 + B19 + B20 + B21 + B22 + B23 + B24, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1–B26, 57 tools, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
     test.setTimeout(600_000)
     const audit = createAudit(context, page)
@@ -1837,7 +1837,73 @@ test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('sha256-dedupe', 'dedupe:nav', 'dedupe:process')
 
-    // 55. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 55. B26 warp-polar (Cartesian -> linear polar, transparent boundary)
+    audit.setPhase('polar:nav')
+    await page.goto('/tools/warp-polar?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgWarpPolar')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const polarFile = `secret-polar-${nonce}.png`
+    const polarPng = await canvasPng(page, 20, 16, '#446688')
+    allMarkers.push(polarFile, nonce)
+    allSources.push(polarPng)
+    audit.setPhase('polar:process')
+    await page.getByTestId('polar-file-input').setInputFiles({ name: polarFile, mimeType: 'image/png', buffer: polarPng })
+    const polarStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgWarpPolar: { v1: { process(input: { config: { outWidth: number; outHeight: number } }): { ok: boolean; value?: { jobId: string } } } } }).memejpgWarpPolar.v1.process({ config: { outWidth: 32, outHeight: 16 } }),
+    )
+    expect(polarStarted.ok).toBe(true)
+    if (!polarStarted.ok || !polarStarted.value) return
+    await waitForJob(page, 'memejpgWarpPolar', polarStarted.value.jobId)
+    await clickDownload(page, 'polar-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('warp-polar', 'polar:nav', 'polar:process')
+
+    // 56. B26 cmyk-separation (four grayscale ink channel PNGs + ZIP)
+    audit.setPhase('cmyk:nav')
+    await page.goto('/tools/cmyk-separation?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgCmykSeparation')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const cmykFile = `secret-cmyk-${nonce}.png`
+    const cmykPng = await canvasPng(page, 20, 16, '#446688')
+    allMarkers.push(cmykFile, nonce)
+    allSources.push(cmykPng)
+    audit.setPhase('cmyk:process')
+    await page.getByTestId('cmyk-file-input').setInputFiles({ name: cmykFile, mimeType: 'image/png', buffer: cmykPng })
+    const cmykStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgCmykSeparation: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgCmykSeparation.v1.process(),
+    )
+    expect(cmykStarted.ok).toBe(true)
+    if (!cmykStarted.ok || !cmykStarted.value) return
+    await waitForJob(page, 'memejpgCmykSeparation', cmykStarted.value.jobId)
+    await clickDownload(page, 'cmyk-download-zip')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('cmyk-separation', 'cmyk:nav', 'cmyk:process')
+
+    // 57. B26 damaged-detect (actual browser decode batch report JSON/CSV)
+    audit.setPhase('damage:nav')
+    await page.goto('/tools/damaged-detect?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgDamagedDetect')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const damageFile = `secret-damage-${nonce}.png`
+    const damagePng = await canvasPng(page, 20, 16, '#446688')
+    allMarkers.push(damageFile, nonce)
+    allSources.push(damagePng)
+    audit.setPhase('damage:process')
+    await page.getByTestId('damage-file-input').setInputFiles({ name: damageFile, mimeType: 'image/png', buffer: damagePng })
+    const damageStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgDamagedDetect: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgDamagedDetect.v1.process(),
+    )
+    expect(damageStarted.ok).toBe(true)
+    if (!damageStarted.ok || !damageStarted.value) return
+    await waitForJob(page, 'memejpgDamagedDetect', damageStarted.value.jobId)
+    await clickDownload(page, 'damage-download-json')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('damaged-detect', 'damage:nav', 'damage:process')
+
+    // 58. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

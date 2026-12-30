@@ -27,6 +27,7 @@ import {
   isImageToolkitB23Enabled,
   isImageToolkitB24Enabled,
   isImageToolkitB25Enabled,
+  isImageToolkitB26Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -531,6 +532,26 @@ const router = createRouter({
             path: '/tools/sha256-dedupe',
             name: 'sha256-dedupe',
             component: () => import('../../sub/sha256-dedupe/views/Sha256DedupeView.vue'),
+          },
+        ]
+      : []),
+    // B26 image toolkit pages (source: sub/warp-polar, sub/cmyk-separation, sub/damaged-detect).
+    ...(isImageToolkitB26Enabled()
+      ? [
+          {
+            path: '/tools/warp-polar',
+            name: 'warp-polar',
+            component: () => import('../../sub/warp-polar/views/WarpPolarView.vue'),
+          },
+          {
+            path: '/tools/cmyk-separation',
+            name: 'cmyk-separation',
+            component: () => import('../../sub/cmyk-separation/views/CmykSeparationView.vue'),
+          },
+          {
+            path: '/tools/damaged-detect',
+            name: 'damaged-detect',
+            component: () => import('../../sub/damaged-detect/views/DamagedDetectView.vue'),
           },
         ]
       : []),

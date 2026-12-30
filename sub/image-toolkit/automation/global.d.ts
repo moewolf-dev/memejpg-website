@@ -56,6 +56,9 @@ declare global {
     memejpgDither?: { apiVersion: string; v1: ToolkitApi }
     memejpgClahe?: { apiVersion: string; v1: ToolkitApi }
     memejpgSha256Dedupe?: { apiVersion: string; v1: ToolkitApi }
+    memejpgWarpPolar?: { apiVersion: string; v1: ToolkitApi }
+    memejpgCmykSeparation?: { apiVersion: string; v1: ToolkitApi }
+    memejpgDamagedDetect?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

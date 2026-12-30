@@ -54,6 +54,9 @@ import { configureSchema as schema50 } from './schemas/connected-components'
 import { configureSchema as schema51 } from './schemas/dither'
 import { configureSchema as schema52 } from './schemas/clahe'
 import { configureSchema as schema53 } from './schemas/sha256-dedupe'
+import { configureSchema as schema54 } from './schemas/warp-polar'
+import { configureSchema as schema55 } from './schemas/cmyk-separation'
+import { configureSchema as schema56 } from './schemas/damaged-detect'
 
 export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
   'exif-cleaner': schema0,
@@ -110,6 +113,9 @@ export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = 
   'dither': schema51,
   'clahe': schema52,
   'sha256-dedupe': schema53,
+  'warp-polar': schema54,
+  'cmyk-separation': schema55,
+  'damaged-detect': schema56,
 }
 
 export function toolkitMethods(tool: ToolkitApiTool): ToolkitMethodDescriptor[] {

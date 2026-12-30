@@ -170,6 +170,9 @@ requireFile(
     text.includes('/tools/dither') &&
     text.includes('/tools/clahe') &&
     text.includes('/tools/sha256-dedupe') &&
+    text.includes('/tools/warp-polar') &&
+    text.includes('/tools/cmyk-separation') &&
+    text.includes('/tools/damaged-detect') &&
     text.includes('/tools/channel-merge') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',

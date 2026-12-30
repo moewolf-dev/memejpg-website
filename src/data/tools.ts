@@ -86,6 +86,9 @@ const ROWS: Array<[number, string, string, string?]> = [
   [75, 'dither', 'mdi-image-filter-hdr'],
   [76, 'clahe', 'mdi-tune-variant'],
   [77, 'sha256Dedupe', 'mdi-image-multiple-outline'],
+  [78, 'warpPolar', 'mdi-orbit'],
+  [79, 'cmykSeparation', 'mdi-printer-outline'],
+  [80, 'damagedDetect', 'mdi-file-alert-outline'],
 ]
 
 export const tools: Tool[] = ROWS.map(([id, key, icon, target]) => ({

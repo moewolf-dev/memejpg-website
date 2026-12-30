@@ -72,6 +72,9 @@ const TOOL_SEO: Record<string, string> = {
   dither: 'image dithering, bayer, floyd-steinberg, error diffusion, 图片抖动 降色 灰度级',
   clahe: 'CLAHE, local contrast enhancement, limited adaptive histogram equalization, 局部对比度增强',
   'sha256-dedupe': 'SHA-256 duplicate image finder, exact byte dedupe, deduplicate images, 图片去重 SHA-256 完全相同',
+  'warp-polar': 'polar coordinate warp, cartesian to polar, polar transform, 极坐标变换',
+  'cmyk-separation': 'CMYK separation, CMYK channels, cmyk preview, CMYK 分色 印刷预览',
+  'damaged-detect': 'damaged image check, image decode test, batch image validation, 批量图片损坏检测 可解码性',
 }
 
 export function useSEO() {

@@ -24,8 +24,15 @@ export type B14Tool =
   | 'blend-modes'
   | 'sprite-split'
   | 'blur-detect'
+  | 'warp-polar'
+  | 'cmyk-separation'
+  | 'damaged-detect'
 
 export interface B14Config {
+  centerX?: number
+  centerY?: number
+  outWidth?: number
+  outHeight?: number
   clipLimit?: number
   tiles?: number
   top?: number
@@ -105,6 +112,8 @@ export interface B14ResultSpec {
 export interface B14PickerSpec {
   mode: 'single' | 'append' | 'replace'
   maxFiles?: number
+  accept?: string
+  validate?: (file: File) => boolean
 }
 
 export interface B14ToolSpec {
