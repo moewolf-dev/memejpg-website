@@ -214,11 +214,7 @@
             </a>
           </div>
           <p class="text-caption text-medium-emphasis mt-3 mb-0">
-            {{
-              kind === 'document'
-                ? $t('imageFit.preset.documentNote')
-                : $t('imageFit.preset.avatarNote')
-            }}
+            {{ $t(noteKey) }}
           </p>
         </v-card>
 
@@ -324,108 +320,7 @@
           </div>
           <p class="text-caption text-medium-emphasis mb-3">{{ $t('imageFit.output.backgroundHint') }}</p>
 
-          <!-- Document-only controls -->
-          <template v-if="kind === 'document'">
-            <template v-if="config.presetId !== 'custom'">
-              <div class="d-flex flex-wrap align-end ga-3 mb-2">
-                <v-text-field
-                  :model-value="dpiInput"
-                  :label="$t('imageFit.output.dpi')"
-                  type="number"
-                  :min="MIN_DPI"
-                  :max="MAX_DPI"
-                  density="compact"
-                  variant="outlined"
-                  hide-details
-                  hide-spin-buttons
-
-                  data-testid="imagefit-dpi"
-                  @update:model-value="onDpiInput"
-                  @blur="commitDpi"
-                  @keydown.enter="commitDpi" class="mj-g19" />
-                <span class="text-caption text-medium-emphasis mb-2" data-testid="imagefit-output-size">
-                  {{ $t('imageFit.preset.pixels', { width: config.width, height: config.height }) }}
-                </span>
-              </div>
-              <p class="text-caption text-medium-emphasis mb-3">{{ $t('imageFit.output.dpiHint') }}</p>
-            </template>
-            <template v-else>
-              <div class="d-flex flex-wrap ga-3 mb-2">
-                <v-text-field
-                  v-model.number="customWidthMm"
-                  :label="$t('imageFit.output.widthMm')"
-                  type="number"
-                  min="1"
-                  :max="mmMax"
-                  step="0.1"
-                  density="compact"
-                  variant="outlined"
-                  hide-details
-                  hide-spin-buttons
-
-                  data-testid="imagefit-custom-width-mm"
-                  @update:model-value="applyCustomMm" class="mj-g20" />
-                <v-text-field
-                  v-model.number="customHeightMm"
-                  :label="$t('imageFit.output.heightMm')"
-                  type="number"
-                  min="1"
-                  :max="mmMax"
-                  step="0.1"
-                  density="compact"
-                  variant="outlined"
-                  hide-details
-                  hide-spin-buttons
-
-                  data-testid="imagefit-custom-height-mm"
-                  @update:model-value="applyCustomMm" class="mj-g20" />
-              </div>
-              <div class="d-flex flex-wrap align-end ga-3 mb-2">
-                <v-text-field
-                  :model-value="dpiInput"
-                  :label="$t('imageFit.output.dpi')"
-                  type="number"
-                  :min="MIN_DPI"
-                  :max="MAX_DPI"
-                  density="compact"
-                  variant="outlined"
-                  hide-details
-                  hide-spin-buttons
-
-                  data-testid="imagefit-dpi"
-                  @update:model-value="onDpiInput"
-                  @blur="commitDpi"
-                  @keydown.enter="commitDpi" class="mj-g19" />
-                <span class="text-caption text-medium-emphasis mb-2" data-testid="imagefit-output-size">
-                  {{ $t('imageFit.preset.pixels', { width: config.width, height: config.height }) }}
-                </span>
-              </div>
-              <p class="text-caption text-medium-emphasis mb-3">{{ $t('imageFit.output.dpiHint') }}</p>
-            </template>
-          </template>
-
-          <!-- Avatar-only controls -->
-          <template v-else>
-            <v-text-field
-              v-if="config.presetId === 'custom'"
-              v-model.number="customSquare"
-              :label="$t('imageFit.output.squareSize')"
-              type="number"
-              min="1"
-              :max="MAX_EDGE"
-              density="compact"
-              variant="outlined"
-              hide-details
-              hide-spin-buttons
-
-              class="mb-3 mj-g21"
-              data-testid="imagefit-custom-square"
-              @update:model-value="applyCustomSquare"
-            />
-            <p v-else class="text-body-2 text-medium-emphasis mb-3" data-testid="imagefit-output-size">
-              {{ $t('imageFit.preset.pixels', { width: config.width, height: config.height }) }}
-            </p>
-          </template>
+          <slot name="output-controls" v-bind="outputSlot" />
 
           <p class="text-caption text-medium-emphasis mb-3">{{ $t('imageFit.output.maxNote') }}</p>
 
@@ -630,6 +525,9 @@ const props = defineProps<{
   namespace: string
   apiProperty: 'memejpgDocumentPhoto' | 'memejpgSocialAvatar'
   slug: string
+  noteKey: string
+  defaultGroup: 'china' | 'social'
+  groups: Array<{ value: 'all' | FitGroup; labelKey: string }>
 }>()
 
 const { t, locale } = useI18n()
@@ -669,7 +567,7 @@ const showApi = ref(false)
 const zipping = ref(false)
 const zipFailed = ref(false)
 const query = ref('')
-const group = ref<'all' | FitGroup>(props.kind === 'document' ? 'china' : 'social')
+const group = ref<'all' | FitGroup>(props.defaultGroup)
 const lastAdd = ref<{ duplicates: number; rejected: number } | null>(null)
 const customWidthMm = ref(25)
 const customHeightMm = ref(35)
@@ -682,24 +580,7 @@ const currentPreset = computed(() => {
 })
 const mmMax = computed(() => Math.floor((MAX_EDGE * 25.4) / config.value.dpi))
 
-const groupList = computed<Array<{ value: 'all' | FitGroup; labelKey: string }>>(() => {
-  const base = [{ value: 'all' as const, labelKey: 'imageFit.preset.all' }]
-  if (props.kind === 'document') {
-    return [
-      ...base,
-      { value: 'china', labelKey: 'imageFit.preset.group.china' },
-      { value: 'passport', labelKey: 'imageFit.preset.group.passport' },
-      { value: 'print', labelKey: 'imageFit.preset.group.print' },
-    ]
-  }
-  return [
-    ...base,
-    { value: 'social', labelKey: 'imageFit.preset.group.social' },
-    { value: 'creator', labelKey: 'imageFit.preset.group.creator' },
-    { value: 'developer', labelKey: 'imageFit.preset.group.developer' },
-  ]
-})
-const groups = computed(() => groupList.value)
+const groups = computed(() => props.groups)
 
 const filteredPresets = computed(() => {
   const needle = query.value.trim().toLowerCase()
@@ -814,7 +695,7 @@ function commitDpi(): void {
 watch(
   () => props.kind,
   (kind) => {
-    group.value = kind === 'document' ? 'china' : 'social'
+    group.value = props.defaultGroup
     if (kind === 'document') {
       customWidthMm.value = 25
       customHeightMm.value = 35
@@ -830,6 +711,31 @@ watch(
     zipFailed.value = false
   },
 )
+
+const outputSlot = computed(() => ({
+  config: config.value,
+  applyConfig,
+  isRunning: isRunning.value,
+  dpiInput: dpiInput.value,
+  onDpiInput,
+  commitDpi,
+  customWidthMm: customWidthMm.value,
+  customHeightMm: customHeightMm.value,
+  mmMax: mmMax.value,
+  setCustomWidthMm: (value: number | string) => {
+    customWidthMm.value = Number(value)
+    applyCustomMm()
+  },
+  setCustomHeightMm: (value: number | string) => {
+    customHeightMm.value = Number(value)
+    applyCustomMm()
+  },
+  customSquare: customSquare.value,
+  setCustomSquare: (value: number | string) => {
+    customSquare.value = Number(value)
+    applyCustomSquare()
+  },
+}))
 
 function formatDecimal(value: number, digits: number): string {
   return value.toLocaleString(locale.value, {

@@ -26,6 +26,7 @@ import {
   isImageToolkitB22Enabled,
   isImageToolkitB23Enabled,
   isImageToolkitB24Enabled,
+  isImageToolkitB25Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -520,6 +521,16 @@ const router = createRouter({
             path: '/tools/clahe',
             name: 'clahe',
             component: () => import('../../sub/clahe/views/ClaheView.vue'),
+          },
+        ]
+      : []),
+    // B25 image toolkit page (source: sub/sha256-dedupe).
+    ...(isImageToolkitB25Enabled()
+      ? [
+          {
+            path: '/tools/sha256-dedupe',
+            name: 'sha256-dedupe',
+            component: () => import('../../sub/sha256-dedupe/views/Sha256DedupeView.vue'),
           },
         ]
       : []),

@@ -79,7 +79,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue'
+import { ref } from 'vue'
 
 import '../../image-toolkit/toolkit.css'
 import '../../image-toolkit/i18n'
@@ -93,29 +93,24 @@ import {
   normalizeRgbSplitConfig,
   type RgbSplitConfig,
 } from '../../image-toolkit/core/rgb-split'
-import { downloadBlob, formatBytes, isSupportedRasterFile, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS } from '../../image-toolkit/browser/image-io'
+import { downloadBlob, formatBytes, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS } from '../../image-toolkit/browser/image-io'
 import { processRgbSplitFile, type RgbSplitProcessedResult } from '../../image-toolkit/browser/rgb-split-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/rgb-split'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface SplitEntry { id: string; file: File }
 
 const CHANNEL_KEYS: Record<string, string> = { red: 'hist.red', green: 'hist.green', blue: 'hist.blue' }
 const config = ref<RgbSplitConfig>({ ...DEFAULT_RGB_SPLIT_CONFIG })
-const entries = shallowRef<SplitEntry[]>([])
 const showApi = ref(false)
-const lastAdd = ref<{ rejected: number } | null>(null)
-let idSequence = 0
 
-function listFiles(): Array<Record<string, unknown>> {
-  return entries.value.map((entry) => ({ id: entry.id, name: entry.file.name, size: entry.file.size, type: entry.file.type }))
-}
-const { failures, selectedResult, status, percent, isRunning, lastError, previewUrl, clearResults, cancelJob, runFromButton } =
+const { entries, lastAdd, clearFiles, onPick, failures, selectedResult, status, percent, isRunning, lastError, previewUrl, cancelJob, runFromButton } =
   useBatchWorkbench<SplitEntry, RgbSplitProcessedResult, RgbSplitConfig>({
     tool: 'rgb-split',
     prefix: 'RGB',
     jobPrefix: 'split',
     zipPrefix: 'memejpg-rgb-split',
-    entries,
+    picker: { idPrefix: 'split' },
     config,
     normalizeConfig: normalizeRgbSplitConfig,
     processFile: (entry, jobConfig, usedNames) => processRgbSplitFile(entry.file, jobConfig, { id: entry.id, usedNames }),
@@ -127,7 +122,7 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
       totalPixels: result.totalPixels,
       channels: result.channels.map((channel) => ({ key: channel.key, name: channel.name, width: channel.width, height: channel.height, bytes: channel.bytes })),
     }),
-    listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'rgb-split',
@@ -138,23 +133,6 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
     }),
   })
 
-function clearFiles(): void {
-  if (isRunning.value) return
-  entries.value = []
-  lastAdd.value = null
-  clearResults()
-}
-function onPick(files: File[]): void {
-  if (isRunning.value || files.length === 0) return
-  clearFiles()
-  if (!isSupportedRasterFile(files[0])) {
-    lastAdd.value = { rejected: 1 }
-    return
-  }
-  idSequence += 1
-  entries.value = [{ id: `split-${idSequence}`, file: files[0] }]
-  lastAdd.value = { rejected: Math.max(0, files.length - 1) }
-}
 function downloadZip(): void {
   const result = selectedResult.value
   if (result) downloadBlob(result.archive, result.name)

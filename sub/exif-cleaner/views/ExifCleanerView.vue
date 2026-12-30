@@ -218,6 +218,7 @@ import { DEFAULT_EXIF_CONFIG, normalizeExifConfig, type ExifConfig, type ImageMe
 import { MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS, downloadBlob, formatBytes, isJpegLike } from '../../image-toolkit/browser/image-io'
 import { MAX_EXIF_FILES, inspectExifFile, metadataJsonPayload, processExifFile, type ExifProcessedFile } from '../../image-toolkit/browser/exif-process'
 import { datedName } from '../../image-toolkit/browser/image-io'
+import { configureSchema } from '../../image-toolkit/automation/schemas/exif-cleaner'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface ExifEntry { id: string; file: File; metadata: ImageMetadata | null }
@@ -278,6 +279,7 @@ const { results, failures, selectedResultId, status, total, completed, percent, 
       orientationDropped: result.orientationDropped,
     }),
     listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'exif-cleaner',

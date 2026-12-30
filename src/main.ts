@@ -8,6 +8,14 @@ import router from './router'
 import vuetify from './plugins/vuetify'
 import i18n from './plugins/i18n'
 import { LOCALE_STORAGE_KEY, htmlLangFor, resolveLocale } from './config/locale'
+import { installChunkRecovery } from './router/chunk-recovery'
+import { peekPendingRouteFullPath } from './router/runtime'
+
+// Register before router install/app mount so an initial route chunk rejection
+// can be recovered before Vite's preload helper dispatches it.
+if (import.meta.env.PROD) {
+  installChunkRecovery(() => peekPendingRouteFullPath())
+}
 
 // `?lang=` wins over the stored preference, so the hreflang variants the sitemap
 // advertises actually render in that language (B-11).

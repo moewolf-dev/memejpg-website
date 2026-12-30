@@ -68,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue'
+import { ref } from 'vue'
 
 import '../../image-toolkit/toolkit.css'
 import '../../image-toolkit/i18n'
@@ -88,28 +88,23 @@ import {
   normalizeUnsharpConfig,
   type UnsharpConfig,
 } from '../../image-toolkit/core/unsharp'
-import { formatBytes, isSupportedRasterFile } from '../../image-toolkit/browser/image-io'
+import { formatBytes } from '../../image-toolkit/browser/image-io'
 import { MAX_UNSHARP_FILE_BYTES, processUnsharpFile, type UnsharpProcessedResult } from '../../image-toolkit/browser/unsharp-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/unsharp-mask'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface UsmEntry { id: string; file: File }
 
 const config = ref<UnsharpConfig>({ ...DEFAULT_UNSHARP_CONFIG })
-const entries = shallowRef<UsmEntry[]>([])
 const showApi = ref(false)
-const lastAdd = ref<{ rejected: number } | null>(null)
-let idSequence = 0
 
-function listFiles(): Array<Record<string, unknown>> {
-  return entries.value.map((entry) => ({ id: entry.id, name: entry.file.name, size: entry.file.size, type: entry.file.type }))
-}
-const { failures, selectedResult, status, percent, isRunning, lastError, previewUrl, clearResults, cancelJob, runFromButton, downloadResult } =
+const { entries, lastAdd, clearFiles, onPick, failures, selectedResult, status, percent, isRunning, lastError, previewUrl, cancelJob, runFromButton, downloadResult } =
   useBatchWorkbench<UsmEntry, UnsharpProcessedResult, UnsharpConfig>({
     tool: 'unsharp-mask',
     prefix: 'USM',
     jobPrefix: 'usm',
     zipPrefix: 'memejpg-unsharp-mask',
-    entries,
+    picker: { idPrefix: 'usm' },
     config,
     normalizeConfig: normalizeUnsharpConfig,
     processFile: (entry, jobConfig, usedNames, context) =>
@@ -124,7 +119,7 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
       width: result.width,
       height: result.height,
     }),
-    listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'unsharp-mask',
@@ -141,21 +136,4 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
     }),
   })
 
-function clearFiles(): void {
-  if (isRunning.value) return
-  entries.value = []
-  lastAdd.value = null
-  clearResults()
-}
-function onPick(files: File[]): void {
-  if (isRunning.value || files.length === 0) return
-  clearFiles()
-  if (!isSupportedRasterFile(files[0])) {
-    lastAdd.value = { rejected: 1 }
-    return
-  }
-  idSequence += 1
-  entries.value = [{ id: `usm-${idSequence}`, file: files[0] }]
-  lastAdd.value = { rejected: Math.max(0, files.length - 1) }
-}
 </script>

@@ -124,6 +124,7 @@ import {
   processSizeFile,
   type SizeReportResult,
 } from '../../image-toolkit/browser/size-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/image-size-report'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface SizeEntry { id: string; file: File }
@@ -151,6 +152,7 @@ const { results, failures, status, total, completed, percent, isRunning, lastErr
     processFile: (entry, jobConfig) => processSizeFile(entry.file, jobConfig, { id: entry.id }),
     resultMeta: (result) => ({ width: result.width, height: result.height, format: result.format }),
     listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'image-size-report',

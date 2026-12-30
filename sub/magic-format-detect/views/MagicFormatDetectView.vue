@@ -65,7 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue'
+import { ref } from 'vue'
 
 import '../../image-toolkit/toolkit.css'
 import '../../image-toolkit/i18n'
@@ -81,25 +81,21 @@ import {
   processMagicFile,
   type MagicProcessedResult,
 } from '../../image-toolkit/browser/magic-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/magic-format-detect'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface MagicEntry { id: string; file: File }
 
 const config = ref<MagicConfig>({ ...DEFAULT_MAGIC_CONFIG })
-const entries = shallowRef<MagicEntry[]>([])
 const showApi = ref(false)
-let idSequence = 0
 
-function listFiles(): Array<Record<string, unknown>> {
-  return entries.value.map((entry) => ({ id: entry.id, name: entry.file.name, size: entry.file.size, type: entry.file.type }))
-}
-const { failures, selectedResult, status, percent, isRunning, lastError, clearResults, cancelJob, runFromButton, downloadResult } =
+const { entries, clearFiles, onPick, failures, selectedResult, status, percent, isRunning, lastError, cancelJob, runFromButton, downloadResult } =
   useBatchWorkbench<MagicEntry, MagicProcessedResult, MagicConfig>({
     tool: 'magic-format-detect',
     prefix: 'MAGIC',
     jobPrefix: 'magic',
     zipPrefix: 'memejpg-magic-format-detect',
-    entries,
+    picker: { idPrefix: 'magic', validate: () => true, trackReject: false },
     config,
     normalizeConfig: normalizeMagicConfig,
     processFile: (entry, jobConfig, usedNames) => processMagicFile(entry.file, jobConfig, { id: entry.id, usedNames }),
@@ -112,7 +108,7 @@ const { failures, selectedResult, status, percent, isRunning, lastError, clearRe
       warnings: result.warnings,
       headerBytesRead: result.headerBytesRead,
     }),
-    listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'magic-format-detect',
@@ -125,15 +121,4 @@ const { failures, selectedResult, status, percent, isRunning, lastError, clearRe
     }),
   })
 
-function clearFiles(): void {
-  if (isRunning.value) return
-  entries.value = []
-  clearResults()
-}
-function onPick(files: File[]): void {
-  if (isRunning.value || files.length === 0) return
-  clearFiles()
-  idSequence += 1
-  entries.value = [{ id: `magic-${idSequence}`, file: files[0] }]
-}
 </script>

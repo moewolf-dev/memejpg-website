@@ -68,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, shallowRef } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import '../../image-toolkit/toolkit.css'
@@ -79,32 +79,27 @@ import ToolkitSingleFilePicker from '../../image-toolkit/components/ToolkitSingl
 import ToolkitStatusCard from '../../image-toolkit/components/ToolkitStatusCard.vue'
 import { MAX_ICC_FILE_BYTES, MAX_ICC_PROFILE_BYTES, normalizeIccConfig, type IccConfig } from '../../image-toolkit/core/icc'
 import { processIccFile, type IccProcessedResult } from '../../image-toolkit/browser/icc-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/icc-viewer'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface IccEntry { id: string; file: File }
 
 const { t } = useI18n()
 const config = ref<IccConfig>({})
-const entries = shallowRef<IccEntry[]>([])
 const showApi = ref(false)
-const lastAdd = ref<{ rejected: number } | null>(null)
-let idSequence = 0
 
 function isIccInput(file: File): boolean {
   const type = file.type.toLowerCase()
   if (type === 'image/jpeg' || type === 'image/png' || type === 'image/webp') return true
   return /\.(jpe?g|png|webp)$/i.test(file.name)
 }
-function listFiles(): Array<Record<string, unknown>> {
-  return entries.value.map((entry) => ({ id: entry.id, name: entry.file.name, size: entry.file.size, type: entry.file.type }))
-}
-const { failures, selectedResult, status, percent, isRunning, lastError, clearResults, cancelJob, runFromButton, downloadResult } =
+const { entries, lastAdd, clearFiles, onPick, failures, selectedResult, status, percent, isRunning, lastError, cancelJob, runFromButton, downloadResult } =
   useBatchWorkbench<IccEntry, IccProcessedResult, IccConfig>({
     tool: 'icc-viewer',
     prefix: 'ICC',
     jobPrefix: 'icc',
     zipPrefix: 'memejpg-icc-viewer',
-    entries,
+    picker: { idPrefix: 'icc', validate: isIccInput },
     config,
     normalizeConfig: normalizeIccConfig,
     processFile: (entry, jobConfig, usedNames) => processIccFile(entry.file, jobConfig, { id: entry.id, usedNames }),
@@ -121,7 +116,7 @@ const { failures, selectedResult, status, percent, isRunning, lastError, clearRe
       actualBytes: result.inspection.profile?.actualBytes ?? null,
       warnings: result.inspection.warnings,
     }),
-    listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'icc-viewer',
@@ -154,21 +149,4 @@ const profileRows = computed(() => {
   return rows
 })
 
-function clearFiles(): void {
-  if (isRunning.value) return
-  entries.value = []
-  lastAdd.value = null
-  clearResults()
-}
-function onPick(files: File[]): void {
-  if (isRunning.value || files.length === 0) return
-  clearFiles()
-  if (!isIccInput(files[0])) {
-    lastAdd.value = { rejected: 1 }
-    return
-  }
-  idSequence += 1
-  entries.value = [{ id: `icc-${idSequence}`, file: files[0] }]
-  lastAdd.value = { rejected: Math.max(0, files.length - 1) }
-}
 </script>

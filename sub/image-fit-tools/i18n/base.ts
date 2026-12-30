@@ -13,8 +13,8 @@ export function expandFitCatalog(catalog: PackedCatalog, locale: FitLocale): Rec
   const tree: Record<string, unknown> = {}
   const localeIndex = FIT_LOCALES.indexOf(locale)
   const row = catalog.order ? catalog.order.indexOf(localeIndex) : localeIndex
-  const values = catalog.values.split('\u001d')[row].split('\u001f')
-  catalog.keys.split('\u001e').forEach((path, index) => {
+  const values = catalog.values.split('|')[row].split('[')
+  catalog.keys.split(']').forEach((path, index) => {
     const segments = path.split('.')
     let node = tree
     for (const segment of segments.slice(0, -1)) {

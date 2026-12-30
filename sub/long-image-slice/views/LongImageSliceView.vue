@@ -105,7 +105,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue'
+import { ref } from 'vue'
 
 import '../../image-toolkit/toolkit.css'
 import '../../image-toolkit/i18n'
@@ -119,7 +119,7 @@ import {
   normalizeLongSliceConfig,
   type LongSliceConfig,
 } from '../../image-toolkit/core/long-slice'
-import { downloadBlob, formatBytes, isSupportedRasterFile } from '../../image-toolkit/browser/image-io'
+import { downloadBlob, formatBytes } from '../../image-toolkit/browser/image-io'
 import {
   MAX_LONG_FILE_BYTES,
   MAX_LONG_INPUT_EDGE,
@@ -132,26 +132,21 @@ import {
   processLongSliceFile,
   type LongSliceProcessedResult,
 } from '../../image-toolkit/browser/long-slice-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/long-image-slice'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface LongSliceEntry { id: string; file: File }
 
 const config = ref<LongSliceConfig>({ ...DEFAULT_LONG_SLICE_CONFIG })
-const entries = shallowRef<LongSliceEntry[]>([])
 const showApi = ref(false)
-const lastAdd = ref<{ rejected: number } | null>(null)
-let idSequence = 0
 
-function listFiles(): Array<Record<string, unknown>> {
-  return entries.value.map((entry) => ({ id: entry.id, name: entry.file.name, size: entry.file.size, type: entry.file.type }))
-}
-const { failures, selectedResult, status, percent, isRunning, lastError, previewUrl, clearResults, cancelJob, runFromButton } =
+const { entries, lastAdd, clearFiles, onPick, failures, selectedResult, status, percent, isRunning, lastError, previewUrl, cancelJob, runFromButton } =
   useBatchWorkbench<LongSliceEntry, LongSliceProcessedResult, LongSliceConfig>({
     tool: 'long-image-slice',
     prefix: 'LONGSLICE',
     jobPrefix: 'longslice',
     zipPrefix: 'memejpg-long-image-slice',
-    entries,
+    picker: { idPrefix: 'longslice' },
     config,
     normalizeConfig: normalizeLongSliceConfig,
     processFile: (entry, jobConfig, usedNames, context) =>
@@ -172,7 +167,7 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
         bytes: tile.bytes,
       })),
     }),
-    listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'long-image-slice',
@@ -191,23 +186,6 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
     }),
   })
 
-function clearFiles(): void {
-  if (isRunning.value) return
-  entries.value = []
-  lastAdd.value = null
-  clearResults()
-}
-function onPick(files: File[]): void {
-  if (isRunning.value || files.length === 0) return
-  clearFiles()
-  if (!isSupportedRasterFile(files[0])) {
-    lastAdd.value = { rejected: 1 }
-    return
-  }
-  idSequence += 1
-  entries.value = [{ id: `longslice-${idSequence}`, file: files[0] }]
-  lastAdd.value = { rejected: Math.max(0, files.length - 1) }
-}
 function downloadZip(): void {
   const result = selectedResult.value
   if (result) downloadBlob(result.archive, result.name)

@@ -1,0 +1,105 @@
+import type { ConnectedComponentStat } from '../core/connected-components'
+import type { DedupeReport } from '../core/sha256-dedupe'
+import type { ScaleMeasureResult, ScaleMeasurement } from '../core/scale-measure'
+import type { SpriteFrame } from '../core/sprite-split'
+
+export interface B14ProcessedResult {
+  id: string
+  name: string
+  mime: string
+  bytes: number
+  width: number
+  height: number
+  blob: Blob
+  frameCount?: number
+  frames?: SpriteFrame[]
+  sourceCount?: number
+  padding?: number
+  maxWidth?: number
+  low?: number
+  high?: number
+  totalPixels?: number
+  transparentPixels?: number
+  partialPixels?: number
+  opaquePixels?: number
+  evaluatedPixels?: number
+  highlightPixels?: number
+  shadowPixels?: number
+  normalPixels?: number
+  highlightRatio?: number
+  shadowRatio?: number
+  luma?: string
+  alphaSemantics?: string
+  highlightMarker?: string
+  shadowMarker?: string
+  unit?: string
+  unitLength?: number
+  unitsPerPixel?: number
+  referencePixelLength?: number
+  reference?: ScaleMeasureResult['reference']
+  measurementCount?: number
+  measurements?: ScaleMeasurement[]
+  assumptions?: string
+  tool?: string
+  version?: string
+  deviceIndependent?: boolean
+  sourceWidth?: number
+  sourceHeight?: number
+  rect?: { x: number; y: number; width: number; height: number }
+  channels?: number
+  hasAlpha?: boolean
+  partialAlphaPixels?: number
+  mode?: string
+  align?: string
+  offsetX?: number
+  offsetY?: number
+  baseWidth?: number
+  baseHeight?: number
+  topWidth?: number
+  topHeight?: number
+  blendedPixels?: number
+  score?: number
+  threshold?: number
+  blurred?: boolean
+  kind?: string
+  validNeighborhoods?: number
+  sampleWidth?: number
+  sampleHeight?: number
+  visiblePixels?: number
+  top?: number
+  right?: number
+  bottom?: number
+  left?: number
+  color?: string
+  transparent?: boolean
+  shadow?: string
+  highlight?: string
+  alphaPreserved?: boolean
+  angle?: number
+  background?: string
+  interpolation?: string
+  mappedPixels?: number
+  backgroundPixels?: number
+  semiTransparentPixels?: number
+  transparentRatio?: number
+  semiTransparentRatio?: number
+  opaqueRatio?: number
+  nonzeroAlphaPixels?: number
+  nonzeroRatio?: number
+  boundingBox?: { x: number; y: number; width: number; height: number } | null
+  modifiedPixels?: number
+  operations?: number
+  totalComponents?: number
+  foregroundPixels?: number
+  components?: ConnectedComponentStat[]
+  reportBlob?: Blob
+  reportName?: string
+  levels?: number
+  clipLimit?: number
+  tiles?: number
+  tileWidth?: number
+  tileHeight?: number
+  csvBlob?: Blob
+  csvName?: string
+  dedupe?: DedupeReport
+}

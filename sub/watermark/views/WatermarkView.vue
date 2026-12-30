@@ -131,6 +131,7 @@ import ToolkitStatusCard from '../../image-toolkit/components/ToolkitStatusCard.
 import { DEFAULT_WATERMARK_CONFIG, normalizeWatermarkConfig, WATERMARK_POSITIONS, type WatermarkConfig, type WatermarkPosition } from '../../image-toolkit/core/watermark'
 import { formatBytes, isSupportedRasterFile, MAX_TOOLKIT_FILE_BYTES } from '../../image-toolkit/browser/image-io'
 import { MAX_WATERMARK_IMAGE_BYTES, processWatermarkFile, type WatermarkProcessedResult } from '../../image-toolkit/browser/watermark-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/watermark'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface WatermarkEntry { id: string; file: File }
@@ -179,6 +180,7 @@ const { results, failures, selectedResultId, status, total, completed, percent, 
       placements: result.placements,
     }),
     listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'watermark',

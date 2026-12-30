@@ -1,4 +1,4 @@
-import { normalizeHexColor } from './diff'
+import { normalizeHexColor } from './color'
 import type { ConfigWarning } from './exif'
 
 export type WatermarkType = 'text' | 'image'

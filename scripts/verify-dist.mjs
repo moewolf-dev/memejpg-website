@@ -33,7 +33,54 @@ requireFile(
   'dist/_redirects lost the SPA fallback',
 )
 requireFile('sw.js', (text) => text.includes('memejpg-collage-'), 'dist/sw.js looks wrong')
-requireFile('sw-manifest.json', (text) => text.includes('assets/index-'), 'dist/sw-manifest.json has no assets')
+requireFile(
+  'sw-manifest.json',
+  (text) => {
+    try {
+      const manifest = JSON.parse(text)
+      if (manifest?.version !== 2) return false
+      const isAssetList = (list) =>
+        Array.isArray(list) &&
+        list.length > 0 &&
+        list.every((file) => typeof file === 'string' && /^assets\/[A-Za-z0-9._-]+$/.test(file)) &&
+        new Set(list).size === list.length &&
+        list.every((file, index) => index === 0 || list[index - 1] < file)
+      if (!isAssetList(manifest.root) || !isAssetList(manifest.collage) || !isAssetList(manifest.assets)) {
+        return false
+      }
+      if (manifest.root.length > 8 || manifest.collage.length > 12 || manifest.assets.length > 20) return false
+      const expectedAssets = [...new Set([...manifest.root, ...manifest.collage])].sort()
+      if (JSON.stringify(expectedAssets) !== JSON.stringify(manifest.assets)) return false
+      const has = (list, pattern) => list.some((file) => pattern.test(file))
+      if (
+        !has(manifest.root, /^assets\/index-.*\.js$/) ||
+        !has(manifest.root, /^assets\/index-.*\.css$/) ||
+        !has(manifest.root, /^assets\/vendor-.*\.js$/) ||
+        !has(manifest.root, /^assets\/vendor-.*\.css$/) ||
+        !has(manifest.root, /^assets\/.*\.woff2$/)
+      ) {
+        return false
+      }
+      if (
+        !has(manifest.collage, /^assets\/ImageCollageView-.*\.js$/) ||
+        !has(manifest.collage, /^assets\/ImageCollageView-.*\.css$/) ||
+        !has(manifest.collage, /^assets\/PresetPicker-.*\.js$/) ||
+        !has(manifest.collage, /^assets\/DiagnosticsPanel-.*\.js$/) ||
+        !has(manifest.collage, /^assets\/DiagnosticsPanel-.*\.css$/) ||
+        !has(manifest.collage, /^assets\/ToolFaq-.*\.js$/)
+      ) {
+        return false
+      }
+      const forbidden =
+        /(?:ImageFitWorkbench|site-public|window-api|AnimationSettings|AutomationDialog|\/apng-|\/gif-|ToolkitB14Workbench|View-[A-Za-z0-9_-]+\.js$)/i
+      if (manifest.assets.some((file) => forbidden.test(file) && !file.includes('ImageCollageView-'))) return false
+      return true
+    } catch {
+      return false
+    }
+  },
+  'dist/sw-manifest.json is not the minimal root+collage offline precache manifest (v2)',
+)
 requireFile(
   'tools/color-tone/index.html',
   (text) => text.includes('/tools/color-tone/assets/'),
@@ -45,12 +92,12 @@ requireFile(
     try {
       const packed = JSON.parse(text)
       if (typeof packed?.keys !== 'string' || typeof packed?.values !== 'string') return false
-      const keys = packed.keys.split('\u001e')
-      const rows = packed.values.split('\u001d')
+      const keys = packed.keys.split(']')
+      const rows = packed.values.split('|')
       return (
         ['docs.title', 'docs.subtitle', 'docs.search', 'docs.collage.title'].every((key) => keys.includes(key)) &&
         rows.length === 8 &&
-        rows.every((row) => row.split('\u001f').length === keys.length)
+        rows.every((row) => row.split('[').length === keys.length)
       )
     } catch {
       return false
@@ -122,6 +169,7 @@ requireFile(
     text.includes('/tools/connected-components') &&
     text.includes('/tools/dither') &&
     text.includes('/tools/clahe') &&
+    text.includes('/tools/sha256-dedupe') &&
     text.includes('/tools/channel-merge') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',

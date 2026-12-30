@@ -85,6 +85,7 @@ const ROWS: Array<[number, string, string, string?]> = [
   [74, 'connectedComponents', 'mdi-view-grid-plus'],
   [75, 'dither', 'mdi-image-filter-hdr'],
   [76, 'clahe', 'mdi-tune-variant'],
+  [77, 'sha256Dedupe', 'mdi-image-multiple-outline'],
 ]
 
 export const tools: Tool[] = ROWS.map(([id, key, icon, target]) => ({

@@ -41,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue'
+import { ref } from 'vue'
 
 import '../../image-toolkit/toolkit.css'
 import '../../image-toolkit/i18n'
@@ -50,27 +50,22 @@ import ToolkitHeader from '../../image-toolkit/components/ToolkitHeader.vue'
 import ToolkitSingleFilePicker from '../../image-toolkit/components/ToolkitSingleFilePicker.vue'
 import ToolkitStatusCard from '../../image-toolkit/components/ToolkitStatusCard.vue'
 import { DEFAULT_PWA_ICONS_CONFIG, normalizePwaIconsConfig, PWA_ICON_SIZES, PWA_MASKABLE_SAFE_ZONE_PERCENT, type PwaIconsConfig } from '../../image-toolkit/core/pwa-icons'
-import { formatBytes, isSupportedRasterFile, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS } from '../../image-toolkit/browser/image-io'
+import { formatBytes, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS } from '../../image-toolkit/browser/image-io'
 import { processPwaIconsFile, type PwaIconsProcessedResult } from '../../image-toolkit/browser/pwa-icons-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/pwa-icons'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface PwaEntry { id: string; file: File }
 const config = ref<PwaIconsConfig>({ ...DEFAULT_PWA_ICONS_CONFIG })
-const entries = shallowRef<PwaEntry[]>([])
 const showApi = ref(false)
-const lastAdd = ref<{ rejected: number } | null>(null)
-let idSequence = 0
 
-function listFiles(): Array<Record<string, unknown>> {
-  return entries.value.map((entry) => ({ id: entry.id, name: entry.file.name, size: entry.file.size, type: entry.file.type }))
-}
-const { failures, selectedResult, status, percent, isRunning, lastError, clearResults, cancelJob, runFromButton, downloadResult } =
+const { entries, lastAdd, clearFiles, onPick, failures, selectedResult, status, percent, isRunning, lastError, cancelJob, runFromButton, downloadResult } =
   useBatchWorkbench<PwaEntry, PwaIconsProcessedResult, PwaIconsConfig>({
     tool: 'pwa-icons',
     prefix: 'PWA',
     jobPrefix: 'pwa',
     zipPrefix: 'memejpg-pwa-icons',
-    entries,
+    picker: { idPrefix: 'pwa' },
     config,
     normalizeConfig: normalizePwaIconsConfig,
     processFile: (entry, jobConfig, usedNames) => processPwaIconsFile(entry.file, jobConfig, { id: entry.id, usedNames }),
@@ -78,7 +73,7 @@ const { failures, selectedResult, status, percent, isRunning, lastError, clearRe
       void _blob
       return meta
     },
-    listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'pwa-icons',
@@ -96,21 +91,4 @@ const { failures, selectedResult, status, percent, isRunning, lastError, clearRe
   })
 
 
-function clearFiles(): void {
-  if (isRunning.value) return
-  entries.value = []
-  lastAdd.value = null
-  clearResults()
-}
-function onPick(files: File[]): void {
-  if (isRunning.value || files.length === 0) return
-  clearFiles()
-  if (!isSupportedRasterFile(files[0])) {
-    lastAdd.value = { rejected: 1 }
-    return
-  }
-  idSequence += 1
-  entries.value = [{ id: `pwa-${idSequence}`, file: files[0] }]
-  lastAdd.value = { rejected: Math.max(0, files.length - 1) }
-}
 </script>

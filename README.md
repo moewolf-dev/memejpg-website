@@ -31,7 +31,7 @@ Deployment runs through the **Cloudflare Pages Git integration** (push to `main`
 
 ```bash
 npm run build        # build:blog → type-check → vite build
-npm run verify:dist  # asserts _headers, _redirects, sw.js and the SW manifest
+npm run verify:dist  # asserts _headers, _redirects, sw.js and the minimal SW precache manifest
 ```
 
 - Full release/rollback procedure: [RELEASE.md](./RELEASE.md)
@@ -91,18 +91,23 @@ routed at `/tools/<slug>`:
 - `/tools/connected-components` → `sub/connected-components` (4-connected foreground labeling with pseudo-color PNG labels and JSON stats)
 - `/tools/dither` → `sub/dither` (Bayer ordered and Floyd–Steinberg error-diffusion dithering with 2/4/8 gray levels)
 - `/tools/clahe` → `sub/clahe` (CLAHE tiled local contrast enhancement with clipped histograms and bilinear tile blending)
+- `/tools/sha256-dedupe` → `sub/sha256-dedupe` (exact raw-byte image deduplication with SHA-256 and local JSON/CSV manifests)
 - `/tools/color-tone` → prebuilt `public/tools/color-tone/` bundle (source in
   `../memejpg-sub-project/color-tone-website`; hash-routed static app)
 - `/docs` → user-facing help hub for the in-browser tools
 
-The B1–B24 toolkit tools share `sub/image-toolkit/` and can be rolled back without
+The B1–B25 toolkit tools share `sub/image-toolkit/` and can be rolled back without
 a code change with `VITE_IMAGE_TOOLKIT_ENABLED=false` (B1) or the matching
-`VITE_IMAGE_TOOLKIT_B2_ENABLED` … `VITE_IMAGE_TOOLKIT_B24_ENABLED` flag (same
+`VITE_IMAGE_TOOLKIT_B2_ENABLED` … `VITE_IMAGE_TOOLKIT_B25_ENABLED` flag (same
 semantics as the collage flag). The open-source candidate catalogue and verification evidence live in
 [`docs/OPEN-SOURCE-IMAGE-TOOLS-CATALOG.md`](./docs/OPEN-SOURCE-IMAGE-TOOLS-CATALOG.md)
 and [`docs/open-source-image-tools-catalog.json`](./docs/open-source-image-tools-catalog.json);
 batch progress is tracked in
 [`docs/OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./docs/OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md).
+The per-route JS capacity architecture, frozen 100-tool total budget and baseline
+measurements are documented in
+[`docs/BUNDLE-CAPACITY-100.md`](./docs/BUNDLE-CAPACITY-100.md) and enforced by
+`npm run check:bundle` plus the cold-cache route-bundle E2E.
 
 The two image-fit tools share the renderer and automation helpers in
 `sub/image-fit-tools/`. Their per-tool README/MCP files document the public page

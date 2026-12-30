@@ -149,7 +149,12 @@
     </template>
 
     <main class="v-main mj-s3" >
-      <RouterView />
+      <RouterView v-if="!routeLoadError" />
+      <v-container v-else class="py-10 route-load-error" role="alert" data-testid="route-load-error">
+        <h1 class="text-h5 font-weight-bold mb-3">{{ $t('routeLoadErrorTitle') }}</h1>
+        <p class="text-body-1 text-medium-emphasis mb-5">{{ $t('routeLoadErrorBody') }}</p>
+        <v-btn color="primary" data-testid="route-load-retry" @click="retryRouteLoad">{{ $t('download.retry') }}</v-btn>
+      </v-container>
     </main>
 
     <!-- Modern Footer -->
@@ -263,9 +268,11 @@ import { useTheme } from 'vuetify'
 import LanguageSwitcher from './components/LanguageSwitcher.vue'
 import { useSEO } from './composables/useSEO'
 import { tools } from './data/tools'
+import { retryRouteLoad, useRouteLoadError } from './router/runtime'
 import { useUserStore } from './stores/user'
 
 const userStore = useUserStore()
+const routeLoadError = useRouteLoadError()
 
 // Initialize SEO management
 useSEO()

@@ -103,8 +103,9 @@ sub/<slug>/
 | `sub/connected-components/` | `/tools/connected-components` | 连通域标记与计数：舍入 Rec.709 亮度阈值、alpha=0 背景忽略隐藏 RGB、半透明全权参与、固定 4 邻接、行优先稳定 ID、透明背景伪彩标签 PNG + 完整 JSON 像素/边界框统计，`window.memejpgConnectedComponents.v1` |
 | `sub/dither/` | `/tools/dither` | 图片抖动降色：Bayer 4×4 有序 / Floyd–Steinberg 7-3-5-1 误差扩散，统一 2/4/8 灰度级、两行有界误差缓冲、保留 Alpha、全透明 RGB 清零且不传播，`window.memejpgDither.v1` |
 | `sub/clahe/` | `/tools/clahe` | CLAHE 局部对比度增强：方阵分块直方图裁剪与确定性超额重分配、逐块 CDF LUT、按相邻块中心双线性插值、反射填充、透明排除/Alpha 保留、真实灰阶 PNG，`window.memejpgClahe.v1` |
+| `sub/sha256-dedupe/` | `/tools/sha256-dedupe` | 完全相同图片去重（SHA-256）：原始字节 NOT 解码重编码、SHA-256+大小索引后分块字节确认、保留选入顺序/同名重复记录、重复组与可解释节省空间、本地 JSON/CSV 清单，`window.memejpgSha256Dedupe.v1` |
 | `sub/image-fit-tools/` | （共享模块） | 上述两个 image-fit 工具共享的几何、配置、预置、渲染、任务和 MCP 页面 API |
-| `sub/image-toolkit/` | （共享模块） | B1–B24 五十三个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
+| `sub/image-toolkit/` | （共享模块） | B1–B25 五十四个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

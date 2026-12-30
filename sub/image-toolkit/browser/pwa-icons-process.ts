@@ -1,4 +1,4 @@
-import { hexToRgb } from '../core/diff'
+import { hexToRgb } from '../core/color'
 import { asToolkitError, ToolkitError } from '../core/errors'
 import { stripPngMetadata } from '../core/png'
 import { buildPwaManifest, normalizePwaIconsConfig, pwaIconPlan, pwaMaskableLayout, type PwaIconsConfig, type PwaManifest } from '../core/pwa-icons'

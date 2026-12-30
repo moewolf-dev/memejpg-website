@@ -133,6 +133,7 @@ import {
   processColorblindFile,
   type ColorblindProcessedResult,
 } from '../../image-toolkit/browser/colorblind-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/colorblind-sim'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface ColorEntry { id: string; file: File }
@@ -160,6 +161,7 @@ const { results, failures, selectedResultId, status, total, completed, percent, 
     processFile: (entry, jobConfig, usedNames) => processColorblindFile(entry.file, jobConfig, { id: entry.id, usedNames }),
     resultMeta: (result) => ({ width: result.width, height: result.height, type: result.type, anomalize: result.anomalize }),
     listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'colorblind-sim',

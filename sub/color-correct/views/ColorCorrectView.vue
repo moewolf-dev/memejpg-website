@@ -56,6 +56,7 @@ import ToolkitStatusCard from '../../image-toolkit/components/ToolkitStatusCard.
 import { DEFAULT_COLOR_CORRECT_CONFIG, normalizeColorCorrectConfig, sampleReferenceHex, type ColorCorrectConfig } from '../../image-toolkit/core/color-correct'
 import { formatBytes, decodeFileToRgba, isSupportedRasterFile, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS } from '../../image-toolkit/browser/image-io'
 import { processColorCorrectFile, type ColorCorrectProcessedResult } from '../../image-toolkit/browser/color-correct-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/color-correct'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface CorrectEntry { id: string; file: File }
@@ -87,6 +88,7 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
       return meta
     },
     listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'color-correct',

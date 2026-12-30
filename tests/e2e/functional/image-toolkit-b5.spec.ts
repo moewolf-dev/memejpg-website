@@ -561,6 +561,73 @@ test.describe('B5 image toolkit', () => {
     })
   })
 
+  test('histogram preview creates on accept and revokes on replace, reject, clear and unmount', async ({ page }) => {
+    test.setTimeout(120_000)
+    await page.addInitScript(() => {
+      const audit = { created: [] as string[], revoked: [] as string[] }
+      const create = URL.createObjectURL.bind(URL)
+      const revoke = URL.revokeObjectURL.bind(URL)
+      URL.createObjectURL = (blob: Blob) => {
+        const url = create(blob)
+        audit.created.push(url)
+        return url
+      }
+      URL.revokeObjectURL = (url: string) => {
+        audit.revoked.push(url)
+        revoke(url)
+      }
+      ;(window as unknown as { __urlAudit: typeof audit }).__urlAudit = audit
+    })
+    const audit = () =>
+      page.evaluate(() => (window as unknown as { __urlAudit: { created: string[]; revoked: string[] } }).__urlAudit)
+    await page.goto('/tools/histogram-view?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForApi(page, 'memejpgHistogramView')
+    const input = page.getByTestId('hist-file-input')
+    const source = page.getByTestId('hist-source')
+    const first = await canvasPng(page, 4, 4, '#ff0000')
+    const second = await canvasPng(page, 4, 4, '#0000ff')
+
+    await input.setInputFiles({ name: 'first.png', mimeType: 'image/png', buffer: first })
+    await expect(source).toBeVisible()
+    const firstUrl = await source.getAttribute('src')
+    expect(firstUrl).toMatch(/^blob:/)
+    expect(await audit()).toMatchObject({ created: [firstUrl], revoked: [] })
+
+    await input.setInputFiles({ name: 'second.png', mimeType: 'image/png', buffer: second })
+    await expect(source).toBeVisible()
+    await expect.poll(async () => source.getAttribute('src')).not.toBe(firstUrl)
+    const secondUrl = await source.getAttribute('src')
+    expect((await audit()).revoked).toContain(firstUrl)
+
+    await input.setInputFiles({ name: 'bad.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image') })
+    await expect(source).toHaveCount(0)
+    await expect(page.getByTestId('hist-file-count')).toHaveCount(0)
+    await expect(page.locator('.tk-error')).toBeVisible()
+    let current = await audit()
+    expect(current.created).toHaveLength(2)
+    expect(current.revoked).toContain(secondUrl)
+
+    await input.setInputFiles({ name: 'third.png', mimeType: 'image/png', buffer: first })
+    await expect(source).toBeVisible()
+    const thirdUrl = await source.getAttribute('src')
+    expect(thirdUrl).not.toBe(firstUrl)
+    expect(thirdUrl).not.toBe(secondUrl)
+    await page.getByTestId('hist-clear-files').click()
+    await expect(source).toHaveCount(0)
+    await expect.poll(async () => (await audit()).revoked).toContain(thirdUrl)
+
+    await input.setInputFiles({ name: 'fourth.png', mimeType: 'image/png', buffer: second })
+    await expect(source).toBeVisible()
+    const fourthUrl = await source.getAttribute('src')
+    await page.locator('header.v-app-bar a[href="/"]').first().click()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+    await expect.poll(async () => (await audit()).revoked).toContain(fourthUrl)
+    current = await audit()
+    expect(current.created).toEqual([firstUrl, secondUrl, thirdUrl, fourthUrl])
+    expect(current.revoked).toEqual(expect.arrayContaining([firstUrl, secondUrl, thirdUrl, fourthUrl]))
+  })
+
   test('B5 tool pages expose versioned APIs, canonical/JSON-LD, sitemap hreflang, tool cards, docs and automation dialogs', async ({ page }) => {
     test.setTimeout(120_000)
     const routes = [

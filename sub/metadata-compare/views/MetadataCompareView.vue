@@ -136,6 +136,7 @@ import {
   processMetadataCompareFiles,
   type MetadataCompareProcessedResult,
 } from '../../image-toolkit/browser/metadata-compare-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/metadata-compare'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface MetaEntry { id: string; file: File }
@@ -186,6 +187,7 @@ const { failures, selectedResult, status, percent, isRunning, lastError, clearRe
       formatB: result.formatB,
     }),
     listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'metadata-compare',

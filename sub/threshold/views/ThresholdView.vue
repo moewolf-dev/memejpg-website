@@ -42,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue'
+import { ref } from 'vue'
 
 import '../../image-toolkit/toolkit.css'
 import '../../image-toolkit/i18n'
@@ -54,24 +54,20 @@ import ToolkitStatusCard from '../../image-toolkit/components/ToolkitStatusCard.
 import { DEFAULT_THRESHOLD_CONFIG, normalizeThresholdConfig, type ThresholdConfig } from '../../image-toolkit/core/threshold'
 import { formatBytes, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS } from '../../image-toolkit/browser/image-io'
 import { processThresholdFile, type ThresholdProcessedResult } from '../../image-toolkit/browser/threshold-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/threshold'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface ThresholdEntry { id: string; file: File }
 const config = ref<ThresholdConfig>({ ...DEFAULT_THRESHOLD_CONFIG })
-const entries = shallowRef<ThresholdEntry[]>([])
 const showApi = ref(false)
-let idSequence = 0
 
-function listFiles(): Array<Record<string, unknown>> {
-  return entries.value.map((entry) => ({ id: entry.id, name: entry.file.name, size: entry.file.size, type: entry.file.type }))
-}
-const { failures, selectedResult, status, percent, isRunning, lastError, previewUrl, clearResults, cancelJob, runFromButton, downloadResult } =
+const { entries, clearFiles, onPick, failures, selectedResult, status, percent, isRunning, lastError, previewUrl, cancelJob, runFromButton, downloadResult } =
   useBatchWorkbench<ThresholdEntry, ThresholdProcessedResult, ThresholdConfig>({
     tool: 'threshold',
     prefix: 'THRESH',
     jobPrefix: 'threshold',
     zipPrefix: 'memejpg-threshold',
-    entries,
+    picker: { idPrefix: 'threshold', validate: () => true, trackReject: false },
     config,
     normalizeConfig: normalizeThresholdConfig,
     processFile: (entry, jobConfig, usedNames) => processThresholdFile(entry.file, jobConfig, { id: entry.id, usedNames }),
@@ -84,7 +80,7 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
       partialPixels: result.partialPixels,
       totalPixels: result.totalPixels,
     }),
-    listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'threshold',
@@ -97,15 +93,4 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
     }),
   })
 
-function clearFiles(): void {
-  if (isRunning.value) return
-  entries.value = []
-  clearResults()
-}
-function onPick(files: File[]): void {
-  if (isRunning.value || files.length === 0) return
-  clearFiles()
-  idSequence += 1
-  entries.value = [{ id: `threshold-${idSequence}`, file: files[0] }]
-}
 </script>

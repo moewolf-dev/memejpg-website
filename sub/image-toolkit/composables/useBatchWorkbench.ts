@@ -1,14 +1,14 @@
-import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch, type Ref } from 'vue'
 
 import { ToolkitError, asToolkitError, type ToolkitTool } from '../core/errors'
-import { buildZipBlob, datedName, downloadBlob } from '../browser/image-io'
+import { buildZipBlob, datedName, downloadBlob, isSupportedRasterFile, MAX_TOOLKIT_FILES } from '../browser/image-io'
 import {
   installToolkitApi,
   type InstalledToolkitApi,
   type ToolkitAutomationHost,
   type ToolkitJobSnapshot,
 } from '../automation/window-api'
-import type { ToolkitApiPrefix, ToolkitApiTool } from '../automation/schema'
+import type { ToolkitApiPrefix, ToolkitApiTool } from '../automation/schema-core'
 import type { ConfigWarning } from '../core/exif'
 
 export interface BatchEntry {
@@ -38,14 +38,24 @@ export interface BatchWorkbenchOptions<TEntry extends BatchEntry, TResult extend
   prefix: ToolkitApiPrefix
   jobPrefix: string
   zipPrefix: string
-  entries: Ref<TEntry[]>
+  entries?: Ref<TEntry[]>
+  picker?: {
+    idPrefix: string
+    multiple?: boolean
+    maxFiles?: number
+    validate?: (file: File) => boolean
+    onClear?: () => void
+    onAccept?: (entry: TEntry) => void
+    trackReject?: boolean
+  }
   config: Ref<TConfig>
   normalizeConfig(input: unknown, base: TConfig): { config: TConfig; warnings: ConfigWarning[] }
   processFile(entry: TEntry, config: TConfig, usedNames: Set<string>, context?: { isCancelled: () => boolean }): Promise<TResult>
   processEntries?(entries: TEntry[], config: TConfig, usedNames: Set<string>, context: { isCancelled: () => boolean }): Promise<TResult[]>
   minFiles?: number
+  configureSchema?: Record<string, unknown>
   resultMeta(result: TResult): Record<string, unknown>
-  listFiles(): Array<Record<string, unknown>>
+  listFiles?: () => Array<Record<string, unknown>>
   capabilities(busy: boolean): Record<string, unknown>
   inspect?: () => unknown
 }
@@ -65,6 +75,9 @@ export function toolkitNamespace(tool: ToolkitApiTool): Parameters<typeof instal
 export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends BatchResultLike, TConfig>(
   options: BatchWorkbenchOptions<TEntry, TResult, TConfig>,
 ) {
+  const entries = options.entries ?? (shallowRef([]) as Ref<TEntry[]>)
+  const lastAdd = ref<{ rejected: number } | null>(null)
+  let idSequence = 0
   const results = ref<TResult[]>([]) as Ref<TResult[]>
   const failures = ref<BatchFailure[]>([]) as Ref<BatchFailure[]>
   const selectedResultId = ref<string | null>(null)
@@ -81,6 +94,7 @@ export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends Bat
   let disposed = false
   let installedApi: InstalledToolkitApi | null = null
 
+  const listFiles = options.listFiles ?? (() => entries.value.map((entry) => ({ id: entry.id, name: entry.file.name, size: entry.file.size, type: entry.file.type })))
   const isRunning = computed(() => status.value === 'running')
   const percent = computed(() => (total.value === 0 ? 0 : Math.round((completed.value / total.value) * 100)))
   const selectedResult = computed(() => results.value.find((result) => result.id === selectedResultId.value) ?? results.value[0] ?? null)
@@ -99,6 +113,43 @@ export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends Bat
     },
     { immediate: true },
   )
+
+  function clearFiles(): void {
+    if (status.value === 'running') return
+    options.picker?.onClear?.()
+    entries.value = []
+    lastAdd.value = null
+    clearResults()
+  }
+
+  function onPick(files: File[]): void {
+    if (status.value === 'running' || files.length === 0) return
+    const picker = options.picker
+    const validate = picker?.validate ?? isSupportedRasterFile
+    if (picker?.multiple) {
+      const accepted = files.filter(validate).slice(0, Math.max(0, (picker.maxFiles ?? MAX_TOOLKIT_FILES) - entries.value.length))
+      lastAdd.value = { rejected: files.length - accepted.length }
+      if (accepted.length === 0) return
+      clearResults()
+      entries.value = [...entries.value, ...accepted.map((file) => ({ id: `${picker.idPrefix}-${++idSequence}`, file }) as TEntry)]
+      return
+    }
+    clearFiles()
+    if (!validate(files[0])) {
+      if (picker?.trackReject !== false) lastAdd.value = { rejected: 1 }
+      return
+    }
+    const entry = { id: `${picker?.idPrefix}-${++idSequence}`, file: files[0] } as TEntry
+    entries.value = [entry]
+    if (picker?.trackReject !== false) lastAdd.value = { rejected: Math.max(0, files.length - 1) }
+    picker?.onAccept?.(entry)
+  }
+
+  function removeFile(id: string): void {
+    if (status.value === 'running') return
+    entries.value = entries.value.filter((entry) => entry.id !== id)
+    clearResults()
+  }
 
   function clearResults(): void {
     results.value = []
@@ -177,16 +228,16 @@ export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends Bat
 
   async function startJob(): Promise<{ jobId: string }> {
     if (status.value === 'running') throw new ToolkitError(`${options.prefix}-429`, 'a job is already running')
-    if (options.entries.value.length === 0) throw new ToolkitError(`${options.prefix}-1006`, 'no files selected')
+    if (entries.value.length === 0) throw new ToolkitError(`${options.prefix}-1006`, 'no files selected')
     clearResults()
     cancelRequested = false
     jobSequence += 1
     const id = `${options.jobPrefix}-${Date.now().toString(36)}-${jobSequence}`
     jobId.value = id
-    total.value = options.entries.value.length
+    total.value = entries.value.length
     completed.value = 0
     status.value = 'running'
-    void runJob(id, { ...options.config.value }, [...options.entries.value])
+    void runJob(id, { ...options.config.value }, [...entries.value])
     return { jobId: id }
   }
 
@@ -231,13 +282,13 @@ export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends Bat
     const host: ToolkitAutomationHost = {
       tool: options.tool,
       prefix: options.prefix,
-      getCapabilities: () => ({ ...options.capabilities(status.value === 'running'), files: options.listFiles(), can: { process: options.entries.value.length > 0 && status.value !== 'running' } }),
+      getCapabilities: () => ({ ...options.capabilities(status.value === 'running'), files: listFiles(), can: { process: entries.value.length > 0 && status.value !== 'running' } }),
       getConfig: () => ({ ...(options.config.value as Record<string, unknown>) }),
       applyConfig: (input) => {
         const next = applyConfig(input)
         return { config: { ...(next.config as Record<string, unknown>) }, warnings: next.warnings }
       },
-      listFiles: options.listFiles,
+      listFiles,
       getJob: (id) => snapshot(id),
       startJob: async (input) => {
         if (input?.config !== undefined) applyConfig(input.config)
@@ -248,6 +299,7 @@ export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends Bat
       ...(options.minFiles !== undefined ? { minFiles: options.minFiles } : {}),
     }
     if (options.inspect) host.inspect = options.inspect
+    if (options.configureSchema) host.configureSchema = options.configureSchema
     installedApi = installToolkitApi(window, host, toolkitNamespace(options.tool))
   }
 
@@ -260,6 +312,11 @@ export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends Bat
   })
 
   return {
+    entries,
+    lastAdd,
+    clearFiles,
+    onPick,
+    removeFile,
     results,
     failures,
     selectedResultId,

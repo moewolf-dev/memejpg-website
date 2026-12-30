@@ -58,7 +58,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue'
+import { ref } from 'vue'
 
 import '../../image-toolkit/toolkit.css'
 import '../../image-toolkit/i18n'
@@ -74,16 +74,14 @@ import {
   processThumbnailFile,
   type ThumbnailProcessedResult,
 } from '../../image-toolkit/browser/thumbnail-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/extract-thumbnail'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface ThumbEntry { id: string; file: File }
 type ThumbConfig = Record<string, never>
 
 const config = ref<ThumbConfig>({})
-const entries = shallowRef<ThumbEntry[]>([])
 const showApi = ref(false)
-const lastAdd = ref<{ rejected: number } | null>(null)
-let idSequence = 0
 
 function normalizeThumbConfig(input: unknown) {
   const warnings = input !== undefined && input !== null && (typeof input !== 'object' || Array.isArray(input)) ? [{ field: 'config', reason: 'expected-object' }] : []
@@ -93,17 +91,14 @@ function isThumbInput(file: File): boolean {
   const type = file.type.toLowerCase()
   return type === 'image/jpeg' || /\.jpe?g$/i.test(file.name)
 }
-function listFiles(): Array<Record<string, unknown>> {
-  return entries.value.map((entry) => ({ id: entry.id, name: entry.file.name, size: entry.file.size, type: entry.file.type }))
-}
 
-const { failures, selectedResult, status, percent, isRunning, lastError, previewUrl, clearResults, cancelJob, runFromButton, downloadResult } =
+const { entries, lastAdd, clearFiles, onPick, failures, selectedResult, status, percent, isRunning, lastError, previewUrl, cancelJob, runFromButton, downloadResult } =
   useBatchWorkbench<ThumbEntry, ThumbnailProcessedResult, ThumbConfig>({
     tool: 'extract-thumbnail',
     prefix: 'THUMB',
     jobPrefix: 'thumb',
     zipPrefix: 'memejpg-extract-thumbnail',
-    entries,
+    picker: { idPrefix: 'thumb', validate: isThumbInput },
     config,
     normalizeConfig: normalizeThumbConfig,
     processFile: (entry, jobConfig, usedNames) => processThumbnailFile(entry.file, jobConfig, { id: entry.id, usedNames }),
@@ -118,7 +113,7 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
       offset: result.offset,
       warnings: result.warnings,
     }),
-    listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'extract-thumbnail',
@@ -128,21 +123,4 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
     }),
   })
 
-function clearFiles(): void {
-  if (isRunning.value) return
-  entries.value = []
-  lastAdd.value = null
-  clearResults()
-}
-function onPick(files: File[]): void {
-  if (isRunning.value || files.length === 0) return
-  clearFiles()
-  if (!isThumbInput(files[0])) {
-    lastAdd.value = { rejected: 1 }
-    return
-  }
-  idSequence += 1
-  entries.value = [{ id: `thumb-${idSequence}`, file: files[0] }]
-  lastAdd.value = { rejected: Math.max(0, files.length - 1) }
-}
 </script>

@@ -1,4 +1,4 @@
-import { normalizeHexColor } from './diff'
+import { normalizeHexColor } from './color'
 import type { ConfigWarning } from './exif'
 
 export const PWA_ICON_SIZES = [72, 96, 128, 144, 152, 192, 384, 512] as const

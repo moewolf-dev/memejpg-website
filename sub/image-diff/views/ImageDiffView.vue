@@ -157,6 +157,7 @@ import {
   type ToolkitAutomationHost,
   type ToolkitJobSnapshot,
 } from '../../image-toolkit/automation/window-api'
+import { configureSchema } from '../../image-toolkit/automation/schemas/image-diff'
 
 type JobStatus = 'idle' | 'running' | 'succeeded' | 'failed'
 
@@ -329,6 +330,7 @@ function installApi(): void {
   const host: ToolkitAutomationHost = {
     tool: 'image-diff',
     prefix: 'DIFF',
+    configureSchema,
     minFiles: 2,
     getCapabilities: () => ({
       apiVersion: '1.0',

@@ -101,6 +101,7 @@ import {
   processExifRenameFiles,
   type RenameProcessedResult,
 } from '../../image-toolkit/browser/exif-rename-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/exif-rename'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface RenameEntry { id: string; file: File }
@@ -149,6 +150,7 @@ const { failures, selectedResult, status, percent, isRunning, lastError, clearRe
       })),
     }),
     listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'exif-rename',

@@ -119,6 +119,7 @@ import {
   MAX_TOOLKIT_PIXELS,
 } from '../../image-toolkit/browser/image-io'
 import { processChromaFile, type ChromaProcessedResult } from '../../image-toolkit/browser/chroma-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/chroma-key'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface ChromaEntry { id: string; file: File }
@@ -157,6 +158,7 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
       height: result.height,
     }),
     listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'chroma-key',

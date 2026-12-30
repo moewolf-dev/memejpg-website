@@ -1,0 +1,45 @@
+import { readFileSync } from 'node:fs'
+
+import { describe, expect, it } from 'vitest'
+
+import { SITE_CATALOG } from '../../src/locales/catalog'
+import { DOCS_CATALOG } from '../../src/docs/catalog'
+import { CATALOG as COLLAGE_CATALOG } from '../../sub/batch-image-collage/i18n/catalog'
+import { DOCUMENT_PHOTO_CATALOG } from '../../sub/document-photo-resizer/i18n/catalog'
+import { IMAGE_FIT_CATALOG } from '../../sub/image-fit-tools/i18n/catalog'
+import { validatePackedCatalog } from '../../sub/image-fit-tools/i18n/packed'
+import { SOCIAL_AVATAR_CATALOG } from '../../sub/social-avatar-maker/i18n/catalog'
+import { IMAGE_TOOLKIT_CATALOG } from '../../sub/image-toolkit/i18n/catalog'
+
+describe('packed catalogs', () => {
+  it('keeps all shipped catalogs free of delimiter conflicts and balanced across eight locales', () => {
+    for (const catalog of [
+      SITE_CATALOG,
+      COLLAGE_CATALOG,
+      IMAGE_FIT_CATALOG,
+      DOCUMENT_PHOTO_CATALOG,
+      SOCIAL_AVATAR_CATALOG,
+      IMAGE_TOOLKIT_CATALOG,
+      DOCS_CATALOG,
+    ]) {
+      expect(validatePackedCatalog(catalog)).toEqual([])
+    }
+    const lazyDocs = JSON.parse(readFileSync('public/docs-i18n.json', 'utf8'))
+    expect(validatePackedCatalog(lazyDocs)).toEqual([])
+  })
+
+  it('rejects future delimiter conflicts instead of silently mis-unpacking rows', () => {
+    const conflictedValue = validatePackedCatalog({
+      keys: 'docs.title]docs.subtitle',
+      values: Array.from({ length: 8 }, () => 'Hello[world[Title').join('|'),
+    })
+    expect(conflictedValue.join('\n')).toContain('row 0 has 3 values for 2 keys (delimiter conflict)')
+    const conflictedDelimiter = validatePackedCatalog({ keys: 'a]b', values: Array.from({ length: 8 }, () => 'x]y[z').join('|') })
+    expect(conflictedDelimiter.join('\n')).toContain('row 0 contains a reserved delimiter character')
+
+    const conflictedKey = validatePackedCatalog({ keys: 'docs.title]bad|key', values: Array.from({ length: 8 }, () => 'a[b').join('|') })
+    expect(conflictedKey.join('\n')).toContain('keys contain an empty key or reserved delimiter conflict')
+    const badRows = validatePackedCatalog({ keys: 'a', values: 'x|y' })
+    expect(badRows.join('\n')).toContain('catalog has 2 locale rows, expected 8')
+  })
+})

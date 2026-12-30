@@ -115,6 +115,7 @@ import {
   processMosaicFile,
   type MosaicProcessedResult,
 } from '../../image-toolkit/browser/mosaic-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/region-mosaic'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface MosaicEntry { id: string; file: File }
@@ -153,6 +154,7 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
       regions: result.regions.map((region) => ({ ...region })),
     }),
     listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'region-mosaic',

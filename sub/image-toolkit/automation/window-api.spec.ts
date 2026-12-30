@@ -151,6 +151,58 @@ describe('image toolkit page API', () => {
     }
   })
 
+
+  it('preserves exact legacy API error codes and messages for validation, startJob and getLastError', async () => {
+    const validation = createToolkitApi(fakeHost({ listFiles: () => [] }))
+    expect(validation.configure('bad')).toEqual({
+      ok: false,
+      error: { code: 'EXIF-1001', category: 'image-toolkit', message: 'configure expects an object' },
+    })
+    expect(await validation.process(42)).toEqual({
+      ok: false,
+      error: { code: 'EXIF-1001', category: 'image-toolkit', message: 'process expects an object or no argument' },
+    })
+    expect(await validation.process({ config: 'bad' })).toEqual({
+      ok: false,
+      error: { code: 'EXIF-1001', category: 'image-toolkit', message: 'process.config must be an object' },
+    })
+    expect(await validation.process()).toEqual({
+      ok: false,
+      error: { code: 'EXIF-1006', category: 'image-toolkit', message: 'no files selected: the user must pick files first' },
+    })
+    expect(validation.getJob({ jobId: 'unknown' })).toEqual({
+      ok: false,
+      error: { code: 'EXIF-1001', category: 'image-toolkit', message: 'unknown job: unknown' },
+    })
+    expect(validation.cancel({ jobId: 'unknown' })).toEqual({
+      ok: false,
+      error: { code: 'EXIF-1001', category: 'image-toolkit', message: 'unknown job: unknown' },
+    })
+
+    const hostError = createToolkitApi(
+      fakeHost({
+        listFiles: () => [{ id: 'a.png', name: 'a.png' }],
+        startJob: async () => {
+          throw new ToolkitError('TRIM-1006', 'no files selected')
+        },
+        lastError: () => ({ code: 'EXIF-1004', message: 'a.png is larger than 64 MB' }),
+      }),
+    )
+    expect(await hostError.process()).toEqual({
+      ok: false,
+      error: { code: 'EXIF-1006', category: 'image-toolkit', message: 'no files selected' },
+    })
+    expect(hostError.getLastError()).toEqual({
+      ok: true,
+      value: { error: { code: 'EXIF-1004', message: 'a.png is larger than 64 MB' } },
+    })
+    const copy = hostError.getLastError()
+    if (copy.ok && copy.value.error) copy.value.error.message = 'MUTATED'
+    expect(hostError.getLastError()).toEqual({
+      ok: true,
+      value: { error: { code: 'EXIF-1004', message: 'a.png is larger than 64 MB' } },
+    })
+  })
   it('reports a missing inspect method and never throws', () => {
     const api = createToolkitApi(fakeHost({ tool: 'trim-image-borders', prefix: 'TRIM', inspect: undefined }))
     expect(api.inspect()).toMatchObject({ ok: false, error: { code: 'TRIM-1001' } })

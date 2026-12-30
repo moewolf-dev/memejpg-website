@@ -175,6 +175,7 @@ import ToolkitStatusCard from '../../image-toolkit/components/ToolkitStatusCard.
 import { DEFAULT_TRIM_CONFIG, normalizeTrimConfig, type TrimConfig } from '../../image-toolkit/core/trim'
 import { formatBytes, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILES, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS, isSupportedRasterFile } from '../../image-toolkit/browser/image-io'
 import { processTrimFile, type TrimProcessedFile } from '../../image-toolkit/browser/trim-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/trim-image-borders'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface TrimEntry { id: string; file: File }
@@ -208,6 +209,7 @@ const { results, failures, selectedResultId, selectedResult, status, total, comp
       removed: { ...result.bounds.removed },
     }),
     listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'trim-image-borders',

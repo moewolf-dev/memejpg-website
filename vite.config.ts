@@ -1,3 +1,5 @@
+import { readFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 
 import type { Plugin } from 'vite'
@@ -7,22 +9,96 @@ import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import vuetify from 'vite-plugin-vuetify'
 
+interface BuildManifestEntry {
+  file?: string
+  name?: string
+  src?: string
+  isEntry?: boolean
+  isDynamicEntry?: boolean
+  imports?: string[]
+  dynamicImports?: string[]
+  css?: string[]
+  assets?: string[]
+}
+
 /**
- * Emits the list of hashed build assets so the service worker can precache them.
- * Without it the worker would only learn chunk names on the second visit, and the
- * promised "offline after one visit" would silently depend on timing.
+ * The collage route renders these three async components on its initial frame.
+ * Other collage dynamic chunks (animation settings / GIF+APNG encoders /
+ * automation dialog) are interaction-only and must NOT be pulled into the
+ * first-visit service-worker precache; they are cached on actual request by the
+ * worker's cache-first asset handler.
+ */
+const OFFLINE_COLLAGE_DYNAMIC_MODULES = [
+  'sub/batch-image-collage/components/PresetPicker.vue',
+  'sub/batch-image-collage/components/DiagnosticsPanel.vue',
+  'sub/batch-image-collage/components/ToolFaq.vue',
+]
+
+/**
+ * Builds the minimal offline precache graph from Vite's real manifest:
+ * - `root`: the initial document/root closure (JS/CSS/fonts) needed to render
+ *   `/` offline;
+ * - `collage`: only the collage route's own chunk + CSS + initially rendered
+ *   async components (+ their static imports) needed for the documented
+ *   "offline after one visit with a successful generation" contract.
+ * No unrelated toolkit / image-fit / collage-interaction chunk is included.
+ */
+function buildOfflinePrecacheManifest(manifest: Record<string, BuildManifestEntry>) {
+  const collect = (roots: string[]): Set<string> => {
+    const files = new Set<string>()
+    const visited = new Set<string>()
+    const walk = (key: string) => {
+      if (visited.has(key)) return
+      visited.add(key)
+      const entry = manifest[key]
+      if (!entry) throw new Error(`offline precache: manifest entry missing for ${key}`)
+      if (entry.file && /\.(?:js|css|woff2?|ttf|ico|svg)$/i.test(entry.file)) files.add(entry.file)
+      for (const css of entry.css ?? []) files.add(css)
+      for (const asset of entry.assets ?? []) files.add(asset)
+      for (const imported of entry.imports ?? []) walk(imported)
+    }
+    for (const key of roots) walk(key)
+    return files
+  }
+
+  if (!manifest['index.html']?.file) throw new Error('offline precache: index.html entry missing')
+  const root = collect(['index.html'])
+
+  const collageKey = Object.keys(manifest).find((key) => {
+    const entry = manifest[key]
+    return entry.isDynamicEntry && entry.file?.startsWith('assets/ImageCollageView-') && entry.file.endsWith('.js')
+  })
+  if (!collageKey) throw new Error('offline precache: collage route entry missing')
+  for (const moduleKey of OFFLINE_COLLAGE_DYNAMIC_MODULES) {
+    if (!manifest[moduleKey]?.file) {
+      throw new Error(`offline precache: required collage initial async module missing: ${moduleKey}`)
+    }
+  }
+  const collageAll = collect([collageKey, ...OFFLINE_COLLAGE_DYNAMIC_MODULES])
+
+  const rootFiles = [...root].sort()
+  const collageFiles = [...collageAll].filter((file) => !root.has(file)).sort()
+  const assets = [...new Set([...rootFiles, ...collageFiles])].sort()
+  return { version: 2, root: rootFiles, collage: collageFiles, assets }
+}
+
+/**
+ * Writes the minimal offline precache manifest from Vite's real build graph.
+ * Must run after Vite has written `.vite/manifest.json` (closeBundle).
  */
 function serviceWorkerManifest(): Plugin {
+  let outDir = 'dist'
   return {
     name: 'collage-sw-manifest',
     apply: 'build',
-    generateBundle(_options, bundle) {
-      const assets = Object.keys(bundle).filter((file) => /\.(?:js|css|woff2?|ico|svg)$/i.test(file))
-      this.emitFile({
-        type: 'asset',
-        fileName: 'sw-manifest.json',
-        source: JSON.stringify({ version: 1, assets }, null, 2),
-      })
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir)
+    },
+    closeBundle() {
+      const manifestFile = path.join(outDir, '.vite', 'manifest.json')
+      const manifest = JSON.parse(readFileSync(manifestFile, 'utf8')) as Record<string, BuildManifestEntry>
+      const offlineManifest = buildOfflinePrecacheManifest(manifest)
+      writeFileSync(path.join(outDir, 'sw-manifest.json'), JSON.stringify(offlineManifest, null, 2))
     },
   }
 }
@@ -134,11 +210,8 @@ function compactVuetifyLoader(): Plugin {
   }
 }
 
-const TOOLKIT_VIEW_PATH =
-  /\/sub\/(?:exif-cleaner|trim-image-borders|image-diff|image-size-report|nine-grid-slice|colorblind-sim|region-mosaic|palette-css|blurhash|icc-viewer|color-replace|animation-frames|extract-thumbnail|histogram-view|watermark|metadata-compare|unsharp-mask|chroma-key|exif-rename|long-image-slice|rgb-split|magic-format-detect|flatten-background|pixel-nearest|circle-crop|threshold|color-picker-contrast|exif-copyright|batch-flip|normal-map|add-border|duotone|alpha-extract|color-correct|pwa-icons|blank-detect|blend-modes|sprite-split|blur-detect|sprite-pack|exposure-detect|scale-measure|percent-crop|rotate-expand|channel-merge|mask-coverage|median-denoise|alpha-mask|histogram-equalize|emboss|connected-components|dither|clahe)\//
 const SITE_PUBLIC_VIEW = /\/src\/views\/(?:AboutView|DownloadView|PricingView|ToolsView|HistoryView|PrivacyView|TermsView|NotFound|DocsView)\.vue/
 const SITE_AUTH_VIEW = /\/src\/views\/(?:LoginView|RegisterView|ProfileView|ForgotPasswordView|ClientAuthView)\.vue/
-const COLLAGE_ASYNC = /\/sub\/(?:batch-image-collage|image-fit-tools)\/components\/(?:AnimationSettings|AutomationDialog|DiagnosticsPanel|PresetPicker|ToolFaq)\.vue/
 const SHARED_APP = /\/src\/(?:router\/runtime\.ts|stores\/user\.ts|data\/tools\.ts|i18n\/runtime\.ts|locales\/catalog\.ts|lib\/zip-store\.ts|plugins\/(?:i18n|vuetify)\.ts|config\/(?:features|locale)\.ts)$|\/sub\/image-fit-tools\/i18n\/base\.ts$/
 
 // https://vite.dev/config/
@@ -152,6 +225,7 @@ export default defineConfig({
     __VUE_OPTIONS_API__: false,
   },
   build: {
+    manifest: true,
     // Terser trims gzip versus esbuild while keeping runtime behaviour identical.
     minify: 'terser',
     terserOptions: {
@@ -169,18 +243,13 @@ export default defineConfig({
             id === '\0plugin-vue:export-helper' ||
             /\/logo\.svg$/.test(id) ||
             id.includes('/src/shims/') ||
-            id.endsWith('/sub/image-fit-tools/automation/schema.ts') ||
-            /\/sub\/batch-image-collage\/browser\/(?:gif|apng)\.ts$/.test(id) ||
             SHARED_APP.test(id)
           ) {
             return 'vendor'
           }
-          if (COLLAGE_ASYNC.test(id)) return 'vendor'
-          if (/\/sub\/(?:document-photo-resizer\/views\/DocumentPhotoView|social-avatar-maker\/views\/SocialAvatarView)\.vue$/.test(id)) return undefined
+          if (/\/sub\/(?:document-photo-resizer\/views\/DocumentPhotoView|social-avatar-maker\/views\/SocialAvatarView)\.vue/.test(id)) return undefined
           if (/\/sub\/(?:image-fit-tools|document-photo-resizer|social-avatar-maker)\//.test(id)) return 'ImageFitWorkbench'
           if (SITE_PUBLIC_VIEW.test(id) || SITE_AUTH_VIEW.test(id)) return 'site-public'
-          // All 36 image-toolkit routes + shared toolkit code share one lazy chunk.
-          if (TOOLKIT_VIEW_PATH.test(id) || id.includes('/sub/image-toolkit/')) return 'toolkit-views'
           if (id.includes('/node_modules/vuetify/') || id.includes('/node_modules/@vue/') || id.includes('/node_modules/vue/')) return 'vendor'
           return undefined
         },

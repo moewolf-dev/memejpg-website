@@ -17,6 +17,14 @@ import { DOCUMENT_PHOTO_LOCALES, documentPhotoMessages } from '../sub/document-p
 import { SOCIAL_AVATAR_LOCALES, socialAvatarMessages } from '../sub/social-avatar-maker/i18n/messages.ts'
 import { IMAGE_TOOLKIT_LOCALES, imageToolkitMessages } from '../sub/image-toolkit/i18n/messages.ts'
 import { DOCS_LOCALES, docsMessages } from '../src/docs/messages.ts'
+import { SITE_CATALOG } from '../src/locales/catalog.ts'
+import { DOCS_CATALOG } from '../src/docs/catalog.ts'
+import { CATALOG as COLLAGE_CATALOG } from '../sub/batch-image-collage/i18n/catalog.ts'
+import { DOCUMENT_PHOTO_CATALOG } from '../sub/document-photo-resizer/i18n/catalog.ts'
+import { IMAGE_FIT_CATALOG } from '../sub/image-fit-tools/i18n/catalog.ts'
+import { IMAGE_TOOLKIT_CATALOG } from '../sub/image-toolkit/i18n/catalog.ts'
+import { SOCIAL_AVATAR_CATALOG } from '../sub/social-avatar-maker/i18n/catalog.ts'
+import { validatePackedCatalog } from '../sub/image-fit-tools/i18n/packed.ts'
 
 const SITE_LOCALES = ['en', 'zh', 'ja', 'es', 'nl', 'ko', 'fr', 'de']
 
@@ -107,6 +115,7 @@ function placeholders(text) {
 
 const problems = []
 
+
 /** Same parity rules for any { locale: tree } dictionary. */
 function checkDictionary(label, locales, trees) {
   const reference = flatten(trees.en)
@@ -174,14 +183,22 @@ for (const [label, locales, trees] of toolDictionaries) {
 }
 
 // --- site dictionaries: compact row catalog expanded for each locale -----------------
-const { SITE_CATALOG } = await import(new URL('../src/locales/catalog.ts', import.meta.url).href)
 const { expandFitCatalog } = await import(new URL('../sub/image-fit-tools/i18n/base.ts', import.meta.url).href)
 const siteTrees = Object.fromEntries(
   SITE_LOCALES.map((locale) => [locale, expandFitCatalog(SITE_CATALOG, locale)]),
 )
 const siteKeys = checkDictionary('site', SITE_LOCALES, siteTrees)
-const { DOCS_CATALOG } = await import(new URL('../src/docs/catalog.ts', import.meta.url).href)
+for (const [label, catalog] of [
+  ['site', SITE_CATALOG],
+  ['collage', COLLAGE_CATALOG],
+  ['imageFit', IMAGE_FIT_CATALOG],
+  ['documentPhoto', DOCUMENT_PHOTO_CATALOG],
+  ['socialAvatar', SOCIAL_AVATAR_CATALOG],
+  ['imageToolkit', IMAGE_TOOLKIT_CATALOG],
+  ['docs', DOCS_CATALOG],
+]) for (const problem of validatePackedCatalog(catalog, SITE_LOCALES.length)) problems.push(`${label}: ${problem}`)
 const lazyDocs = JSON.parse(readFileSync(new URL('../public/docs-i18n.json', import.meta.url), 'utf8'))
+for (const problem of validatePackedCatalog(lazyDocs, SITE_LOCALES.length)) problems.push(`public/docs-i18n.json: ${problem}`)
 if (lazyDocs.keys !== DOCS_CATALOG.keys || lazyDocs.values !== DOCS_CATALOG.values) {
   problems.push('public/docs-i18n.json is stale — run `node scripts/sync-docs-i18n.mjs`')
 }

@@ -78,7 +78,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue'
+import { ref } from 'vue'
 
 import '../../image-toolkit/toolkit.css'
 import '../../image-toolkit/i18n'
@@ -94,31 +94,26 @@ import {
   processAnimationFile,
   type AnimationProcessedResult,
 } from '../../image-toolkit/browser/animation-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/animation-frames'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface FramesEntry { id: string; file: File }
 
 const config = ref<AnimationConfig>({})
-const entries = shallowRef<FramesEntry[]>([])
 const showApi = ref(false)
-const lastAdd = ref<{ rejected: number } | null>(null)
-let idSequence = 0
 
 function isFramesInput(file: File): boolean {
   const type = file.type.toLowerCase()
   if (type === 'image/gif' || type === 'image/apng' || type === 'image/png') return true
   return /\.(gif|apng|png)$/i.test(file.name)
 }
-function listFiles(): Array<Record<string, unknown>> {
-  return entries.value.map((entry) => ({ id: entry.id, name: entry.file.name, size: entry.file.size, type: entry.file.type }))
-}
-const { failures, selectedResult, status, percent, isRunning, lastError, previewUrl, clearResults, cancelJob, runFromButton } =
+const { entries, lastAdd, clearFiles, onPick, failures, selectedResult, status, percent, isRunning, lastError, previewUrl, cancelJob, runFromButton } =
   useBatchWorkbench<FramesEntry, AnimationProcessedResult, AnimationConfig>({
     tool: 'animation-frames',
     prefix: 'FRAMES',
     jobPrefix: 'frames',
     zipPrefix: 'memejpg-animation-frames',
-    entries,
+    picker: { idPrefix: 'frames', validate: isFramesInput },
     config,
     normalizeConfig: normalizeAnimationConfig,
     processFile: (entry, jobConfig, usedNames) => processAnimationFile(entry.file, jobConfig, { id: entry.id, usedNames }),
@@ -144,7 +139,7 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
         bytes: frame.bytes,
       })),
     }),
-    listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'animation-frames',
@@ -155,23 +150,6 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
     }),
   })
 
-function clearFiles(): void {
-  if (isRunning.value) return
-  entries.value = []
-  lastAdd.value = null
-  clearResults()
-}
-function onPick(files: File[]): void {
-  if (isRunning.value || files.length === 0) return
-  clearFiles()
-  if (!isFramesInput(files[0])) {
-    lastAdd.value = { rejected: 1 }
-    return
-  }
-  idSequence += 1
-  entries.value = [{ id: `frames-${idSequence}`, file: files[0] }]
-  lastAdd.value = { rejected: Math.max(0, files.length - 1) }
-}
 function downloadZip(): void {
   const result = selectedResult.value
   if (result) downloadBlob(result.archive, result.name)

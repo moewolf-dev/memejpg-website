@@ -1,4 +1,4 @@
-import { hexToRgb, normalizeHexColor } from './diff'
+import { hexToRgb, normalizeHexColor } from './color'
 import type { ConfigWarning } from './exif'
 
 export type MosaicMode = 'solid' | 'pixelate' | 'blur'

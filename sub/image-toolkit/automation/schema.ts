@@ -1,233 +1,117 @@
-import { MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_FILES, MAX_TOOLKIT_PIXELS } from '../browser/image-io'
+export * from './schema-core'
+import { toolkitMethods as buildMethods, type ToolkitApiTool, type ToolkitMethodDescriptor } from './schema-core'
+import { configureSchema as schema0 } from './schemas/exif-cleaner'
+import { configureSchema as schema1 } from './schemas/trim-image-borders'
+import { configureSchema as schema2 } from './schemas/image-diff'
+import { configureSchema as schema3 } from './schemas/image-size-report'
+import { configureSchema as schema4 } from './schemas/nine-grid-slice'
+import { configureSchema as schema5 } from './schemas/colorblind-sim'
+import { configureSchema as schema6 } from './schemas/region-mosaic'
+import { configureSchema as schema7 } from './schemas/palette-css'
+import { configureSchema as schema8 } from './schemas/blurhash'
+import { configureSchema as schema9 } from './schemas/icc-viewer'
+import { configureSchema as schema10 } from './schemas/color-replace'
+import { configureSchema as schema11 } from './schemas/animation-frames'
+import { configureSchema as schema12 } from './schemas/extract-thumbnail'
+import { configureSchema as schema13 } from './schemas/histogram-view'
+import { configureSchema as schema14 } from './schemas/watermark'
+import { configureSchema as schema15 } from './schemas/metadata-compare'
+import { configureSchema as schema16 } from './schemas/unsharp-mask'
+import { configureSchema as schema17 } from './schemas/chroma-key'
+import { configureSchema as schema18 } from './schemas/exif-rename'
+import { configureSchema as schema19 } from './schemas/long-image-slice'
+import { configureSchema as schema20 } from './schemas/rgb-split'
+import { configureSchema as schema21 } from './schemas/magic-format-detect'
+import { configureSchema as schema22 } from './schemas/flatten-background'
+import { configureSchema as schema23 } from './schemas/pixel-nearest'
+import { configureSchema as schema24 } from './schemas/circle-crop'
+import { configureSchema as schema25 } from './schemas/threshold'
+import { configureSchema as schema26 } from './schemas/color-picker-contrast'
+import { configureSchema as schema27 } from './schemas/exif-copyright'
+import { configureSchema as schema28 } from './schemas/batch-flip'
+import { configureSchema as schema29 } from './schemas/normal-map'
+import { configureSchema as schema30 } from './schemas/add-border'
+import { configureSchema as schema31 } from './schemas/duotone'
+import { configureSchema as schema32 } from './schemas/alpha-extract'
+import { configureSchema as schema33 } from './schemas/color-correct'
+import { configureSchema as schema34 } from './schemas/pwa-icons'
+import { configureSchema as schema35 } from './schemas/blank-detect'
+import { configureSchema as schema36 } from './schemas/blend-modes'
+import { configureSchema as schema37 } from './schemas/sprite-split'
+import { configureSchema as schema38 } from './schemas/blur-detect'
+import { configureSchema as schema39 } from './schemas/sprite-pack'
+import { configureSchema as schema40 } from './schemas/exposure-detect'
+import { configureSchema as schema41 } from './schemas/scale-measure'
+import { configureSchema as schema42 } from './schemas/percent-crop'
+import { configureSchema as schema43 } from './schemas/channel-merge'
+import { configureSchema as schema44 } from './schemas/rotate-expand'
+import { configureSchema as schema45 } from './schemas/mask-coverage'
+import { configureSchema as schema46 } from './schemas/median-denoise'
+import { configureSchema as schema47 } from './schemas/alpha-mask'
+import { configureSchema as schema48 } from './schemas/histogram-equalize'
+import { configureSchema as schema49 } from './schemas/emboss'
+import { configureSchema as schema50 } from './schemas/connected-components'
+import { configureSchema as schema51 } from './schemas/dither'
+import { configureSchema as schema52 } from './schemas/clahe'
+import { configureSchema as schema53 } from './schemas/sha256-dedupe'
 
-export const TOOLKIT_API_VERSION = '1.0'
-
-export type ToolkitApiTool =
-  | 'exif-cleaner'
-  | 'trim-image-borders'
-  | 'image-diff'
-  | 'image-size-report'
-  | 'nine-grid-slice'
-  | 'colorblind-sim'
-  | 'region-mosaic'
-  | 'palette-css'
-  | 'blurhash'
-  | 'icc-viewer'
-  | 'color-replace'
-  | 'animation-frames'
-  | 'extract-thumbnail'
-  | 'histogram-view'
-  | 'watermark'
-  | 'metadata-compare'
-  | 'unsharp-mask'
-  | 'chroma-key'
-  | 'exif-rename'
-  | 'long-image-slice'
-  | 'rgb-split'
-  | 'magic-format-detect'
-  | 'flatten-background'
-  | 'pixel-nearest'
-  | 'circle-crop'
-  | 'threshold'
-  | 'color-picker-contrast'
-  | 'exif-copyright'
-  | 'batch-flip'
-  | 'normal-map'
-  | 'add-border'
-  | 'duotone'
-  | 'alpha-extract'
-  | 'color-correct'
-  | 'pwa-icons'
-  | 'blank-detect'
-  | 'blend-modes'
-  | 'sprite-split'
-  | 'blur-detect'
-  | 'sprite-pack'
-  | 'exposure-detect'
-  | 'scale-measure'
-  | 'percent-crop'
-  | 'channel-merge'
-  | 'rotate-expand'
-  | 'mask-coverage'
-  | 'median-denoise'
-  | 'alpha-mask'
-  | 'histogram-equalize'
-  | 'emboss'
-  | 'connected-components'
-  | 'dither'
-  | 'clahe'
-export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA' | 'CORRECT' | 'PWA' | 'BLANK' | 'BLEND' | 'SPRITE' | 'FOCUS' | 'PACK' | 'EXPOSE' | 'SCALE' | 'MERGE' | 'ROTATE' | 'MASK' | 'MEDIAN' | 'ALPHAMASK' | 'HISTEQ' | 'EMBOSS' | 'CC' | 'DITHER' | 'CLAHE'
-
-export interface ToolkitMethodDescriptor {
-  name: string
-  kind: 'read' | 'write'
-  summary: string
-  input: Record<string, unknown>
+export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
+  'exif-cleaner': schema0,
+  'trim-image-borders': schema1,
+  'image-diff': schema2,
+  'image-size-report': schema3,
+  'nine-grid-slice': schema4,
+  'colorblind-sim': schema5,
+  'region-mosaic': schema6,
+  'palette-css': schema7,
+  'blurhash': schema8,
+  'icc-viewer': schema9,
+  'color-replace': schema10,
+  'animation-frames': schema11,
+  'extract-thumbnail': schema12,
+  'histogram-view': schema13,
+  'watermark': schema14,
+  'metadata-compare': schema15,
+  'unsharp-mask': schema16,
+  'chroma-key': schema17,
+  'exif-rename': schema18,
+  'long-image-slice': schema19,
+  'rgb-split': schema20,
+  'magic-format-detect': schema21,
+  'flatten-background': schema22,
+  'pixel-nearest': schema23,
+  'circle-crop': schema24,
+  'threshold': schema25,
+  'color-picker-contrast': schema26,
+  'exif-copyright': schema27,
+  'batch-flip': schema28,
+  'normal-map': schema29,
+  'add-border': schema30,
+  'duotone': schema31,
+  'alpha-extract': schema32,
+  'color-correct': schema33,
+  'pwa-icons': schema34,
+  'blank-detect': schema35,
+  'blend-modes': schema36,
+  'sprite-split': schema37,
+  'blur-detect': schema38,
+  'sprite-pack': schema39,
+  'exposure-detect': schema40,
+  'scale-measure': schema41,
+  'percent-crop': schema42,
+  'channel-merge': schema43,
+  'rotate-expand': schema44,
+  'mask-coverage': schema45,
+  'median-denoise': schema46,
+  'alpha-mask': schema47,
+  'histogram-equalize': schema48,
+  'emboss': schema49,
+  'connected-components': schema50,
+  'dither': schema51,
+  'clahe': schema52,
+  'sha256-dedupe': schema53,
 }
-
-const emptyInput = { type: 'object', properties: {}, additionalProperties: false }
-
-const bool = { type: 'boolean' }
-const num = { type: 'number' }
-const hex = { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' }
-const int = (minimum: number, maximum: number) => ({ type: 'integer', minimum, maximum })
-const numIn = (minimum: number, maximum: number, exclusive = false) => ({ type: 'number', ...(exclusive ? { exclusiveMinimum: minimum } : { minimum }), maximum })
-const intMin = (minimum: number) => ({ type: 'integer', minimum })
-const en = (...values: string[]) => ({ enum: values })
-const str = (maxLength: number, pattern?: string) => ({ type: 'string', maxLength, ...(pattern ? { pattern } : {}) })
-const o = (properties: Record<string, unknown>, required?: string[], allowExtra = false) => ({
-  type: 'object',
-  properties,
-  ...(required ? { required } : {}),
-  ...(allowExtra ? {} : { additionalProperties: false }),
-})
-
-const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
-  'exif-cleaner': o({ mode: en('gps', 'all'), fixOrientation: bool, keepColorProfile: bool }),
-  'trim-image-borders': o({ mode: en('transparent', 'color'), tolerance: int(0, 255), format: en('auto', 'png', 'jpeg') }),
-  'image-diff': o({ threshold: numIn(0, 1), diffColor: hex, mismatch: en('reject', 'pad') }),
-  'image-size-report': emptyInput,
-  'nine-grid-slice': o({ fit: en('cover', 'contain'), format: en('png', 'jpeg') }),
-  'colorblind-sim': o({ type: en('protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia'), anomalize: bool }),
-  'region-mosaic': o({
-    mode: en('solid', 'pixelate', 'blur'),
-    color: hex,
-    strength: int(2, 64),
-    regions: {
-      type: 'array',
-      maxItems: 20,
-      items: o(
-        { x: intMin(0), y: intMin(0), width: intMin(1), height: intMin(1) },
-        ['x', 'y', 'width', 'height'],
-        true,
-      ),
-    },
-  }),
-  'palette-css': o({ count: int(2, 10) }),
-  blurhash: o({ componentX: int(1, 9), componentY: int(1, 9) }),
-  'icc-viewer': emptyInput,
-  'color-replace': o({ target: hex, replacement: hex, tolerance: int(0, 100) }),
-  'animation-frames': emptyInput,
-  'extract-thumbnail': emptyInput,
-  'histogram-view': emptyInput,
-  watermark: o({
-    type: en('text', 'image'),
-    text: str(200),
-    fontSize: int(8, 200),
-    color: hex,
-    opacity: int(0, 100),
-    rotation: int(-180, 180),
-    position: en('top-left', 'top-right', 'bottom-left', 'bottom-right', 'center'),
-    tile: bool,
-    scale: int(5, 200),
-  }),
-  'metadata-compare': o({ revealSensitive: bool }),
-  'unsharp-mask': o({ radius: int(1, 12), amount: int(0, 300), threshold: int(0, 255) }),
-  'chroma-key': o({ keyColor: hex, tolerance: int(0, 100), edgeMode: en('hard', 'soft', 'despill'), softness: int(0, 100) }),
-  'exif-rename': o({ prefix: str(32), includeOriginalName: bool }),
-  'long-image-slice': o({ height: int(64, 4096), format: en('png', 'jpeg') }),
-  'rgb-split': emptyInput,
-  'magic-format-detect': emptyInput,
-  'flatten-background': o({ background: hex, format: en('png', 'jpeg') }),
-  'pixel-nearest': o({ factor: int(2, 16) }),
-  'circle-crop': o({ shape: en('circle', 'rounded'), radius: int(0, 50), offsetX: int(0, 100), offsetY: int(0, 100) }),
-  threshold: o({ mode: en('manual', 'otsu'), threshold: int(0, 255) }),
-  'color-picker-contrast': o({ backdrop: hex, text: hex, background: hex, active: en('text', 'background') }),
-  'exif-copyright': o({ artist: str(256), copyright: str(256) }),
-  'batch-flip': o({ horizontal: bool, vertical: bool }),
-  'normal-map': o({ strength: int(1, 20), boundary: en('clamp', 'wrap'), green: en('opengl', 'directx') }),
-  'add-border': o({ top: int(0, 4096), right: int(0, 4096), bottom: int(0, 4096), left: int(0, 4096), color: hex, transparent: bool }),
-  duotone: o({ shadow: hex, highlight: hex }),
-  'alpha-extract': emptyInput,
-  'color-correct': o({ reference: hex }),
-  'pwa-icons': o({ maskable: bool, background: hex }),
-  'blank-detect': o({ tolerance: int(0, 64) }),
-  'blend-modes': o({ mode: en('multiply', 'screen', 'overlay'), align: en('center', 'top-left', 'bottom-right') }),
-  'sprite-split': o({
-    frames: {
-      type: 'array',
-      minItems: 1,
-      maxItems: 128,
-      items: o(
-        {
-          name: str(60, '^[A-Za-z0-9][A-Za-z0-9._-]*$'),
-          x: intMin(0),
-          y: intMin(0),
-          w: intMin(1),
-          h: intMin(1),
-        },
-        ['name', 'x', 'y', 'w', 'h'],
-      ),
-    },
-  }),
-  'blur-detect': o({ threshold: int(0, 100000) }),
-  'sprite-pack': o({ maxWidth: int(4, 8192), padding: int(0, 16) }),
-  'exposure-detect': o({ low: int(0, 255), high: int(0, 255) }),
-  'scale-measure': o({
-    reference: o(
-      { x1: num, y1: num, x2: num, y2: num },
-      ['x1', 'y1', 'x2', 'y2'],
-    ),
-    unitLength: numIn(0, 1000000000, true),
-    unit: str(8, '^[A-Za-z]{1,8}$'),
-    segments: {
-      type: 'array',
-      maxItems: 20,
-      items: o(
-        {
-          name: str(64),
-          x1: num,
-          y1: num,
-          x2: num,
-          y2: num,
-        },
-        ['x1', 'y1', 'x2', 'y2'],
-      ),
-    },
-  }),
-  'percent-crop': o({
-    x: numIn(0, 100),
-    y: numIn(0, 100),
-    width: numIn(0, 100, true),
-    height: numIn(0, 100, true),
-  }),
-  'channel-merge': o({ alpha: bool }),
-  'rotate-expand': o({ angle: num }),
-  'mask-coverage': emptyInput,
-  'median-denoise': emptyInput,
-  'alpha-mask': emptyInput,
-  'histogram-equalize': emptyInput,
-  'emboss': emptyInput,
-  'connected-components': o({ threshold: int(0, 255) }),
-  dither: o({ mode: en('bayer', 'floyd-steinberg'), levels: { type: 'integer', enum: [2, 4, 8] } }),
-  clahe: o({ clipLimit: numIn(1, 10), tiles: int(2, 16) }),
-}
-
-export const toolkitLimits = {
-  maxFiles: MAX_TOOLKIT_FILES,
-  maxFileBytes: MAX_TOOLKIT_FILE_BYTES,
-  maxPixels: MAX_TOOLKIT_PIXELS,
-  maxEdge: MAX_TOOLKIT_EDGE,
-} as const
-
-const method = (name: string, kind: 'read' | 'write', summary: string, input: Record<string, unknown> = emptyInput): ToolkitMethodDescriptor => ({ name, kind, summary, input })
 
 export function toolkitMethods(tool: ToolkitApiTool): ToolkitMethodDescriptor[] {
-  const methods: ToolkitMethodDescriptor[] = [
-    method('capabilities', 'read', 'List input formats, limits, current files and whether this tool can process now.'),
-    method('getConfig', 'read', 'Read a copy of the current tool configuration.'),
-    method('configure', 'write', 'Partially update configuration. Invalid values are ignored or clamped and warnings are returned.', { type: 'object', properties: configureSchema[tool], additionalProperties: false }),
-    method('listFiles', 'read', 'List files already authorised by the user. Local paths are never exposed.'),
-  ]
-  if (tool === 'exif-cleaner' || tool === 'color-picker-contrast') {
-    methods.push(method('inspect', 'read', 'Return parsed metadata for the selected files (no paths, no image bytes).'))
-  }
-  methods.push(
-    method('process', 'write', 'Start processing the selected and authorised files with the current config or a config patch.', { type: 'object', properties: { config: { type: 'object', description: 'Optional partial configuration applied before processing.' } } }),
-    method('getJob', 'read', 'Read status, progress, failures and result metadata for a process job.', { type: 'object', properties: { jobId: { type: 'string' } }, required: ['jobId'] }),
-    method('cancel', 'write', 'Request cancellation of a running job at the next safe boundary.', { type: 'object', properties: { jobId: { type: 'string' } }, required: ['jobId'] }),
-    method('getLastError', 'read', 'Return the most recent stable error code and message, if any.'),
-    method('schema', 'read', 'Return this machine-readable method contract.'),
-  )
-  return methods
+  return buildMethods(tool, configureSchema[tool])
 }

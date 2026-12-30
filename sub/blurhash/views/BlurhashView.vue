@@ -59,7 +59,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue'
+import { ref } from 'vue'
 
 import '../../image-toolkit/toolkit.css'
 import '../../image-toolkit/i18n'
@@ -68,34 +68,29 @@ import ToolkitHeader from '../../image-toolkit/components/ToolkitHeader.vue'
 import ToolkitPreviewCard from '../../image-toolkit/components/ToolkitPreviewCard.vue'
 import ToolkitSingleFilePicker from '../../image-toolkit/components/ToolkitSingleFilePicker.vue'
 import ToolkitStatusCard from '../../image-toolkit/components/ToolkitStatusCard.vue'
-import { downloadBlob, formatBytes, isSupportedRasterFile, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS } from '../../image-toolkit/browser/image-io'
+import { downloadBlob, formatBytes, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS } from '../../image-toolkit/browser/image-io'
 import {
   DEFAULT_BLURHASH_CONFIG,
   normalizeBlurhashConfig,
   processBlurhashFile,
   type BlurhashProcessedResult,
 } from '../../image-toolkit/browser/blurhash-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/blurhash'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface BlurhashEntry { id: string; file: File }
 
 const config = ref({ ...DEFAULT_BLURHASH_CONFIG })
-const entries = shallowRef<BlurhashEntry[]>([])
 const showApi = ref(false)
-const lastAdd = ref<{ rejected: number } | null>(null)
-let idSequence = 0
 
-function listFiles(): Array<Record<string, unknown>> {
-  return entries.value.map((entry) => ({ id: entry.id, name: entry.file.name, size: entry.file.size, type: entry.file.type }))
-}
 
-const { failures, selectedResult, status, percent, isRunning, lastError, previewUrl, clearResults, cancelJob, runFromButton } =
+const { entries, lastAdd, clearFiles, onPick, failures, selectedResult, status, percent, isRunning, lastError, previewUrl, cancelJob, runFromButton } =
   useBatchWorkbench<BlurhashEntry, BlurhashProcessedResult, typeof config.value>({
     tool: 'blurhash',
     prefix: 'BLUR',
     jobPrefix: 'blurhash',
     zipPrefix: 'memejpg-blurhash',
-    entries,
+    picker: { idPrefix: 'blurhash' },
     config,
     normalizeConfig: normalizeBlurhashConfig,
     processFile: (entry, jobConfig, usedNames) => processBlurhashFile(entry.file, jobConfig, { id: entry.id, usedNames }),
@@ -106,7 +101,7 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
       previewWidth: result.previewWidth,
       previewHeight: result.previewHeight,
     }),
-    listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'blurhash',
@@ -116,23 +111,6 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
     }),
   })
 
-function clearFiles(): void {
-  if (isRunning.value) return
-  entries.value = []
-  lastAdd.value = null
-  clearResults()
-}
-function onPick(files: File[]): void {
-  if (isRunning.value || files.length === 0) return
-  clearFiles()
-  if (!isSupportedRasterFile(files[0])) {
-    lastAdd.value = { rejected: 1 }
-    return
-  }
-  idSequence += 1
-  entries.value = [{ id: `blurhash-${idSequence}`, file: files[0] }]
-  lastAdd.value = { rejected: Math.max(0, files.length - 1) }
-}
 function downloadHash(): void {
   const result = selectedResult.value
   if (result) downloadBlob(result.textBlob, result.name)

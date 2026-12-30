@@ -68,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue'
+import { ref } from 'vue'
 
 import '../../image-toolkit/toolkit.css'
 import '../../image-toolkit/i18n'
@@ -86,28 +86,23 @@ import {
   normalizePixelNearestConfig,
   type PixelNearestConfig,
 } from '../../image-toolkit/core/pixel-nearest'
-import { formatBytes, isSupportedRasterFile, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS } from '../../image-toolkit/browser/image-io'
+import { formatBytes, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS } from '../../image-toolkit/browser/image-io'
 import { processPixelFile, type PixelProcessedResult } from '../../image-toolkit/browser/pixel-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/pixel-nearest'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface PixelEntry { id: string; file: File }
 
 const config = ref<PixelNearestConfig>({ ...DEFAULT_PIXEL_NEAREST_CONFIG })
-const entries = shallowRef<PixelEntry[]>([])
 const showApi = ref(false)
-const lastAdd = ref<{ rejected: number } | null>(null)
-let idSequence = 0
 
-function listFiles(): Array<Record<string, unknown>> {
-  return entries.value.map((entry) => ({ id: entry.id, name: entry.file.name, size: entry.file.size, type: entry.file.type }))
-}
-const { failures, selectedResult, status, percent, isRunning, lastError, previewUrl, clearResults, cancelJob, runFromButton, downloadResult } =
+const { entries, lastAdd, clearFiles, onPick, failures, selectedResult, status, percent, isRunning, lastError, previewUrl, cancelJob, runFromButton, downloadResult } =
   useBatchWorkbench<PixelEntry, PixelProcessedResult, PixelNearestConfig>({
     tool: 'pixel-nearest',
     prefix: 'PIXEL',
     jobPrefix: 'pixel',
     zipPrefix: 'memejpg-pixel-nearest',
-    entries,
+    picker: { idPrefix: 'pixel' },
     config,
     normalizeConfig: normalizePixelNearestConfig,
     processFile: (entry, jobConfig, usedNames) => processPixelFile(entry.file, jobConfig, { id: entry.id, usedNames }),
@@ -119,7 +114,7 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
       outputHeight: result.outputHeight,
       totalPixels: result.totalPixels,
     }),
-    listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'pixel-nearest',
@@ -133,21 +128,4 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
     }),
   })
 
-function clearFiles(): void {
-  if (isRunning.value) return
-  entries.value = []
-  lastAdd.value = null
-  clearResults()
-}
-function onPick(files: File[]): void {
-  if (isRunning.value || files.length === 0) return
-  clearFiles()
-  if (!isSupportedRasterFile(files[0])) {
-    lastAdd.value = { rejected: 1 }
-    return
-  }
-  idSequence += 1
-  entries.value = [{ id: `pixel-${idSequence}`, file: files[0] }]
-  lastAdd.value = { rejected: Math.max(0, files.length - 1) }
-}
 </script>

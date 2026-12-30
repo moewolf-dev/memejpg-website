@@ -41,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, shallowRef } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import '../../image-toolkit/toolkit.css'
@@ -54,26 +54,21 @@ import ToolkitStatusCard from '../../image-toolkit/components/ToolkitStatusCard.
 import { DEFAULT_COPYRIGHT_CONFIG, normalizeCopyrightConfig, type CopyrightConfig } from '../../image-toolkit/core/exif'
 import { formatBytes, isJpegLike, MAX_TOOLKIT_FILE_BYTES } from '../../image-toolkit/browser/image-io'
 import { processCopyrightFile, type CopyrightProcessedResult } from '../../image-toolkit/browser/copyright-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/exif-copyright'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface CopyrightEntry { id: string; file: File }
 const { t } = useI18n()
 const config = ref<CopyrightConfig>({ ...DEFAULT_COPYRIGHT_CONFIG })
-const entries = shallowRef<CopyrightEntry[]>([])
 const showApi = ref(false)
-const lastAdd = ref<{ rejected: number } | null>(null)
-let idSequence = 0
 
-function listFiles(): Array<Record<string, unknown>> {
-  return entries.value.map((entry) => ({ id: entry.id, name: entry.file.name, size: entry.file.size, type: entry.file.type }))
-}
-const { failures, selectedResult, status, percent, isRunning, lastError, previewUrl, clearResults, cancelJob, runFromButton, downloadResult } =
+const { entries, lastAdd, clearFiles, onPick, failures, selectedResult, status, percent, isRunning, lastError, previewUrl, cancelJob, runFromButton, downloadResult } =
   useBatchWorkbench<CopyrightEntry, CopyrightProcessedResult, CopyrightConfig>({
     tool: 'exif-copyright',
     prefix: 'COPYRIGHT',
     jobPrefix: 'copyright',
     zipPrefix: 'memejpg-exif-copyright',
-    entries,
+    picker: { idPrefix: 'copyright', validate: (file) => isJpegLike(file.name, file.type) },
     config,
     normalizeConfig: normalizeCopyrightConfig,
     processFile: (entry, jobConfig, usedNames) => processCopyrightFile(entry.file, jobConfig, { id: entry.id, usedNames }),
@@ -87,7 +82,7 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
       width: result.width,
       height: result.height,
     }),
-    listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'exif-copyright',
@@ -107,21 +102,4 @@ const tagSummary = computed(() => {
   return [result.artist ? t('copyright.artist') : '', result.copyright ? t('copyright.copyright') : ''].filter(Boolean).join(' + ')
 })
 
-function clearFiles(): void {
-  if (isRunning.value) return
-  entries.value = []
-  lastAdd.value = null
-  clearResults()
-}
-function onPick(files: File[]): void {
-  if (isRunning.value || files.length === 0) return
-  clearFiles()
-  if (!isJpegLike(files[0].name, files[0].type)) {
-    lastAdd.value = { rejected: 1 }
-    return
-  }
-  idSequence += 1
-  entries.value = [{ id: `copyright-${idSequence}`, file: files[0] }]
-  lastAdd.value = { rejected: Math.max(0, files.length - 1) }
-}
 </script>

@@ -107,7 +107,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue'
+import { ref } from 'vue'
 
 import '../../image-toolkit/toolkit.css'
 import '../../image-toolkit/i18n'
@@ -117,34 +117,29 @@ import ToolkitPreviewCard from '../../image-toolkit/components/ToolkitPreviewCar
 import ToolkitSingleFilePicker from '../../image-toolkit/components/ToolkitSingleFilePicker.vue'
 import ToolkitStatusCard from '../../image-toolkit/components/ToolkitStatusCard.vue'
 import type { SliceConfig } from '../../image-toolkit/core/slice'
-import { downloadBlob, formatBytes, isSupportedRasterFile, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS } from '../../image-toolkit/browser/image-io'
+import { downloadBlob, formatBytes, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS } from '../../image-toolkit/browser/image-io'
 import {
   DEFAULT_SLICE_CONFIG,
   normalizeSliceConfig,
   processSliceFile,
   type SliceProcessedResult,
 } from '../../image-toolkit/browser/slice-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/nine-grid-slice'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface SliceEntry { id: string; file: File }
 
 const FITS: Array<SliceConfig['fit']> = ['cover', 'contain']
 const config = ref<SliceConfig>({ ...DEFAULT_SLICE_CONFIG })
-const entries = shallowRef<SliceEntry[]>([])
 const showApi = ref(false)
-const lastAdd = ref<{ rejected: number } | null>(null)
-let idSequence = 0
 
-function listFiles(): Array<Record<string, unknown>> {
-  return entries.value.map((entry) => ({ id: entry.id, name: entry.file.name, size: entry.file.size, type: entry.file.type }))
-}
-const { failures, selectedResult, status, percent, isRunning, lastError, previewUrl, clearResults, cancelJob, runFromButton } =
+const { entries, lastAdd, clearFiles, onPick, failures, selectedResult, status, percent, isRunning, lastError, previewUrl, cancelJob, runFromButton } =
   useBatchWorkbench<SliceEntry, SliceProcessedResult, SliceConfig>({
     tool: 'nine-grid-slice',
     prefix: 'SLICE',
     jobPrefix: 'slice',
     zipPrefix: 'memejpg-nine-grid-slice',
-    entries,
+    picker: { idPrefix: 'slice' },
     config,
     normalizeConfig: normalizeSliceConfig,
     processFile: (entry, jobConfig, usedNames) => processSliceFile(entry.file, jobConfig, { id: entry.id, usedNames }),
@@ -154,7 +149,7 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
       tileCount: result.tiles.length,
       tiles: result.tiles.map((tile) => ({ name: tile.name, width: tile.width, height: tile.height, bytes: tile.bytes })),
     }),
-    listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'nine-grid-slice',
@@ -165,23 +160,6 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
     }),
   })
 
-function clearFiles(): void {
-  if (isRunning.value) return
-  entries.value = []
-  lastAdd.value = null
-  clearResults()
-}
-function onPick(files: File[]): void {
-  if (isRunning.value || files.length === 0) return
-  clearFiles()
-  if (!isSupportedRasterFile(files[0])) {
-    lastAdd.value = { rejected: 1 }
-    return
-  }
-  idSequence += 1
-  entries.value = [{ id: `slice-${idSequence}`, file: files[0] }]
-  lastAdd.value = { rejected: Math.max(0, files.length - 1) }
-}
 function downloadSliceZip(): void {
   const result = selectedResult.value
   if (result) downloadBlob(result.archive, result.name)

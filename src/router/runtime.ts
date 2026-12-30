@@ -1,4 +1,6 @@
-import { computed, defineComponent, h, reactive, unref, type App, type Component } from 'vue'
+import { computed, defineComponent, h, reactive, ref, unref, type App, type Component } from 'vue'
+
+import { claimChunkRecovery, isChunkRecoveryInProgress, navigateForChunkRecovery } from './chunk-recovery'
 
 /**
  * Compact browser router for the site's actual needs: static routes plus a
@@ -44,6 +46,28 @@ const currentRoute = reactive<RouteLocation>({
   meta: {},
   matched: [],
 })
+
+export interface RouteLoadFailure {
+  fullPath: string
+}
+
+const routeLoadFailure = ref<RouteLoadFailure | null>(null)
+export function useRouteLoadError() {
+  return routeLoadFailure
+}
+
+let pendingRouteFullPath: string | null = null
+/** Requested route path for the in-flight lazy load; used by SPA recovery. */
+export function peekPendingRouteFullPath(): string | null {
+  return pendingRouteFullPath
+}
+
+/** Full navigation retry avoids the browser's cached rejected module fetch. */
+export function retryRouteLoad(): void {
+  const failure = routeLoadFailure.value
+  routeLoadFailure.value = null
+  navigateForChunkRecovery(failure?.fullPath ?? currentRoute.fullPath)
+}
 
 let activeRouter: RouterLike | null = null
 
@@ -152,12 +176,19 @@ function loadComponent(record: RouteRecord): Promise<Component> {
   if (record.resolved) return Promise.resolve(record.resolved)
   if (!record.resolving) {
     const loader = record.component as () => Promise<{ default?: Component } | Component>
-    record.resolving = Promise.resolve(loader()).then((module) => {
-      const loaded = module as { default?: Component }
-      const resolved = (loaded.default ?? module) as Component
-      record.resolved = resolved
-      return resolved
-    })
+    record.resolving = Promise.resolve(loader())
+      .then((module) => {
+        const loaded = module as { default?: Component }
+        const resolved = (loaded.default ?? module) as Component
+        if (!resolved) throw new Error('route module did not export a component')
+        record.resolved = resolved
+        return resolved
+      })
+      .catch((error) => {
+        // Clear the rejected promise so a later navigation attempt can retry.
+        record.resolving = undefined
+        throw error
+      })
   }
   return record.resolving
 }
@@ -169,9 +200,27 @@ async function navigate(to: unknown, replace: boolean, writeHistory = true): Pro
   const location = resolveLocation(to)
   const record = location.matched[location.matched.length - 1]
   if (record && typeof record.component === 'function' && !('render' in record.component) && !('setup' in record.component)) {
-    await loadComponent(record)
+    pendingRouteFullPath = location.fullPath
+    try {
+      await loadComponent(record)
+    } catch {
+      if (token !== navigationToken) return
+      if (claimChunkRecovery()) {
+        pendingRouteFullPath = null
+        navigateForChunkRecovery(location.fullPath)
+        return
+      }
+      if (isChunkRecoveryInProgress()) return
+      pendingRouteFullPath = null
+      routeLoadFailure.value = { fullPath: location.fullPath }
+      return
+    }
     if (token !== navigationToken) return
+    pendingRouteFullPath = null
+  } else if (token === navigationToken) {
+    pendingRouteFullPath = null
   }
+  routeLoadFailure.value = null
   if (writeHistory && typeof window !== 'undefined') {
     const state = window.history.state ?? {}
     if (replace) window.history.replaceState(state, '', location.fullPath)

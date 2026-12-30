@@ -2,6 +2,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { waitForCachedAssets, waitForSwPrecache } from '../helpers/sw-precache'
 
 /**
  * Offline support (G-06 / G-13 / G-17).
@@ -16,6 +18,9 @@ import { expect, test } from '@playwright/test'
 
 const FIXTURES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../fixtures/images/standard')
 const fixture = (name: string) => path.join(FIXTURES, name)
+const OFFLINE_MANIFEST = JSON.parse(
+  readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../dist/sw-manifest.json'), 'utf8'),
+) as { root: string[]; collage: string[]; assets: string[] }
 
 test.describe('offline', () => {
   test('reloads and still generates after the network is gone', async ({ page, context }) => {
@@ -31,9 +36,11 @@ test.describe('offline', () => {
     await page.getByTestId('collage-generate').click()
     await expect(page.getByTestId('collage-preview')).toBeVisible({ timeout: 60_000 })
 
-    // The worker must be controlling the page before we cut the network.
-    await page.waitForFunction(() => navigator.serviceWorker?.controller != null, undefined, { timeout: 20_000 })
-
+    // The worker must be controlling the page and finish its minimal precache
+    // (root + collage because this client is the collage route) before offline.
+    const stats = await waitForSwPrecache(page)
+    expect(stats.precacheGroups).toEqual(['root', 'collage'])
+    await waitForCachedAssets(page, OFFLINE_MANIFEST.assets)
     const cacheNames = await page.evaluate(() => caches.keys())
     expect(cacheNames.some((name) => name.startsWith('memejpg-collage-'))).toBe(true)
 
@@ -83,10 +90,52 @@ test.describe('offline', () => {
   })
 })
 
+test.describe('offline after one visit with deferred collage precache', () => {
+  test('loads root offline first, then collage caches through the active worker and still generates offline', async ({
+    page,
+    context,
+  }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+    const rootStats = await waitForSwPrecache(page)
+    expect(rootStats.precacheGroups).toEqual(['root'])
+    const cacheAfterRoot = await page.evaluate(async () => {
+      const names = await caches.keys()
+      const paths: string[] = []
+      for (const name of names) {
+        const cache = await caches.open(name)
+        for (const request of await cache.keys()) paths.push(new URL(request.url).pathname)
+      }
+      return paths
+    })
+    for (const file of OFFLINE_MANIFEST.collage) {
+      expect(cacheAfterRoot, `collage asset ${file} should not be precached on a root visit`).not.toContain(`/${file}`)
+    }
+
+    // Navigate to collage while the worker is already active: its fetch handler
+    // cache-first stores exactly the requested collage route + initial async deps.
+    await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByRole('heading', { name: 'Batch Image Collage Maker' })).toBeVisible()
+    await waitForCachedAssets(page, OFFLINE_MANIFEST.assets)
+
+    await context.setOffline(true)
+    try {
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await expect(page.getByRole('heading', { name: 'Batch Image Collage Maker' })).toBeVisible({ timeout: 30_000 })
+      await page.getByTestId('collage-file-input').setInputFiles([fixture('solid-red-64x48.png')])
+      await expect(page.getByText('1 image ready')).toBeVisible()
+      await page.getByTestId('collage-generate').click()
+      await expect(page.getByTestId('collage-preview')).toBeVisible({ timeout: 60_000 })
+    } finally {
+      await context.setOffline(false)
+    }
+  })
+})
+
 test.describe('cache bounds', () => {
   test('keeps the cache bounded and never evicts the offline shell', async ({ page }) => {
     await page.goto('/tools/batch-image-collage')
-    await page.waitForFunction(() => navigator.serviceWorker?.controller != null, undefined, { timeout: 20_000 })
+    await waitForSwPrecache(page)
 
     const stats = await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready

@@ -69,7 +69,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 
 import '../../image-toolkit/toolkit.css'
 import '../../image-toolkit/i18n'
@@ -78,35 +78,25 @@ import ToolkitHeader from '../../image-toolkit/components/ToolkitHeader.vue'
 import ToolkitSingleFilePicker from '../../image-toolkit/components/ToolkitSingleFilePicker.vue'
 import ToolkitStatusCard from '../../image-toolkit/components/ToolkitStatusCard.vue'
 import { CLIP_HIGH, CLIP_LOW, MAX_HISTOGRAM_SAMPLES, normalizeHistogramConfig, type HistogramConfig } from '../../image-toolkit/core/histogram'
-import {
-  isSupportedRasterFile,
-  MAX_TOOLKIT_EDGE,
-  MAX_TOOLKIT_FILE_BYTES,
-  MAX_TOOLKIT_PIXELS,
-} from '../../image-toolkit/browser/image-io'
+import { MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS } from '../../image-toolkit/browser/image-io'
 import { processHistogramFile, type HistogramProcessedResult } from '../../image-toolkit/browser/histogram-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/histogram-view'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface HistEntry { id: string; file: File }
 const CHANNELS = ['red', 'green', 'blue', 'luminance'] as const
 
 const config = ref<HistogramConfig>({})
-const entries = shallowRef<HistEntry[]>([])
 const showApi = ref(false)
-const lastAdd = ref<{ rejected: number } | null>(null)
 const sourceUrl = ref('')
-let idSequence = 0
 
-function listFiles(): Array<Record<string, unknown>> {
-  return entries.value.map((entry) => ({ id: entry.id, name: entry.file.name, size: entry.file.size, type: entry.file.type }))
-}
-const { failures, selectedResult, status, percent, isRunning, lastError, clearResults, cancelJob, runFromButton, downloadResult } =
+const { entries, lastAdd, clearFiles, onPick, failures, selectedResult, status, percent, isRunning, lastError, cancelJob, runFromButton, downloadResult } =
   useBatchWorkbench<HistEntry, HistogramProcessedResult, HistogramConfig>({
     tool: 'histogram-view',
     prefix: 'HIST',
     jobPrefix: 'hist',
     zipPrefix: 'memejpg-histogram-view',
-    entries,
+    picker: { idPrefix: 'hist', onClear: releaseSource, onAccept: showSource },
     config,
     normalizeConfig: normalizeHistogramConfig,
     processFile: (entry, jobConfig, usedNames) => processHistogramFile(entry.file, jobConfig, { id: entry.id, usedNames }),
@@ -126,7 +116,7 @@ const { failures, selectedResult, status, percent, isRunning, lastError, clearRe
         luminance: result.histogram.luminance,
       },
     }),
-    listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'histogram-view',
@@ -158,24 +148,9 @@ function releaseSource(): void {
   if (sourceUrl.value) URL.revokeObjectURL(sourceUrl.value)
   sourceUrl.value = ''
 }
-function clearFiles(): void {
-  if (isRunning.value) return
+function showSource(entry: HistEntry): void {
   releaseSource()
-  entries.value = []
-  lastAdd.value = null
-  clearResults()
-}
-function onPick(files: File[]): void {
-  if (isRunning.value || files.length === 0) return
-  clearFiles()
-  if (!isSupportedRasterFile(files[0])) {
-    lastAdd.value = { rejected: 1 }
-    return
-  }
-  idSequence += 1
-  entries.value = [{ id: `hist-${idSequence}`, file: files[0] }]
-  sourceUrl.value = URL.createObjectURL(files[0])
-  lastAdd.value = { rejected: Math.max(0, files.length - 1) }
+  sourceUrl.value = URL.createObjectURL(entry.file)
 }
 onBeforeUnmount(releaseSource)
 </script>

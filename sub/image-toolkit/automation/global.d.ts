@@ -55,6 +55,7 @@ declare global {
     memejpgConnectedComponents?: { apiVersion: string; v1: ToolkitApi }
     memejpgDither?: { apiVersion: string; v1: ToolkitApi }
     memejpgClahe?: { apiVersion: string; v1: ToolkitApi }
+    memejpgSha256Dedupe?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

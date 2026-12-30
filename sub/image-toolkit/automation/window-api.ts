@@ -1,5 +1,5 @@
 import { isImageToolkitErrorCode } from '../core/errors'
-import { TOOLKIT_API_VERSION, toolkitMethods, type ToolkitApiPrefix, type ToolkitApiTool, type ToolkitMethodDescriptor } from './schema'
+import { TOOLKIT_API_VERSION, toolkitMethods, type ToolkitApiPrefix, type ToolkitApiTool, type ToolkitMethodDescriptor } from './schema-core'
 
 export interface ToolkitApiError {
   code: string
@@ -34,6 +34,7 @@ export interface ToolkitAutomationHost {
   cancelJob(id: string): boolean
   lastError(): { code: string; message: string } | null
   minFiles?: number
+  configureSchema?: Record<string, unknown>
 }
 
 function fail<T>(prefix: string, code: string, message: string): ToolkitApiResult<T> {
@@ -154,7 +155,7 @@ export function createToolkitApi(host: ToolkitAutomationHost) {
     },
 
     schema(): ToolkitApiResult<{ version: string; methods: ToolkitMethodDescriptor[] }> {
-      return guarded(() => ok({ version: TOOLKIT_API_VERSION, methods: clone(toolkitMethods(host.tool)) }))
+      return guarded(() => ok({ version: TOOLKIT_API_VERSION, methods: clone(toolkitMethods(host.tool, host.configureSchema)) }))
     },
   }
 }
@@ -222,7 +223,8 @@ export function installToolkitApi(
     | 'memejpgEmboss'
     | 'memejpgConnectedComponents'
     | 'memejpgDither'
-    | 'memejpgClahe',
+    | 'memejpgClahe'
+    | 'memejpgSha256Dedupe',
 ): InstalledToolkitApi {
   const api = createToolkitApi(host)
   const holder = { apiVersion: TOOLKIT_API_VERSION, v1: api }

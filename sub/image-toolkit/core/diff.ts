@@ -1,4 +1,7 @@
 import type { ConfigWarning } from './exif'
+import { hexToRgb, normalizeHexColor } from './color'
+
+export { hexToRgb, normalizeHexColor } from './color'
 
 export type DiffMismatch = 'reject' | 'pad'
 
@@ -12,21 +15,6 @@ export const DEFAULT_DIFF_CONFIG: DiffConfig = {
   threshold: 0.1,
   diffColor: '#ff0000',
   mismatch: 'reject',
-}
-
-export function normalizeHexColor(value: unknown): string | null {
-  if (typeof value !== 'string') return null
-  const match = /^#?([0-9a-f]{6})$/i.exec(value.trim())
-  return match ? `#${match[1].toLowerCase()}` : null
-}
-
-export function hexToRgb(hex: string): [number, number, number] {
-  const normalized = normalizeHexColor(hex) ?? '#ff0000'
-  return [
-    parseInt(normalized.slice(1, 3), 16),
-    parseInt(normalized.slice(3, 5), 16),
-    parseInt(normalized.slice(5, 7), 16),
-  ]
 }
 
 export function normalizeDiffConfig(input: unknown, base: DiffConfig = DEFAULT_DIFF_CONFIG): { config: DiffConfig; warnings: ConfigWarning[] } {

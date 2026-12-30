@@ -71,6 +71,7 @@ const TOOL_SEO: Record<string, string> = {
   'connected-components': 'connected components, 4-connectivity, 连通域标记 组件计数',
   dither: 'image dithering, bayer, floyd-steinberg, error diffusion, 图片抖动 降色 灰度级',
   clahe: 'CLAHE, local contrast enhancement, limited adaptive histogram equalization, 局部对比度增强',
+  'sha256-dedupe': 'SHA-256 duplicate image finder, exact byte dedupe, deduplicate images, 图片去重 SHA-256 完全相同',
 }
 
 export function useSEO() {

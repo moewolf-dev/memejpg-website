@@ -213,14 +213,14 @@ function isDocsCopyPayload(value: unknown): value is DocsCopyPayload {
   if (typeof value !== 'object' || value === null) return false
   const payload = value as Partial<DocsCopyPayload>
   if (typeof payload.keys !== 'string' || typeof payload.values !== 'string') return false
-  const keys = payload.keys.split('\u001e')
+  const keys = payload.keys.split(']')
   const keySet = new Set(keys)
   if (keySet.size !== keys.length) return false
   if (!REQUIRED_DOC_KEYS.every((key) => keySet.has(key))) return false
-  const rows = payload.values.split('\u001d')
+  const rows = payload.values.split('|')
   if (rows.length !== FIT_LOCALES.length) return false
   return rows.every((row) => {
-    const values = row.split('\u001f')
+    const values = row.split('[')
     return values.length === keys.length && values.every((entry) => entry.trim() !== '')
   })
 }

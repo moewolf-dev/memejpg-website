@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -1811,7 +1811,33 @@ test.describe('image toolkit privacy audit (B1 + B2 + B3 + B4 + B5 + B6 + B7 + B
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('clahe', 'clahe:nav', 'clahe:process')
 
-    // 54. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 54. B25 exact SHA-256 duplicate dedupe (two selected names sharing identical raw bytes)
+    audit.setPhase('dedupe:nav')
+    await page.goto('/tools/sha256-dedupe?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgSha256Dedupe')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const dedupeFile = `secret-dedupe-${nonce}.png`
+    const dedupeCopy = `secret-dedupe-copy-${nonce}.png`
+    const dedupePng = await canvasPng(page, 20, 16, '#446688')
+    allMarkers.push(dedupeFile, dedupeCopy, nonce)
+    allSources.push(dedupePng)
+    audit.setPhase('dedupe:process')
+    await page.getByTestId('dedupe-file-input').setInputFiles([
+      { name: dedupeFile, mimeType: 'image/png', buffer: dedupePng },
+      { name: dedupeCopy, mimeType: 'image/png', buffer: dedupePng },
+    ])
+    const dedupeStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgSha256Dedupe: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgSha256Dedupe.v1.process(),
+    )
+    expect(dedupeStarted.ok).toBe(true)
+    if (!dedupeStarted.ok || !dedupeStarted.value) return
+    await waitForJob(page, 'memejpgSha256Dedupe', dedupeStarted.value.jobId)
+    await clickDownload(page, 'dedupe-download-json')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('sha256-dedupe', 'dedupe:nav', 'dedupe:process')
+
+    // 55. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

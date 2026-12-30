@@ -34,6 +34,7 @@
 | `VITE_IMAGE_TOOLKIT_B22_ENABLED` | `false` / `0` / `off` | 不注册 B22 站内工具路由：`/tools/connected-components` |
 | `VITE_IMAGE_TOOLKIT_B23_ENABLED` | `false` / `0` / `off` | 不注册 B23 站内工具路由：`/tools/dither` |
 | `VITE_IMAGE_TOOLKIT_B24_ENABLED` | `false` / `0` / `off` | 不注册 B24 站内工具路由：`/tools/clahe` |
+| `VITE_IMAGE_TOOLKIT_B25_ENABLED` | `false` / `0` / `off` | 不注册 B25 站内工具路由：`/tools/sha256-dedupe` |
 
 这是**不改代码的回滚路径**：在 Cloudflare Pages 设置里改变量 → 重新部署。若发现是构建产物本身的问题，再用部署历史一键回滚。
 
@@ -129,7 +130,7 @@ npm run type-check && npx eslint . --max-warnings=0 && npx vitest run
 npm run build-only && npm run verify:dist
 ```
 
-`verify:dist` 会断言：`dist/_headers` 含 `/sw.js` 规则、`dist/_redirects` 含 SPA 回退、`dist/sw.js` 存在、`dist/sw-manifest.json` 列了 assets、`sw.js` 没有被标成可缓存。
+`verify:dist` 会断言：`dist/_headers` 含 `/sw.js` 规则、`dist/_redirects` 含 SPA 回退、`dist/sw.js` 存在、`dist/sw-manifest.json` 是 v2 最小离线图（仅 root + collage，无其它工具/交互动态 chunk）且 `sw.js` 没有被标成可缓存。
 
 发布后（真浏览器抽检）：
 
@@ -164,3 +165,15 @@ npm run build-only && npm run verify:dist
 | 字体 URL 带 `?v=` | 同上 | SW 用 `ignoreSearch: true` |
 | Pages 未知路径返回 200 HTML | SW 把 HTML 当 JS 缓存导致白屏 | 写缓存前校验 `content-type` |
 | Vite 先绑 IPv6 回环 | Playwright `webServer.url` 用 `127.0.0.1` 会超时 | 用 `localhost` |
+
+## 8. JS 容量版本政策（B24/B25 起，100 款不逐批抬高）
+
+- **旧分块预算冻结**：`main 175`、`collage 90`、`imageFitWorkbench 45`、`documentPhoto 12`、`socialAvatar 12`、`html 4`、`initial 200` KiB gzip，不得为通过 CI 调整。
+- **一次性 100 款总门禁冻结**：旧 380 KiB 总上限随每工具独立异步路由改造废止；新总门禁 **950 KiB = 972,800 字节 gzip**，按 [`docs/BUNDLE-CAPACITY-100.md`](./docs/BUNDLE-CAPACITY-100.md) 的公式一次性计算。当前基线与公式（B24 `8a35c89` 实测、54 款自身/共享分布、剩余 46 款估算、拆分固定开销、10% 预备量）见该文档。**后续批次必须在既有总预算与 per-route 分档内交付，不得逐批抬高总门禁、per-route 分档或旧分块预算**；超出时先优化/拆分/共享，而不是改预算。
+- **计量口径**：Node `zlib.gzipSync` 默认参数；`check-bundle` 统计 `dist/` 下全部 `.js`（含 `assets/`、`tools/color-tone/`、`sw.js`、`blog/`），禁止把工具 JS 移到 `public/` 等不计费资源。
+- **per-route 固定分档**：公共视图 160、标准 toolkit 190、证件照/头像 180、拼图 205、`color-tone` 120 KiB gzip；每路由静态闭包来自 `dist/.vite/manifest.json`（含 `imports`/preload），未交互 `dynamicImports` 不计入静态档。每路由必须拥有唯一动态入口 chunk、自身真实实现（≥512 B gzip 且非 re-export 空壳），不得拉入其它工具入口；跨工具家族共享 chunk 需显式评审。
+- **构建期回退 flags 仍有效**：`VITE_COLLAGE_ENABLED=false`、`VITE_DOCUMENT_PHOTO_ENABLED=false`、`VITE_SOCIAL_AVATAR_ENABLED=false`、`VITE_IMAGE_TOOLKIT_ENABLED=false`、`VITE_IMAGE_TOOLKIT_B2_ENABLED=false` … `VITE_IMAGE_TOOLKIT_B25_ENABLED=false` 会在路由注册处移除对应路由，回滚无需改代码。
+- **最小离线 precache 与版本缓存**：`public/sw.js` 版本 `v6`；`sw-manifest.json` v2 由 Vite 真实构建图生成，只含 `root`（index/vendor JS+CSS + 共享 woff2，5 项）与 `collage`（拼图入口 JS/CSS + 首屏 PresetPicker/DiagnosticsPanel/ToolFaq，6 项，当前共 11 项 / 266,335 B ≈ 260 KiB gzip，其中 root 187.2 KiB、collage 72.9 KiB）。其它 54 个工具/证件照/头像/拼图交互动态 chunk（AnimationSettings/AutomationDialog/apng/gif）一律不预缓存，按实际请求由 fetch handler cache-first 缓存。`activate` 始终预缓存 root 组、`/` 与 `/tools/batch-image-collage` 文档壳及静态 svg/ico 壳；仅当激活客户端位于拼图路由才额外预缓存 collage 组；离线访问过的 root/collage 资产在 140 条上限与 30 天年龄清理中受保护。`/sw.js` 仍不可缓存；修改 SW 逻辑时同步更新 `VERSION` 并通过离线/SW 策略测试。
+- **SW 更新 waiting 生命周期**：`install` 仅在首次安装（无已有 `registration.active`）时 `skipWaiting()` 立即激活；已有旧活跃 worker/旧页面时不抢占、不删旧缓存，旧页面继续使用旧缓存/旧 chunk，等最后旧受控页面关闭后浏览器自然激活新版，`activate` 再清理旧缓存并只预缓存 root（保持 140/30 天/同源/内容类型/防白屏）。禁止通过删旧缓存掩盖旧标签回归；迁移测试与真实同源两构建回放覆盖旧标签可用、旧标签关闭后 v6 激活及新访问按需缓存。路由恢复测试使用真实同源 HTTP 版本回放（旧入口映射旧 hash 返回 HTML，恢复新文档/新入口返回新 hash 原构建 JS；另测同 hash 仍坏时八语错误/重试且不循环）。
+- **chunk 404 / 路由错误恢复**：生产构建在 router/app 启动前注册 Vite `vite:preloadError` 恢复监听，只有 `sessionStorage` 标记可成功写入时才 `preventDefault()` 并**单次恢复**（不循环）；标记已存在或 storage 不可访问时不吞掉 Vite/路由错误，由路由运行时进入错误状态并显示八语可读提示与重试按钮；路由 loader rejection 也有兜底恢复，并保留请求目标 `fullPath`（含 SPA 跳转），重试采用全页导航避免浏览器缓存失败模块。
+- **强制门禁**：`npm run check:bundle` 必须通过；生产预览的 `tests/e2e/performance/route-bundles.spec.ts`（禁用 SW 测页面静态闭包/分档/预加载/动态导入/主页桌面手机/chunk 恢复，不等同于含 SW 总下载量）、`tests/e2e/offline/precache-policy.spec.ts` / `chunk-recovery.spec.ts` / `precache-migration.spec.ts` / `service-worker.spec.ts`（允许 SW 的真实首访流量、最小预缓存、离线后再访问、迁移与八语错误重试）、`tests/e2e/functional/architecture-routes.spec.ts`（旧工具与 B25 导入→处理→下载）加入发布前回归；不得以删除/跳过用例或放宽阈值代替修复。

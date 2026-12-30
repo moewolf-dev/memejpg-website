@@ -59,6 +59,7 @@ import { CONTRAST_THRESHOLDS, contrastReport, DEFAULT_CONTRAST_CONFIG, hexToRgba
 import { asToolkitError, errorMessageKey, ToolkitError } from '../../image-toolkit/core/errors'
 import { decodeFileToRgba, MAX_TOOLKIT_FILE_BYTES } from '../../image-toolkit/browser/image-io'
 import { installToolkitApi, type InstalledToolkitApi, type ToolkitAutomationHost, type ToolkitJobSnapshot } from '../../image-toolkit/automation/window-api'
+import { configureSchema } from '../../image-toolkit/automation/schemas/color-picker-contrast'
 
 interface ContrastEntry { id: string; file: File }
 interface SourceImage { data: Uint8ClampedArray; width: number; height: number }
@@ -190,6 +191,7 @@ function installApi(): void {
   const host: ToolkitAutomationHost = {
     tool: 'color-picker-contrast',
     prefix: 'CONTRAST',
+    configureSchema,
     getCapabilities: () => ({
       apiVersion: '1.0',
       tool: 'color-picker-contrast',

@@ -51,7 +51,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue'
+import { ref } from 'vue'
 
 import '../../image-toolkit/toolkit.css'
 import '../../image-toolkit/i18n'
@@ -61,27 +61,22 @@ import ToolkitPreviewCard from '../../image-toolkit/components/ToolkitPreviewCar
 import ToolkitSingleFilePicker from '../../image-toolkit/components/ToolkitSingleFilePicker.vue'
 import ToolkitStatusCard from '../../image-toolkit/components/ToolkitStatusCard.vue'
 import { DEFAULT_NORMAL_MAP_CONFIG, normalizeNormalMapConfig, type NormalMapConfig } from '../../image-toolkit/core/normal-map'
-import { formatBytes, isSupportedRasterFile, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS } from '../../image-toolkit/browser/image-io'
+import { formatBytes, MAX_TOOLKIT_EDGE, MAX_TOOLKIT_FILE_BYTES, MAX_TOOLKIT_PIXELS } from '../../image-toolkit/browser/image-io'
 import { processNormalMapFile, type NormalMapProcessedResult } from '../../image-toolkit/browser/normal-map-process'
+import { configureSchema } from '../../image-toolkit/automation/schemas/normal-map'
 import { useBatchWorkbench } from '../../image-toolkit/composables/useBatchWorkbench'
 
 interface NormalEntry { id: string; file: File }
 const config = ref<NormalMapConfig>({ ...DEFAULT_NORMAL_MAP_CONFIG })
-const entries = shallowRef<NormalEntry[]>([])
 const showApi = ref(false)
-const lastAdd = ref<{ rejected: number } | null>(null)
-let idSequence = 0
 
-function listFiles(): Array<Record<string, unknown>> {
-  return entries.value.map((entry) => ({ id: entry.id, name: entry.file.name, size: entry.file.size, type: entry.file.type }))
-}
-const { failures, selectedResult, status, percent, isRunning, lastError, previewUrl, clearResults, cancelJob, runFromButton, downloadResult } =
+const { entries, lastAdd, clearFiles, onPick, failures, selectedResult, status, percent, isRunning, lastError, previewUrl, cancelJob, runFromButton, downloadResult } =
   useBatchWorkbench<NormalEntry, NormalMapProcessedResult, NormalMapConfig>({
     tool: 'normal-map',
     prefix: 'NORMAL',
     jobPrefix: 'normal',
     zipPrefix: 'memejpg-normal-map',
-    entries,
+    picker: { idPrefix: 'normal' },
     config,
     normalizeConfig: normalizeNormalMapConfig,
     processFile: (entry, jobConfig, usedNames) => processNormalMapFile(entry.file, jobConfig, { id: entry.id, usedNames }),
@@ -93,7 +88,7 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
       height: result.height,
       totalPixels: result.totalPixels,
     }),
-    listFiles,
+    configureSchema,
     capabilities: () => ({
       apiVersion: '1.0',
       tool: 'normal-map',
@@ -107,21 +102,4 @@ const { failures, selectedResult, status, percent, isRunning, lastError, preview
     }),
   })
 
-function clearFiles(): void {
-  if (isRunning.value) return
-  entries.value = []
-  lastAdd.value = null
-  clearResults()
-}
-function onPick(files: File[]): void {
-  if (isRunning.value || files.length === 0) return
-  clearFiles()
-  if (!isSupportedRasterFile(files[0])) {
-    lastAdd.value = { rejected: 1 }
-    return
-  }
-  idSequence += 1
-  entries.value = [{ id: `normal-${idSequence}`, file: files[0] }]
-  lastAdd.value = { rejected: Math.max(0, files.length - 1) }
-}
 </script>
