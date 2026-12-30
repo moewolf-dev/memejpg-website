@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25/B26 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25/B26/B27/B28 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -345,7 +345,7 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1–B27, 60 tools, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1–B28, 63 tools, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
     test.setTimeout(600_000)
     const audit = createAudit(context, page)
@@ -1973,6 +1973,78 @@ test.describe('image toolkit privacy audit (B1–B27, 60 tools, unblocked reques
     await clickDownload(page, 'match-download')
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('template-match', 'match:nav', 'match:process')
+
+    // 61. B28 edge-detect (Canny-style opaque edge map)
+    audit.setPhase('edge:nav')
+    await page.goto('/tools/edge-detect?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgEdgeDetect')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const edgeFile = `secret-edge-${nonce}.png`
+    const edgePng = await canvasPng(page, 20, 16, 'changed')
+    allMarkers.push(edgeFile, nonce)
+    allSources.push(edgePng)
+    audit.setPhase('edge:process')
+    await page.getByTestId('edge-file-input').setInputFiles({ name: edgeFile, mimeType: 'image/png', buffer: edgePng })
+    const edgeStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgEdgeDetect: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgEdgeDetect.v1.process(),
+    )
+    expect(edgeStarted.ok).toBe(true)
+    if (!edgeStarted.ok || !edgeStarted.value) return
+    await waitForJob(page, 'memejpgEdgeDetect', edgeStarted.value.jobId)
+    await clickDownload(page, 'edge-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('edge-detect', 'edge:nav', 'edge:process')
+
+    // 62. B28 alpha-shadow (alpha-derived drop shadow PNG)
+    audit.setPhase('shadow:nav')
+    await page.goto('/tools/alpha-shadow?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgAlphaShadow')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const shadowFile = `secret-shadow-${nonce}.png`
+    const shadowPng = await canvasPng(page, 20, 16, 'transparent-border')
+    allMarkers.push(shadowFile, nonce)
+    allSources.push(shadowPng)
+    audit.setPhase('shadow:process')
+    await page.getByTestId('shadow-file-input').setInputFiles({ name: shadowFile, mimeType: 'image/png', buffer: shadowPng })
+    const shadowStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgAlphaShadow: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgAlphaShadow.v1.process(),
+    )
+    expect(shadowStarted.ok).toBe(true)
+    if (!shadowStarted.ok || !shadowStarted.value) return
+    await waitForJob(page, 'memejpgAlphaShadow', shadowStarted.value.jobId)
+    await clickDownload(page, 'shadow-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('alpha-shadow', 'shadow:nav', 'shadow:process')
+
+    // 63. B28 ssim (local map PNG + verification JSON)
+    audit.setPhase('ssim:nav')
+    await page.goto('/tools/ssim?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgSsim')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const ssimFileA = `secret-ssim-a-${nonce}.png`
+    const ssimFileB = `secret-ssim-b-${nonce}.png`
+    const ssimPngA = await canvasPng(page, 20, 16, '#446688')
+    const ssimPngB = await canvasPng(page, 20, 16, 'changed')
+    allMarkers.push(ssimFileA, ssimFileB, nonce)
+    allSources.push(ssimPngA, ssimPngB)
+    audit.setPhase('ssim:process')
+    await page.getByTestId('ssim-file-input').setInputFiles([
+      { name: ssimFileA, mimeType: 'image/png', buffer: ssimPngA },
+      { name: ssimFileB, mimeType: 'image/png', buffer: ssimPngB },
+    ])
+    const ssimStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgSsim: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgSsim.v1.process(),
+    )
+    expect(ssimStarted.ok).toBe(true)
+    if (!ssimStarted.ok || !ssimStarted.value) return
+    await waitForJob(page, 'memejpgSsim', ssimStarted.value.jobId)
+    await clickDownload(page, 'ssim-download')
+    await clickDownload(page, 'ssim-download-json')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('ssim', 'ssim:nav', 'ssim:process')
 
     // 61. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())

@@ -29,6 +29,7 @@ import {
   isImageToolkitB25Enabled,
   isImageToolkitB26Enabled,
   isImageToolkitB27Enabled,
+  isImageToolkitB28Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -574,6 +575,14 @@ const router = createRouter({
             name: 'template-match',
             component: () => import('../../sub/template-match/views/TemplateMatchView.vue'),
           },
+        ]
+      : []),
+    // B28 image toolkit pages (source: sub/edge-detect, sub/alpha-shadow, sub/ssim).
+    ...(isImageToolkitB28Enabled()
+      ? [
+          { path: '/tools/edge-detect', name: 'edge-detect', component: () => import('../../sub/edge-detect/views/EdgeDetectView.vue') },
+          { path: '/tools/alpha-shadow', name: 'alpha-shadow', component: () => import('../../sub/alpha-shadow/views/AlphaShadowView.vue') },
+          { path: '/tools/ssim', name: 'ssim', component: () => import('../../sub/ssim/views/SsimView.vue') },
         ]
       : []),
     {

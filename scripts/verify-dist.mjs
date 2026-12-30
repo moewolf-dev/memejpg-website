@@ -176,6 +176,9 @@ requireFile(
     text.includes('/tools/levels') &&
     text.includes('/tools/defringe') &&
     text.includes('/tools/template-match') &&
+    text.includes('/tools/edge-detect') &&
+    text.includes('/tools/alpha-shadow') &&
+    text.includes('/tools/ssim') &&
     text.includes('/tools/channel-merge') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',

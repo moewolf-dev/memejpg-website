@@ -105,7 +105,13 @@ sub/<slug>/
 | `sub/clahe/` | `/tools/clahe` | CLAHE 局部对比度增强：方阵分块直方图裁剪与确定性超额重分配、逐块 CDF LUT、按相邻块中心双线性插值、反射填充、透明排除/Alpha 保留、真实灰阶 PNG，`window.memejpgClahe.v1` |
 | `sub/sha256-dedupe/` | `/tools/sha256-dedupe` | 完全相同图片去重（SHA-256）：原始字节 NOT 解码重编码、SHA-256+大小索引后分块字节确认、保留选入顺序/同名重复记录、重复组与可解释节省空间、本地 JSON/CSV 清单，`window.memejpgSha256Dedupe.v1` |
 | `sub/image-fit-tools/` | （共享模块） | 上述两个 image-fit 工具共享的几何、配置、预置、渲染、任务和 MCP 页面 API |
-| `sub/image-toolkit/` | （共享模块） | B1–B25 五十四个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
+| `sub/levels/` | `/tools/levels` | 色阶与真实输入直方图：手动输入/输出黑白点与 gamma、保留 alpha、净化 PNG，`window.memejpgLevels.v1` |
+| `sub/defringe/` | `/tools/defringe` | 透明边缘去色溢：以不透明邻居均值替换半透明 RGB、前后对比、净化 PNG，`window.memejpgDefringe.v1` |
+| `sub/template-match/` | `/tools/template-match` | 同尺度灰度 NCC 模板匹配：透明与零方差规则、标记 PNG 与稳定 JSON，`window.memejpgTemplateMatch.v1` |
+| `sub/edge-detect/` | `/tools/edge-detect` | Canny 边缘检测：灰度/高斯/Sobel/NMS/双阈值/滞后连接、透明按黑、0/255 不透明 PNG，`window.memejpgEdgeDetect.v1` |
+| `sub/alpha-shadow/` | `/tools/alpha-shadow` | 透明图投影：真实 alpha 生成柔和阴影、颜色/不透明度/正负偏移/模糊、扩画布不裁切、source-over PNG，`window.memejpgAlphaShadow.v1` |
+| `sub/ssim/` | `/tools/ssim` | 等尺寸双图局部 SSIM：背景合成与 Rec.709 亮度、奇数窗口与 reflect-101 边界、真实映射/均值、可视化 PNG 与核验 JSON，`window.memejpgSsim.v1` |
+| `sub/image-toolkit/` | （共享模块） | B1–B28 六十三个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

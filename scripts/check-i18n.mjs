@@ -24,9 +24,18 @@ import { DOCUMENT_PHOTO_CATALOG } from '../sub/document-photo-resizer/i18n/catal
 import { IMAGE_FIT_CATALOG } from '../sub/image-fit-tools/i18n/catalog.ts'
 import { IMAGE_TOOLKIT_CATALOG } from '../sub/image-toolkit/i18n/catalog.ts'
 import { SOCIAL_AVATAR_CATALOG } from '../sub/social-avatar-maker/i18n/catalog.ts'
+import { edgeB28Catalog } from '../sub/edge-detect/i18n.ts'
+import { shadowB28Catalog } from '../sub/alpha-shadow/i18n.ts'
+import { ssimB28Catalog } from '../sub/ssim/i18n.ts'
 import { validatePackedCatalog } from '../sub/image-fit-tools/i18n/packed.ts'
 
+import { expandFitCatalog, FIT_LOCALES } from '../sub/image-fit-tools/i18n/base.ts'
+
 const SITE_LOCALES = ['en', 'zh', 'ja', 'es', 'nl', 'ko', 'fr', 'de']
+const expandB28 = (catalog) => Object.fromEntries(FIT_LOCALES.map((locale) => [locale, expandFitCatalog(catalog, locale)]))
+const edgeB28Messages = expandB28(edgeB28Catalog)
+const shadowB28Messages = expandB28(shadowB28Catalog)
+const ssimB28Messages = expandB28(ssimB28Catalog)
 
 /** Brand and format names legitimately stay as-is in every locale. */
 const LEFT_OVER_ALLOWLIST = new Set([
@@ -171,6 +180,9 @@ const toolDictionaries = [
   ['documentPhoto', DOCUMENT_PHOTO_LOCALES, documentPhotoMessages],
   ['socialAvatar', SOCIAL_AVATAR_LOCALES, socialAvatarMessages],
   ['imageToolkit', IMAGE_TOOLKIT_LOCALES, imageToolkitMessages],
+  ['edgeB28', FIT_LOCALES, edgeB28Messages],
+  ['shadowB28', FIT_LOCALES, shadowB28Messages],
+  ['ssimB28', FIT_LOCALES, ssimB28Messages],
   ['docs', DOCS_LOCALES, docsMessages],
 ]
 
@@ -183,7 +195,6 @@ for (const [label, locales, trees] of toolDictionaries) {
 }
 
 // --- site dictionaries: compact row catalog expanded for each locale -----------------
-const { expandFitCatalog } = await import(new URL('../sub/image-fit-tools/i18n/base.ts', import.meta.url).href)
 const siteTrees = Object.fromEntries(
   SITE_LOCALES.map((locale) => [locale, expandFitCatalog(SITE_CATALOG, locale)]),
 )
@@ -195,6 +206,9 @@ for (const [label, catalog] of [
   ['documentPhoto', DOCUMENT_PHOTO_CATALOG],
   ['socialAvatar', SOCIAL_AVATAR_CATALOG],
   ['imageToolkit', IMAGE_TOOLKIT_CATALOG],
+  ['edgeB28', edgeB28Catalog],
+  ['shadowB28', shadowB28Catalog],
+  ['ssimB28', ssimB28Catalog],
   ['docs', DOCS_CATALOG],
 ]) for (const problem of validatePackedCatalog(catalog, SITE_LOCALES.length)) problems.push(`${label}: ${problem}`)
 const lazyDocs = JSON.parse(readFileSync(new URL('../public/docs-i18n.json', import.meta.url), 'utf8'))

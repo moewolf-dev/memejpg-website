@@ -10,6 +10,9 @@ import { IMAGE_FIT_CATALOG } from '../../sub/image-fit-tools/i18n/catalog'
 import { validatePackedCatalog } from '../../sub/image-fit-tools/i18n/packed'
 import { SOCIAL_AVATAR_CATALOG } from '../../sub/social-avatar-maker/i18n/catalog'
 import { IMAGE_TOOLKIT_CATALOG } from '../../sub/image-toolkit/i18n/catalog'
+import { edgeB28Catalog } from '../../sub/edge-detect/i18n'
+import { shadowB28Catalog } from '../../sub/alpha-shadow/i18n'
+import { ssimB28Catalog } from '../../sub/ssim/i18n'
 
 describe('packed catalogs', () => {
   it('keeps all shipped catalogs free of delimiter conflicts and balanced across eight locales', () => {
@@ -20,6 +23,9 @@ describe('packed catalogs', () => {
       DOCUMENT_PHOTO_CATALOG,
       SOCIAL_AVATAR_CATALOG,
       IMAGE_TOOLKIT_CATALOG,
+      edgeB28Catalog,
+      shadowB28Catalog,
+      ssimB28Catalog,
       DOCS_CATALOG,
     ]) {
       expect(validatePackedCatalog(catalog)).toEqual([])

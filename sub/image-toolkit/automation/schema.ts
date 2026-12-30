@@ -60,6 +60,9 @@ import { configureSchema as schema56 } from './schemas/damaged-detect'
 import { configureSchema as schema57 } from './schemas/levels'
 import { configureSchema as schema58 } from './schemas/defringe'
 import { configureSchema as schema59 } from './schemas/template-match'
+import { configureSchema as schema60 } from './schemas/edge-detect'
+import { configureSchema as schema61 } from './schemas/alpha-shadow'
+import { configureSchema as schema62 } from './schemas/ssim'
 
 export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
   'exif-cleaner': schema0,
@@ -122,6 +125,9 @@ export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = 
   levels: schema57,
   defringe: schema58,
   'template-match': schema59,
+  'edge-detect': schema60,
+  'alpha-shadow': schema61,
+  ssim: schema62,
 }
 
 export function toolkitMethods(tool: ToolkitApiTool): ToolkitMethodDescriptor[] {

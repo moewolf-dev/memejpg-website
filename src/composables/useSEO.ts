@@ -78,6 +78,9 @@ const TOOL_SEO: Record<string, string> = {
   levels: 'levels, histogram, black point, white point, gamma, output levels, 色阶 直方图 输入黑点 白点 gamma 输出色阶',
   defringe: 'defringe, remove color fringe, transparent edge color, alpha edge cleanup, 去色溢 透明边缘 颜色去边',
   'template-match': 'template matching, normalized cross-correlation, NCC, find image region, 模板匹配 归一化相关 找小图位置',
+  'edge-detect': 'Canny edge, 边缘检测',
+  'alpha-shadow': 'drop shadow, 透明投影',
+  ssim: 'SSIM, 结构相似度',
 }
 
 export function useSEO() {

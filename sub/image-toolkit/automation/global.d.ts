@@ -62,6 +62,9 @@ declare global {
     memejpgLevels?: { apiVersion: string; v1: ToolkitApi }
     memejpgDefringe?: { apiVersion: string; v1: ToolkitApi }
     memejpgTemplateMatch?: { apiVersion: string; v1: ToolkitApi }
+    memejpgEdgeDetect?: { apiVersion: string; v1: ToolkitApi }
+    memejpgAlphaShadow?: { apiVersion: string; v1: ToolkitApi }
+    memejpgSsim?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

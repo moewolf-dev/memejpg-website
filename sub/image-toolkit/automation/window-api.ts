@@ -230,7 +230,10 @@ export function installToolkitApi(
     | 'memejpgDamagedDetect'
     | 'memejpgLevels'
     | 'memejpgDefringe'
-    | 'memejpgTemplateMatch',
+    | 'memejpgTemplateMatch'
+    | 'memejpgEdgeDetect'
+    | 'memejpgAlphaShadow'
+    | 'memejpgSsim',
 ): InstalledToolkitApi {
   const api = createToolkitApi(host)
   const holder = { apiVersion: TOOLKIT_API_VERSION, v1: api }

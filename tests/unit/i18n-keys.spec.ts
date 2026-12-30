@@ -10,6 +10,10 @@ import { documentPhotoMessages } from '../../sub/document-photo-resizer/i18n/mes
 import { socialAvatarMessages } from '../../sub/social-avatar-maker/i18n/messages'
 import { imageToolkitMessages } from '../../sub/image-toolkit/i18n/messages'
 import { docsMessages } from '../../src/docs/messages'
+import { expandFitCatalog } from '../../sub/image-fit-tools/i18n/base'
+import { edgeB28Catalog } from '../../sub/edge-detect/i18n'
+import { shadowB28Catalog } from '../../sub/alpha-shadow/i18n'
+import { ssimB28Catalog } from '../../sub/ssim/i18n'
 
 /**
  * Every `$t('...')` / `t('...')` key must exist.
@@ -48,6 +52,9 @@ const dictionaries = [
   documentPhotoMessages.en as Record<string, unknown>,
   socialAvatarMessages.en as Record<string, unknown>,
   imageToolkitMessages.en as Record<string, unknown>,
+  expandFitCatalog(edgeB28Catalog, 'en'),
+  expandFitCatalog(shadowB28Catalog, 'en'),
+  expandFitCatalog(ssimB28Catalog, 'en'),
   docsMessages.en as Record<string, unknown>,
 ]
 

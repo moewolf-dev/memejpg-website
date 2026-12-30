@@ -92,6 +92,9 @@ const ROWS: Array<[number, string, string, string?]> = [
   [81, 'levels', 'mdi-tune-variant'],
   [82, 'defringe', 'mdi-auto-fix'],
   [83, 'templateMatch', 'mdi-magnify'],
+  [84, 'edgeDetect', 'mdi-image-filter-hdr'],
+  [85, 'alphaShadow', 'mdi-image-edit'],
+  [86, 'ssim', 'mdi-compare'],
 ]
 
 export const tools: Tool[] = ROWS.map(([id, key, icon, target]) => ({

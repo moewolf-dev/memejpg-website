@@ -30,6 +30,9 @@ export type B14Tool =
   | 'levels'
   | 'defringe'
   | 'template-match'
+  | 'edge-detect'
+  | 'alpha-shadow'
+  | 'ssim'
 
 export interface B14Config {
   centerX?: number
@@ -71,6 +74,14 @@ export interface B14Config {
   outputMax?: number
   gamma?: number
   radius?: number
+  lowThreshold?: number
+  highThreshold?: number
+  opacity?: number
+  offsetX?: number
+  offsetY?: number
+  blurRadius?: number
+  background?: string
+  windowSize?: number
 }
 
 export interface B14Entry {
