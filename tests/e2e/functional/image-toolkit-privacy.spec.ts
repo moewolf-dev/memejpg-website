@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25/B26/B27/B28/B29 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25/B26/B27/B28/B29/B30 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -353,7 +353,7 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1–B29, 66 tools, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1–B30, 69 tools, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
     test.setTimeout(600_000)
     const audit = createAudit(context, page)
@@ -2135,7 +2135,80 @@ test.describe('image toolkit privacy audit (B1–B29, 66 tools, unblocked reques
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('phash-group', 'phash:nav', 'phash:process')
 
-    // 67. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 67. B30 responsive-pack (multi-width ZIP + picture/srcset HTML)
+    audit.setPhase('resp:nav')
+    await page.goto('/tools/responsive-pack?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgResponsivePack')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const respFile = `secret-resp-${nonce}.png`
+    const respPng = await canvasPng(page, 20, 16, 'changed')
+    allMarkers.push(respFile, nonce)
+    allSources.push(respPng)
+    audit.setPhase('resp:process')
+    await page.getByTestId('resp-file-input').setInputFiles({ name: respFile, mimeType: 'image/png', buffer: respPng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgResponsivePack: { v1: { configure(x: unknown): unknown } } }).memejpgResponsivePack.v1.configure({ widths: [10, 20], format: 'png' }),
+    )
+    const respStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgResponsivePack: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgResponsivePack.v1.process(),
+    )
+    expect(respStarted.ok).toBe(true)
+    if (!respStarted.ok || !respStarted.value) return
+    await waitForJob(page, 'memejpgResponsivePack', respStarted.value.jobId)
+    await clickDownload(page, 'resp-download-zip')
+    await clickDownload(page, 'resp-download-html')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('responsive-pack', 'resp:nav', 'resp:process')
+
+    // 68. B30 deskew (manual fallback affine correction to keep the privacy fixture deterministic)
+    audit.setPhase('deskew:nav')
+    await page.goto('/tools/deskew?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgDeskew')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const deskewFile = `secret-deskew-${nonce}.png`
+    const deskewPng = await canvasPng(page, 40, 32, 'document')
+    allMarkers.push(deskewFile, nonce)
+    allSources.push(deskewPng)
+    audit.setPhase('deskew:process')
+    await page.getByTestId('deskew-file-input').setInputFiles({ name: deskewFile, mimeType: 'image/png', buffer: deskewPng })
+    await page.evaluate(() =>
+      (window as unknown as { memejpgDeskew: { v1: { configure(x: unknown): unknown } } }).memejpgDeskew.v1.configure({ auto: false, angle: 1.5, background: '#ffffff' }),
+    )
+    const deskewStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgDeskew: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgDeskew.v1.process(),
+    )
+    expect(deskewStarted.ok).toBe(true)
+    if (!deskewStarted.ok || !deskewStarted.value) return
+    await waitForJob(page, 'memejpgDeskew', deskewStarted.value.jobId)
+    await clickDownload(page, 'deskew-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('deskew', 'deskew:nav', 'deskew:process')
+
+    // 69. B30 posterize (per-channel levels PNG)
+    audit.setPhase('posterize:nav')
+    await page.goto('/tools/posterize?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgPosterize')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const posterizeFile = `secret-posterize-${nonce}.png`
+    const posterizePng = await canvasPng(page, 20, 16, 'changed')
+    allMarkers.push(posterizeFile, nonce)
+    allSources.push(posterizePng)
+    audit.setPhase('posterize:process')
+    await page.getByTestId('posterize-file-input').setInputFiles({ name: posterizeFile, mimeType: 'image/png', buffer: posterizePng })
+    const posterizeStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgPosterize: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgPosterize.v1.process(),
+    )
+    expect(posterizeStarted.ok).toBe(true)
+    if (!posterizeStarted.ok || !posterizeStarted.value) return
+    await waitForJob(page, 'memejpgPosterize', posterizeStarted.value.jobId)
+    await clickDownload(page, 'posterize-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('posterize', 'posterize:nav', 'posterize:process')
+
+    // 70. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

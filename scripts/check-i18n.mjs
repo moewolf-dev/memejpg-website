@@ -30,6 +30,9 @@ import { ssimB28Catalog } from '../sub/ssim/i18n.ts'
 import { straightenB29Catalog } from '../sub/perspective-straighten/i18n.ts'
 import { maskCompositeB29Catalog } from '../sub/mask-composite/i18n.ts'
 import { phashB29Catalog } from '../sub/phash-group/i18n.ts'
+import { responsiveB30Catalog } from '../sub/responsive-pack/i18n.ts'
+import { deskewB30Catalog } from '../sub/deskew/i18n.ts'
+import { posterizeB30Catalog } from '../sub/posterize/i18n.ts'
 import { validatePackedCatalog } from '../sub/image-fit-tools/i18n/packed.ts'
 
 import { expandFitCatalog, FIT_LOCALES } from '../sub/image-fit-tools/i18n/base.ts'
@@ -42,6 +45,9 @@ const ssimB28Messages = expandB28(ssimB28Catalog)
 const straightenB29Messages = expandB28(straightenB29Catalog)
 const maskCompositeB29Messages = expandB28(maskCompositeB29Catalog)
 const phashB29Messages = expandB28(phashB29Catalog)
+const responsiveB30Messages = expandB28(responsiveB30Catalog)
+const deskewB30Messages = expandB28(deskewB30Catalog)
+const posterizeB30Messages = expandB28(posterizeB30Catalog)
 
 /** Brand and format names legitimately stay as-is in every locale. */
 const LEFT_OVER_ALLOWLIST = new Set([
@@ -193,6 +199,9 @@ const toolDictionaries = [
   ['straightenB29', FIT_LOCALES, straightenB29Messages],
   ['maskCompositeB29', FIT_LOCALES, maskCompositeB29Messages],
   ['phashB29', FIT_LOCALES, phashB29Messages],
+  ['responsiveB30', FIT_LOCALES, responsiveB30Messages],
+  ['deskewB30', FIT_LOCALES, deskewB30Messages],
+  ['posterizeB30', FIT_LOCALES, posterizeB30Messages],
   ['docs', DOCS_LOCALES, docsMessages],
 ]
 
@@ -222,6 +231,9 @@ for (const [label, catalog] of [
   ['straightenB29', straightenB29Catalog],
   ['maskCompositeB29', maskCompositeB29Catalog],
   ['phashB29', phashB29Catalog],
+  ['responsiveB30', responsiveB30Catalog],
+  ['deskewB30', deskewB30Catalog],
+  ['posterizeB30', posterizeB30Catalog],
   ['docs', DOCS_CATALOG],
 ]) for (const problem of validatePackedCatalog(catalog, SITE_LOCALES.length)) problems.push(`${label}: ${problem}`)
 const lazyDocs = JSON.parse(readFileSync(new URL('../public/docs-i18n.json', import.meta.url), 'utf8'))

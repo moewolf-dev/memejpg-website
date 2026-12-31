@@ -84,6 +84,9 @@ const TOOL_SEO: Record<string, string> = {
   'perspective-straighten': 'document scanner, perspective correction, straighten documents, 文档扫描 透视校正 拉直',
   'mask-composite': 'mask composite, three image mask, source-over alpha, 蒙版合成 三图 source-over',
   'phash-group': 'perceptual hash, block hash, Hamming distance, image grouping, 感知哈希 汉明距离 相似分组',
+  'responsive-pack': 'responsive images, srcset, picture, multiple widths, 响应式图片 srcset 多宽度',
+  deskew: 'deskew, scan skew, text line angle, affine correction, 扫描纠偏 倾斜校正 文字行',
+  posterize: 'posterize, color levels, per channel, 色调分离 海报化 逐通道',
 }
 
 export function useSEO() {

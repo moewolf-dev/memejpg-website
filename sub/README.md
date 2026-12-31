@@ -114,7 +114,10 @@ sub/<slug>/
 | `sub/perspective-straighten/` | `/tools/perspective-straighten` | 文档透视拉直：自动边框检测与四角拖动兜底、真实逆透视单应、拒绝退化/自交/非凸四角、双线性预乘 Alpha、净化 PNG，`window.memejpgPerspectiveStraighten.v1` |
 | `sub/mask-composite/` | `/tools/mask-composite` | 等尺寸三图蒙版合成：前景、背景、灰度蒙版、straight-alpha source-over、保留真实 Alpha、区别于单图 alpha-mask，`window.memejpgMaskComposite.v1` |
 | `sub/phash-group/` | `/tools/phash-group` | 块均值感知哈希近似分组：汉明距离阈值、单链连通组与链式示例、可解释 JSON 报告、误判说明、非字节去重且不删除文件，`window.memejpgPhashGroup.v1` |
-| `sub/image-toolkit/` | （共享模块） | B1–B29 六十六个图片工具共享的纯逻辑、浏览器管线、批量队列、按工具懒加载 i18n 与 MCP 页面 API |
+| `sub/responsive-pack/` | `/tools/responsive-pack` | 响应式图片套图：单图多宽度不放大、真实编码 MIME 魔数校验、安全相对路径 picture/srcset HTML 与 ZIP，`window.memejpgResponsivePack.v1` |
+| `sub/deskew/` | `/tools/deskew` | 扫描件自动纠偏：文字行投影估角/方向/置信度、扩画布仿射纠偏、低置信度手动角度回退，`window.memejpgDeskew.v1` |
+| `sub/posterize/` | `/tools/posterize` | 逐通道 2–8 级海报化：保留真实 Alpha、全透明清零隐藏 RGB、净化 PNG，`window.memejpgPosterize.v1` |
+| `sub/image-toolkit/` | （共享模块） | B1–B30 六十九个图片工具共享的纯逻辑、浏览器管线、批量队列、按工具懒加载 i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

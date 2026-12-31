@@ -69,7 +69,10 @@ export type ToolkitApiTool =
   | 'perspective-straighten'
   | 'mask-composite'
   | 'phash-group'
-export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA' | 'CORRECT' | 'PWA' | 'BLANK' | 'BLEND' | 'SPRITE' | 'FOCUS' | 'PACK' | 'EXPOSE' | 'SCALE' | 'MERGE' | 'ROTATE' | 'MASK' | 'MEDIAN' | 'ALPHAMASK' | 'HISTEQ' | 'EMBOSS' | 'CC' | 'DITHER' | 'CLAHE' | 'SHA256' | 'POLAR' | 'CMYK' | 'DAMAGE' | 'LEVELS' | 'DEFRINGE' | 'MATCH' | 'EDGE' | 'SHADOW' | 'SSIM' | 'STRAIGHTEN' | 'MASKCOMP' | 'PHASH'
+  | 'responsive-pack'
+  | 'deskew'
+  | 'posterize'
+export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA' | 'CORRECT' | 'PWA' | 'BLANK' | 'BLEND' | 'SPRITE' | 'FOCUS' | 'PACK' | 'EXPOSE' | 'SCALE' | 'MERGE' | 'ROTATE' | 'MASK' | 'MEDIAN' | 'ALPHAMASK' | 'HISTEQ' | 'EMBOSS' | 'CC' | 'DITHER' | 'CLAHE' | 'SHA256' | 'POLAR' | 'CMYK' | 'DAMAGE' | 'LEVELS' | 'DEFRINGE' | 'MATCH' | 'EDGE' | 'SHADOW' | 'SSIM' | 'STRAIGHTEN' | 'MASKCOMP' | 'PHASH' | 'RESP' | 'DESKEW' | 'POSTERIZE'
 
 export interface ToolkitMethodDescriptor {
   name: string

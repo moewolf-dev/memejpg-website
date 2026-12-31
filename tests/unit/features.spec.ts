@@ -7,6 +7,7 @@ import {
   isImageToolkitB27Enabled,
   isImageToolkitB28Enabled,
   isImageToolkitB29Enabled,
+  isImageToolkitB30Enabled,
   isCollageEnabled,
   isImageToolkitB2Enabled,
   isImageToolkitB3Enabled,
@@ -314,5 +315,14 @@ describe('isImageToolkitB29Enabled', () => {
     expect(isImageToolkitB29Enabled({ VITE_IMAGE_TOOLKIT_B29_ENABLED: 'off' })).toBe(false)
     expect(isImageToolkitB29Enabled({ VITE_IMAGE_TOOLKIT_B29_ENABLED: 'false' })).toBe(false)
     expect(isImageToolkitB29Enabled({ VITE_IMAGE_TOOLKIT_B29_ENABLED: 'maybe' })).toBe(true)
+  })
+})
+
+describe('isImageToolkitB30Enabled', () => {
+  it('is enabled by default and has a real off switch', () => {
+    expect(isImageToolkitB30Enabled({})).toBe(true)
+    expect(isImageToolkitB30Enabled({ VITE_IMAGE_TOOLKIT_B30_ENABLED: 'off' })).toBe(false)
+    expect(isImageToolkitB30Enabled({ VITE_IMAGE_TOOLKIT_B30_ENABLED: 'false' })).toBe(false)
+    expect(isImageToolkitB30Enabled({ VITE_IMAGE_TOOLKIT_B30_ENABLED: 'maybe' })).toBe(true)
   })
 })

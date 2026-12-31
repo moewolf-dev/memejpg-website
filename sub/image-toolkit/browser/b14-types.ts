@@ -9,6 +9,9 @@ import type { SsimSummary } from '../core/ssim'
 import type { StraightenReport } from '../core/perspective-straighten'
 import type { MaskCompositeReport } from '../core/mask-composite'
 import type { PhashGroupReport } from '../core/phash-group'
+import type { ResponsiveReport } from '../core/responsive-pack'
+import type { DeskewReport } from '../core/deskew'
+import type { PosterizeReport } from '../core/posterize'
 import type { MatchReport } from '../core/template-match'
 import type { DedupeReport } from '../core/sha256-dedupe'
 import type { ScaleMeasureResult, ScaleMeasurement } from '../core/scale-measure'
@@ -128,4 +131,7 @@ export interface B14ProcessedResult {
   straighten?: StraightenReport
   maskComposite?: MaskCompositeReport
   phash?: PhashGroupReport
+  responsive?: ResponsiveReport
+  deskew?: DeskewReport
+  posterize?: PosterizeReport
 }

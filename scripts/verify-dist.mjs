@@ -182,6 +182,9 @@ requireFile(
     text.includes('/tools/perspective-straighten') &&
     text.includes('/tools/mask-composite') &&
     text.includes('/tools/phash-group') &&
+    text.includes('/tools/responsive-pack') &&
+    text.includes('/tools/deskew') &&
+    text.includes('/tools/posterize') &&
     text.includes('/tools/channel-merge') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',

@@ -17,6 +17,9 @@ import { ssimB28Catalog } from '../../sub/ssim/i18n'
 import { straightenB29Catalog } from '../../sub/perspective-straighten/i18n'
 import { maskCompositeB29Catalog } from '../../sub/mask-composite/i18n'
 import { phashB29Catalog } from '../../sub/phash-group/i18n'
+import { responsiveB30Catalog } from '../../sub/responsive-pack/i18n'
+import { deskewB30Catalog } from '../../sub/deskew/i18n'
+import { posterizeB30Catalog } from '../../sub/posterize/i18n'
 
 /**
  * Every `$t('...')` / `t('...')` key must exist.
@@ -61,6 +64,9 @@ const dictionaries = [
   expandFitCatalog(straightenB29Catalog, 'en'),
   expandFitCatalog(maskCompositeB29Catalog, 'en'),
   expandFitCatalog(phashB29Catalog, 'en'),
+  expandFitCatalog(responsiveB30Catalog, 'en'),
+  expandFitCatalog(deskewB30Catalog, 'en'),
+  expandFitCatalog(posterizeB30Catalog, 'en'),
   docsMessages.en as Record<string, unknown>,
 ]
 

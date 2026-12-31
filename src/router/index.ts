@@ -31,6 +31,7 @@ import {
   isImageToolkitB27Enabled,
   isImageToolkitB28Enabled,
   isImageToolkitB29Enabled,
+  isImageToolkitB30Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -592,6 +593,14 @@ const router = createRouter({
           { path: '/tools/perspective-straighten', name: 'perspective-straighten', component: () => import('../../sub/perspective-straighten/views/PerspectiveStraightenView.vue') },
           { path: '/tools/mask-composite', name: 'mask-composite', component: () => import('../../sub/mask-composite/views/MaskCompositeView.vue') },
           { path: '/tools/phash-group', name: 'phash-group', component: () => import('../../sub/phash-group/views/PhashGroupView.vue') },
+        ]
+      : []),
+    // B30 image toolkit pages (source: sub/responsive-pack, sub/deskew, sub/posterize).
+    ...(isImageToolkitB30Enabled()
+      ? [
+          { path: '/tools/responsive-pack', name: 'responsive-pack', component: () => import('../../sub/responsive-pack/views/ResponsivePackView.vue') },
+          { path: '/tools/deskew', name: 'deskew', component: () => import('../../sub/deskew/views/DeskewView.vue') },
+          { path: '/tools/posterize', name: 'posterize', component: () => import('../../sub/posterize/views/PosterizeView.vue') },
         ]
       : []),
     {

@@ -68,6 +68,9 @@ declare global {
     memejpgPerspectiveStraighten?: { apiVersion: string; v1: ToolkitApi }
     memejpgMaskComposite?: { apiVersion: string; v1: ToolkitApi }
     memejpgPhashGroup?: { apiVersion: string; v1: ToolkitApi }
+    memejpgResponsivePack?: { apiVersion: string; v1: ToolkitApi }
+    memejpgDeskew?: { apiVersion: string; v1: ToolkitApi }
+    memejpgPosterize?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

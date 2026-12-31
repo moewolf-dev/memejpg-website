@@ -16,6 +16,9 @@ import { ssimB28Catalog } from '../../sub/ssim/i18n'
 import { straightenB29Catalog } from '../../sub/perspective-straighten/i18n'
 import { maskCompositeB29Catalog } from '../../sub/mask-composite/i18n'
 import { phashB29Catalog } from '../../sub/phash-group/i18n'
+import { responsiveB30Catalog } from '../../sub/responsive-pack/i18n'
+import { deskewB30Catalog } from '../../sub/deskew/i18n'
+import { posterizeB30Catalog } from '../../sub/posterize/i18n'
 
 describe('packed catalogs', () => {
   it('keeps all shipped catalogs free of delimiter conflicts and balanced across eight locales', () => {
@@ -32,6 +35,9 @@ describe('packed catalogs', () => {
       straightenB29Catalog,
       maskCompositeB29Catalog,
       phashB29Catalog,
+      responsiveB30Catalog,
+      deskewB30Catalog,
+      posterizeB30Catalog,
       DOCS_CATALOG,
     ]) {
       expect(validatePackedCatalog(catalog)).toEqual([])

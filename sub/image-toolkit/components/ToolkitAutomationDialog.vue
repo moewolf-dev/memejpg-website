@@ -52,6 +52,9 @@ const INPUTS: Partial<Record<ToolkitApiTool, string>> = {
   ssim: 'ssim-file-input:image-a.png,image-b.png',
   'mask-composite': 'maskcomp-file-input:foreground.png,background.png,mask.png',
   'phash-group': 'phash-file-input:a.png,b.png',
+  'responsive-pack': 'resp-file-input:photo.png',
+  deskew: 'deskew-file-input:scan.png',
+  posterize: 'posterize-file-input:photo.png',
 }
 const CLICKS: Partial<Record<ToolkitApiTool, string>> = {
   'image-size-report': 'size-export-json',
@@ -69,6 +72,7 @@ const CLICKS: Partial<Record<ToolkitApiTool, string>> = {
   'exif-cleaner': 'exif-download-zip',
   'trim-image-borders': 'trim-download-zip',
   'phash-group': 'phash-download-json',
+  'responsive-pack': 'resp-download-zip',
 }
 
 const example = computed(() => {

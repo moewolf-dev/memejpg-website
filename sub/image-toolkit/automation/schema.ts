@@ -66,6 +66,9 @@ import { configureSchema as schema62 } from './schemas/ssim'
 import { configureSchema as schema63 } from './schemas/perspective-straighten'
 import { configureSchema as schema64 } from './schemas/mask-composite'
 import { configureSchema as schema65 } from './schemas/phash-group'
+import { configureSchema as schema66 } from './schemas/responsive-pack'
+import { configureSchema as schema67 } from './schemas/deskew'
+import { configureSchema as schema68 } from './schemas/posterize'
 
 export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
   'exif-cleaner': schema0,
@@ -134,6 +137,9 @@ export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = 
   'perspective-straighten': schema63,
   'mask-composite': schema64,
   'phash-group': schema65,
+  'responsive-pack': schema66,
+  deskew: schema67,
+  posterize: schema68,
 }
 
 export function toolkitMethods(tool: ToolkitApiTool): ToolkitMethodDescriptor[] {

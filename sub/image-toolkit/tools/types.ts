@@ -36,6 +36,9 @@ export type B14Tool =
   | 'perspective-straighten'
   | 'mask-composite'
   | 'phash-group'
+  | 'responsive-pack'
+  | 'deskew'
+  | 'posterize'
 
 export interface B14Config {
   centerX?: number
@@ -89,6 +92,10 @@ export interface B14Config {
   outputWidth?: number
   outputHeight?: number
   bits?: number
+  widths?: number[]
+  format?: string
+  quality?: number
+  auto?: boolean
 }
 
 export interface B14Entry {
