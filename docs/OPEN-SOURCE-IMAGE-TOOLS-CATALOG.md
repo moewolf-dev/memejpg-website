@@ -4,11 +4,11 @@
 
 本清单是 `docs/OPEN-SOURCE-IMAGE-TOOLS-KICKOFF-2026-12-26.md` 第 2 步的存档，先于首批开发完成。机器可读版本见 [`open-source-image-tools-catalog.json`](./open-source-image-tools-catalog.json)（含每项完整上游、tag/commit、许可证、依赖许可、入口与验证字段）。
 
-## 交付状态（2026-12-31，B31 验收回填）
+## 交付状态（2027-01-01，B32 验收回填）
 
-- 正式计数：**独立新增 72 / 100 工具、清单功能 74 / 100**。
-- 最新批次 **B31** 交付 **#15 多张图片合并为多页 TIFF（`multipage-tiff` / 清单 slug `tiff-merge`）**、**#60 油画艺术滤镜（`oil-paint`）**、**#86 图片倒影效果（`reflection`）**，按用户口径计 **3 款新增工具 / 3 项清单功能**；分包/容量架构、SW/恢复、B28 生产缓存热修、B29 拼图拆分/SW 补齐/诊断同步/Firefox 断言、B30 集成/测试/文档更新、B31 集成/测试/文档更新、测试夹具/断言修正（含 B31 TIFF 排序 DOM、Alpha 下标、倒影预乘样本修正）及 Pillow 独立解码验证均**不**计为额外工具。
-- B31 产品提交 `25d54b9c4a8d98e35092a00715aae79dca436b07`；生产验收版本同此提交。生产验收、测试修正、Pillow 独立解码三页 RGBA、回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B31 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §15。
+- 正式计数：**独立新增 75 / 100 工具、清单功能 77 / 100**。
+- 最新批次 **B32** 交付 **#19 多张图片合并为 PDF（`images-to-pdf`）**、**#65 透明边缘羽化（`alpha-feather`）**、**#90 扫描件局部自适应二值化（`adaptive-threshold`）**，按用户口径计 **3 款新增工具 / 3 项清单功能**；分包/容量架构、SW/恢复、B28 生产缓存热修、B29 拼图拆分/SW 补齐/诊断同步/Firefox 断言、B30/B31/B32 集成/测试/文档更新、测试夹具/断言修正（含 B32 PDF 页引用解析/DOM 排序、JPEG 色块、羽化预乘样本修正）及 Pillow/CoreGraphics 独立解码/渲染验证均**不**计为额外工具。
+- B32 产品提交 `78690ade5615c4cdfae358bd58e34cf4f4b38a08`；生产验收版本同此提交。生产验收、测试修正、CoreGraphics 独立渲染双页 Letter 横版、回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B32 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §16。
 - 本清单其余条目的候选上游/差异/复杂度为 2026-12-26 预开发存档；实际已交付范围以进度台账为准。
 
 ## 约束与边界
@@ -276,11 +276,12 @@
 
 - **来源/去重**：new（高需求文档输出）
 - **开源上游与入口**：
-  - [Hopding/pdf-lib](https://github.com/Hopding/pdf-lib) — MIT — tag `v1.17.1` / commit `4beebbef7a261ed0be089bb1d63a5b6e28cc488a`；包：pdf-lib@1.17.1；入口：`PDFDocument.create() + embedJpg/embedPng + addPage + save()`
+  - [Hopding/pdf-lib](https://github.com/Hopding/pdf-lib) — MIT — tag `v1.17.1` / commit `4beebbef7a261ed0be089bb1d63a5b6e28cc488a`；包：pdf-lib@1.17.1；入口：`PDFDocument.create(); embedJpg(bytes)/embedPng(bytes); addPage([width,height]); drawImage(image,{x,y,width,height}); save()`（原清单简写省略 `drawImage` 与页面尺寸设置）
 - **浏览器 / Worker / WASM**：浏览器/Worker：是；WASM：否
 - **与现有站点差异**：无。
 - **复杂度**：中　**隐私/资源风险**：中：页面尺寸/DPI/方向需明确；大图压缩与总页数上限；不读取本地路径。
 - **优先级**：P2　**建议批次**：B4
+- **交付状态**：**已交付（B32，2027-01-01）** — `/tools/images-to-pdf`，`window.memejpgImagesToPdf.v1`；固定上游参考 `Hopding/pdf-lib` **MIT** `v1.17.1` / `4beebbef7a261ed0be089bb1d63a5b6e28cc488a`（`pdf-lib@1.17.1`）实际概念 API `PDFDocument.create()`、`embedJpg`/`embedPng`、`addPage([width,height])`、`drawImage(image,{x,y,width,height})`、`save()`；原清单 `create + embedJpg/embedPng + addPage + save` 省略 `drawImage` 与页面尺寸；独立纯 TS 打印排版 PDF 写入器：`pageSize` A4（595.2756×841.8898 pt）或 Letter（612×792 pt）、`orientation` 竖/横互换、`marginMm` 0–50（默认 10）、`quality` 0.5–1（默认 0.9）；1–20 张按选择顺序，每页内容框内等比居中 `scale=min(contentW/imgW,contentH/imgH)` 并报告 `effectiveDpi=72/scale`；直通 RGBA 先逐通道合成不透明白底再编码 JPEG，清除 JPEG APP1–APP13/APP15/COM 元数据段；经典 PDF 1.4 精确字节偏移 xref、trailer 仅 Size/Root、每页 MediaBox 与 `q … cm /Im0 Do Q` 内容流、DCTDecode DeviceRGB 8 位图像 XObject，固定输出 `images-print.pdf`，不嵌入 Info/原始元数据/文件名/脚本/外链/JavaScript/Launch/AA；限制 20 页 / 4096 px 边 / 单页 4,000,000 px / 总 16,000,000 px / 128,000,000 运算 / 80 MiB 输出，顺序解码与取消 `PDF-9001`，错误 `PDF-*`；验收另用 CoreGraphics 独立渲染双页 Letter 横版通过；不是 TIFF/格式包装；无 pdf-lib/CDN/运行时依赖；只计这一款工具/一项功能（累计 75/100 新增工具、77/100 清单功能）。
 
 #### 20. PDF 页面转为 PNG/JPG（`pdf-to-image`）
 
@@ -763,11 +764,12 @@
 
 - **来源/去重**：seed 55
 - **开源上游与入口**：
-  - [TechStark/opencv-js](https://github.com/TechStark/opencv-js) — Apache-2.0 — tag `v5.0.0-release.1` / commit `d6c1aa6ee58eba06a43514abe440aa3e736434ab`；包：@techstark/opencv-js@5.0.0-release.1；入口：`cv.GaussianBlur(alpha, alpha, { sigmaX: radius, sigmaY: radius })`
+  - [TechStark/opencv-js](https://github.com/TechStark/opencv-js) — Apache-2.0 — tag `v5.0.0-release.1` / commit `d6c1aa6ee58eba06a43514abe440aa3e736434ab`；包：@techstark/opencv-js@5.0.0-release.1；入口：`cv.GaussianBlur(src, dst, ksize, sigmaX[, sigmaY[, borderType]])` / JS `cv.GaussianBlur(alpha, alpha, { sigmaX: radius, sigmaY: radius })`（仅单通道 Alpha 概念；OpenCV 未定义 RGB 传播、Alpha 感知边界或隐藏 RGB 规则）
 - **浏览器 / Worker / WASM**：浏览器/Worker：是；WASM：是
 - **与现有站点差异**：无。
 - **复杂度**：低　**隐私/资源风险**：低：半径限制；保留原图 RGB/透明信息。
 - **优先级**：P2　**建议批次**：B4
+- **交付状态**：**已交付（B32，2027-01-01）** — `/tools/alpha-feather`，`window.memejpgAlphaFeather.v1`；固定上游参考 `TechStark/opencv-js` **Apache-2.0** `v5.0.0-release.1` / `d6c1aa6ee58eba06a43514abe440aa3e736434ab`（`@techstark/opencv-js@5.0.0-release.1`，OpenCV `5.1.0` / `e4f78fbcf1a773fbed69e14500e8b734963eb585`）的 `cv.GaussianBlur(alpha, alpha, {sigmaX: radius, sigmaY: radius})` 仅作语义参考，OpenCV 不定义 RGB 传播/透明边界规则；独立纯 TS 仅羽化 Alpha 轮廓：`radius` 整数 1–16（默认 4），核长 `2r+1`、`sigma=r/2`、归一化 `exp(-k²/(2σ²))`，先横后纵可分离高斯，边界复制延拓，输出 Alpha 四舍五入并钳制 0–255；原 `alpha>0` 可见像素 RGB 字节原样保留；原 `alpha=0` 且新变为可见的像素按行优先种子、固定 8 邻域顺序的 Chebyshev BFS 在深度 `r` 内传播最近原始可见像素 RGB；`alpha=0` 隐藏 RGB 永不读取/泄漏，不产生黑边；输出 `alpha=0` 清零 RGB；全透明保持全透明；复杂度 `width×height×(2(2r+1)+4) ≤128,000,000`，让出/取消 `FEATHER-9001`，错误 `FEATHER-*`，输出净化 PNG `<base>-feathered.png`；明确不是普通 RGB 模糊；无 OpenCV/WASM/CDN/运行时依赖；只计这一款工具/一项功能（累计 75/100 新增工具、77/100 清单功能）。
 
 #### 66. 按 Alpha 生成投影（`alpha-shadow`）
 
@@ -1030,11 +1032,12 @@
 
 - **来源/去重**：seed 94
 - **开源上游与入口**：
-  - [TechStark/opencv-js](https://github.com/TechStark/opencv-js) — Apache-2.0 — tag `v5.0.0-release.1` / commit `d6c1aa6ee58eba06a43514abe440aa3e736434ab`；包：@techstark/opencv-js@5.0.0-release.1；入口：`cv.adaptiveThreshold(gray, dst, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C, cv.THRESH_BINARY, blockSize, C)`
+  - [TechStark/opencv-js](https://github.com/TechStark/opencv-js) — Apache-2.0 — tag `v5.0.0-release.1` / commit `d6c1aa6ee58eba06a43514abe440aa3e736434ab`；包：@techstark/opencv-js@5.0.0-release.1；入口：`cv.adaptiveThreshold(src, dst, maxValue, adaptiveMethod, thresholdType, blockSize, C)` 搭配 `cv.ADAPTIVE_THRESH_GAUSSIAN_C` / `cv.THRESH_BINARY`（OpenCV 要求 `blockSize` 为 >1 的奇数、`C` 为 double，默认 replicate 边界；本工具使用整数偏移校验、白底透明语义与复杂度上限）
 - **浏览器 / Worker / WASM**：浏览器/Worker：是；WASM：是
 - **与现有站点差异**：无专门扫描件二值化；Color Tone 预设不适用文档。
 - **复杂度**：中　**隐私/资源风险**：中：块大小/常数校验；大图在 Worker；WASM 自托管。
 - **优先级**：P2　**建议批次**：B4
+- **交付状态**：**已交付（B32，2027-01-01）** — `/tools/adaptive-threshold`，`window.memejpgAdaptiveThreshold.v1`；固定上游参考 `TechStark/opencv-js` **Apache-2.0** `v5.0.0-release.1` / `d6c1aa6ee58eba06a43514abe440aa3e736434ab`（`@techstark/opencv-js@5.0.0-release.1`，OpenCV `5.1.0` / `e4f78fbcf1a773fbed69e14500e8b734963eb585`）实际 `cv.adaptiveThreshold(gray, dst, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C, cv.THRESH_BINARY, blockSize, C)`；独立纯 TS 实现：`blockSize` 奇数整数 3–31（默认 11）、`offset` 整数 −20..20（默认 2），偶数/越界/非整数失败 `ADAPTIVE-1001`；直通 RGBA 逐通道合成不透明白底（`alpha=0` 按白 255 且不读隐藏 RGB）后取 `round(Rec.709)` 灰度；`sigma=0.3×((blockSize−1)×0.5−1)+0.8`，归一化可分离高斯核先横后纵并复制边界，`threshold=localMean−offset`，按 OpenCV `THRESH_BINARY` 规则 `gray>threshold ? 255 : 0`（严格大于）输出不透明 0/255 黑白 PNG（Alpha 恒 255）；同时报告全局 Otsu 阈值、Otsu 黑像素数、与全局 Otsu 不同像素数及 `differentFromOtsu`，证明光照不均时与全局 Otsu 实质不同；限制 4096 px 边 / 4,000,000 px / 运算 `width×height×(2×blockSize+6) ≤128,000,000`，每 16 行让出/取消 `ADAPTIVE-9001`，错误 `ADAPTIVE-*`，输出净化 PNG `<base>-adaptive-threshold.png`；区别于全局手动/Otsu `threshold` 工具；无 OpenCV/WASM/CDN/运行时依赖；只计这一款工具/一项功能（累计 75/100 新增工具、77/100 清单功能）。
 
 #### 91. 图片模板匹配（`template-match`）
 

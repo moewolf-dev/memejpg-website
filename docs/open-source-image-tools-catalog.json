@@ -2,18 +2,18 @@
   "title": "MemeJPG 在线图片处理工具：已验证开源上游功能清单",
   "generated_at": "2026-12-26T04:29:21.974Z",
   "delivery_status": {
-    "as_of": "2026-12-31",
-    "latest_batch": "B31",
+    "as_of": "2027-01-01",
+    "latest_batch": "B32",
     "latest_items": [
-      15,
-      60,
-      86
+      19,
+      65,
+      90
     ],
-    "independent_new_tools": 72,
-    "catalog_items_delivered": 74,
-    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, collage locale/executor split, active-SW offline graph fill, B28 production cache hotfix, B29 diagnostics-copy/Firefox-test visibility fixes, B30 integration/test/doc updates, B31 integration/test/doc updates, test fixture/assertion corrections (including B31 TIFF order DOM, alpha index and reflection premultiplied sample fixes), Pillow independent-decode validation and compatibility fixes are not additional tools.",
-    "product_commit": "25d54b9c4a8d98e35092a00715aae79dca436b07",
-    "feature_commit": "25d54b9c4a8d98e35092a00715aae79dca436b07"
+    "independent_new_tools": 75,
+    "catalog_items_delivered": 77,
+    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, collage locale/executor split, active-SW offline graph fill, B28 production cache hotfix, B29 diagnostics-copy/Firefox-test visibility fixes, B30 integration/test/doc updates, B31 integration/test/doc updates, B32 integration/test/doc updates, test fixture/assertion corrections (including B31 TIFF order DOM/alpha index/reflection premultiplied sample fixes and B32 PDF page-reference parsing/DOM order, JPEG color block and feather premultiplied sample fixes), Pillow and CoreGraphics independent-decode/render validations and compatibility fixes are not additional tools.",
+    "product_commit": "78690ade5615c4cdfae358bd58e34cf4f4b38a08",
+    "feature_commit": "78690ade5615c4cdfae358bd58e34cf4f4b38a08"
   },
   "method": "Upstream repos, tags, commits and licenses verified through GitHub REST API and npm registry; entries inspected in pinned package tarballs (2026-12-26).",
   "constraints": {
@@ -3386,7 +3386,7 @@
       "upstreams": [
         {
           "source": "pdf-lib",
-          "entry": "PDFDocument.create() + embedJpg/embedPng + addPage + save()",
+          "entry": "PDFDocument.create(); embedJpg(bytes)/embedPng(bytes); addPage([width,height]); drawImage(image,{x,y,width,height}); save() (catalogue shorthand omits drawImage and page sizing; conceptual API only, independent writer used)",
           "repo": "Hopding/pdf-lib",
           "repo_url": "https://github.com/Hopding/pdf-lib",
           "license": "MIT",
@@ -3409,7 +3409,13 @@
       "complexity": "中",
       "risk": "中：页面尺寸/DPI/方向需明确；大图压缩与总页数上限；不读取本地路径。",
       "priority": "P2",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B32",
+      "delivered_tool": "images-to-pdf",
+      "delivered_at": "2027-01-01",
+      "delivered_commit": "78690ade5615c4cdfae358bd58e34cf4f4b38a08",
+      "delivered_implementation": "independent pure-TypeScript print-layout PDF writer; config pageSize a4 (595.2756x841.8898 pt) or letter (612x792 pt), orientation portrait/landscape swaps dimensions, marginMm integer 0..50 default 10, quality 0.5..1 default 0.9; 1..20 images in picker selection order, each page aspect-fit centered in content box with uniform scale=min(contentW/imgW,contentH/imgH) and reported effectiveDpi=72/scale; straight RGBA composited over opaque white before browser JPEG encode, JPEG APP1..APP13/APP15/COM stripped; classic PDF 1.4 with exact byte-offset xref, trailer Size/Root only, one Page per image with MediaBox and content matrix q...cm /Im0 Do Q, DCTDecode DeviceRGB 8-bit image XObjects; output fixed images-print.pdf; no Info/original metadata/filenames/scripts/links/JavaScript/Launch or AA; limits 20 pages / 4096 px edge / 4,000,000 px per page / 16,000,000 total px / 128,000,000 ops / 80 MiB output; sequential decode, yields/cancellation PDF-9001; CoreGraphics independently rendered two-page Letter landscape in acceptance; not TIFF/format wrapper; upstream Hopding/pdf-lib MIT v1.17.1 4beebbef7a261ed0be089bb1d63a5b6e28cc488a (pdf-lib@1.17.1) actual concept PDFDocument.create(), embedJpg/embedPng, addPage, drawImage, save(); catalogue list omits drawImage; no pdf-lib/CDN/runtime dependency"
     },
     {
       "id": 20,
@@ -5417,7 +5423,7 @@
       "upstreams": [
         {
           "source": "opencv-js",
-          "entry": "cv.GaussianBlur(alpha, alpha, { sigmaX: radius, sigmaY: radius })",
+          "entry": "cv.GaussianBlur(src, dst, ksize, sigmaX[, sigmaY[, borderType]]) / JS cv.GaussianBlur(alpha, alpha, { sigmaX: radius, sigmaY: radius }) (single-channel alpha concept only; OpenCV defines no RGB propagation, alpha-aware boundary or hidden-RGB rule)",
           "repo": "TechStark/opencv-js",
           "repo_url": "https://github.com/TechStark/opencv-js",
           "license": "Apache-2.0",
@@ -5450,7 +5456,13 @@
       "complexity": "低",
       "risk": "低：半径限制；保留原图 RGB/透明信息。",
       "priority": "P2",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B32",
+      "delivered_tool": "alpha-feather",
+      "delivered_at": "2027-01-01",
+      "delivered_commit": "78690ade5615c4cdfae358bd58e34cf4f4b38a08",
+      "delivered_implementation": "independent pure-TypeScript alpha-only feather; radius integer 1..16 default 4; separable Gaussian kernel 2r+1, sigma=r/2, normalized exp(-k^2/(2*sigma^2)), horizontal then vertical pass with replicate-border clamping, output alpha round/clamp 0..255; visible pixels (original alpha>0) keep RGB bytes unchanged; originally alpha=0 pixels that become alpha>0 receive RGB from nearest original visible pixel by Chebyshev 8-neighbor BFS seeded row-major up to depth r with fixed neighbor order (-1,-1),(0,-1),(1,-1),(-1,0),(1,0),(-1,1),(0,1),(1,1); hidden RGB at alpha=0 never read or leaked and no black edge is introduced; output alpha=0 clears RGB; all-transparent image stays transparent; complexity width*height*(2*(2r+1)+4) <=128,000,000; yields/cancellation FEATHER-9001; output sanitized PNG <base>-feathered.png; not ordinary RGB blur; upstream TechStark/opencv-js Apache-2.0 v5.0.0-release.1 d6c1aa6ee58eba06a43514abe440aa3e736434ab (@techstark/opencv-js@5.0.0-release.1; OpenCV 5.1.0 e4f78fbcf1a773fbed69e14500e8b734963eb585) actual cv.GaussianBlur(alpha,alpha,{sigmaX:radius,sigmaY:radius}) concept on single-channel alpha only; OpenCV defines no RGB propagation or alpha-aware boundaries; no OpenCV/WASM/CDN/runtime dependency"
     },
     {
       "id": 66,
@@ -6514,7 +6526,7 @@
       "upstreams": [
         {
           "source": "opencv-js",
-          "entry": "cv.adaptiveThreshold(gray, dst, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C, cv.THRESH_BINARY, blockSize, C)",
+          "entry": "cv.adaptiveThreshold(src, dst, maxValue, adaptiveMethod, thresholdType, blockSize, C) with cv.ADAPTIVE_THRESH_GAUSSIAN_C/cv.THRESH_BINARY (OpenCV requires odd blockSize>1 and double C; replicate-border default; tool uses integer offset validation, white-over transparency and complexity cap)",
           "repo": "TechStark/opencv-js",
           "repo_url": "https://github.com/TechStark/opencv-js",
           "license": "Apache-2.0",
@@ -6547,7 +6559,13 @@
       "complexity": "中",
       "risk": "中：块大小/常数校验；大图在 Worker；WASM 自托管。",
       "priority": "P2",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B32",
+      "delivered_tool": "adaptive-threshold",
+      "delivered_at": "2027-01-01",
+      "delivered_commit": "78690ade5615c4cdfae358bd58e34cf4f4b38a08",
+      "delivered_implementation": "independent pure-TypeScript local adaptive threshold; blockSize odd integer 3..31 default 11, offset integer -20..20 default 2; source straight RGBA composited over opaque white per channel (alpha=0 treated white 255 without reading hidden RGB), gray=round(Rec.709) of white-composited channels; sigma=0.3*((blockSize-1)*0.5-1)+0.8, normalized separable Gaussian kernel, horizontal then vertical pass with replicate-border clamping; threshold=localMean-offset; OpenCV THRESH_BINARY rule gray>threshold?255:0 (strict >); output opaque 0/255 black/white PNG with alpha 255; reports global Otsu threshold, otsuBlackPixels, differenceFromOtsuPixels and differentFromOtsu proving local map differs on uneven illumination; limits 4096 px edge / 4,000,000 px / operations width*height*(2*blockSize+6) <=128,000,000; yields every 16 rows and cancellation ADAPTIVE-9001; sanitized PNG <base>-adaptive-threshold.png; distinct from global manual/Otsu threshold; upstream TechStark/opencv-js Apache-2.0 v5.0.0-release.1 d6c1aa6ee58eba06a43514abe440aa3e736434ab (OpenCV 5.1.0 e4f78fbcf1a773fbed69e14500e8b734963eb585) actual cv.adaptiveThreshold(gray,dst,255,cv.ADAPTIVE_THRESH_GAUSSIAN_C,cv.THRESH_BINARY,blockSize,C); no OpenCV/WASM/CDN/runtime dependency"
     },
     {
       "id": 91,
