@@ -188,6 +188,9 @@ requireFile(
     text.includes('/tools/multipage-tiff') &&
     text.includes('/tools/oil-paint') &&
     text.includes('/tools/reflection') &&
+    text.includes('/tools/images-to-pdf') &&
+    text.includes('/tools/alpha-feather') &&
+    text.includes('/tools/adaptive-threshold') &&
     text.includes('/tools/channel-merge') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',

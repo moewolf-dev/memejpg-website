@@ -36,6 +36,9 @@ import { posterizeB30Catalog } from '../sub/posterize/i18n.ts'
 import { multipageTiffB31Catalog } from '../sub/multipage-tiff/i18n.ts'
 import { oilPaintB31Catalog } from '../sub/oil-paint/i18n.ts'
 import { reflectionB31Catalog } from '../sub/reflection/i18n.ts'
+import { imagesToPdfB32Catalog } from '../sub/images-to-pdf/i18n.ts'
+import { alphaFeatherB32Catalog } from '../sub/alpha-feather/i18n.ts'
+import { adaptiveThresholdB32Catalog } from '../sub/adaptive-threshold/i18n.ts'
 import { validatePackedCatalog } from '../sub/image-fit-tools/i18n/packed.ts'
 
 import { expandFitCatalog, FIT_LOCALES } from '../sub/image-fit-tools/i18n/base.ts'
@@ -54,6 +57,9 @@ const posterizeB30Messages = expandB28(posterizeB30Catalog)
 const multipageTiffB31Messages = expandB28(multipageTiffB31Catalog)
 const oilPaintB31Messages = expandB28(oilPaintB31Catalog)
 const reflectionB31Messages = expandB28(reflectionB31Catalog)
+const imagesToPdfB32Messages = expandB28(imagesToPdfB32Catalog)
+const alphaFeatherB32Messages = expandB28(alphaFeatherB32Catalog)
+const adaptiveThresholdB32Messages = expandB28(adaptiveThresholdB32Catalog)
 
 /** Brand and format names legitimately stay as-is in every locale. */
 const LEFT_OVER_ALLOWLIST = new Set([
@@ -211,6 +217,9 @@ const toolDictionaries = [
   ['multipageTiffB31', FIT_LOCALES, multipageTiffB31Messages],
   ['oilPaintB31', FIT_LOCALES, oilPaintB31Messages],
   ['reflectionB31', FIT_LOCALES, reflectionB31Messages],
+  ['imagesToPdfB32', FIT_LOCALES, imagesToPdfB32Messages],
+  ['alphaFeatherB32', FIT_LOCALES, alphaFeatherB32Messages],
+  ['adaptiveThresholdB32', FIT_LOCALES, adaptiveThresholdB32Messages],
   ['docs', DOCS_LOCALES, docsMessages],
 ]
 
@@ -246,6 +255,9 @@ for (const [label, catalog] of [
   ['multipageTiffB31', multipageTiffB31Catalog],
   ['oilPaintB31', oilPaintB31Catalog],
   ['reflectionB31', reflectionB31Catalog],
+  ['imagesToPdfB32', imagesToPdfB32Catalog],
+  ['alphaFeatherB32', alphaFeatherB32Catalog],
+  ['adaptiveThresholdB32', adaptiveThresholdB32Catalog],
   ['docs', DOCS_CATALOG],
 ]) for (const problem of validatePackedCatalog(catalog, SITE_LOCALES.length)) problems.push(`${label}: ${problem}`)
 const lazyDocs = JSON.parse(readFileSync(new URL('../public/docs-i18n.json', import.meta.url), 'utf8'))

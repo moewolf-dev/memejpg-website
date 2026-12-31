@@ -42,6 +42,9 @@ export type B14Tool =
   | 'multipage-tiff'
   | 'oil-paint'
   | 'reflection'
+  | 'images-to-pdf'
+  | 'alpha-feather'
+  | 'adaptive-threshold'
 
 export interface B14Config {
   centerX?: number
@@ -102,6 +105,11 @@ export interface B14Config {
   heightPercent?: number
   gap?: number
   intensity?: number
+  pageSize?: string
+  orientation?: string
+  marginMm?: number
+  blockSize?: number
+  offset?: number
 }
 
 export interface B14Entry {

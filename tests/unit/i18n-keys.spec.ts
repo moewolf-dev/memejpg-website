@@ -23,6 +23,9 @@ import { posterizeB30Catalog } from '../../sub/posterize/i18n'
 import { multipageTiffB31Catalog } from '../../sub/multipage-tiff/i18n'
 import { oilPaintB31Catalog } from '../../sub/oil-paint/i18n'
 import { reflectionB31Catalog } from '../../sub/reflection/i18n'
+import { imagesToPdfB32Catalog } from '../../sub/images-to-pdf/i18n'
+import { alphaFeatherB32Catalog } from '../../sub/alpha-feather/i18n'
+import { adaptiveThresholdB32Catalog } from '../../sub/adaptive-threshold/i18n'
 
 /**
  * Every `$t('...')` / `t('...')` key must exist.
@@ -73,6 +76,9 @@ const dictionaries = [
   expandFitCatalog(multipageTiffB31Catalog, 'en'),
   expandFitCatalog(oilPaintB31Catalog, 'en'),
   expandFitCatalog(reflectionB31Catalog, 'en'),
+  expandFitCatalog(imagesToPdfB32Catalog, 'en'),
+  expandFitCatalog(alphaFeatherB32Catalog, 'en'),
+  expandFitCatalog(adaptiveThresholdB32Catalog, 'en'),
   docsMessages.en as Record<string, unknown>,
 ]
 

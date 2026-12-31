@@ -15,6 +15,9 @@ import type { PosterizeReport } from '../core/posterize'
 import type { TiffReport } from '../core/multipage-tiff'
 import type { OilReport } from '../core/oil-paint'
 import type { ReflectionReport } from '../core/reflection'
+import type { PdfReport } from '../core/images-to-pdf'
+import type { FeatherReport } from '../core/alpha-feather'
+import type { AdaptiveThresholdReport } from '../core/adaptive-threshold'
 import type { MatchReport } from '../core/template-match'
 import type { DedupeReport } from '../core/sha256-dedupe'
 import type { ScaleMeasureResult, ScaleMeasurement } from '../core/scale-measure'
@@ -140,4 +143,7 @@ export interface B14ProcessedResult {
   tiff?: TiffReport
   oilPaint?: OilReport
   reflection?: ReflectionReport
+  pdf?: PdfReport
+  feather?: FeatherReport
+  adaptive?: AdaptiveThresholdReport
 }

@@ -242,7 +242,10 @@ export function installToolkitApi(
     | 'memejpgPosterize'
     | 'memejpgMultipageTiff'
     | 'memejpgOilPaint'
-    | 'memejpgReflection',
+    | 'memejpgReflection'
+    | 'memejpgImagesToPdf'
+    | 'memejpgAlphaFeather'
+    | 'memejpgAdaptiveThreshold',
 ): InstalledToolkitApi {
   const api = createToolkitApi(host)
   const holder = { apiVersion: TOOLKIT_API_VERSION, v1: api }

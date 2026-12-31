@@ -72,6 +72,9 @@ import { configureSchema as schema68 } from './schemas/posterize'
 import { configureSchema as schema69 } from './schemas/multipage-tiff'
 import { configureSchema as schema70 } from './schemas/oil-paint'
 import { configureSchema as schema71 } from './schemas/reflection'
+import { configureSchema as schema72 } from './schemas/images-to-pdf'
+import { configureSchema as schema73 } from './schemas/alpha-feather'
+import { configureSchema as schema74 } from './schemas/adaptive-threshold'
 
 export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
   'exif-cleaner': schema0,
@@ -146,6 +149,9 @@ export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = 
   'multipage-tiff': schema69,
   'oil-paint': schema70,
   reflection: schema71,
+  'images-to-pdf': schema72,
+  'alpha-feather': schema73,
+  'adaptive-threshold': schema74,
 }
 
 export function toolkitMethods(tool: ToolkitApiTool): ToolkitMethodDescriptor[] {

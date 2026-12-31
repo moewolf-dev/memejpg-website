@@ -120,7 +120,10 @@ sub/<slug>/
 | `sub/multipage-tiff/` | `/tools/multipage-tiff` | 多图有序合并多页 TIFF：未压缩经典 TIFF、真实 IFD 链、页序/尺寸/RGBA/Alpha 保留、总内存与输出上限，`window.memejpgMultipageTiff.v1` |
 | `sub/oil-paint/` | `/tools/oil-paint` | 油画艺术滤镜：邻域亮度分桶主色均值、边界与透明像素排除、复杂度上限、非海报化或中值滤波，`window.memejpgOilPaint.v1` |
 | `sub/reflection/` | `/tools/reflection` | 图片倒影：原图保留、下方透明间距、镜像渐隐高度与不透明度、非简单翻转或投影，`window.memejpgReflection.v1` |
-| `sub/image-toolkit/` | （共享模块） | B1–B31 七十二个图片工具共享的纯逻辑、浏览器管线、批量队列、按工具懒加载 i18n 与 MCP 页面 API |
+| `sub/images-to-pdf/` | `/tools/images-to-pdf` | 图片打印排版 PDF：A4/Letter 横竖、边距、等比居中、有效 DPI、页序、透明合成白底、净化 JPEG、正确 xref、无元数据/脚本/外链，`window.memejpgImagesToPdf.v1` |
+| `sub/alpha-feather/` | `/tools/alpha-feather` | 透明轮廓羽化：只平滑 Alpha 的可分离高斯、可见 RGB 保留、新显色最近可见色传播、无隐色泄漏/黑边、边界复制，`window.memejpgAlphaFeather.v1` |
+| `sub/adaptive-threshold/` | `/tools/adaptive-threshold` | 扫描件局部自适应二值化：高斯加权局部阈值、奇数块/偏移校验、白底透明语义、不透明黑白输出、全局 Otsu 对比，`window.memejpgAdaptiveThreshold.v1` |
+| `sub/image-toolkit/` | （共享模块） | B1–B32 七十五个图片工具共享的纯逻辑、浏览器管线、批量队列、按工具懒加载 i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

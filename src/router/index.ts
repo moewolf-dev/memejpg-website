@@ -33,6 +33,7 @@ import {
   isImageToolkitB29Enabled,
   isImageToolkitB30Enabled,
   isImageToolkitB31Enabled,
+  isImageToolkitB32Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -610,6 +611,14 @@ const router = createRouter({
           { path: '/tools/multipage-tiff', name: 'multipage-tiff', component: () => import('../../sub/multipage-tiff/views/MultipageTiffView.vue') },
           { path: '/tools/oil-paint', name: 'oil-paint', component: () => import('../../sub/oil-paint/views/OilPaintView.vue') },
           { path: '/tools/reflection', name: 'reflection', component: () => import('../../sub/reflection/views/ReflectionView.vue') },
+        ]
+      : []),
+    // B32 image toolkit pages (source: sub/images-to-pdf, sub/alpha-feather, sub/adaptive-threshold).
+    ...(isImageToolkitB32Enabled()
+      ? [
+          { path: '/tools/images-to-pdf', name: 'images-to-pdf', component: () => import('../../sub/images-to-pdf/views/ImagesToPdfView.vue') },
+          { path: '/tools/alpha-feather', name: 'alpha-feather', component: () => import('../../sub/alpha-feather/views/AlphaFeatherView.vue') },
+          { path: '/tools/adaptive-threshold', name: 'adaptive-threshold', component: () => import('../../sub/adaptive-threshold/views/AdaptiveThresholdView.vue') },
         ]
       : []),
     {

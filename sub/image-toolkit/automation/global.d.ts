@@ -74,6 +74,9 @@ declare global {
     memejpgMultipageTiff?: { apiVersion: string; v1: ToolkitApi }
     memejpgOilPaint?: { apiVersion: string; v1: ToolkitApi }
     memejpgReflection?: { apiVersion: string; v1: ToolkitApi }
+    memejpgImagesToPdf?: { apiVersion: string; v1: ToolkitApi }
+    memejpgAlphaFeather?: { apiVersion: string; v1: ToolkitApi }
+    memejpgAdaptiveThreshold?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

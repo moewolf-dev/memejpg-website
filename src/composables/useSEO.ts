@@ -90,6 +90,9 @@ const TOOL_SEO: Record<string, string> = {
   'multipage-tiff': 'multipage TIFF, TIFF merge, IFD chain, RGBA alpha, 多页TIFF 合并 IFD 链 透明通道',
   'oil-paint': 'oil paint filter, painterly effect, luminance buckets, 油画滤镜 绘画效果 亮度分桶',
   reflection: 'image reflection, mirror fade, canvas extension, 图片倒影 镜像渐隐 扩画布',
+  'images-to-pdf': 'images to PDF, print layout, A4 Letter, effective DPI, 图片合并 PDF 打印排版 有效DPI',
+  'alpha-feather': 'alpha feather, feathered edge, transparent contour, 透明边缘 羽化 颜色传播',
+  'adaptive-threshold': 'adaptive threshold, local binarization, uneven lighting, Gaussian threshold, 局部自适应二值化 光照不均 高斯阈值',
 }
 
 export function useSEO() {

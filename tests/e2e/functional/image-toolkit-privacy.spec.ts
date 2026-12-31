@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25/B26/B27/B28/B29/B30/B31 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25/B26/B27/B28/B29/B30/B31/B32 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -353,7 +353,7 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1–B31, 72 tools, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1–B32, 75 tools, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
     test.setTimeout(600_000)
     const audit = createAudit(context, page)
@@ -2279,7 +2279,81 @@ test.describe('image toolkit privacy audit (B1–B31, 72 tools, unblocked reques
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('reflection', 'reflect:nav', 'reflect:process')
 
-    // 73. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 73. B32 images-to-pdf (ordered two-page PDF with sanitized embedded JPEG)
+    audit.setPhase('pdf:nav')
+    await page.goto('/tools/images-to-pdf?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgImagesToPdf')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const pdfFileA = `secret-pdf-${nonce}-a.png`
+    const pdfFileB = `secret-pdf-${nonce}-b.png`
+    const pdfPngA = await canvasPng(page, 16, 12, 'changed')
+    const pdfPngB = await canvasPng(page, 12, 16, 'transparent-border')
+    allMarkers.push(pdfFileA, pdfFileB, nonce)
+    allSources.push(pdfPngA, pdfPngB)
+    audit.setPhase('pdf:process')
+    await page.getByTestId('pdf-file-input').setInputFiles([
+      { name: pdfFileA, mimeType: 'image/png', buffer: pdfPngA },
+      { name: pdfFileB, mimeType: 'image/png', buffer: pdfPngB },
+    ])
+    await page.evaluate(() =>
+      (window as unknown as { memejpgImagesToPdf: { v1: { configure(x: unknown): unknown } } }).memejpgImagesToPdf.v1.configure({ pageSize: 'a4', orientation: 'portrait', marginMm: 10, quality: 0.9 }),
+    )
+    const pdfStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgImagesToPdf: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgImagesToPdf.v1.process(),
+    )
+    expect(pdfStarted.ok).toBe(true)
+    if (!pdfStarted.ok || !pdfStarted.value) return
+    await waitForJob(page, 'memejpgImagesToPdf', pdfStarted.value.jobId)
+    await clickDownload(page, 'pdf-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('images-to-pdf', 'pdf:nav', 'pdf:process')
+
+    // 74. B32 alpha-feather (alpha-only Gaussian contour PNG)
+    audit.setPhase('feather:nav')
+    await page.goto('/tools/alpha-feather?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgAlphaFeather')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const featherFile = `secret-feather-${nonce}.png`
+    const featherPng = await canvasPng(page, 24, 20, 'transparent-border')
+    allMarkers.push(featherFile, nonce)
+    allSources.push(featherPng)
+    audit.setPhase('feather:process')
+    await page.getByTestId('feather-file-input').setInputFiles({ name: featherFile, mimeType: 'image/png', buffer: featherPng })
+    const featherStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgAlphaFeather: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgAlphaFeather.v1.process(),
+    )
+    expect(featherStarted.ok).toBe(true)
+    if (!featherStarted.ok || !featherStarted.value) return
+    await waitForJob(page, 'memejpgAlphaFeather', featherStarted.value.jobId)
+    await clickDownload(page, 'feather-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('alpha-feather', 'feather:nav', 'feather:process')
+
+    // 75. B32 adaptive-threshold (local Gaussian threshold black/white PNG)
+    audit.setPhase('adaptive:nav')
+    await page.goto('/tools/adaptive-threshold?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgAdaptiveThreshold')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const adaptiveFile = `secret-adaptive-${nonce}.png`
+    const adaptivePng = await canvasPng(page, 24, 20, 'changed')
+    allMarkers.push(adaptiveFile, nonce)
+    allSources.push(adaptivePng)
+    audit.setPhase('adaptive:process')
+    await page.getByTestId('adaptive-file-input').setInputFiles({ name: adaptiveFile, mimeType: 'image/png', buffer: adaptivePng })
+    const adaptiveStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgAdaptiveThreshold: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgAdaptiveThreshold.v1.process(),
+    )
+    expect(adaptiveStarted.ok).toBe(true)
+    if (!adaptiveStarted.ok || !adaptiveStarted.value) return
+    await waitForJob(page, 'memejpgAdaptiveThreshold', adaptiveStarted.value.jobId)
+    await clickDownload(page, 'adaptive-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('adaptive-threshold', 'adaptive:nav', 'adaptive:process')
+
+    // 76. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])
