@@ -3,17 +3,17 @@
   "generated_at": "2026-12-26T04:29:21.974Z",
   "delivery_status": {
     "as_of": "2026-12-31",
-    "latest_batch": "B30",
+    "latest_batch": "B31",
     "latest_items": [
-      18,
-      29,
-      51
+      15,
+      60,
+      86
     ],
-    "independent_new_tools": 69,
-    "catalog_items_delivered": 71,
-    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, collage locale/executor split, active-SW offline graph fill, B28 production cache hotfix, B29 diagnostics-copy/Firefox-test visibility fixes, B30 integration/test/doc updates, test fixture corrections and compatibility fixes are not additional tools.",
-    "product_commit": "f751e7ea6300702e42dc863d096b350e7b2cd905",
-    "feature_commit": "f751e7ea6300702e42dc863d096b350e7b2cd905"
+    "independent_new_tools": 72,
+    "catalog_items_delivered": 74,
+    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, collage locale/executor split, active-SW offline graph fill, B28 production cache hotfix, B29 diagnostics-copy/Firefox-test visibility fixes, B30 integration/test/doc updates, B31 integration/test/doc updates, test fixture/assertion corrections (including B31 TIFF order DOM, alpha index and reflection premultiplied sample fixes), Pillow independent-decode validation and compatibility fixes are not additional tools.",
+    "product_commit": "25d54b9c4a8d98e35092a00715aae79dca436b07",
+    "feature_commit": "25d54b9c4a8d98e35092a00715aae79dca436b07"
   },
   "method": "Upstream repos, tags, commits and licenses verified through GitHub REST API and npm registry; entries inspected in pinned package tarballs (2026-12-26).",
   "constraints": {
@@ -3120,7 +3120,7 @@
       "upstreams": [
         {
           "source": "utif",
-          "entry": "UTIF.encodeImage(rgba, w, h, metadata) + UTIF.encode(ifds)",
+          "entry": "UTIF.encodeImage(rgba, w, h, metadata?) -> ArrayBuffer (single uncompressed TIFF; metadata optional IFD object); UTIF.encode(ifds) -> ArrayBuffer (IFD array, mainly EXIF) (catalogue + conflates single-image helper and IFD-array encoder)",
           "repo": "photopea/UTIF.js",
           "repo_url": "https://github.com/photopea/UTIF.js",
           "license": "MIT",
@@ -3143,7 +3143,13 @@
       "complexity": "中",
       "risk": "中：多页 TIFF 未压缩会变大，需页数/总像素上限；下游兼容性因阅读器而异。",
       "priority": "P2",
-      "batch": "B3"
+      "batch": "B3",
+      "delivery_status": "delivered",
+      "delivered_batch": "B31",
+      "delivered_tool": "multipage-tiff",
+      "delivered_at": "2026-12-31",
+      "delivered_commit": "25d54b9c4a8d98e35092a00715aae79dca436b07",
+      "delivered_implementation": "independent pure-TypeScript classic little-endian multi-page TIFF writer; accepts 1..12 local rasters in picker selection order; one IFD per page linked by real nextIFD byte offsets ending in 0; per-page tags ImageWidth/Length, BitsPerSample=[8,8,8,8], Compression=1 none, PhotometricInterpretation=2 RGB, StripOffsets, SamplesPerPixel=4, RowsPerStrip=height, StripByteCounts=width*height*4, PlanarConfiguration=1, ExtraSamples=2 unassociated alpha; RGBA pixels and alpha preserved byte-for-byte from decoded workbench pages and independently re-readable (Pillow decoded three-page RGBA in acceptance); limits 12 pages / 4096 px edge / 4,000,000 px per page / 8,000,000 px total / 128,000,000 operations / 40 MiB output; sequential decode and cancellation TIFF-9001; output <first-base>-multipage.tiff; not TIFF compression/split/PDF; upstream photopea/UTIF.js MIT commit 27f1098a67c3cfd4348c9b8fd887fcd8cd171095 (utif@3.1.0) actual UTIF.encodeImage(rgba,w,h,metadata?) single uncompressed TIFF ArrayBuffer and UTIF.encode(ifds) IFD array mainly EXIF (catalogue + conflates helpers), no UTIF.js/pako/CDN/runtime dependency"
     },
     {
       "id": 16,
@@ -5194,7 +5200,7 @@
       "upstreams": [
         {
           "source": "photon",
-          "entry": "new PhotonImage(pixelArray, width, height); oil(photonImage, radius, intensity)",
+          "entry": "oil(photonImage, radius: number, intensity: number): void (mutates PhotonImage in place; Rust photon_rs::effects::oil(&mut PhotonImage, radius: i32, intensity: f64); catalogue new PhotonImage(...) + oil(...) shorthand omits in-place mutation and uses Photon's equal-channel average, narrower bounds and opaque output)",
           "repo": "silvia-odwyer/photon",
           "repo_url": "https://github.com/silvia-odwyer/photon",
           "license": "Apache-2.0",
@@ -5217,7 +5223,13 @@
       "complexity": "中",
       "risk": "中：WASM 资产需自托管；油画滤镜大图很慢，需缩放预览/限制像素；不执行任何远程资源。",
       "priority": "P2",
-      "batch": "B5"
+      "batch": "B5",
+      "delivery_status": "delivered",
+      "delivered_batch": "B31",
+      "delivered_tool": "oil-paint",
+      "delivered_at": "2026-12-31",
+      "delivered_commit": "25d54b9c4a8d98e35092a00715aae79dca436b07",
+      "delivered_implementation": "independent pure-TypeScript oil filter; config radius integer 1..8 default 2 and intensity integer 2..64 default 20; for each center alpha>0 inspect clamped square neighborhood [x-r,x+r]x[y-r,y+r], skip alpha=0 neighbors and never read hidden RGB, luma=round(Rec.709 0.2126R+0.7152G+0.0722B), bucket=min(intensity-1,floor(luma*intensity/256)), highest count bucket wins with ties to lowest index, output RGB=rounded per-channel mean of dominant bucket, center alpha preserved byte-for-byte; alpha=0 center outputs (0,0,0,0); boundaries excluded; complexity width*height*(2r+1)^2 <=128,000,000; yields every 16 rows, cancellation OIL-9001; sanitized PNG <base>-oil-paint.png; not posterization or median filtering; upstream silvia-odwyer/photon Apache-2.0 commit 685f5b155b36c5611c08ca678bb78ddbab3edbac (@silvia-odwyer/photon@0.3.3) actual oil(photonImage,radius:number,intensity:number):void mutates in place matching Rust oil(&mut PhotonImage,radius:i32,intensity:f64); catalogue new PhotonImage+oil shorthand omits mutation; Photon equal-channel average, narrower boundary and opaque alpha; no Photon/WASM/CDN/runtime dependency"
     },
     {
       "id": 61,
@@ -6344,7 +6356,7 @@
       "upstreams": [
         {
           "source": "jimp",
-          "entry": "image.flip({ vertical: true }).fade(0.6) + composite 到扩展画布",
+          "entry": "image.flip({ vertical: true }): this; image.fade(f: number): this (removes fraction f of current opacity, equivalent to opacity(1-f)); image.composite(src, x?, y?, options?): this (catalogue flip(...).fade(0.6) + composite is conceptual shorthand, not one call)",
           "repo": "jimp-dev/jimp",
           "repo_url": "https://github.com/jimp-dev/jimp",
           "license": "MIT",
@@ -6367,7 +6379,13 @@
       "complexity": "低",
       "risk": "低：高度/画布上限；渐变参数校验。",
       "priority": "P2",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B31",
+      "delivered_tool": "reflection",
+      "delivered_at": "2026-12-31",
+      "delivered_commit": "25d54b9c4a8d98e35092a00715aae79dca436b07",
+      "delivered_implementation": "independent pure-TypeScript reflection; config gap integer 0..1024 default 16, heightPercent integer 1..100 default 50, opacity integer 0..100 default 50; output width=source width, reflectionHeight=max(1,round(sourceHeight*heightPercent/100)), output height=sourceHeight+gap+reflectionHeight capped 4096 px / 4,000,000 px; original rows [0,sourceHeight) copied byte-for-byte; gap rows transparent (0,0,0,0); reflection row k maps source y=sourceHeight-1-k with RGB from source and alpha=round(sourceAlpha*opacity/100*fade), fade=(reflectionHeight-1-k)/(reflectionHeight-1) or 1 for one row, starting at configured opacity and fading to 0; source alpha=0 or resulting alpha 0 left transparent without hidden RGB; operations outputPixels*8+sourcePixels <=128,000,000; yields every 32 rows, cancellation REFLECT-9001; sanitized PNG <base>-reflection.png; not simple flip or drop shadow; upstream jimp-dev/jimp MIT v2.3.0 d0749e04bf9b4ea2f4739105d59b4576f8e2cfbc (jimp@2.3.0) actual image.flip({vertical:true}):this, image.fade(f):this removes fraction f (equals opacity(1-f)), image.composite(src,x?,y?,options?):this (catalogue flip+fade+composite shorthand conceptual); per-row linear fade differs from Jimp uniform fade; no Jimp/CDN/runtime dependency"
     },
     {
       "id": 87,

@@ -4,11 +4,11 @@
 
 本清单是 `docs/OPEN-SOURCE-IMAGE-TOOLS-KICKOFF-2026-12-26.md` 第 2 步的存档，先于首批开发完成。机器可读版本见 [`open-source-image-tools-catalog.json`](./open-source-image-tools-catalog.json)（含每项完整上游、tag/commit、许可证、依赖许可、入口与验证字段）。
 
-## 交付状态（2026-12-31，B30 验收回填）
+## 交付状态（2026-12-31，B31 验收回填）
 
-- 正式计数：**独立新增 69 / 100 工具、清单功能 71 / 100**。
-- 最新批次 **B30** 交付 **#18 响应式图片套图与 srcset 代码（`responsive-pack`）**、**#29 扫描件自动纠偏（`deskew`）**、**#51 色调分离/海报化（`posterize`）**，按用户口径计 **3 款新增工具 / 3 项清单功能**；分包/容量架构、SW/恢复、B28 生产缓存热修、B29 拼图拆分/SW 补齐/诊断同步/Firefox 断言、B30 集成/测试/文档更新、测试夹具/断言修正及已有工具兼容修复均**不**计为额外工具。
-- B30 产品提交 `f751e7ea6300702e42dc863d096b350e7b2cd905`；生产验收版本同此提交。生产验收、测试、评审修正与回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B30 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §14。
+- 正式计数：**独立新增 72 / 100 工具、清单功能 74 / 100**。
+- 最新批次 **B31** 交付 **#15 多张图片合并为多页 TIFF（`multipage-tiff` / 清单 slug `tiff-merge`）**、**#60 油画艺术滤镜（`oil-paint`）**、**#86 图片倒影效果（`reflection`）**，按用户口径计 **3 款新增工具 / 3 项清单功能**；分包/容量架构、SW/恢复、B28 生产缓存热修、B29 拼图拆分/SW 补齐/诊断同步/Firefox 断言、B30 集成/测试/文档更新、B31 集成/测试/文档更新、测试夹具/断言修正（含 B31 TIFF 排序 DOM、Alpha 下标、倒影预乘样本修正）及 Pillow 独立解码验证均**不**计为额外工具。
+- B31 产品提交 `25d54b9c4a8d98e35092a00715aae79dca436b07`；生产验收版本同此提交。生产验收、测试修正、Pillow 独立解码三页 RGBA、回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B31 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §15。
 - 本清单其余条目的候选上游/差异/复杂度为 2026-12-26 预开发存档；实际已交付范围以进度台账为准。
 
 ## 约束与边界
@@ -233,11 +233,12 @@
 
 - **来源/去重**：new（与拆分成对）
 - **开源上游与入口**：
-  - [photopea/UTIF.js](https://github.com/photopea/UTIF.js) — MIT — 无匹配 tag / commit `27f1098a67c3cfd4348c9b8fd887fcd8cd171095`；包：utif@3.1.0；入口：`UTIF.encodeImage(rgba, w, h, metadata) + UTIF.encode(ifds)`
+  - [photopea/UTIF.js](https://github.com/photopea/UTIF.js) — MIT — 无匹配 tag / commit `27f1098a67c3cfd4348c9b8fd887fcd8cd171095`；包：utif@3.1.0；入口：`UTIF.encodeImage(rgba, w, h, metadata?) -> ArrayBuffer`（单张未压缩 TIFF，metadata 可选 IFD 对象）、`UTIF.encode(ifds) -> ArrayBuffer`（IFD 数组，主要用于 EXIF）；原清单 `encodeImage + encode` 把单图辅助与多 IFD 编码混写
 - **浏览器 / Worker / WASM**：浏览器/Worker：是；WASM：否
 - **与现有站点差异**：无 TIFF 输出。
 - **复杂度**：中　**隐私/资源风险**：中：多页 TIFF 未压缩会变大，需页数/总像素上限；下游兼容性因阅读器而异。
 - **优先级**：P2　**建议批次**：B3
+- **交付状态**：**已交付（B31，2026-12-31）** — `/tools/multipage-tiff`，`window.memejpgMultipageTiff.v1`；固定上游参考 `photopea/UTIF.js` **MIT** commit `27f1098a67c3cfd4348c9b8fd887fcd8cd171095`（`utif@3.1.0`）实际 API `UTIF.encodeImage(rgba, w, h, metadata?)` 返回单张未压缩 TIFF 的 `ArrayBuffer`、`UTIF.encode(ifds)` 编码 IFD 对象数组（项目说明主要用于 EXIF 类数据，图像用 `encodeImage`）；原清单 `encodeImage + encode` 未说明二者分工；独立纯 TS 实现小端经典 TIFF（`II`、魔数 `42`、32 位偏移），按选择顺序每页独立 IFD 并以真实 `nextIFD` 字节偏移链接（尾页为 0），页序不重排、不缩放、不压平；每页 `BitsPerSample=[8,8,8,8]`、`Compression=1`（无压缩）、`PhotometricInterpretation=2`（RGB）、`SamplesPerPixel=4`、`RowsPerStrip=height`、`PlanarConfiguration=1`、`ExtraSamples=2`（非预乘 Alpha），单 strip 逐字节保留解码后 RGBA 与 Alpha，尺寸/像素/Alpha 可独立回读（验收另用 Pillow 独立解码三页 RGBA 通过）；限制 1–12 页 / 单页 4096 px 与 4,000,000 像素 / 总计 8,000,000 像素 / 128,000,000 运算 / 输出 40 MiB，顺序解码与取消 `TIFF-9001`，错误 `TIFF-*`，输出 `<first-base>-multipage.tiff`；不是 TIFF 压缩（LZW/CCITT/JPEG）、拆分、PDF 或动图；无 UTIF.js/pako/CDN/运行时依赖；只计这一款工具/一项功能（累计 72/100 新增工具、74/100 清单功能）。
 
 #### 16. SVG 转高清透明 PNG（`svg-rasterize`）
 
@@ -707,11 +708,12 @@
 
 - **来源/去重**：new（替换低价值检测种子）
 - **开源上游与入口**：
-  - [silvia-odwyer/photon](https://github.com/silvia-odwyer/photon) — Apache-2.0 — 无匹配 tag / commit `685f5b155b36c5611c08ca678bb78ddbab3edbac`；包：@silvia-odwyer/photon@0.3.3；入口：`new PhotonImage(pixelArray, width, height); oil(photonImage, radius, intensity)`
+  - [silvia-odwyer/photon](https://github.com/silvia-odwyer/photon) — Apache-2.0 — 无匹配 tag / commit `685f5b155b36c5611c08ca678bb78ddbab3edbac`；包：@silvia-odwyer/photon@0.3.3；入口：`oil(photonImage, radius: number, intensity: number): void`（原地修改 `PhotonImage`，对应 Rust `photon_rs::effects::oil(&mut PhotonImage, radius: i32, intensity: f64)`；原清单 `new PhotonImage(...); oil(...)` 简写省略原地修改，且 Photon 用等权通道均值、较窄边界与不透明输出）
 - **浏览器 / Worker / WASM**：浏览器/Worker：是（WASM 自托管）；WASM：是
 - **与现有站点差异**：现有 Image Beautifier 偏美颜，无绘画风格滤镜。
 - **复杂度**：中　**隐私/资源风险**：中：WASM 资产需自托管；油画滤镜大图很慢，需缩放预览/限制像素；不执行任何远程资源。
 - **优先级**：P2　**建议批次**：B5
+- **交付状态**：**已交付（B31，2026-12-31）** — `/tools/oil-paint`，`window.memejpgOilPaint.v1`；固定上游参考 `silvia-odwyer/photon` **Apache-2.0** commit `685f5b155b36c5611c08ca678bb78ddbab3edbac`（`@silvia-odwyer/photon@0.3.3`）实际 `oil(photonImage, radius: number, intensity: number): void` 原地修改 `PhotonImage`，对应 Rust `photon_rs::effects::oil(&mut PhotonImage, radius: i32, intensity: f64)`；原清单 `new PhotonImage(pixelArray, width, height); oil(photonImage, radius, intensity)` 省略原地修改；Photon 以等权 `(R+G+B)/3` 计亮度、边界判断更窄并写不透明 Alpha；独立纯 TS 实现 `radius` 整数 1–8（默认 2）方形邻域与 `intensity` 整数 2–64（默认 20）亮度桶：仅中心 `alpha>0` 处理，邻域裁剪到图像边界并跳过 `alpha=0`（不读隐藏 RGB），`luma=round(0.2126R+0.7152G+0.0722B)`，`bucket=min(intensity−1,floor(luma×intensity/256))`，取像素数最多桶（同数取最低桶号），输出该桶 RGB 四舍五入逐通道均值，中心 Alpha 字节保留；中心 `alpha=0` 输出 `(0,0,0,0)`；复杂度 `width×height×(2r+1)² ≤128,000,000`，每 16 行让出/取消 `OIL-9001`，错误 `OIL-*`，输出净化 PNG `<base>-oil-paint.png`；明确不是海报化（连续均值非量化色阶）或中值滤波（无顺序统计）；无 Photon/WASM/CDN/运行时依赖；只计这一款工具/一项功能（累计 72/100 新增工具、74/100 清单功能）。
 
 
 ### 透明度与合成（11 项）
@@ -982,11 +984,12 @@
 
 - **来源/去重**：seed 30 变体（镜像反射边距）
 - **开源上游与入口**：
-  - [jimp-dev/jimp](https://github.com/jimp-dev/jimp) — MIT — tag `v2.3.0` / commit `d0749e04bf9b4ea2f4739105d59b4576f8e2cfbc`；包：jimp@2.3.0；入口：`image.flip({ vertical: true }).fade(0.6) + composite 到扩展画布`
+  - [jimp-dev/jimp](https://github.com/jimp-dev/jimp) — MIT — tag `v2.3.0` / commit `d0749e04bf9b4ea2f4739105d59b4576f8e2cfbc`；包：jimp@2.3.0；入口：`image.flip({ vertical: true }): this`、`image.fade(f: number): this`（移除当前 Alpha 的 `f` 比例，等价 `opacity(1−f)`）、`image.composite(src, x?, y?, options?): this`；原清单 `flip(...).fade(0.6) + composite` 为概念简写，并非单次调用
 - **浏览器 / Worker / WASM**：浏览器/Worker：是；WASM：否
 - **与现有站点差异**：无；与通用边框不同，输出带渐隐倒影的展示图。
 - **复杂度**：低　**隐私/资源风险**：低：高度/画布上限；渐变参数校验。
 - **优先级**：P2　**建议批次**：B4
+- **交付状态**：**已交付（B31，2026-12-31）** — `/tools/reflection`，`window.memejpgReflection.v1`；固定上游参考 `jimp-dev/jimp` **MIT** `v2.3.0` / `d0749e04bf9b4ea2f4739105d59b4576f8e2cfbc`（`jimp@2.3.0`）实际 `image.flip({ vertical: true }): this` 原地修改、`image.fade(f: number): this` 移除当前不透明度 `f` 比例（等价 `opacity(1−f)`）、`image.composite(src, x?, y?, options?): this`；原清单 `flip(...).fade(0.6) + composite 到扩展画布` 是概念组合而非单一 API；独立纯 TS 实现 `gap` 整数 0–1024 px（默认 16）、`heightPercent` 整数 1–100（默认 50）与 `opacity` 整数 0–100（默认 50）：输出宽度=源宽，`reflectionHeight=max(1,round(sourceHeight×heightPercent/100))`，输出高度=`sourceHeight+gap+reflectionHeight`（≤4096 px、≤4,000,000 输出像素），原图行 `[0,sourceHeight)` 逐字节保留、间距行透明 `(0,0,0,0)`，倒影第 `k` 行映射源行 `sourceHeight−1−k`，`alpha=round(sourceAlpha×opacity/100×fade)` 且 `fade=(reflectionHeight−1−k)/(reflectionHeight−1)`（单行时为 1），因此首行按配置不透明度、末行渐隐到 0；源 `alpha=0` 或结果 Alpha 0 保持透明且不复制隐藏 RGB；运算 `(outputPixels×8+sourcePixels) ≤128,000,000`，每 32 行让出/取消 `REFLECT-9001`，错误 `REFLECT-*`，输出净化 PNG `<base>-reflection.png`；按行线性渐隐区别于 Jimp 统一 `fade`；不是简单垂直翻转或投影；无 Jimp/CDN/运行时依赖；只计这一款工具/一项功能（累计 72/100 新增工具、74/100 清单功能）。
 
 
 ### 检测与专业用途（14 项）
