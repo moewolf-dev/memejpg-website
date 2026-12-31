@@ -3,17 +3,17 @@
   "generated_at": "2026-12-26T04:29:21.974Z",
   "delivery_status": {
     "as_of": "2026-12-31",
-    "latest_batch": "B29",
+    "latest_batch": "B30",
     "latest_items": [
-      28,
-      68,
-      89
+      18,
+      29,
+      51
     ],
-    "independent_new_tools": 66,
-    "catalog_items_delivered": 68,
-    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, collage locale/executor split, active-SW offline graph fill, B28 production cache hotfix, B29 diagnostics-copy/Firefox-test visibility fixes, test fixture/doc corrections and compatibility fixes are not additional tools.",
-    "product_commit": "cabadc5f1f5ad1ceaa69b790ee5abac1e3e3d9e8",
-    "feature_commit": "cabadc5f1f5ad1ceaa69b790ee5abac1e3e3d9e8"
+    "independent_new_tools": 69,
+    "catalog_items_delivered": 71,
+    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, collage locale/executor split, active-SW offline graph fill, B28 production cache hotfix, B29 diagnostics-copy/Firefox-test visibility fixes, B30 integration/test/doc updates, test fixture corrections and compatibility fixes are not additional tools.",
+    "product_commit": "f751e7ea6300702e42dc863d096b350e7b2cd905",
+    "feature_commit": "f751e7ea6300702e42dc863d096b350e7b2cd905"
   },
   "method": "Upstream repos, tags, commits and licenses verified through GitHub REST API and npm registry; entries inspected in pinned package tarballs (2026-12-26).",
   "constraints": {
@@ -3235,7 +3235,7 @@
       "upstreams": [
         {
           "source": "pica",
-          "entry": "new Pica({ features: [\"ww\"] }).resize(fromCanvas, toCanvas, { unsharpAmount: 0, unsharpRadius: 0, unsharpThreshold: 0 })",
+          "entry": "import { Pica } from 'pica'; new Pica({ features: ['ww'] }).resize(fromCanvas, toCanvas, { filter: 'mks2013', unsharpAmount: 0, unsharpRadius: 0, unsharpThreshold: 0, cancelToken? }) -> Promise<canvas>; .toBlob(canvas, mimeType[, quality]) (pica v10: default export is factory pica(); Pica is named class; catalogue new Pica expression omits named/factory distinction)",
           "repo": "nodeca/pica",
           "repo_url": "https://github.com/nodeca/pica",
           "license": "MIT",
@@ -3362,7 +3362,13 @@
       "complexity": "高",
       "risk": "中：多尺寸多格式批量内存与耗时高；需限制尺寸档数、总像素、取消和 ZIP 上限。",
       "priority": "P1",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B30",
+      "delivered_tool": "responsive-pack",
+      "delivered_at": "2026-12-31",
+      "delivered_commit": "f751e7ea6300702e42dc863d096b350e7b2cd905",
+      "delivered_implementation": "independent pure-TypeScript responsive image pack; single source raster downscaled to 1..8 distinct requested widths (1..4096, sorted) with output height=max(1,round(sourceHeight*width/sourceWidth)); widths above source are skipped and reported, never upscaled; if all widths exceed source fails RESP-1005; area-average premultiplied-alpha resampling with alpha=0 hidden RGB ignored and transparent output cleared; browser native PNG (sanitized) / JPEG / WebP encoding with magic-byte MIME validation (RESP-1002 on mismatch); ZIP contains safe relative [A-Za-z0-9_-]-stem images plus standalone picture/srcset HTML with matching actual encoded dimensions and escaped relative paths; filename sanitization prevents path traversal/HTML injection; limits 1..8 widths / source 64 MiB / 4096 px / 4,000,000 px / total output pixels 8,000,000 / operations 128,000,000 / encoded image and ZIP bytes 64 MiB; yields/cancellation RESP-9001; upstream nodeca/pica v10.0.3 MIT actual named class Pica or default factory pica(), resize(from,to,{filter,unsharpAmount,unsharpRadius,unsharpThreshold,cancelToken}) returning Promise destination canvas and toBlob(); jSquash WASM codecs listed in catalogue were not used, no pica/jSquash/WASM/CDN/runtime dependency"
     },
     {
       "id": 19,
@@ -3948,7 +3954,7 @@
       "upstreams": [
         {
           "source": "opencv-js",
-          "entry": "cv.minAreaRect / cv.getRotationMatrix2D / cv.warpAffine",
+          "entry": "cv.minAreaRect(points) -> RotatedRect; cv.getRotationMatrix2D(center, angle, scale) -> Mat; cv.warpAffine(src, dst, M, dsize[, flags[, borderMode[, borderValue]]]) (catalogue shorthand omits output Mat/destination arguments; pseudocode)",
           "repo": "TechStark/opencv-js",
           "repo_url": "https://github.com/TechStark/opencv-js",
           "license": "Apache-2.0",
@@ -3981,7 +3987,13 @@
       "complexity": "高",
       "risk": "中：角度估计需阈值化+轮廓；低对比度图片需回退手动角度；限制尺寸。",
       "priority": "P2",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B30",
+      "delivered_tool": "deskew",
+      "delivered_at": "2026-12-31",
+      "delivered_commit": "f751e7ea6300702e42dc863d096b350e7b2cd905",
+      "delivered_implementation": "independent pure-TypeScript text-line deskew; auto mode flattens source over white, downsamples to <=480 px, Otsu-thresholds dark ink, evaluates horizontal projection-profile variance over -20..+20 deg in 0.5 deg steps with parabolic refinement and confidence separation against scores at least 1 deg away; blank/low-contrast (<24 range), insufficient/overfull ink, boundary angles and confidence <0.15 fail DESKEW-1005 with explicit auto=false manual-angle guidance; manual mode uses config.angle -45..45 (confidence 1); positive skewAngle means text baselines slope downward to right (clockwise), correctionAngle=-skewAngle; expanded-canvas affine rotation with bilinear sampling over configured opaque #rrggbb background, source alpha flattened over background and alpha=0 hidden RGB never read; sanitized opaque PNG; limits 64 MiB / source+output 4096 px / 4,000,000 px / 128,000,000 operations; yields/cancellation DESKEW-9001; not arbitrary rotate UI or perspective transform; upstream TechStark/opencv-js v5.0.0-release.1 Apache-2.0 (OpenCV 5.1.0) actual minAreaRect/getRotationMatrix2D/warpAffine signatures reference only, no OpenCV/WASM/CDN/runtime dependency"
     },
     {
       "id": 30,
@@ -4815,7 +4827,7 @@
       "upstreams": [
         {
           "source": "jimp",
-          "entry": "image.posterize(n)",
+          "entry": "image.posterize(n): this (mutates in place; v2 n rounded/clamped 2..256, nearest of n evenly spaced levels per RGB channel, alpha unchanged; catalogue scope restricts n to 2..8 and tool clears hidden RGB at alpha=0)",
           "repo": "jimp-dev/jimp",
           "repo_url": "https://github.com/jimp-dev/jimp",
           "license": "MIT",
@@ -4838,7 +4850,13 @@
       "complexity": "低",
       "risk": "低：n 范围限制（2..8），输出格式与原格式。",
       "priority": "P2",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B30",
+      "delivered_tool": "posterize",
+      "delivered_at": "2026-12-31",
+      "delivered_commit": "f751e7ea6300702e42dc863d096b350e7b2cd905",
+      "delivered_implementation": "independent pure-TypeScript per-channel posterization; validates levels integer 2..8 (default 4); each R/G/B channel snapped to nearest of levels evenly spaced levels: level=round(C*(levels-1)/255), out=round(level*255/(levels-1)); channels independent; alpha byte preserved byte-for-byte; alpha=0 clears hidden RGB to (0,0,0,0) without reading it; output sanitized PNG; limits 64 MiB / 4096 px / 4,000,000 px / 128,000,000 operations; yields/cancellation POSTERIZE-9001; not duotone gradient mapping, threshold/binarization or dithering; upstream jimp-dev/jimp v2.3.0 MIT actual image.posterize(n) mutates in place with n rounded/clamped 2..256 and alpha unchanged (catalogue risk scopes 2..8; Jimp docs do not specify hidden-RGB clearing at alpha=0), nearest-level formula matches within 2..8, no Jimp/CDN/runtime dependency"
     },
     {
       "id": 52,

@@ -4,11 +4,11 @@
 
 本清单是 `docs/OPEN-SOURCE-IMAGE-TOOLS-KICKOFF-2026-12-26.md` 第 2 步的存档，先于首批开发完成。机器可读版本见 [`open-source-image-tools-catalog.json`](./open-source-image-tools-catalog.json)（含每项完整上游、tag/commit、许可证、依赖许可、入口与验证字段）。
 
-## 交付状态（2026-12-31，B29 验收回填）
+## 交付状态（2026-12-31，B30 验收回填）
 
-- 正式计数：**独立新增 66 / 100 工具、清单功能 68 / 100**。
-- 最新批次 **B29** 交付 **#28 文档透视拉直（含边框检测）（`perspective-straighten`）**、**#68 自定义蒙版合成（`mask-composite`）**、**#89 相似图片感知哈希分组（`phash-group`）**，按用户口径计 **3 款新增工具 / 3 项清单功能**；拼图文案/执行器拆分、active SW 离线图补齐、诊断复制同步恢复、Firefox 暗色测试首屏可见前置断言、分包/容量架构、SW/恢复与生产缓存热修、测试夹具/断言修正、文档回填及已有工具兼容修复均**不**计为额外工具。
-- B29 产品提交 `cabadc5f1f5ad1ceaa69b790ee5abac1e3e3d9e8`；生产验收版本同此提交。生产验收、测试、评审修正、离线修复与回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B29 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §13。
+- 正式计数：**独立新增 69 / 100 工具、清单功能 71 / 100**。
+- 最新批次 **B30** 交付 **#18 响应式图片套图与 srcset 代码（`responsive-pack`）**、**#29 扫描件自动纠偏（`deskew`）**、**#51 色调分离/海报化（`posterize`）**，按用户口径计 **3 款新增工具 / 3 项清单功能**；分包/容量架构、SW/恢复、B28 生产缓存热修、B29 拼图拆分/SW 补齐/诊断同步/Firefox 断言、B30 集成/测试/文档更新、测试夹具/断言修正及已有工具兼容修复均**不**计为额外工具。
+- B30 产品提交 `f751e7ea6300702e42dc863d096b350e7b2cd905`；生产验收版本同此提交。生产验收、测试、评审修正与回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B30 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §14。
 - 本清单其余条目的候选上游/差异/复杂度为 2026-12-26 预开发存档；实际已交付范围以进度台账为准。
 
 ## 约束与边界
@@ -263,12 +263,13 @@
 
 - **来源/去重**：new（与现有单尺寸 Resize 不同）
 - **开源上游与入口**：
-  - [nodeca/pica](https://github.com/nodeca/pica) — MIT — tag `10.0.3` / commit `f897666f18e9daeff540fe03d2708ba74214a046`；包：pica@10.0.3；入口：`new Pica({ features: ["ww"] }).resize(fromCanvas, toCanvas, { unsharpAmount: 0, unsharpRadius: 0, unsharpThreshold: 0 })`
-  - [jamsinclair/jSquash](https://github.com/jamsinclair/jSquash) — Apache-2.0 — 无匹配 tag / commit `1b1964194611ece3ec984ab91c04726d1088f05e`；包：@jsquash/webp@1.5.0, @jsquash/avif@2.1.1, @jsquash/jxl@1.3.0, @jsquash/png@3.1.1, @jsquash/jpeg@1.6.0, @jsquash/oxipng@2.3.0；入口：`@jsquash/webp|avif encode() 多尺寸输出 + fflate zipSync`
+  - [nodeca/pica](https://github.com/nodeca/pica) — MIT — tag `10.0.3` / commit `f897666f18e9daeff540fe03d2708ba74214a046`；包：pica@10.0.3；入口：`import { Pica } from 'pica'; new Pica({ features: ['ww'] }).resize(fromCanvas, toCanvas, { filter: 'mks2013', unsharpAmount: 0, unsharpRadius: 0, unsharpThreshold: 0, cancelToken? }) -> Promise<canvas>` 与 `.toBlob(canvas, mimeType[, quality])`（v10 默认导出是工厂 `pica()`，`Pica` 是命名类；原清单 `new Pica` 未说明命名/工厂区别）
+  - [jamsinclair/jSquash](https://github.com/jamsinclair/jSquash) — Apache-2.0 — 无匹配 tag / commit `1b1964194611ece3ec984ab91c04726d1088f05e`；包：@jsquash/webp@1.5.0, @jsquash/avif@2.1.1, @jsquash/jxl@1.3.0, @jsquash/png@3.1.1, @jsquash/jpeg@1.6.0, @jsquash/oxipng@2.3.0；入口：`@jsquash/webp|avif encode() 多尺寸输出 + fflate zipSync`（清单候选 WASM 编解码备选；本工具未使用）
 - **浏览器 / Worker / WASM**：浏览器/Worker：pica 可在 Worker；WASM：是（WebP/AVIF）
 - **与现有站点差异**：现有 Image Resizer 只输出单一目标尺寸且不生成 WebP/AVIF 或 HTML 代码。
 - **复杂度**：高　**隐私/资源风险**：中：多尺寸多格式批量内存与耗时高；需限制尺寸档数、总像素、取消和 ZIP 上限。
 - **优先级**：P1　**建议批次**：B4
+- **交付状态**：**已交付（B30，2026-12-31）** — `/tools/responsive-pack`，`window.memejpgResponsivePack.v1`；固定上游参考 `nodeca/pica` **MIT** `10.0.3` / `f897666f18e9daeff540fe03d2708ba74214a046`（`pica@10.0.3`）v10 实际 API 为命名类 `new Pica({features:['ww']})` 或默认工厂 `pica()`、`.resize(from,to,{filter,unsharpAmount,unsharpRadius,unsharpThreshold,cancelToken})` 返回目标 canvas Promise 及 `.toBlob(canvas,mime,quality)`（原清单 `new Pica` 省略命名/工厂区别）；jSquash 作为清单候选 WASM 编解码来源未使用；独立纯 TS 实现单图 1–8 个目标宽度（1–4096，升序去重）、高度 `max(1,round(sourceHeight×width/sourceWidth))`、超过源宽跳过并报告（绝不静默放大，全部超源宽 `RESP-1005`）；面积平均预乘 Alpha 重采样、`alpha=0` 不读隐藏 RGB；浏览器原生 PNG（净化）/JPEG/WebP 真实编码并按文件魔数校验 MIME（不符 `RESP-1002`）；ZIP 含安全相对 `[A-Za-z0-9_-]` 文件名图片与匹配实际宽高的 `picture/srcset` HTML（HTML 属性转义、无跨目录/引号注入），另提供独立 HTML 下载；限制 8 宽度 / 源 64 MiB / 4096 px / 4,000,000 像素 / 总输出像素 8,000,000 / 运算 128,000,000 / 图片与 ZIP 输出 64 MiB；让出/取消 `RESP-9001`，错误 `RESP-*`；无 pica/jSquash/WASM/CDN/运行时依赖；只计这一款工具/一项功能（累计 69/100 新增工具、71/100 清单功能）。
 
 #### 19. 多张图片合并为 PDF（`images-to-pdf`）
 
@@ -383,11 +384,12 @@
 
 - **来源/去重**：seed 27
 - **开源上游与入口**：
-  - [TechStark/opencv-js](https://github.com/TechStark/opencv-js) — Apache-2.0 — tag `v5.0.0-release.1` / commit `d6c1aa6ee58eba06a43514abe440aa3e736434ab`；包：@techstark/opencv-js@5.0.0-release.1；入口：`cv.minAreaRect / cv.getRotationMatrix2D / cv.warpAffine`
+  - [TechStark/opencv-js](https://github.com/TechStark/opencv-js) — Apache-2.0 — tag `v5.0.0-release.1` / commit `d6c1aa6ee58eba06a43514abe440aa3e736434ab`；包：@techstark/opencv-js@5.0.0-release.1；入口：`cv.minAreaRect(points) -> RotatedRect`、`cv.getRotationMatrix2D(center, angle, scale) -> Mat`、`cv.warpAffine(src, dst, M, dsize[, flags[, borderMode[, borderValue]]])`（原清单简写省略输出 Mat/目标参数，为伪代码）
 - **浏览器 / Worker / WASM**：浏览器/Worker：是（WASM）；WASM：是
 - **与现有站点差异**：无。
 - **复杂度**：高　**隐私/资源风险**：中：角度估计需阈值化+轮廓；低对比度图片需回退手动角度；限制尺寸。
 - **优先级**：P2　**建议批次**：B4
+- **交付状态**：**已交付（B30，2026-12-31）** — `/tools/deskew`，`window.memejpgDeskew.v1`；固定上游参考 `TechStark/opencv-js` **Apache-2.0** `v5.0.0-release.1` / `d6c1aa6ee58eba06a43514abe440aa3e736434ab`（`@techstark/opencv-js@5.0.0-release.1`，对应 OpenCV `5.1.0` / `e4f78fbcf1a773fbed69e14500e8b734963eb585`）实际 `minAreaRect(points)` 返回 RotatedRect、`getRotationMatrix2D(center,angle,scale)` 返回 Mat、`warpAffine(src,dst,M,dsize[,flags[,borderMode[,borderValue]]])`（清单简写为伪代码）仅作语义参考，无 OpenCV/WASM/CDN/运行时依赖；独立实现自动估角（白底合成、≤480 px 降采样、Otsu 深色墨迹阈值、−20°..+20° 以 0.5° 步进投影轮廓方差与抛物线细化、与至少相距 1° 的次优分数分离度计算置信度）；空白/低对比（灰度极差 <24）、墨迹不足/过多、边界角与置信度 <0.15 明确失败 `DESKEW-1005` 并提示 `auto=false` 手动角度兜底（手动范围 −45..45，置信度 1）；明确方向：正 `skewAngle` 表示文字基线向右下倾斜（顺时针），`correctionAngle=-skewAngle`；扩画布仿射双线性纠偏，背景 `#rrggbb` 可配，源 Alpha 与背景合成且 `alpha=0` 不读隐藏 RGB；输出净化不透明 PNG；限制源 64 MiB / 源与输出 4096 px / 4,000,000 像素 / 128,000,000 运算；让出/取消 `DESKEW-9001`，错误 `DESKEW-*`；不是手动任意旋转界面或四角透视；只计这一款工具/一项功能（累计 69/100 新增工具、71/100 清单功能）。
 
 #### 30. 任意角度旋转并扩展画布（`rotate-expand`）
 
@@ -610,11 +612,12 @@
 
 - **来源/去重**：new
 - **开源上游与入口**：
-  - [jimp-dev/jimp](https://github.com/jimp-dev/jimp) — MIT — tag `v2.3.0` / commit `d0749e04bf9b4ea2f4739105d59b4576f8e2cfbc`；包：jimp@2.3.0；入口：`image.posterize(n)`
+  - [jimp-dev/jimp](https://github.com/jimp-dev/jimp) — MIT — tag `v2.3.0` / commit `d0749e04bf9b4ea2f4739105d59b4576f8e2cfbc`；包：jimp@2.3.0；入口：`image.posterize(n): this`（就地修改；v2 将 n 四舍五入并钳制到 2..256，各 RGB 通道取 n 个均匀色阶的最近级，Alpha 不变；清单风险将本工具范围限定 2..8，且本站实现清除 `alpha=0` 隐藏 RGB）
 - **浏览器 / Worker / WASM**：浏览器/Worker：是；WASM：否
 - **与现有站点差异**：Color Tone 无色调分离；属于轻量创意效果。
 - **复杂度**：低　**隐私/资源风险**：低：n 范围限制（2..8），输出格式与原格式。
 - **优先级**：P2　**建议批次**：B4
+- **交付状态**：**已交付（B30，2026-12-31）** — `/tools/posterize`，`window.memejpgPosterize.v1`；固定上游参考 `jimp-dev/jimp` **MIT** `v2.3.0` / `d0749e04bf9b4ea2f4739105d59b4576f8e2cfbc`（`jimp@2.3.0`）实际 API `image.posterize(n): this` 就地修改，v2 对每个 R/G/B 通道取 n 个均匀色阶最近级并保持 Alpha，但 n 允许四舍五入/钳制到 **2..256**（本站按清单范围限定 2–8），Jimp 文档未规定 `alpha=0` 清除隐藏 RGB；独立纯 TS 实现逐通道独立 2–8 级海报化 `level=round(C×(levels−1)/255)`、`out=round(level×255/(levels−1))`（2–8 内与 Jimp v2 最近级语义一致），保留 Alpha 字节，`alpha=0` 清零隐藏 RGB 为 `(0,0,0,0)`，输出净化 PNG；限制源 64 MiB / 4096 px / 4,000,000 像素 / 128,000,000 运算；让出/取消 `POSTERIZE-9001`，错误 `POSTERIZE-*`；明确不是双色映射、阈值二值化或抖动；无 Jimp/CDN/运行时依赖；只计这一款工具/一项功能（累计 69/100 新增工具、71/100 清单功能）。
 
 
 ### 像素滤镜（9 项）
