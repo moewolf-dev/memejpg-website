@@ -218,6 +218,18 @@ const SHARED_APP = /\/src\/(?:router\/runtime\.ts|stores\/user\.ts|data\/tools\.
 // Stamped into the bundle so a production issue can be tied to a build (O-12).
 const BUILD_ID = `${new Date().toISOString().slice(0, 19)}Z-${process.env.GITHUB_SHA?.slice(0, 7) ?? 'local'}`
 
+// One-off B28 production hotfix: the three confirmed JS chunks below were cached
+// as text/html at their old hashed URLs. Salt only their Rollup chunk hash so
+// Vite emits fresh URLs and propagates the new dependency hashes natively.
+const B28_HOTFIX_SALT = 'b28-hotfix-window-api-png-output-edge-detect-v1'
+const B28_HOTFIX_CHUNKS = new Set(['window-api', 'png-output', 'EdgeDetectView'])
+const b28HotfixChunkSalt = {
+  name: 'b28-hotfix-chunk-salt',
+  augmentChunkHash(chunkInfo: { name: string }) {
+    return B28_HOTFIX_CHUNKS.has(chunkInfo.name) ? B28_HOTFIX_SALT : undefined
+  },
+}
+
 export default defineConfig({
   define: {
     __BUILD_ID__: JSON.stringify(BUILD_ID),
@@ -298,6 +310,7 @@ export default defineConfig({
     vue(),
     vueDevTools(),
     vuetify({ autoImport: true }),
+    b28HotfixChunkSalt,
     compactVuetifyDateAdapter(),
     compactVuetifyUnused(),
     compactVuetifyRipple(),
