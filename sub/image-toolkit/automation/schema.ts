@@ -69,6 +69,9 @@ import { configureSchema as schema65 } from './schemas/phash-group'
 import { configureSchema as schema66 } from './schemas/responsive-pack'
 import { configureSchema as schema67 } from './schemas/deskew'
 import { configureSchema as schema68 } from './schemas/posterize'
+import { configureSchema as schema69 } from './schemas/multipage-tiff'
+import { configureSchema as schema70 } from './schemas/oil-paint'
+import { configureSchema as schema71 } from './schemas/reflection'
 
 export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
   'exif-cleaner': schema0,
@@ -140,6 +143,9 @@ export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = 
   'responsive-pack': schema66,
   deskew: schema67,
   posterize: schema68,
+  'multipage-tiff': schema69,
+  'oil-paint': schema70,
+  reflection: schema71,
 }
 
 export function toolkitMethods(tool: ToolkitApiTool): ToolkitMethodDescriptor[] {

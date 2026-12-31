@@ -185,6 +185,9 @@ requireFile(
     text.includes('/tools/responsive-pack') &&
     text.includes('/tools/deskew') &&
     text.includes('/tools/posterize') &&
+    text.includes('/tools/multipage-tiff') &&
+    text.includes('/tools/oil-paint') &&
+    text.includes('/tools/reflection') &&
     text.includes('/tools/channel-merge') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',

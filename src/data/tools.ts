@@ -101,6 +101,9 @@ const ROWS: Array<[number, string, string, string?]> = [
   [90, 'responsivePack', 'mdi-image-multiple-outline'],
   [91, 'deskew', 'mdi-auto-fix'],
   [92, 'posterize', 'mdi-palette'],
+  [93, 'multipageTiff', 'mdi-file-multiple-outline'],
+  [94, 'oilPaint', 'mdi-brush'],
+  [95, 'reflection', 'mdi-flip-vertical'],
 ]
 
 export const tools: Tool[] = ROWS.map(([id, key, icon, target]) => ({

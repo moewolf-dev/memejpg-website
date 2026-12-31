@@ -713,10 +713,10 @@ test.describe('B14 image toolkit', () => {
         await expect(visit.getByTestId('docs-retry')).toBeVisible()
         await expect(visit.getByTestId('docs-guide-sprite-pack')).toBeVisible()
         await expect(visit.getByTestId('docs-guide-document-photo-resizer')).toBeVisible()
-        for (const slug of ['edge-detect', 'alpha-shadow', 'ssim', 'perspective-straighten', 'mask-composite', 'phash-group', 'responsive-pack', 'deskew', 'posterize']) {
+        for (const slug of ['edge-detect', 'alpha-shadow', 'ssim', 'perspective-straighten', 'mask-composite', 'phash-group', 'responsive-pack', 'deskew', 'posterize', 'multipage-tiff', 'oil-paint', 'reflection']) {
           await expect(visit.getByTestId(`docs-guide-${slug}`)).toBeVisible()
         }
-        await expect(visit.locator('[data-testid^="docs-guide-"][data-guide-type="tool"]')).toHaveCount(69)
+        await expect(visit.locator('[data-testid^="docs-guide-"][data-guide-type="tool"]')).toHaveCount(72)
         await expect(visit.locator('[data-testid^="docs-guide-"][data-guide-type="rich"]')).toHaveCount(3)
         expect(session.docsRequests(), locale).toBe(1)
         expect(session.docsAborted(), locale).toBe(1)

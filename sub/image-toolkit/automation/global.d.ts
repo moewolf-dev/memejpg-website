@@ -71,6 +71,9 @@ declare global {
     memejpgResponsivePack?: { apiVersion: string; v1: ToolkitApi }
     memejpgDeskew?: { apiVersion: string; v1: ToolkitApi }
     memejpgPosterize?: { apiVersion: string; v1: ToolkitApi }
+    memejpgMultipageTiff?: { apiVersion: string; v1: ToolkitApi }
+    memejpgOilPaint?: { apiVersion: string; v1: ToolkitApi }
+    memejpgReflection?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

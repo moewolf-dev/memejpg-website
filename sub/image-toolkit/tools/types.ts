@@ -39,6 +39,9 @@ export type B14Tool =
   | 'responsive-pack'
   | 'deskew'
   | 'posterize'
+  | 'multipage-tiff'
+  | 'oil-paint'
+  | 'reflection'
 
 export interface B14Config {
   centerX?: number
@@ -96,6 +99,9 @@ export interface B14Config {
   format?: string
   quality?: number
   auto?: boolean
+  heightPercent?: number
+  gap?: number
+  intensity?: number
 }
 
 export interface B14Entry {

@@ -32,6 +32,7 @@ import {
   isImageToolkitB28Enabled,
   isImageToolkitB29Enabled,
   isImageToolkitB30Enabled,
+  isImageToolkitB31Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -601,6 +602,14 @@ const router = createRouter({
           { path: '/tools/responsive-pack', name: 'responsive-pack', component: () => import('../../sub/responsive-pack/views/ResponsivePackView.vue') },
           { path: '/tools/deskew', name: 'deskew', component: () => import('../../sub/deskew/views/DeskewView.vue') },
           { path: '/tools/posterize', name: 'posterize', component: () => import('../../sub/posterize/views/PosterizeView.vue') },
+        ]
+      : []),
+    // B31 image toolkit pages (source: sub/multipage-tiff, sub/oil-paint, sub/reflection).
+    ...(isImageToolkitB31Enabled()
+      ? [
+          { path: '/tools/multipage-tiff', name: 'multipage-tiff', component: () => import('../../sub/multipage-tiff/views/MultipageTiffView.vue') },
+          { path: '/tools/oil-paint', name: 'oil-paint', component: () => import('../../sub/oil-paint/views/OilPaintView.vue') },
+          { path: '/tools/reflection', name: 'reflection', component: () => import('../../sub/reflection/views/ReflectionView.vue') },
         ]
       : []),
     {

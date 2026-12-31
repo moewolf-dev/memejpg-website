@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25/B26/B27/B28/B29/B30 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25/B26/B27/B28/B29/B30/B31 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -353,7 +353,7 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1–B30, 69 tools, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1–B31, 72 tools, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
     test.setTimeout(600_000)
     const audit = createAudit(context, page)
@@ -2208,7 +2208,78 @@ test.describe('image toolkit privacy audit (B1–B30, 69 tools, unblocked reques
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('posterize', 'posterize:nav', 'posterize:process')
 
-    // 70. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 70. B31 multipage-tiff (ordered two-page uncompressed TIFF)
+    audit.setPhase('tiff:nav')
+    await page.goto('/tools/multipage-tiff?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgMultipageTiff')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const tiffFileA = `secret-tiff-${nonce}-a.png`
+    const tiffFileB = `secret-tiff-${nonce}-b.png`
+    const tiffPngA = await canvasPng(page, 12, 8, 'changed')
+    const tiffPngB = await canvasPng(page, 10, 6, 'transparent-border')
+    allMarkers.push(tiffFileA, tiffFileB, nonce)
+    allSources.push(tiffPngA, tiffPngB)
+    audit.setPhase('tiff:process')
+    await page.getByTestId('tiff-file-input').setInputFiles([
+      { name: tiffFileA, mimeType: 'image/png', buffer: tiffPngA },
+      { name: tiffFileB, mimeType: 'image/png', buffer: tiffPngB },
+    ])
+    const tiffStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgMultipageTiff: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgMultipageTiff.v1.process(),
+    )
+    expect(tiffStarted.ok).toBe(true)
+    if (!tiffStarted.ok || !tiffStarted.value) return
+    await waitForJob(page, 'memejpgMultipageTiff', tiffStarted.value.jobId)
+    await clickDownload(page, 'tiff-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('multipage-tiff', 'tiff:nav', 'tiff:process')
+
+    // 71. B31 oil-paint (luminance-bucket painterly PNG)
+    audit.setPhase('oil:nav')
+    await page.goto('/tools/oil-paint?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgOilPaint')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const oilFile = `secret-oil-${nonce}.png`
+    const oilPng = await canvasPng(page, 20, 16, 'changed')
+    allMarkers.push(oilFile, nonce)
+    allSources.push(oilPng)
+    audit.setPhase('oil:process')
+    await page.getByTestId('oil-file-input').setInputFiles({ name: oilFile, mimeType: 'image/png', buffer: oilPng })
+    const oilStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgOilPaint: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgOilPaint.v1.process(),
+    )
+    expect(oilStarted.ok).toBe(true)
+    if (!oilStarted.ok || !oilStarted.value) return
+    await waitForJob(page, 'memejpgOilPaint', oilStarted.value.jobId)
+    await clickDownload(page, 'oil-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('oil-paint', 'oil:nav', 'oil:process')
+
+    // 72. B31 reflection (expanded-canvas fading mirror PNG)
+    audit.setPhase('reflect:nav')
+    await page.goto('/tools/reflection?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgReflection')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const reflectFile = `secret-reflect-${nonce}.png`
+    const reflectPng = await canvasPng(page, 20, 16, 'changed')
+    allMarkers.push(reflectFile, nonce)
+    allSources.push(reflectPng)
+    audit.setPhase('reflect:process')
+    await page.getByTestId('reflect-file-input').setInputFiles({ name: reflectFile, mimeType: 'image/png', buffer: reflectPng })
+    const reflectStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgReflection: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgReflection.v1.process(),
+    )
+    expect(reflectStarted.ok).toBe(true)
+    if (!reflectStarted.ok || !reflectStarted.value) return
+    await waitForJob(page, 'memejpgReflection', reflectStarted.value.jobId)
+    await clickDownload(page, 'reflect-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('reflection', 'reflect:nav', 'reflect:process')
+
+    // 73. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

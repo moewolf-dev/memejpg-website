@@ -19,6 +19,9 @@ import { phashB29Catalog } from '../../sub/phash-group/i18n'
 import { responsiveB30Catalog } from '../../sub/responsive-pack/i18n'
 import { deskewB30Catalog } from '../../sub/deskew/i18n'
 import { posterizeB30Catalog } from '../../sub/posterize/i18n'
+import { multipageTiffB31Catalog } from '../../sub/multipage-tiff/i18n'
+import { oilPaintB31Catalog } from '../../sub/oil-paint/i18n'
+import { reflectionB31Catalog } from '../../sub/reflection/i18n'
 
 describe('packed catalogs', () => {
   it('keeps all shipped catalogs free of delimiter conflicts and balanced across eight locales', () => {
@@ -38,6 +41,9 @@ describe('packed catalogs', () => {
       responsiveB30Catalog,
       deskewB30Catalog,
       posterizeB30Catalog,
+      multipageTiffB31Catalog,
+      oilPaintB31Catalog,
+      reflectionB31Catalog,
       DOCS_CATALOG,
     ]) {
       expect(validatePackedCatalog(catalog)).toEqual([])

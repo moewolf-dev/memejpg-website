@@ -12,6 +12,9 @@ import type { PhashGroupReport } from '../core/phash-group'
 import type { ResponsiveReport } from '../core/responsive-pack'
 import type { DeskewReport } from '../core/deskew'
 import type { PosterizeReport } from '../core/posterize'
+import type { TiffReport } from '../core/multipage-tiff'
+import type { OilReport } from '../core/oil-paint'
+import type { ReflectionReport } from '../core/reflection'
 import type { MatchReport } from '../core/template-match'
 import type { DedupeReport } from '../core/sha256-dedupe'
 import type { ScaleMeasureResult, ScaleMeasurement } from '../core/scale-measure'
@@ -134,4 +137,7 @@ export interface B14ProcessedResult {
   responsive?: ResponsiveReport
   deskew?: DeskewReport
   posterize?: PosterizeReport
+  tiff?: TiffReport
+  oilPaint?: OilReport
+  reflection?: ReflectionReport
 }

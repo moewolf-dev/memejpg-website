@@ -20,6 +20,9 @@ import { phashB29Catalog } from '../../sub/phash-group/i18n'
 import { responsiveB30Catalog } from '../../sub/responsive-pack/i18n'
 import { deskewB30Catalog } from '../../sub/deskew/i18n'
 import { posterizeB30Catalog } from '../../sub/posterize/i18n'
+import { multipageTiffB31Catalog } from '../../sub/multipage-tiff/i18n'
+import { oilPaintB31Catalog } from '../../sub/oil-paint/i18n'
+import { reflectionB31Catalog } from '../../sub/reflection/i18n'
 
 /**
  * Every `$t('...')` / `t('...')` key must exist.
@@ -67,6 +70,9 @@ const dictionaries = [
   expandFitCatalog(responsiveB30Catalog, 'en'),
   expandFitCatalog(deskewB30Catalog, 'en'),
   expandFitCatalog(posterizeB30Catalog, 'en'),
+  expandFitCatalog(multipageTiffB31Catalog, 'en'),
+  expandFitCatalog(oilPaintB31Catalog, 'en'),
+  expandFitCatalog(reflectionB31Catalog, 'en'),
   docsMessages.en as Record<string, unknown>,
 ]
 

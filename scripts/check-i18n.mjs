@@ -33,6 +33,9 @@ import { phashB29Catalog } from '../sub/phash-group/i18n.ts'
 import { responsiveB30Catalog } from '../sub/responsive-pack/i18n.ts'
 import { deskewB30Catalog } from '../sub/deskew/i18n.ts'
 import { posterizeB30Catalog } from '../sub/posterize/i18n.ts'
+import { multipageTiffB31Catalog } from '../sub/multipage-tiff/i18n.ts'
+import { oilPaintB31Catalog } from '../sub/oil-paint/i18n.ts'
+import { reflectionB31Catalog } from '../sub/reflection/i18n.ts'
 import { validatePackedCatalog } from '../sub/image-fit-tools/i18n/packed.ts'
 
 import { expandFitCatalog, FIT_LOCALES } from '../sub/image-fit-tools/i18n/base.ts'
@@ -48,6 +51,9 @@ const phashB29Messages = expandB28(phashB29Catalog)
 const responsiveB30Messages = expandB28(responsiveB30Catalog)
 const deskewB30Messages = expandB28(deskewB30Catalog)
 const posterizeB30Messages = expandB28(posterizeB30Catalog)
+const multipageTiffB31Messages = expandB28(multipageTiffB31Catalog)
+const oilPaintB31Messages = expandB28(oilPaintB31Catalog)
+const reflectionB31Messages = expandB28(reflectionB31Catalog)
 
 /** Brand and format names legitimately stay as-is in every locale. */
 const LEFT_OVER_ALLOWLIST = new Set([
@@ -202,6 +208,9 @@ const toolDictionaries = [
   ['responsiveB30', FIT_LOCALES, responsiveB30Messages],
   ['deskewB30', FIT_LOCALES, deskewB30Messages],
   ['posterizeB30', FIT_LOCALES, posterizeB30Messages],
+  ['multipageTiffB31', FIT_LOCALES, multipageTiffB31Messages],
+  ['oilPaintB31', FIT_LOCALES, oilPaintB31Messages],
+  ['reflectionB31', FIT_LOCALES, reflectionB31Messages],
   ['docs', DOCS_LOCALES, docsMessages],
 ]
 
@@ -234,6 +243,9 @@ for (const [label, catalog] of [
   ['responsiveB30', responsiveB30Catalog],
   ['deskewB30', deskewB30Catalog],
   ['posterizeB30', posterizeB30Catalog],
+  ['multipageTiffB31', multipageTiffB31Catalog],
+  ['oilPaintB31', oilPaintB31Catalog],
+  ['reflectionB31', reflectionB31Catalog],
   ['docs', DOCS_CATALOG],
 ]) for (const problem of validatePackedCatalog(catalog, SITE_LOCALES.length)) problems.push(`${label}: ${problem}`)
 const lazyDocs = JSON.parse(readFileSync(new URL('../public/docs-i18n.json', import.meta.url), 'utf8'))

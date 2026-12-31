@@ -117,7 +117,10 @@ sub/<slug>/
 | `sub/responsive-pack/` | `/tools/responsive-pack` | 响应式图片套图：单图多宽度不放大、真实编码 MIME 魔数校验、安全相对路径 picture/srcset HTML 与 ZIP，`window.memejpgResponsivePack.v1` |
 | `sub/deskew/` | `/tools/deskew` | 扫描件自动纠偏：文字行投影估角/方向/置信度、扩画布仿射纠偏、低置信度手动角度回退，`window.memejpgDeskew.v1` |
 | `sub/posterize/` | `/tools/posterize` | 逐通道 2–8 级海报化：保留真实 Alpha、全透明清零隐藏 RGB、净化 PNG，`window.memejpgPosterize.v1` |
-| `sub/image-toolkit/` | （共享模块） | B1–B30 六十九个图片工具共享的纯逻辑、浏览器管线、批量队列、按工具懒加载 i18n 与 MCP 页面 API |
+| `sub/multipage-tiff/` | `/tools/multipage-tiff` | 多图有序合并多页 TIFF：未压缩经典 TIFF、真实 IFD 链、页序/尺寸/RGBA/Alpha 保留、总内存与输出上限，`window.memejpgMultipageTiff.v1` |
+| `sub/oil-paint/` | `/tools/oil-paint` | 油画艺术滤镜：邻域亮度分桶主色均值、边界与透明像素排除、复杂度上限、非海报化或中值滤波，`window.memejpgOilPaint.v1` |
+| `sub/reflection/` | `/tools/reflection` | 图片倒影：原图保留、下方透明间距、镜像渐隐高度与不透明度、非简单翻转或投影，`window.memejpgReflection.v1` |
+| `sub/image-toolkit/` | （共享模块） | B1–B31 七十二个图片工具共享的纯逻辑、浏览器管线、批量队列、按工具懒加载 i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

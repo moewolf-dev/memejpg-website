@@ -87,6 +87,9 @@ const TOOL_SEO: Record<string, string> = {
   'responsive-pack': 'responsive images, srcset, picture, multiple widths, 响应式图片 srcset 多宽度',
   deskew: 'deskew, scan skew, text line angle, affine correction, 扫描纠偏 倾斜校正 文字行',
   posterize: 'posterize, color levels, per channel, 色调分离 海报化 逐通道',
+  'multipage-tiff': 'multipage TIFF, TIFF merge, IFD chain, RGBA alpha, 多页TIFF 合并 IFD 链 透明通道',
+  'oil-paint': 'oil paint filter, painterly effect, luminance buckets, 油画滤镜 绘画效果 亮度分桶',
+  reflection: 'image reflection, mirror fade, canvas extension, 图片倒影 镜像渐隐 扩画布',
 }
 
 export function useSEO() {
