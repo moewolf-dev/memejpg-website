@@ -12,6 +12,10 @@
 </template>
 
 <script setup lang="ts">
+import { mergeToolkitCatalog } from '../../image-toolkit/i18n/merge'
+import { CATALOG as TOOLKIT_COPY } from '../../image-toolkit/i18n/tools/percent-crop'
+
+mergeToolkitCatalog(TOOLKIT_COPY)
 import ToolkitB14Workbench from '../../image-toolkit/components/ToolkitB14Workbench.vue'
 import { spec } from '../../image-toolkit/tools/percent-crop'
 const b15Fields = ['x', 'y', 'width', 'height'] as const

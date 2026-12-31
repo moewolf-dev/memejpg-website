@@ -33,6 +33,9 @@ export type B14Tool =
   | 'edge-detect'
   | 'alpha-shadow'
   | 'ssim'
+  | 'perspective-straighten'
+  | 'mask-composite'
+  | 'phash-group'
 
 export interface B14Config {
   centerX?: number
@@ -82,6 +85,10 @@ export interface B14Config {
   blurRadius?: number
   background?: string
   windowSize?: number
+  corners?: Array<{ x: number; y: number }> | null
+  outputWidth?: number
+  outputHeight?: number
+  bits?: number
 }
 
 export interface B14Entry {
@@ -143,6 +150,7 @@ export interface B14ToolSpec {
   apiPrefix: ToolkitApiPrefix
   picker: B14PickerSpec
   exactTwo?: boolean
+  exactFiles?: number
   preview?: boolean
   configureSchema: Record<string, unknown>
   initialConfig: () => B14Config

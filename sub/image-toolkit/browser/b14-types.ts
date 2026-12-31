@@ -6,6 +6,9 @@ import type { EdgeReport } from '../core/edge-detect'
 import type { LevelsReport } from '../core/levels'
 import type { ShadowReport } from '../core/alpha-shadow'
 import type { SsimSummary } from '../core/ssim'
+import type { StraightenReport } from '../core/perspective-straighten'
+import type { MaskCompositeReport } from '../core/mask-composite'
+import type { PhashGroupReport } from '../core/phash-group'
 import type { MatchReport } from '../core/template-match'
 import type { DedupeReport } from '../core/sha256-dedupe'
 import type { ScaleMeasureResult, ScaleMeasurement } from '../core/scale-measure'
@@ -122,4 +125,7 @@ export interface B14ProcessedResult {
   edge?: EdgeReport
   shadowReport?: ShadowReport
   ssim?: SsimSummary
+  straighten?: StraightenReport
+  maskComposite?: MaskCompositeReport
+  phash?: PhashGroupReport
 }

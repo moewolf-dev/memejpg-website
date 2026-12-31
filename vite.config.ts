@@ -32,6 +32,15 @@ const OFFLINE_COLLAGE_DYNAMIC_MODULES = [
   'sub/batch-image-collage/components/PresetPicker.vue',
   'sub/batch-image-collage/components/DiagnosticsPanel.vue',
   'sub/batch-image-collage/components/ToolFaq.vue',
+  // Task executor loads only when the user generates, but offline "one visit then
+  // generate again" still needs it in the collage offline graph.
+  'sub/batch-image-collage/tasks/executor.ts',
+  // Non-English copy group chunks load on demand (initial ?lang= or language switch)
+  // and are precached with the collage graph so switching language offline also works.
+  'sub/batch-image-collage/i18n/locales/zh-ja.ts',
+  'sub/batch-image-collage/i18n/locales/es-fr.ts',
+  'sub/batch-image-collage/i18n/locales/de-nl.ts',
+  'sub/batch-image-collage/i18n/locales/ko.ts',
 ]
 
 /**

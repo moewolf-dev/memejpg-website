@@ -132,6 +132,10 @@
 </template>
 
 <script setup lang="ts">
+import { mergeToolkitCatalog } from '../../image-toolkit/i18n/merge'
+import { CATALOG as TOOLKIT_COPY } from '../../image-toolkit/i18n/tools/image-diff'
+
+mergeToolkitCatalog(TOOLKIT_COPY)
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import '../../image-toolkit/toolkit.css'

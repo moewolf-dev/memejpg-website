@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
-import { waitForCachedAssets, waitForSwPrecache } from '../helpers/sw-precache'
+import { cachedAssetPaths, waitForCachedAssets, waitForSwPrecache } from '../helpers/sw-precache'
 
 /**
  * Offline support (G-06 / G-13 / G-17).
@@ -124,6 +124,59 @@ test.describe('offline after one visit with deferred collage precache', () => {
       await expect(page.getByRole('heading', { name: 'Batch Image Collage Maker' })).toBeVisible({ timeout: 30_000 })
       await page.getByTestId('collage-file-input').setInputFiles([fixture('solid-red-64x48.png')])
       await expect(page.getByText('1 image ready')).toBeVisible()
+      await page.getByTestId('collage-generate').click()
+      await expect(page.getByTestId('collage-preview')).toBeVisible({ timeout: 60_000 })
+    } finally {
+      await context.setOffline(false)
+    }
+  })
+})
+
+test.describe('offline after SPA entry with an active worker', () => {
+  test('SPA navigation into collage fills the full offline graph; offline reload, language switch and generation work', async ({
+    page,
+    context,
+  }) => {
+    test.setTimeout(120_000)
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+    const rootStats = await waitForSwPrecache(page)
+    expect(rootStats.precacheGroups).toEqual(['root'])
+    const rootCached = await cachedAssetPaths(page)
+    for (const file of OFFLINE_MANIFEST.collage) {
+      expect(rootCached.has(`/${file}`), `collage asset ${file} must not be prefetched on root`).toBe(false)
+    }
+
+    // Navigate entirely through RouterLink clicks while the existing root worker
+    // is already active: no document navigation occurs on entering collage.
+    await page.locator('a[href="/tools"]').filter({ visible: true }).first().click()
+    await expect(page).toHaveURL(/\/tools(?:\?|$)/)
+    await page.locator('a[href="/tools/batch-image-collage"]').filter({ visible: true }).first().click()
+    await expect(page).toHaveURL(/\/tools\/batch-image-collage(?:\?|$)/)
+    await expect(page.getByRole('heading', { name: 'Batch Image Collage Maker' })).toBeVisible()
+    await waitForCachedAssets(page, OFFLINE_MANIFEST.collage)
+    const stats = await waitForSwPrecache(page)
+    expect(stats.precacheGroups).toEqual(['root', 'collage'])
+    expect(stats.precacheAssetCount).toBe(OFFLINE_MANIFEST.assets.length)
+
+    await context.setOffline(true)
+    try {
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await expect(page.getByRole('heading', { name: 'Batch Image Collage Maker' })).toBeVisible({
+        timeout: 30_000,
+      })
+      await page.getByTestId('collage-file-input').setInputFiles([fixture('solid-red-64x48.png')])
+      await expect(page.getByTestId('collage-generate')).toBeEnabled()
+      await page.getByTestId('collage-generate').click()
+      await expect(page.getByTestId('collage-preview')).toBeVisible({ timeout: 60_000 })
+
+      // The non-English group chunks are in the same offline graph: switching
+      // language while offline still localizes the route and can generate again.
+      await page.goto('/tools/batch-image-collage?lang=zh', { waitUntil: 'domcontentloaded' })
+      await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
+      await expect(page.getByRole('heading', { name: '批量图片拼接器' })).toBeVisible({ timeout: 30_000 })
+      await page.getByTestId('collage-file-input').setInputFiles([fixture('solid-green-48x64.png')])
+      await expect(page.getByTestId('collage-generate')).toBeEnabled()
       await page.getByTestId('collage-generate').click()
       await expect(page.getByTestId('collage-preview')).toBeVisible({ timeout: 60_000 })
     } finally {

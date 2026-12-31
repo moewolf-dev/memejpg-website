@@ -118,7 +118,8 @@ async function loadOfflineManifest() {
 /**
  * Precaches one hashed build asset from the minimal offline manifest.
  * Content-type validation applies here too: a Pages fallback would otherwise be
- * cached as a script.
+ * cached as a script. Cached entries are re-checked so an HTML body can never
+ * satisfy a later manifest request even if an older worker stored it.
  */
 async function precacheAsset(pathname) {
   if (!isSafeAssetPath(pathname)) return false
@@ -127,7 +128,11 @@ async function precacheAsset(pathname) {
     const url = new URL(request.url)
     if (url.origin !== self.location.origin) return false
     const cache = await caches.open(CACHE)
-    if (await cache.match(request, { ignoreVary: true, ignoreSearch: true })) return true
+    const cached = await cache.match(request, { ignoreVary: true, ignoreSearch: true })
+    if (cached) {
+      if (contentTypeMatches(cached, request, url.pathname)) return true
+      await cache.delete(request).catch(() => undefined)
+    }
     const response = await fetch(request, { cache: 'no-store' })
     if (!response.ok) return false
     if (!contentTypeMatches(response, request, url.pathname)) return false
@@ -136,6 +141,90 @@ async function precacheAsset(pathname) {
   } catch {
     return false
   }
+}
+
+let collageEnsurePromise = null
+
+const COLLAGE_ENTRY_PATTERN = /^assets\/ImageCollageView-[A-Za-z0-9._-]+\.js$/
+
+function isSafeCollageEntry(pathname) {
+  return typeof pathname === 'string' && COLLAGE_ENTRY_PATTERN.test(pathname)
+}
+
+/**
+ * A message is accepted only from a same-origin window controlled by this SW.
+ * `source.url` may still be the initial SPA document URL after pushState, so the
+ * route proof is the fixed message's current-build view entry checked against
+ * the manifest below — never a caller-supplied arbitrary asset list.
+ */
+async function isSameOriginControlledWindow(source) {
+  if (!source || typeof source.id !== 'string' || source.id === '') return false
+  try {
+    const sourceUrl = new URL(source.url)
+    if (sourceUrl.origin !== self.location.origin) return false
+  } catch {
+    return false
+  }
+  const client = await self.clients.get(source.id)
+  if (!client) return false
+  try {
+    if (new URL(client.url).origin !== self.location.origin) return false
+  } catch {
+    return false
+  }
+  if (client.type && client.type !== 'window') return false
+  return true
+}
+
+function collageEntryFromMessage(data) {
+  const raw = data && typeof data.entry === 'string' ? data.entry : ''
+  if (!/^\/?assets\/ImageCollageView-[A-Za-z0-9._-]+\.js$/.test(raw)) return ''
+  return raw.replace(/^\/+/, '')
+}
+
+/**
+ * Active SW path for an already-controlled collage visit (SPA navigation or a
+ * direct navigation with an existing worker). Uses only the fixed same-origin
+ * manifest, verifies the page's exact current-build collage entry when supplied,
+ * validates every response MIME, updates the existing versioned cache and bounds
+ * it with the usual policy.
+ */
+async function ensureCollageOfflineGraph(requiredEntry) {
+  if (collageEnsurePromise) return collageEnsurePromise
+  precacheState.complete = false
+  precacheState.ok = false
+  collageEnsurePromise = (async () => {
+    const manifest = await loadOfflineManifest()
+    if (!manifest || manifest.collage.length === 0 || (requiredEntry && (!isSafeCollageEntry(requiredEntry) || !manifest.collage.includes(requiredEntry)))) {
+      precacheState.complete = true
+      precacheState.ok = false
+      precacheState.failed += 1
+      return false
+    }
+    const assets = [...new Set([...manifest.root, ...manifest.collage])]
+    let failed = 0
+    await Promise.all(
+      assets.map(async (pathname) => {
+        if (!(await precacheAsset(pathname))) failed += 1
+      }),
+    )
+    await pruneCache()
+    precacheState.complete = true
+    precacheState.ok = failed === 0
+    precacheState.groups = ['root', 'collage']
+    precacheState.assetCount = assets.length
+    precacheState.failed = failed
+    return failed === 0
+  })()
+    .catch(() => {
+      precacheState.complete = true
+      precacheState.ok = false
+      return false
+    })
+    .finally(() => {
+      collageEnsurePromise = null
+    })
+  return collageEnsurePromise
 }
 
 /**
@@ -310,9 +399,23 @@ async function pruneCache() {
   }
 }
 
-/** Diagnostics hook so tests and the page can inspect the worker's cache. */
+/** Diagnostics hook and collage-only graph refresh from the controlled page. */
 self.addEventListener('message', (event) => {
   const data = event.data || {}
+  if (data.type === 'collage-ensure-offline') {
+    // Fixed message + current-build view entry + fixed manifest: a page can never
+    // inject asset paths. Ignore messages from non-collage tabs so home/other
+    // tools never prefetch collage.
+    const entry = collageEntryFromMessage(data)
+    if (!entry) return
+    event.waitUntil(
+      (async () => {
+        if (!(await isSameOriginControlledWindow(event.source))) return
+        await ensureCollageOfflineGraph(entry)
+      })(),
+    )
+    return
+  }
   if (data.type !== 'collage-sw-stats') return
 
   event.waitUntil(

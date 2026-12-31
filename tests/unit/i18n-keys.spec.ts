@@ -14,6 +14,9 @@ import { expandFitCatalog } from '../../sub/image-fit-tools/i18n/base'
 import { edgeB28Catalog } from '../../sub/edge-detect/i18n'
 import { shadowB28Catalog } from '../../sub/alpha-shadow/i18n'
 import { ssimB28Catalog } from '../../sub/ssim/i18n'
+import { straightenB29Catalog } from '../../sub/perspective-straighten/i18n'
+import { maskCompositeB29Catalog } from '../../sub/mask-composite/i18n'
+import { phashB29Catalog } from '../../sub/phash-group/i18n'
 
 /**
  * Every `$t('...')` / `t('...')` key must exist.
@@ -55,6 +58,9 @@ const dictionaries = [
   expandFitCatalog(edgeB28Catalog, 'en'),
   expandFitCatalog(shadowB28Catalog, 'en'),
   expandFitCatalog(ssimB28Catalog, 'en'),
+  expandFitCatalog(straightenB29Catalog, 'en'),
+  expandFitCatalog(maskCompositeB29Catalog, 'en'),
+  expandFitCatalog(phashB29Catalog, 'en'),
   docsMessages.en as Record<string, unknown>,
 ]
 

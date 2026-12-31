@@ -91,6 +91,10 @@
 </template>
 
 <script setup lang="ts">
+import { mergeToolkitCatalog } from '../../image-toolkit/i18n/merge'
+import { CATALOG as TOOLKIT_COPY } from '../../image-toolkit/i18n/tools/region-mosaic'
+
+mergeToolkitCatalog(TOOLKIT_COPY)
 import { onBeforeUnmount, ref, shallowRef } from 'vue'
 
 import '../../image-toolkit/toolkit.css'

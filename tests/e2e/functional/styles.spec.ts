@@ -61,6 +61,7 @@ test.describe('styling', () => {
 
   test('the tool page surfaces use theme colours, not hard-coded white', async ({ page }) => {
     await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByTestId('collage-task-panel')).toBeVisible()
     await page.addInitScript(() => localStorage.setItem('theme-mode', 'dark'))
     await page.reload({ waitUntil: 'domcontentloaded' })
     await expect(page.locator('.v-application')).toHaveClass(/v-theme--dark/)

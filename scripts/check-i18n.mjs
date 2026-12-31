@@ -27,6 +27,9 @@ import { SOCIAL_AVATAR_CATALOG } from '../sub/social-avatar-maker/i18n/catalog.t
 import { edgeB28Catalog } from '../sub/edge-detect/i18n.ts'
 import { shadowB28Catalog } from '../sub/alpha-shadow/i18n.ts'
 import { ssimB28Catalog } from '../sub/ssim/i18n.ts'
+import { straightenB29Catalog } from '../sub/perspective-straighten/i18n.ts'
+import { maskCompositeB29Catalog } from '../sub/mask-composite/i18n.ts'
+import { phashB29Catalog } from '../sub/phash-group/i18n.ts'
 import { validatePackedCatalog } from '../sub/image-fit-tools/i18n/packed.ts'
 
 import { expandFitCatalog, FIT_LOCALES } from '../sub/image-fit-tools/i18n/base.ts'
@@ -36,6 +39,9 @@ const expandB28 = (catalog) => Object.fromEntries(FIT_LOCALES.map((locale) => [l
 const edgeB28Messages = expandB28(edgeB28Catalog)
 const shadowB28Messages = expandB28(shadowB28Catalog)
 const ssimB28Messages = expandB28(ssimB28Catalog)
+const straightenB29Messages = expandB28(straightenB29Catalog)
+const maskCompositeB29Messages = expandB28(maskCompositeB29Catalog)
+const phashB29Messages = expandB28(phashB29Catalog)
 
 /** Brand and format names legitimately stay as-is in every locale. */
 const LEFT_OVER_ALLOWLIST = new Set([
@@ -72,6 +78,7 @@ const COGNATE_ALLOWLIST = new Set([
   'de:collage.input.sortModes.name', // Name
   // Product/technical labels intentionally kept as the English acronym/label.
   'zh:imageFit.automation.open',
+  'es:straighten.manual', // manual
 ])
 
 /** Platform names are proper nouns, so they are identical in every locale. */
@@ -183,6 +190,9 @@ const toolDictionaries = [
   ['edgeB28', FIT_LOCALES, edgeB28Messages],
   ['shadowB28', FIT_LOCALES, shadowB28Messages],
   ['ssimB28', FIT_LOCALES, ssimB28Messages],
+  ['straightenB29', FIT_LOCALES, straightenB29Messages],
+  ['maskCompositeB29', FIT_LOCALES, maskCompositeB29Messages],
+  ['phashB29', FIT_LOCALES, phashB29Messages],
   ['docs', DOCS_LOCALES, docsMessages],
 ]
 
@@ -209,6 +219,9 @@ for (const [label, catalog] of [
   ['edgeB28', edgeB28Catalog],
   ['shadowB28', shadowB28Catalog],
   ['ssimB28', ssimB28Catalog],
+  ['straightenB29', straightenB29Catalog],
+  ['maskCompositeB29', maskCompositeB29Catalog],
+  ['phashB29', phashB29Catalog],
   ['docs', DOCS_CATALOG],
 ]) for (const problem of validatePackedCatalog(catalog, SITE_LOCALES.length)) problems.push(`${label}: ${problem}`)
 const lazyDocs = JSON.parse(readFileSync(new URL('../public/docs-i18n.json', import.meta.url), 'utf8'))

@@ -50,6 +50,8 @@ const INPUTS: Partial<Record<ToolkitApiTool, string>> = {
   'channel-merge': 'merge-file-input:r.png,g.png,b.png',
   'template-match': 'match-file-input:image.png,template.png',
   ssim: 'ssim-file-input:image-a.png,image-b.png',
+  'mask-composite': 'maskcomp-file-input:foreground.png,background.png,mask.png',
+  'phash-group': 'phash-file-input:a.png,b.png',
 }
 const CLICKS: Partial<Record<ToolkitApiTool, string>> = {
   'image-size-report': 'size-export-json',
@@ -66,6 +68,7 @@ const CLICKS: Partial<Record<ToolkitApiTool, string>> = {
   'blur-detect': 'blur-download-report',
   'exif-cleaner': 'exif-download-zip',
   'trim-image-borders': 'trim-download-zip',
+  'phash-group': 'phash-download-json',
 }
 
 const example = computed(() => {

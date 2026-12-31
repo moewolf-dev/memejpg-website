@@ -44,7 +44,7 @@ import {
   type ConfigSource,
 } from '../core/recent-config'
 import type { LogEntry } from '../tasks/diagnostics'
-import { JobController, executeJob, type EncodedFile } from '../tasks/executor'
+import type { EncodedFile, JobController } from '../tasks/executor'
 import { HEARTBEAT_STALL_MS, type ProgressSnapshot } from '../tasks/progress'
 import { buildSources, inspectFiles, type RejectedFile } from '../browser/inspect'
 import { encodeConfig } from '../core/url-config'
@@ -66,6 +66,18 @@ import type { InputCandidate } from '../core/input-plan'
 
 export type OutputMime = 'image/png' | 'image/jpeg' | 'image/webp'
 export type RunStatus = 'idle' | 'running' | 'succeeded' | 'failed' | 'cancelled'
+
+let executorModulePromise: Promise<typeof import('../tasks/executor')> | undefined
+
+/** The worker/executor implementation is only needed once a task is actually run. */
+function loadExecutorModule(): Promise<typeof import('../tasks/executor')> {
+  executorModulePromise ??= import('../tasks/executor').catch((error) => {
+    // Allow a later retry after a transient stale-chunk / offline failure.
+    executorModulePromise = undefined
+    throw error
+  })
+  return executorModulePromise
+}
 
 export function useCollageWorkbench() {
   const capabilities = probeCapabilities()
@@ -154,6 +166,7 @@ export function useCollageWorkbench() {
   const quality = ref(0.92)
 
   let controller: JobController | null = null
+  let cancelRequestedWhileLoading = false
 
   // Persist the last used configuration (E-08). Debounced so dragging a slider
   // does not write to localStorage on every frame.
@@ -385,7 +398,26 @@ export function useCollageWorkbench() {
     }, 1000)
     const id = `job-${Date.now().toString(36)}`
     jobId.value = id
-    controller = new JobController()
+    cancelRequestedWhileLoading = false
+
+    let executor: typeof import('../tasks/executor')
+    try {
+      executor = await loadExecutorModule()
+    } catch (caught) {
+      status.value = 'failed'
+      error.value = { code: 'COL-5001', message: caught instanceof Error ? caught.message : String(caught) }
+      if (stallTimer) clearInterval(stallTimer)
+      stallTimer = undefined
+      return
+    }
+    if (cancelRequestedWhileLoading || jobId.value !== id) {
+      status.value = 'cancelled'
+      if (stallTimer) clearInterval(stallTimer)
+      stallTimer = undefined
+      return
+    }
+    const { JobController: Controller, executeJob } = executor
+    controller = new Controller()
 
     const sources = buildSources(files.value, candidates.value, headers.value)
     const decodeAdapter = createDecoder(sources, {
@@ -546,7 +578,20 @@ export function useCollageWorkbench() {
     status.value = 'running'
     const id = `job-${Date.now().toString(36)}`
     jobId.value = id
-    controller = new JobController()
+    cancelRequestedWhileLoading = false
+    let executor: typeof import('../tasks/executor')
+    try {
+      executor = await loadExecutorModule()
+    } catch (caught) {
+      status.value = 'failed'
+      error.value = { code: 'COL-5001', message: caught instanceof Error ? caught.message : String(caught) }
+      return
+    }
+    if (cancelRequestedWhileLoading || jobId.value !== id) {
+      status.value = 'cancelled'
+      return
+    }
+    controller = new executor.JobController()
 
     const layout = getLayout(config.layoutId)
     const plan = animationPlan.value
@@ -881,6 +926,7 @@ export function useCollageWorkbench() {
   }
 
   function cancel(): void {
+    if (!controller && status.value === 'running') cancelRequestedWhileLoading = true
     controller?.cancel('user')
   }
 

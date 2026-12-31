@@ -63,6 +63,9 @@ import { configureSchema as schema59 } from './schemas/template-match'
 import { configureSchema as schema60 } from './schemas/edge-detect'
 import { configureSchema as schema61 } from './schemas/alpha-shadow'
 import { configureSchema as schema62 } from './schemas/ssim'
+import { configureSchema as schema63 } from './schemas/perspective-straighten'
+import { configureSchema as schema64 } from './schemas/mask-composite'
+import { configureSchema as schema65 } from './schemas/phash-group'
 
 export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
   'exif-cleaner': schema0,
@@ -128,6 +131,9 @@ export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = 
   'edge-detect': schema60,
   'alpha-shadow': schema61,
   ssim: schema62,
+  'perspective-straighten': schema63,
+  'mask-composite': schema64,
+  'phash-group': schema65,
 }
 
 export function toolkitMethods(tool: ToolkitApiTool): ToolkitMethodDescriptor[] {

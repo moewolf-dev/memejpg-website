@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25/B26/B27/B28 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25/B26/B27/B28/B29 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages.
@@ -244,6 +244,14 @@ async function canvasPng(page: Page, width: number, height: number, kind: string
         ctx.clearRect(0, 0, width, height)
         ctx.fillStyle = '#e53935'
         ctx.fillRect(15, 10, 70, 45)
+      } else if (kind === 'document') {
+        ctx.fillStyle = '#f5f5f5'
+        ctx.fillRect(0, 0, width, height)
+        ctx.fillStyle = '#202020'
+        ctx.fillRect(4, 3, width - 8, height - 6)
+      } else if (kind === 'mask-white') {
+        ctx.fillStyle = '#ffffff'
+        ctx.fillRect(0, 0, width, height)
       } else if (kind === 'black') {
         ctx.fillStyle = '#000000'
         ctx.fillRect(0, 0, width, height)
@@ -345,7 +353,7 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
   return download.suggestedFilename()
 }
 
-test.describe('image toolkit privacy audit (B1–B28, 63 tools, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1–B29, 66 tools, unblocked requests)', () => {
   test('navigation requests stay within the site baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
     test.setTimeout(600_000)
     const audit = createAudit(context, page)
@@ -2046,7 +2054,88 @@ test.describe('image toolkit privacy audit (B1–B28, 63 tools, unblocked reques
     await page.waitForTimeout(AFTER_DOWNLOAD_MS)
     await verifyToolPhase('ssim', 'ssim:nav', 'ssim:process')
 
-    // 61. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
+    // 64. B29 perspective-straighten (automatic border detection + inverse homography PNG)
+    audit.setPhase('straighten:nav')
+    await page.goto('/tools/perspective-straighten?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgPerspectiveStraighten')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const straightenFile = `secret-straighten-${nonce}.png`
+    const straightenPng = await canvasPng(page, 40, 32, 'document')
+    allMarkers.push(straightenFile, nonce)
+    allSources.push(straightenPng)
+    audit.setPhase('straighten:process')
+    await page.getByTestId('straighten-file-input').setInputFiles({ name: straightenFile, mimeType: 'image/png', buffer: straightenPng })
+    const straightenStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgPerspectiveStraighten: { v1: { process(input?: unknown): { ok: boolean; value?: { jobId: string } } } } }).memejpgPerspectiveStraighten.v1.process({
+        config: { corners: [{ x: 0.05, y: 0.05 }, { x: 0.95, y: 0.05 }, { x: 0.95, y: 0.95 }, { x: 0.05, y: 0.95 }], outputWidth: 20, outputHeight: 16 },
+      }),
+    )
+    expect(straightenStarted.ok).toBe(true)
+    if (!straightenStarted.ok || !straightenStarted.value) return
+    await waitForJob(page, 'memejpgPerspectiveStraighten', straightenStarted.value.jobId)
+    await clickDownload(page, 'straighten-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('perspective-straighten', 'straighten:nav', 'straighten:process')
+
+    // 65. B29 mask-composite (three equal-size inputs with straight-alpha source-over PNG)
+    audit.setPhase('maskcomp:nav')
+    await page.goto('/tools/mask-composite?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgMaskComposite')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const maskFgFile = `secret-mask-fg-${nonce}.png`
+    const maskBgFile = `secret-mask-bg-${nonce}.png`
+    const maskMaskFile = `secret-mask-mask-${nonce}.png`
+    const maskFgPng = await canvasPng(page, 20, 16, 'changed')
+    const maskBgPng = await canvasPng(page, 20, 16, 'black')
+    const maskMaskPng = await canvasPng(page, 20, 16, 'mask-white')
+    allMarkers.push(maskFgFile, maskBgFile, maskMaskFile, nonce)
+    allSources.push(maskFgPng, maskBgPng, maskMaskPng)
+    audit.setPhase('maskcomp:process')
+    await page.getByTestId('maskcomp-file-input').setInputFiles([
+      { name: maskFgFile, mimeType: 'image/png', buffer: maskFgPng },
+      { name: maskBgFile, mimeType: 'image/png', buffer: maskBgPng },
+      { name: maskMaskFile, mimeType: 'image/png', buffer: maskMaskPng },
+    ])
+    const maskCompStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgMaskComposite: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgMaskComposite.v1.process(),
+    )
+    expect(maskCompStarted.ok).toBe(true)
+    if (!maskCompStarted.ok || !maskCompStarted.value) return
+    await waitForJob(page, 'memejpgMaskComposite', maskCompStarted.value.jobId)
+    await clickDownload(page, 'maskcomp-download')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('mask-composite', 'maskcomp:nav', 'maskcomp:process')
+
+    // 66. B29 phash-group (local perceptual hashes and JSON grouping report)
+    audit.setPhase('phash:nav')
+    await page.goto('/tools/phash-group?lang=en', { waitUntil: 'domcontentloaded' })
+    await waitForToolApi(page, 'memejpgPhashGroup')
+    await page.waitForTimeout(SETTLE_MS)
+    await settlePageInteractions(page)
+    const phashFileA = `secret-phash-a-${nonce}.png`
+    const phashFileB = `secret-phash-b-${nonce}.png`
+    const phashPngA = await canvasPng(page, 20, 16, 'changed')
+    const phashPngB = await canvasPng(page, 20, 16, 'black')
+    allMarkers.push(phashFileA, phashFileB, nonce)
+    allSources.push(phashPngA, phashPngB)
+    audit.setPhase('phash:process')
+    await page.getByTestId('phash-file-input').setInputFiles([
+      { name: phashFileA, mimeType: 'image/png', buffer: phashPngA },
+      { name: phashFileB, mimeType: 'image/png', buffer: phashPngB },
+    ])
+    const phashStarted = await page.evaluate(() =>
+      (window as unknown as { memejpgPhashGroup: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgPhashGroup.v1.process(),
+    )
+    expect(phashStarted.ok).toBe(true)
+    if (!phashStarted.ok || !phashStarted.value) return
+    await waitForJob(page, 'memejpgPhashGroup', phashStarted.value.jobId)
+    await clickDownload(page, 'phash-download-json')
+    await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+    await verifyToolPhase('phash-group', 'phash:nav', 'phash:process')
+
+    // 67. Whole-session leak scan: image bytes, file names and EXIF/XMP markers never left the browser.
     const markers = allMarkers.filter((value) => value.length >= 4).map((value) => value.toLowerCase())
     const leaks = leakHits(audit.requests, audit.frames, markers, allSources)
     expect(leaks, 'image content, file name or metadata leaked in a request').toEqual([])

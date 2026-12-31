@@ -65,6 +65,9 @@ declare global {
     memejpgEdgeDetect?: { apiVersion: string; v1: ToolkitApi }
     memejpgAlphaShadow?: { apiVersion: string; v1: ToolkitApi }
     memejpgSsim?: { apiVersion: string; v1: ToolkitApi }
+    memejpgPerspectiveStraighten?: { apiVersion: string; v1: ToolkitApi }
+    memejpgMaskComposite?: { apiVersion: string; v1: ToolkitApi }
+    memejpgPhashGroup?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

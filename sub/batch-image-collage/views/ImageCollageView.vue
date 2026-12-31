@@ -1,5 +1,5 @@
 <template>
-  <v-container class="py-10 collage-page">
+  <v-container v-if="collageLocaleReady" class="py-10 collage-page">
     <v-row class="mb-6">
       <v-col cols="12">
         <h1 class="text-h4 font-weight-bold text-high-emphasis font-modern mb-2">
@@ -679,7 +679,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import '../i18n'
+import { collageLocaleReady } from '../i18n/runtime'
 import { useCollageWorkbench } from '../composables/useCollageWorkbench'
 import { defineAsyncComponent } from 'vue'
 
@@ -879,16 +879,57 @@ function onUnhandledRejection(event: PromiseRejectionEvent): void {
   refreshErrors()
 }
 
+/**
+ * When the collage route is entered through the SPA with an already-active SW,
+ * no navigation fetch occurs. Ask the active worker (fixed message, no paths) to
+ * fill the current build's collage offline graph. If a new worker is waiting
+ * behind an old one, controllerchange notifies the new worker once it actually
+ * takes control; a first uncontrolled visit is covered by the SW activate path.
+ */
+function setupCollageOfflineSync(): () => void {
+  if (!import.meta.env.PROD || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return () => undefined
+  const serviceWorker = navigator.serviceWorker
+  // The active SW validates this exact current-build route entry against its
+  // fixed manifest; it is never accepted as an arbitrary asset path. Using the
+  // loaded view module URL also survives browsers whose WindowClient.url stays
+  // at the initial document URL after a SPA pushState navigation.
+  const entry = new URL(import.meta.url).pathname
+  let notifiedController: ServiceWorker | null = null
+  const notify = (): void => {
+    const controller = serviceWorker.controller
+    if (!controller || controller === notifiedController) return
+    notifiedController = controller
+    try {
+      controller.postMessage({ type: 'collage-ensure-offline', entry })
+    } catch {
+      // Offline support is an enhancement; never break the tool over it.
+    }
+  }
+  const onControllerChange = (): void => {
+    notifiedController = null
+    notify()
+  }
+  serviceWorker.addEventListener('controllerchange', onControllerChange)
+  notify()
+  void serviceWorker.ready.then(notify).catch(() => undefined)
+  return () => serviceWorker.removeEventListener('controllerchange', onControllerChange)
+}
+
+let stopCollageOfflineSync: (() => void) | null = null
+
 onMounted(() => {
   syncFieldLabels()
   requestAnimationFrame(syncFieldLabels)
   window.addEventListener('error', onWindowError)
   window.addEventListener('unhandledrejection', onUnhandledRejection)
+  stopCollageOfflineSync = setupCollageOfflineSync()
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('error', onWindowError)
   window.removeEventListener('unhandledrejection', onUnhandledRejection)
+  stopCollageOfflineSync?.()
+  stopCollageOfflineSync = null
 })
 
 const layoutItems = computed(() =>

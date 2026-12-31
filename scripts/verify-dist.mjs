@@ -179,6 +179,9 @@ requireFile(
     text.includes('/tools/edge-detect') &&
     text.includes('/tools/alpha-shadow') &&
     text.includes('/tools/ssim') &&
+    text.includes('/tools/perspective-straighten') &&
+    text.includes('/tools/mask-composite') &&
+    text.includes('/tools/phash-group') &&
     text.includes('/tools/channel-merge') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',

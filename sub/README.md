@@ -111,7 +111,10 @@ sub/<slug>/
 | `sub/edge-detect/` | `/tools/edge-detect` | Canny 边缘检测：灰度/高斯/Sobel/NMS/双阈值/滞后连接、透明按黑、0/255 不透明 PNG，`window.memejpgEdgeDetect.v1` |
 | `sub/alpha-shadow/` | `/tools/alpha-shadow` | 透明图投影：真实 alpha 生成柔和阴影、颜色/不透明度/正负偏移/模糊、扩画布不裁切、source-over PNG，`window.memejpgAlphaShadow.v1` |
 | `sub/ssim/` | `/tools/ssim` | 等尺寸双图局部 SSIM：背景合成与 Rec.709 亮度、奇数窗口与 reflect-101 边界、真实映射/均值、可视化 PNG 与核验 JSON，`window.memejpgSsim.v1` |
-| `sub/image-toolkit/` | （共享模块） | B1–B28 六十三个图片工具共享的纯逻辑、浏览器管线、批量队列、i18n 与 MCP 页面 API |
+| `sub/perspective-straighten/` | `/tools/perspective-straighten` | 文档透视拉直：自动边框检测与四角拖动兜底、真实逆透视单应、拒绝退化/自交/非凸四角、双线性预乘 Alpha、净化 PNG，`window.memejpgPerspectiveStraighten.v1` |
+| `sub/mask-composite/` | `/tools/mask-composite` | 等尺寸三图蒙版合成：前景、背景、灰度蒙版、straight-alpha source-over、保留真实 Alpha、区别于单图 alpha-mask，`window.memejpgMaskComposite.v1` |
+| `sub/phash-group/` | `/tools/phash-group` | 块均值感知哈希近似分组：汉明距离阈值、单链连通组与链式示例、可解释 JSON 报告、误判说明、非字节去重且不删除文件，`window.memejpgPhashGroup.v1` |
+| `sub/image-toolkit/` | （共享模块） | B1–B29 六十六个图片工具共享的纯逻辑、浏览器管线、批量队列、按工具懒加载 i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

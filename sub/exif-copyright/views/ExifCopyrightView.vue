@@ -41,6 +41,10 @@
 </template>
 
 <script setup lang="ts">
+import { mergeToolkitCatalog } from '../../image-toolkit/i18n/merge'
+import { CATALOG as TOOLKIT_COPY } from '../../image-toolkit/i18n/tools/exif-copyright'
+
+mergeToolkitCatalog(TOOLKIT_COPY)
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 

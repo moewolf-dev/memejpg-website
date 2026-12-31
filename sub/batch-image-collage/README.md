@@ -20,6 +20,7 @@
 | 分层 | `core/` 纯逻辑（可在 Node 单测）→ `browser/` 平台胶水 → `composables/` 编排 → `views/` 页面 |
 | 失败可解释 | 稳定错误码 `COL-xxxx`，每码带分类与恢复建议；诊断面板可复制脱敏报告 |
 | 内存 | 像素预算而非文件数；逐图解码、低分辨率预览、`ImageBitmap.close()`；三次连续生成堆内存持平 |
+| 冷载与离线 | 首屏只同步加载英文文案、初始面板与预设控件；其他语言按当前语言/切换按需加载（语言组进入 SW collage 预缓存）；执行器与诊断报告生成只在生成/复制时加载，生成与离线能力仍由 SW collage 图覆盖 |
 | 隐私 | 零上传；第三方仅 GA 与字体；分享参数在分析脚本执行前移出地址栏 |
 
 ## 目录
@@ -32,7 +33,7 @@ composables/  useCollageWorkbench（唯一状态编排）
 components/   DiagnosticsPanel
 views/        ImageCollageView
 automation/   window.memejpgBatchCollage.v1
-i18n/         messages.ts（8 语言）+ GLOSSARY.md
+i18n/         messages.ts（完整 8 语言校验源）、keys.ts、locales/（英文同步 + 按需语言组：zh-ja/es-fr/de-nl/ko）+ runtime.ts + GLOSSARY.md
 ```
 
 ## 常用命令

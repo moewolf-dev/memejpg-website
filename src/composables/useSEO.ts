@@ -81,6 +81,9 @@ const TOOL_SEO: Record<string, string> = {
   'edge-detect': 'Canny edge, 边缘检测',
   'alpha-shadow': 'drop shadow, 透明投影',
   ssim: 'SSIM, 结构相似度',
+  'perspective-straighten': 'document scanner, perspective correction, straighten documents, 文档扫描 透视校正 拉直',
+  'mask-composite': 'mask composite, three image mask, source-over alpha, 蒙版合成 三图 source-over',
+  'phash-group': 'perceptual hash, block hash, Hamming distance, image grouping, 感知哈希 汉明距离 相似分组',
 }
 
 export function useSEO() {

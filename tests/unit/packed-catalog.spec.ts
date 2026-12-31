@@ -13,6 +13,9 @@ import { IMAGE_TOOLKIT_CATALOG } from '../../sub/image-toolkit/i18n/catalog'
 import { edgeB28Catalog } from '../../sub/edge-detect/i18n'
 import { shadowB28Catalog } from '../../sub/alpha-shadow/i18n'
 import { ssimB28Catalog } from '../../sub/ssim/i18n'
+import { straightenB29Catalog } from '../../sub/perspective-straighten/i18n'
+import { maskCompositeB29Catalog } from '../../sub/mask-composite/i18n'
+import { phashB29Catalog } from '../../sub/phash-group/i18n'
 
 describe('packed catalogs', () => {
   it('keeps all shipped catalogs free of delimiter conflicts and balanced across eight locales', () => {
@@ -26,6 +29,9 @@ describe('packed catalogs', () => {
       edgeB28Catalog,
       shadowB28Catalog,
       ssimB28Catalog,
+      straightenB29Catalog,
+      maskCompositeB29Catalog,
+      phashB29Catalog,
       DOCS_CATALOG,
     ]) {
       expect(validatePackedCatalog(catalog)).toEqual([])

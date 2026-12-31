@@ -30,6 +30,7 @@ import {
   isImageToolkitB26Enabled,
   isImageToolkitB27Enabled,
   isImageToolkitB28Enabled,
+  isImageToolkitB29Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -583,6 +584,14 @@ const router = createRouter({
           { path: '/tools/edge-detect', name: 'edge-detect', component: () => import('../../sub/edge-detect/views/EdgeDetectView.vue') },
           { path: '/tools/alpha-shadow', name: 'alpha-shadow', component: () => import('../../sub/alpha-shadow/views/AlphaShadowView.vue') },
           { path: '/tools/ssim', name: 'ssim', component: () => import('../../sub/ssim/views/SsimView.vue') },
+        ]
+      : []),
+    // B29 image toolkit pages (source: sub/perspective-straighten, sub/mask-composite, sub/phash-group).
+    ...(isImageToolkitB29Enabled()
+      ? [
+          { path: '/tools/perspective-straighten', name: 'perspective-straighten', component: () => import('../../sub/perspective-straighten/views/PerspectiveStraightenView.vue') },
+          { path: '/tools/mask-composite', name: 'mask-composite', component: () => import('../../sub/mask-composite/views/MaskCompositeView.vue') },
+          { path: '/tools/phash-group', name: 'phash-group', component: () => import('../../sub/phash-group/views/PhashGroupView.vue') },
         ]
       : []),
     {
