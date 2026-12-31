@@ -4,11 +4,11 @@
 
 本清单是 `docs/OPEN-SOURCE-IMAGE-TOOLS-KICKOFF-2026-12-26.md` 第 2 步的存档，先于首批开发完成。机器可读版本见 [`open-source-image-tools-catalog.json`](./open-source-image-tools-catalog.json)（含每项完整上游、tag/commit、许可证、依赖许可、入口与验证字段）。
 
-## 交付状态（2026-12-31，B28 验收回填）
+## 交付状态（2026-12-31，B29 验收回填）
 
-- 正式计数：**独立新增 63 / 100 工具、清单功能 65 / 100**。
-- 最新批次 **B28** 交付 **#56 边缘检测（`edge-detect`）**、**#66 按 Alpha 生成投影（`alpha-shadow`）**、**#88 结构相似度 SSIM 评分（`ssim`）**，按用户口径计 **3 款新增工具 / 3 项清单功能**；分包、100 款容量架构、SW/预加载恢复、生产缓存热修（仅对 `window-api`/`png-output`/`EdgeDetectView` 三个已确认 JS 块加固定一次性盐刷新哈希，无产品范围变化）、测试夹具/断言修正、文档回填及已有工具兼容修复均**不**计为额外工具。
-- 首版 B28 产品提交 `e55799d93ba3af3647fc59eed5f1922e151dac45`；生产验收版本 `dff169b056f57a211d8b0e699bb5c24b4b5e63c5` 仅含三块哈希热修。生产验收、测试、评审修正、缓存故障与回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B28 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §12。
+- 正式计数：**独立新增 66 / 100 工具、清单功能 68 / 100**。
+- 最新批次 **B29** 交付 **#28 文档透视拉直（含边框检测）（`perspective-straighten`）**、**#68 自定义蒙版合成（`mask-composite`）**、**#89 相似图片感知哈希分组（`phash-group`）**，按用户口径计 **3 款新增工具 / 3 项清单功能**；拼图文案/执行器拆分、active SW 离线图补齐、诊断复制同步恢复、Firefox 暗色测试首屏可见前置断言、分包/容量架构、SW/恢复与生产缓存热修、测试夹具/断言修正、文档回填及已有工具兼容修复均**不**计为额外工具。
+- B29 产品提交 `cabadc5f1f5ad1ceaa69b790ee5abac1e3e3d9e8`；生产验收版本同此提交。生产验收、测试、评审修正、离线修复与回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B29 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §13。
 - 本清单其余条目的候选上游/差异/复杂度为 2026-12-26 预开发存档；实际已交付范围以进度台账为准。
 
 ## 约束与边界
@@ -372,11 +372,12 @@
 
 - **来源/去重**：seed 26 + 96（合并文档边框检测与透视校正）
 - **开源上游与入口**：
-  - [TechStark/opencv-js](https://github.com/TechStark/opencv-js) — Apache-2.0 — tag `v5.0.0-release.1` / commit `d6c1aa6ee58eba06a43514abe440aa3e736434ab`；包：@techstark/opencv-js@5.0.0-release.1；入口：`cv.findContours / cv.approxPolyDP -> cv.getPerspectiveTransform -> cv.warpPerspective`
+  - [TechStark/opencv-js](https://github.com/TechStark/opencv-js) — Apache-2.0 — tag `v5.0.0-release.1` / commit `d6c1aa6ee58eba06a43514abe440aa3e736434ab`；包：@techstark/opencv-js@5.0.0-release.1；入口：`cv.findContours(image, contours, hierarchy, mode, method)`、`cv.approxPolyDP(curve, approxCurve, epsilon, closed)`、`cv.getPerspectiveTransform(src, dst[, solveMethod])`、`cv.warpPerspective(src, dst, M, dsize[, flags[, borderMode[, borderValue]]])`（原清单箭头式入口省略输出 Mat/MatVector 参数，为伪代码）
 - **浏览器 / Worker / WASM**：浏览器/Worker：是（WASM 自托管）；WASM：是
 - **与现有站点差异**：无文档扫描/透视工具。
 - **复杂度**：高　**隐私/资源风险**：中：OpenCV WASM ~10MB；需手动拖四角兜底；限制输入像素，Worker 处理可取消。
 - **优先级**：P1　**建议批次**：B4
+- **交付状态**：**已交付（B29，2026-12-31）** — `/tools/perspective-straighten`，`window.memejpgPerspectiveStraighten.v1`；固定上游参考 `TechStark/opencv-js` **Apache-2.0** `v5.0.0-release.1` / `d6c1aa6ee58eba06a43514abe440aa3e736434ab`（`@techstark/opencv-js@5.0.0-release.1`，对应 OpenCV `5.1.0` / `e4f78fbcf1a773fbed69e14500e8b734963eb585`）实际 API `findContours(image,contours,hierarchy,mode,method)`、`approxPolyDP(curve,approxCurve,epsilon,closed)`、`getPerspectiveTransform(src,dst[,solveMethod])`、`warpPerspective(src,dst,M,dsize[,flags[,borderMode[,borderValue]]])`（原清单箭头表达式为伪代码）仅作语义参考，无 OpenCV/WASM/CDN/运行时依赖；独立实现自动文档边框检测（白底合成、≤256 px 缩放、边缘背景估计、最大通道差 Otsu、最大 4 连通域、凸包收敛四角）与四角拖动兜底（归一化顺时针 TL,TR,BR,BL，检测失败用 0.05–0.95 内缩四角）；拒绝退化、反向、非凸、自交与越界四角（面积 ≥ `1e-4`）；8×8 高斯消元求输出→源图逆单应，像素中心双线性采样、预乘 Alpha 与边缘钳制（`alpha=0` 不读隐藏 RGB，透明输出清零）；输出净化 PNG；限制 64 MiB / 4096 px / 4,000,000 像素 / 128,000,000 运算（output×24+source）；逐行让出/取消 `STRAIGHTEN-9001`，错误 `STRAIGHTEN-*`；只计这一款工具/一项功能（累计 66/100 新增工具、68/100 清单功能）。
 
 #### 29. 扫描件自动纠偏（`deskew`）
 
@@ -788,11 +789,12 @@
 
 - **来源/去重**：seed 58
 - **开源上游与入口**：
-  - [jimp-dev/jimp](https://github.com/jimp-dev/jimp) — MIT — tag `v2.3.0` / commit `d0749e04bf9b4ea2f4739105d59b4576f8e2cfbc`；包：jimp@2.3.0；入口：`foreground.mask(maskImage, 0, 0) + background.composite(foreground, x, y)`
+  - [jimp-dev/jimp](https://github.com/jimp-dev/jimp) — MIT — tag `v2.3.0` / commit `d0749e04bf9b4ea2f4739105d59b4576f8e2cfbc`；包：jimp@2.3.0；入口：`image.mask(src)` / `image.mask({ src, x?, y? })` + `image.composite(src, x?, y?, { mode?, opacitySource?, opacityDest? })`（默认 `BlendMode.SRC_OVER`；原清单位置参数 `foreground.mask(maskImage, 0, 0)` 不准确，且 Jimp v2 彩色蒙版使用线性光 sRGB 亮度）
 - **浏览器 / Worker / WASM**：浏览器/Worker：是；WASM：否
 - **与现有站点差异**：无。
 - **复杂度**：中　**隐私/资源风险**：低：蒙版尺寸校验；避免读取跨域图片。
 - **优先级**：P2　**建议批次**：B4
+- **交付状态**：**已交付（B29，2026-12-31）** — `/tools/mask-composite`，`window.memejpgMaskComposite.v1`；固定上游参考 `jimp-dev/jimp` **MIT** `v2.3.0` / `d0749e04bf9b4ea2f4739105d59b4576f8e2cfbc`（`jimp@2.3.0`）实际 API `image.mask(src)` / `image.mask({src,x,y})`（v2 四舍五入 `alpha×灰度×maskAlpha`，彩色蒙版按线性光 sRGB 亮度回编码）与 `image.composite(src,x,y,{mode?,opacitySource?,opacityDest?})`（默认 `SRC_OVER`）仅作语义参考；原清单位置参数 `mask(maskImage,0,0)` 不准确，且 Jimp 彩色蒙版亮度规则与本站显式 rounded Rec.709 规则不同；独立实现严格等尺寸三图（顺序前景/背景/灰度蒙版）：`maskValue=maskAlpha=0 ? 0 : round(round(Rec.709 luma)*maskAlpha/255)`，`fs=round(fgAlpha*maskValue/255)`，`ba=bgAlpha`，`den=fs*255+ba*(255-fs)`，`den=0` 输出 `(0,0,0,0)`，否则 `outC=round((Fc*fs*255+Bc*ba*(255-fs))/den)`、`outA=round(den/255)`；straight-alpha source-over 保留真实 Alpha，`alpha=0` 不读隐藏 RGB；输出净化 PNG；限制每图 64 MiB / 4096 px / 4,000,000 像素 / 128,000,000 运算；数量不符 `MASKCOMP-1006`、尺寸不符 `MASKCOMP-1005`，让出/取消 `MASKCOMP-9001`；明确区别于单图 alpha-mask；无 Jimp 运行时依赖；只计这一款工具/一项功能（累计 66/100 新增工具、68/100 清单功能）。
 
 #### 69. 两图混合模式（`blend-modes`）
 
@@ -1011,11 +1013,12 @@
 
 - **来源/去重**：seed 93
 - **开源上游与入口**：
-  - [LinusU/blockhash-core](https://github.com/LinusU/blockhash-core) — MIT — tag `v0.1.0` / commit `c8c32ee9a91c22473b4ac3dec669aa00642224b5`；包：blockhash-core@0.1.0；入口：`bmvbhash(imageData, bits) + 按汉明距离分组`
+  - [LinusU/blockhash-core](https://github.com/LinusU/blockhash-core) — MIT — tag `v0.1.0` / commit `c8c32ee9a91c22473b4ac3dec669aa00642224b5`；包：blockhash-core@0.1.0；入口：`bmvbhash(data, bits)` / `bmvbhashEven(data, bits)`（`bits` 为网格边长 N → N² 位；README 示例 `bmvbhash(imageData,16)` 返回 64 位十六进制；分组不在该 core 包内）
 - **浏览器 / Worker / WASM**：浏览器/Worker：是；WASM：否
 - **与现有站点差异**：现有 Image Renamer 只重命名，不去重/分组。
 - **复杂度**：中　**隐私/资源风险**：低：批量数量上限；哈希距离阈值说明“近似相似非相同”。
 - **优先级**：P2　**建议批次**：B4
+- **交付状态**：**已交付（B29，2026-12-31）** — `/tools/phash-group`，`window.memejpgPhashGroup.v1`；固定上游参考 `LinusU/blockhash-core` **MIT** `v0.1.0` / `c8c32ee9a91c22473b4ac3dec669aa00642224b5`（`blockhash-core@0.1.0`）实际导出 `bmvbhash(data,bits)` / `bmvbhashEven(data,bits)`，`bits` 为网格边长（N² 位，16 返回 64 位十六进制）并采用精确非重叠块；原清单 `bmvbhash(imageData,bits) + 按汉明距离分组` 对哈希入口准确，分组为本站独立扩展；独立实现块均值感知哈希：白底合成（`alpha=0` 忽略隐藏 RGB）、浮点 Rec.709 亮度、`bits`∈{4,8,12,16}（默认 8）、行优先 floor 边界非空 N×N 块、块均值 ≥ 全体中位数（偶数取中间两值平均）记 1、小写 N² 位十六进制；Hamming 距离单链连通分组（阈值 0..N² 默认 8，组按首次选入顺序编号）；可解释 JSON 含全部 pair 距离、组内阈值边、diameter、`isChain` 与具体 `chainExample` 路径，明确声明近似而非字节一致、可能误判或链式连接、绝不修改或删除文件；限制 1–20 文件 / 每文件 64 MiB / 总 300 MiB / 4096 px / 每图 4,000,000 像素 / 总 40,000,000 像素 / 800,000,000 运算；错误 `PHASH-*`，让出/取消 `PHASH-9001`；无 blockhash-core 运行时依赖；只计这一款工具/一项功能（累计 66/100 新增工具、68/100 清单功能）。
 
 #### 90. 扫描件局部自适应二值化（`adaptive-threshold`）
 
