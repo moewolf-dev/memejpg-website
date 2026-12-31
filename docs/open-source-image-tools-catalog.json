@@ -3,12 +3,17 @@
   "generated_at": "2026-12-26T04:29:21.974Z",
   "delivery_status": {
     "as_of": "2026-12-31",
-    "latest_batch": "B27",
-    "latest_items": [46, 64, 91],
-    "independent_new_tools": 60,
-    "catalog_items_delivered": 62,
-    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, template-match cancellation fixes, native Canvas fixture corrections/assertion strengthening, test fixture/doc corrections and compatibility fixes are not additional tools.",
-    "product_commit": "c93f20b970e299eb792ac0c871e55dc82a4b3648"
+    "latest_batch": "B28",
+    "latest_items": [
+      56,
+      66,
+      88
+    ],
+    "independent_new_tools": 63,
+    "catalog_items_delivered": 65,
+    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, B28 production cache hotfix (three chunk-hash refreshes; no product scope change), test fixture/doc corrections and compatibility fixes are not additional tools.",
+    "product_commit": "dff169b056f57a211d8b0e699bb5c24b4b5e63c5",
+    "feature_commit": "e55799d93ba3af3647fc59eed5f1922e151dac45"
   },
   "method": "Upstream repos, tags, commits and licenses verified through GitHub REST API and npm registry; entries inspected in pinned package tarballs (2026-12-26).",
   "constraints": {
@@ -4999,7 +5004,7 @@
       "upstreams": [
         {
           "source": "image-js",
-          "entry": "cannyEdgeDetector(image, { lowThreshold, highThreshold, blur })",
+          "entry": "cannyEdgeDetector(image, { lowThreshold = 0.04, highThreshold = 0.1, gaussianBlurOptions = { sigma: 1 }, hysteresis = true }) (GREY only; returns Mask; catalogue 'blur' field inaccurate)",
           "repo": "image-js/image-js",
           "repo_url": "https://github.com/image-js/image-js",
           "license": "MIT",
@@ -5022,7 +5027,13 @@
       "complexity": "中",
       "risk": "中：纯 JS Canny 大图耗时；限制尺寸并 Worker 化。",
       "priority": "P2",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B28",
+      "delivered_tool": "edge-detect",
+      "delivered_at": "2026-12-31",
+      "delivered_commit": "e55799d93ba3af3647fc59eed5f1922e151dac45",
+      "delivered_implementation": "independent pure-TypeScript Canny-style edge map; rounded Rec.709 grayscale with alpha=0 as 0 and hidden RGB ignored; fixed separable binomial [1,6,15,20,15,6,1]/64 clamp-edge smoothing; interior 3x3 Sobel in 8-bit gradient units; 4-direction NMS keeping mag>0 >= both neighbors; integer thresholds 0..255 with low<=high default 30/90 and 8-connected hysteresis; border 0 and <3 px all black; opaque 0/255 PNG; limits 64 MiB / 4096 px / 4,000,000 pixels / 128,000,000 operations; row yields/cancellation EDGE-9001; upstream image-js/image-js v1.7.1 MIT actual Canny options lowThreshold/highThreshold/gaussianBlurOptions/hysteresis (GREY only, returns Mask; catalogue 'blur' field inaccurate) semantics reference only, no runtime dependency"
     },
     {
       "id": 57,
@@ -5415,7 +5426,7 @@
       "upstreams": [
         {
           "source": "opencv-js",
-          "entry": "cv.GaussianBlur(alpha, shadow, offset) + cv.addWeighted / 颜色合成",
+          "entry": "cv.GaussianBlur(src, dst, ksize, sigmaX[, sigmaY[, borderType]]) + cv.addWeighted(src1, alpha, src2, beta, gamma, dst) / per-pixel compositing (catalogue entry was pseudocode)",
           "repo": "TechStark/opencv-js",
           "repo_url": "https://github.com/TechStark/opencv-js",
           "license": "Apache-2.0",
@@ -5448,7 +5459,13 @@
       "complexity": "低",
       "risk": "低：画布扩展尺寸上限；阴影颜色/偏移/模糊参数校验。",
       "priority": "P2",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B28",
+      "delivered_tool": "alpha-shadow",
+      "delivered_at": "2026-12-31",
+      "delivered_commit": "e55799d93ba3af3647fc59eed5f1922e151dac45",
+      "delivered_implementation": "independent pure-TypeScript alpha-derived drop shadow; real alpha only (alpha=0 skipped, hidden RGB ignored), signed integer offsets ±1024, blur radius 0..10, opacity 0..100, #rrggbb color; canvas expanded by blur radius and signed offset overflow; separable Pascal/binomial C(2r,k)/2^(2r) zero-padded blur; shadow alpha round(blurred*opacity/100); original composited on top via straight-alpha source-over and alpha=0 cleared; PNG; limits 64 MiB, source/output 4096 px / 4,000,000 pixels and 200,000,000 operations; yields/cancellation SHADOW-9001; upstream TechStark/opencv-js v5.0.0-release.1 Apache-2.0 with corresponding OpenCV 5.1.0 actual GaussianBlur(src,dst,ksize,sigmaX[,sigmaY[,borderType]]) and addWeighted(...) / per-pixel compositing (catalogue entry is pseudocode), semantics reference only, no OpenCV/WASM/runtime dependency"
     },
     {
       "id": 67,
@@ -6367,7 +6384,7 @@
       "upstreams": [
         {
           "source": "ssim",
-          "entry": "ssim(img1, img2, { ssim: \"weber\" | \"fast\", windowSize, downsample }).mssim / ssimMap",
+          "entry": "ssim(image1, image2, { ssim: 'gaussian' | 'weber', windowSize, map: true, downsample: false | 'wang' | 'original' | 'fast', rgb2grayVersion: 'original' | 'integer' | 'matlab', k1, k2, bitDepth, maxSize }) -> { mssim, ssim_map?: { width, height, data }, performance } (map: true required; v5.0.1 removed old fast/original/bezkrovny options; catalogue 'ssim:weber|fast' and 'ssimMap' inaccurate)",
           "repo": "obartra/ssim",
           "repo_url": "https://github.com/obartra/ssim",
           "license": "MIT",
@@ -6390,7 +6407,13 @@
       "complexity": "中",
       "risk": "低：尺寸需一致；大图先按选项 downscale；数值仅作参考不替代人眼。",
       "priority": "P1",
-      "batch": "B3"
+      "batch": "B3",
+      "delivery_status": "delivered",
+      "delivered_batch": "B28",
+      "delivered_tool": "ssim",
+      "delivered_at": "2026-12-31",
+      "delivered_commit": "e55799d93ba3af3647fc59eed5f1922e151dac45",
+      "delivered_implementation": "independent pure-TypeScript equal-size local SSIM map and mean; exactly two equal-size images A then B; flatten over opaque background comp=round((C*alpha+bg*(255-alpha))/255), alpha=0 uses background and never reads hidden RGB; rounded Rec.709 luma; uniform odd window 3..15 default 7 with reflect-101 borders including images smaller than the window; population mean/variance/covariance and SSIM clamp [-1,1] with L=255, K1=0.01, K2=0.03, C1=6.5025, C2=58.5225; full-size map, arithmetic mean and min/max; opaque gray visualization PNG clamp(round((ssim+1)*127.5),0,255) plus verification JSON with complete float map; limits 64 MiB each / 4096 px / 1,000,000 pixels / 200,000,000 operations; mismatch SSIM-1005, count SSIM-1006, yields/cancellation SSIM-9001; not a pixel-difference map or visual-quality guarantee; upstream obartra/ssim v5.0.1 MIT actual API ssim(image1,image2,{ssim:'gaussian'|'weber',windowSize,map:true,downsample,rgb2grayVersion,k1,k2,bitDepth,maxSize}) returning {mssim,ssim_map?,performance}, map:true required and v5 removed old fast/original/bezkrovny options (catalogue 'ssim:weber|fast' and 'ssimMap' inaccurate), semantics reference only, no runtime dependency"
     },
     {
       "id": 89,
