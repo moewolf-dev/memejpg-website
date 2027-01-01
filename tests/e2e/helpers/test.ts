@@ -1,4 +1,4 @@
-import { test as base, expect } from '@playwright/test'
+import { baseTest, expect } from './base-test'
 
 /**
  * Shared `test`/`expect` for every suite that drives the tool page.
@@ -9,10 +9,12 @@ import { test as base, expect } from '@playwright/test'
  *   restricted environment they hang, which looked like a product timeout (three
  *   Firefox failures in one run were all `page.goto ... waiting until "load"`);
  * - privacy: the tool must render identically with no network at all, and this
- *   makes that the default condition of every test.
+ *   makes it the default condition of every test.
  *
- * The offline suite keeps the plain `@playwright/test` object because it exercises
- * the service worker, where request interception would change the subject.
+ * Offline and privacy suites import `./base-test` directly because they need real
+ * unblocked requests/service-worker behaviour; they still inherit the capture-safety
+ * fixture, and every Playwright run inherits the global headless/no-capture config
+ * plus the memory preflight in `tests/e2e/global-setup.ts`.
  */
 const THIRD_PARTY = [
   /fonts\.googleapis\.com/,
@@ -22,7 +24,7 @@ const THIRD_PARTY = [
   /googleadservices\.com/,
 ]
 
-export const test = base.extend<{ blockThirdParty: void }>({
+export const test = baseTest.extend<{ blockThirdParty: void }>({
   blockThirdParty: [
     async ({ context }, use) => {
       await context.route('**/*', async (route) => {

@@ -42,6 +42,9 @@ import { adaptiveThresholdB32Catalog } from '../sub/adaptive-threshold/i18n.ts'
 import { tiffSplitB33Catalog } from '../sub/tiff-split/i18n.ts'
 import { motionBlurB33Catalog } from '../sub/motion-blur/i18n.ts'
 import { sketchB33Catalog } from '../sub/sketch/i18n.ts'
+import { pngPaletteQuantizeB34Catalog } from '../sub/png-palette-quantize/i18n.ts'
+import { framesToGifB34Catalog } from '../sub/frames-to-gif/i18n.ts'
+import { pixelGridB34Catalog } from '../sub/pixel-grid/i18n.ts'
 import { validatePackedCatalog } from '../sub/image-fit-tools/i18n/packed.ts'
 
 import { expandFitCatalog, FIT_LOCALES } from '../sub/image-fit-tools/i18n/base.ts'
@@ -66,6 +69,9 @@ const adaptiveThresholdB32Messages = expandB28(adaptiveThresholdB32Catalog)
 const tiffSplitB33Messages = expandB28(tiffSplitB33Catalog)
 const motionBlurB33Messages = expandB28(motionBlurB33Catalog)
 const sketchB33Messages = expandB28(sketchB33Catalog)
+const pngPaletteQuantizeB34Messages = expandB28(pngPaletteQuantizeB34Catalog)
+const framesToGifB34Messages = expandB28(framesToGifB34Catalog)
+const pixelGridB34Messages = expandB28(pixelGridB34Catalog)
 
 /** Brand and format names legitimately stay as-is in every locale. */
 const LEFT_OVER_ALLOWLIST = new Set([
@@ -229,6 +235,9 @@ const toolDictionaries = [
   ['tiffSplitB33', FIT_LOCALES, tiffSplitB33Messages],
   ['motionBlurB33', FIT_LOCALES, motionBlurB33Messages],
   ['sketchB33', FIT_LOCALES, sketchB33Messages],
+  ['pngPaletteQuantizeB34', FIT_LOCALES, pngPaletteQuantizeB34Messages],
+  ['framesToGifB34', FIT_LOCALES, framesToGifB34Messages],
+  ['pixelGridB34', FIT_LOCALES, pixelGridB34Messages],
   ['docs', DOCS_LOCALES, docsMessages],
 ]
 
@@ -270,6 +279,9 @@ for (const [label, catalog] of [
   ['tiffSplitB33', tiffSplitB33Catalog],
   ['motionBlurB33', motionBlurB33Catalog],
   ['sketchB33', sketchB33Catalog],
+  ['pngPaletteQuantizeB34', pngPaletteQuantizeB34Catalog],
+  ['framesToGifB34', framesToGifB34Catalog],
+  ['pixelGridB34', pixelGridB34Catalog],
   ['docs', DOCS_CATALOG],
 ]) for (const problem of validatePackedCatalog(catalog, SITE_LOCALES.length)) problems.push(`${label}: ${problem}`)
 const lazyDocs = JSON.parse(readFileSync(new URL('../public/docs-i18n.json', import.meta.url), 'utf8'))

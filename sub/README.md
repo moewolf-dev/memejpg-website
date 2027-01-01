@@ -39,7 +39,7 @@ sub/<slug>/
 3. **工具目录**：`src/data/tools.ts` 加带 `route` 的条目，`ToolsView` 与页脚会自动用 `router-link`。
 4. **SEO**：在 `useSEO` 里注册该路由的标题/描述/结构化数据；分享类参数必须从 canonical 中剔除。
 5. **i18n**：`i18n/messages.ts` 覆盖全部 8 种语言，`npm run i18n:check` 必须通过。
-6. **测试**：core 单测 + 至少一条真实浏览器 E2E；离线能力另测（`chromium-preview` project）。
+6. **测试**：core 单测 + 至少一条真实浏览器 E2E；离线能力另测（`chromium-preview` project）。所有新 E2E 默认使用共享 fixture（`tests/e2e/helpers/test.ts`）：headless、无自动截图/trace/video、无视觉窗口；视觉基线仅允许放 `tests/e2e/visual/` 并必须带显式 opt-in gate（见下方“Playwright 捕获安全约束”）。
 7. **文档**：`README.md` 写清"这个工具做什么、怎么跑、限制是什么"；暴露自动化接口时补 `MCP.md`。
 8. **隐私**：默认零上传。任何网络请求都要在 `README.md` 列明；新增第三方域名必须先过隐私用例。
 
@@ -126,15 +126,40 @@ sub/<slug>/
 | `sub/tiff-split/` | `/tools/tiff-split` | 多页 TIFF 拆 PNG ZIP：支持 B31 未压缩经典 TIFF 与标准 8 位 RGB/RGBA 条带、IFD 循环/偏移/条带严格校验、逐页错误不假成功，`window.memejpgTiffSplit.v1` |
 | `sub/motion-blur/` | `/tools/motion-blur` | 定向运动模糊：显式角度/长度线性核、双线性预乘 Alpha、复制边界、非区域模糊且不宣传安全脱敏，`window.memejpgMotionBlur.v1` |
 | `sub/sketch/` | `/tools/sketch` | 铅笔素描：灰度反相、高斯平滑、颜色减淡合成、保留明暗层次与 Alpha、非边缘检测，`window.memejpgSketch.v1` |
-| `sub/image-toolkit/` | （共享模块） | B1–B33 七十八个图片工具共享的纯逻辑、浏览器管线、批量队列、按工具懒加载 i18n 与 MCP 页面 API |
+| `sub/png-palette-quantize/` | `/tools/png-palette-quantize` | 真实索引色 PNG（色型 3/PLTE/tRNS）：2–256 色、保留/二值/白底策略、有损预览与受限可取消 Worker，`window.memejpgPngPaletteQuantize.v1` |
+| `sub/frames-to-gif/` | `/tools/frames-to-gif` | 等尺寸序列图合成动画 GIF：顺序/帧延时/循环/透明或底色、无残影本地调色板、受限 Worker，`window.memejpgFramesToGif.v1` |
+| `sub/pixel-grid/` | `/tools/pixel-grid` | 像素网格预览与标尺 PNG：原始坐标/RGBA 检查、对齐网格刻度与位图标签、棋盘格透明、非简单放大或九宫格，`window.memejpgPixelGrid.v1` |
+| `sub/image-toolkit/` | （共享模块） | B1–B34 八十一个图片工具共享的纯逻辑、浏览器管线、批量队列、按工具懒加载 i18n 与 MCP 页面 API |
 
 ## 上线前检查
 
 ```bash
+npm run check:memory
 npm run type-check && npx eslint . --max-warnings=0
 npm run i18n:check && npx vitest run
 npm run build && npm run verify:dist
 npx playwright test --project=chromium --project=chromium-preview
 ```
+
+### Playwright 捕获安全约束（macOS WindowServer / IOSurface，必须保持）
+
+历史上 Playwright 1.65 默认开启 Chromium `CDPScreenshotNewSurface`，叠加 `trace: 'retain-on-failure'` / 失败截图 / 长审计的自动捕获，导致 WindowServer 累积数万 IOSurface 并在 `WSIOSurfaceDebugTallyAndAbort` 崩溃、图形会话重启。现有约束同时覆盖已上线工具、离线/性能/隐私套件与后续未开发功能：
+
+- `playwright.config.ts`：所有 project 继承 `headless: true`、`trace: 'off'`、`screenshot: 'off'`、`video: 'off'`，强制 `PLAYWRIGHT_LEGACY_SCREENSHOT=1`；加载时校验每个 project 不得覆盖捕获项。`--headed`、`--ui`、`--debug`、`PWDEBUG` 默认直接报错（仅显式 `PLAYWRIGHT_ALLOW_HEADED=1` 才允许）。
+- 共享 fixture（`tests/e2e/helpers/test.ts`）自动断言上述配置；离线/隐私使用原生 `@playwright/test` 时仍由全局配置兜底。
+- `npm run test:e2e` 不产生任何截图、trace 或视频；`tests/e2e/visual/` 仅由 `npm run test:visual` / `npm run test:visual:update` 显式传入 `PLAYWRIGHT_ALLOW_SCREENSHOTS=1` 才运行（仍 headless + legacy screenshot）。
+- 新测试禁止在 spec 内写 `trace:`/`screenshot:`/`video:`/`recordVideo`，禁止直接 `page.screenshot()` / 在 `visual/` 外使用 `toHaveScreenshot`，禁止直接 `chromium.launch()` 或 headed 参数；`npm run check:hygiene`（与 `npm run check`）会静态拦截违规，规则没有白名单。
+- 注释与单元回归：`playwright.config.ts`、`tests/e2e/helpers/capture-safety.ts`、`tests/e2e/helpers/test.ts`、`tests/e2e/helpers/base-test.ts`、`tests/e2e/visual/*.spec.ts`、`scripts/check-test-hygiene.mjs`、`scripts/check-live.mjs`、`tests/unit/capture-safety.spec.ts`。不要把视觉截图或 trace 加回默认 E2E。
+
+### 测试前本机内存预检（避免把环境压力误判为产品回归）
+
+`tests/e2e/helpers/system-memory.ts` 提供跨平台“可用内存”采样，并已接入所有测试入口：
+
+- **macOS** 使用 `memory_pressure -Q` 的 free percentage（回退 `vm_stat` 的 free+inactive+speculative+purgeable），**不直接用 `os.freemem()` 作为主判断**（macOS 文件缓存会让 `os.freemem()` 仅显示几十 MB，但实际可用 70%）；**Linux** 读取 `/proc/meminfo` 的 `MemAvailable`；其他平台回退 `os.freemem()`。
+- 默认最低可用内存 **1536 MiB**；可用 `TEST_MIN_AVAILABLE_MEMORY_MIB=<MiB>` 调整（`0` 仅用于显式关闭检查，不推荐）。`npm run check:memory` 可单独查看当前快照；`npm run check` 首先执行该项。
+- **Playwright**：`tests/e2e/global-setup.ts` 在任何浏览器启动前检查，不足时直接以明确的 `Memory precondition failed` 环境错误退出（不启动浏览器、不产生误判失败）；`tests/e2e/performance/route-bundles.spec.ts`、`tests/e2e/performance/first-paint.spec.ts`、`queue.spec.ts`、`memory.spec.ts`、`tests/e2e/functional/stress.spec.ts` 和 81 工具隐私长测在用例开头再次检查，运行中内存下降时用 `test.skip` 带原因跳过。
+- **Vitest**：`tests/helpers/vitest-memory-setup.ts` 在单测前执行同样预检。
+- **共享 fixture**：所有 78 个 E2E spec 要么导入 `tests/e2e/helpers/test.ts`，要么（离线/隐私）导入 `tests/e2e/helpers/base-test.ts`；`scripts/check-test-hygiene.mjs` 禁止新 spec 直接导入 `@playwright/test`，保证未开发功能自动继承捕获安全和内存/环境约束。
+- 单元回归：`tests/unit/system-memory.spec.ts` 覆盖 `memory_pressure`/`vm_stat`/`/proc/meminfo` 解析、阈值覆盖与预检失败信息。
 
 发布与回滚流程见仓库根目录的 [RELEASE.md](../../RELEASE.md)。

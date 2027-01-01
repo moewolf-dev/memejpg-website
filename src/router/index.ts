@@ -35,6 +35,7 @@ import {
   isImageToolkitB31Enabled,
   isImageToolkitB32Enabled,
   isImageToolkitB33Enabled,
+  isImageToolkitB34Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -628,6 +629,14 @@ const router = createRouter({
           { path: '/tools/tiff-split', name: 'tiff-split', component: () => import('../../sub/tiff-split/views/TiffSplitView.vue') },
           { path: '/tools/motion-blur', name: 'motion-blur', component: () => import('../../sub/motion-blur/views/MotionBlurView.vue') },
           { path: '/tools/sketch', name: 'sketch', component: () => import('../../sub/sketch/views/SketchView.vue') },
+        ]
+      : []),
+    // B34 image toolkit pages (source: sub/png-palette-quantize, sub/frames-to-gif, sub/pixel-grid).
+    ...(isImageToolkitB34Enabled()
+      ? [
+          { path: '/tools/png-palette-quantize', name: 'png-palette-quantize', component: () => import('../../sub/png-palette-quantize/views/PngPaletteQuantizeView.vue') },
+          { path: '/tools/frames-to-gif', name: 'frames-to-gif', component: () => import('../../sub/frames-to-gif/views/FramesToGifView.vue') },
+          { path: '/tools/pixel-grid', name: 'pixel-grid', component: () => import('../../sub/pixel-grid/views/PixelGridView.vue') },
         ]
       : []),
     {

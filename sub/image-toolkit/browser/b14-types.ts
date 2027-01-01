@@ -21,6 +21,9 @@ import type { AdaptiveThresholdReport } from '../core/adaptive-threshold'
 import type { TiffSplitReport } from '../core/tiff-split'
 import type { MotionReport } from '../core/motion-blur'
 import type { SketchReport } from '../core/sketch'
+import type { PaletteQuantizeReport } from '../core/png-palette-quantize'
+import type { FramesToGifReport } from '../core/frames-to-gif'
+import type { PixelGridReport } from '../core/pixel-grid'
 import type { MatchReport } from '../core/template-match'
 import type { DedupeReport } from '../core/sha256-dedupe'
 import type { ScaleMeasureResult, ScaleMeasurement } from '../core/scale-measure'
@@ -152,4 +155,7 @@ export interface B14ProcessedResult {
   tiffSplit?: TiffSplitReport
   motion?: MotionReport
   sketch?: SketchReport
+  quant?: PaletteQuantizeReport
+  gifSeq?: FramesToGifReport
+  pixelGrid?: PixelGridReport
 }

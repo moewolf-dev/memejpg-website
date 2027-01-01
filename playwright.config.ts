@@ -1,12 +1,55 @@
 import { defineConfig, devices } from '@playwright/test'
 
+// macOS WindowServer/IOSurface safety guard.
+//
+// Playwright 1.65 enables Chromium's `CDPScreenshotNewSurface` feature by default.
+// Repeated automatic captures (trace screenshots, failure screenshots, video/visual
+// captures) have been observed to accumulate tens of thousands of IOSurface regions
+// in WindowServer on this machine and end in `WSIOSurfaceDebugTallyAndAbort` abort.
+// Force Chromium's legacy screenshot path for every launch, keep automatic
+// tracing/screenshot/video off, and require explicit opt-in for headed/UI runs.
+process.env.PLAYWRIGHT_LEGACY_SCREENSHOT = '1'
+
+const headedRequested =
+  process.argv.includes('--headed') ||
+  process.argv.includes('--ui') ||
+  process.argv.includes('--debug') ||
+  Boolean(process.env.PWDEBUG)
+if (headedRequested && process.env.PLAYWRIGHT_ALLOW_HEADED !== '1') {
+  throw new Error(
+    'Headed/debug Playwright/UI runs are disabled by default to avoid macOS WindowServer/IOSurface capture crashes. ' +
+      'Run headless tests, or explicitly opt in with PLAYWRIGHT_ALLOW_HEADED=1 only when necessary.',
+  )
+}
+
+// Playwright's CLI has `--trace <mode>` which can override the config's
+// `trace: 'off'`. Reject any non-off trace mode from `--trace on`,
+// `--trace=retain-on-failure`, etc., so a rerun of the long privacy/full suite
+// cannot silently re-enable continuous screenshot capture.
+function cliOptionValue(flag: string): string | undefined {
+  for (let index = 0; index < process.argv.length; index += 1) {
+    const argument = process.argv[index]
+    if (argument === flag) return process.argv[index + 1]
+    if (argument.startsWith(`${flag}=`)) return argument.slice(flag.length + 1)
+  }
+  return undefined
+}
+const cliTrace = cliOptionValue('--trace')
+if (cliTrace !== undefined && cliTrace !== 'off') {
+  throw new Error(
+    `Playwright CLI --trace ${cliTrace} is forbidden by the macOS WindowServer/IOSurface capture-safety guard; tracing must stay off.`,
+  )
+}
+
 // E2E / visual config. Playwright browsers are NOT downloaded by `npm install`;
 // run `npx playwright install chromium firefox webkit` once per machine.
 //
 // Visual baselines are stored per browser project (see the plan, §4.4):
 // comparisons must never cross browsers, because rasterisation differs.
-export default defineConfig({
+const config = defineConfig({
   testDir: './tests/e2e',
+  // Preflight before any browser launches: memory availability + capture guards.
+  globalSetup: './tests/e2e/global-setup.ts',
   timeout: 60_000,
   expect: {
     timeout: 10_000,
@@ -38,15 +81,20 @@ export default defineConfig({
   // baseline would either fail everywhere or hide a real regression (D-15 L3).
   snapshotPathTemplate: '{testDir}/snapshots/{projectName}/{testFilePath}/{arg}{ext}',
   use: {
+    // Never open native windows or record automatic capture artifacts. Trace
+    // screenshots + failure screenshots were the source of repeated IOSurface
+    // capture pressure; keep them off unless a specific opt-in visual run asks
+    // for explicit `toHaveScreenshot` baselines.
+    headless: true,
+    trace: 'off',
+    screenshot: 'off',
+    video: 'off',
     // Built-preview navigations can occasionally exceed 60s on a loaded machine;
     // a navigation timeout here is an environment signal, not a product failure.
     navigationTimeout: 90_000,
     // `localhost` because Vite binds the IPv6 loopback first on macOS; using
     // 127.0.0.1 makes Playwright's readiness probe fail.
     baseURL: 'http://localhost:5179',
-    trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
-    video: 'off',
     acceptDownloads: true,
   },
   projects: [
@@ -121,3 +169,39 @@ export default defineConfig({
     },
   ],
 })
+
+// Capture-safety invariants are validated for every present and future project.
+// If a later tool/test adds a project that accidentally re-enables trace/
+// screenshot/video, turns on headed mode or records video, config load fails
+// immediately instead of silently creating WindowServer capture load.
+const captureKeys = ['trace', 'screenshot', 'video'] as const
+const rootUse = (config.use ?? {}) as Record<string, unknown>
+if (rootUse.headless !== true) {
+  throw new Error('Capture safety: root use.headless must remain true (macOS WindowServer/IOSurface guard).')
+}
+for (const key of captureKeys) {
+  if (rootUse[key] !== 'off') {
+    throw new Error(`Capture safety: root use.${key} must remain "off" (macOS WindowServer/IOSurface guard).`)
+  }
+}
+if (rootUse.recordVideo !== undefined) throw new Error('Capture safety: recordVideo is forbidden.')
+for (const project of config.projects ?? []) {
+  const projectUse = (project.use ?? {}) as Record<string, unknown>
+  if (projectUse.headless === false) {
+    throw new Error(`Capture safety: project ${project.name} must stay headless.`)
+  }
+  for (const key of captureKeys) {
+    if (projectUse[key] !== undefined && projectUse[key] !== 'off') {
+      throw new Error(`Capture safety: project ${project.name} use.${key} must stay "off".`)
+    }
+  }
+  if (projectUse.recordVideo !== undefined) {
+    throw new Error(`Capture safety: project ${project.name} recordVideo is forbidden.`)
+  }
+  const launch = projectUse.launchOptions as { headless?: unknown } | undefined
+  if (launch?.headless === false) {
+    throw new Error(`Capture safety: project ${project.name} launchOptions.headless is forbidden.`)
+  }
+}
+
+export default config

@@ -248,7 +248,10 @@ export function installToolkitApi(
     | 'memejpgAdaptiveThreshold'
     | 'memejpgTiffSplit'
     | 'memejpgMotionBlur'
-    | 'memejpgSketch',
+    | 'memejpgSketch'
+    | 'memejpgPngPaletteQuantize'
+    | 'memejpgFramesToGif'
+    | 'memejpgPixelGrid',
 ): InstalledToolkitApi {
   const api = createToolkitApi(host)
   const holder = { apiVersion: TOOLKIT_API_VERSION, v1: api }

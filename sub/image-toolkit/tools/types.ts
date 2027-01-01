@@ -48,6 +48,9 @@ export type B14Tool =
   | 'tiff-split'
   | 'motion-blur'
   | 'sketch'
+  | 'png-palette-quantize'
+  | 'frames-to-gif'
+  | 'pixel-grid'
 
 export interface B14Config {
   centerX?: number
@@ -114,6 +117,12 @@ export interface B14Config {
   blockSize?: number
   offset?: number
   length?: number
+  colors?: number
+  transparency?: string
+  delayMs?: number
+  loop?: number
+  scale?: number
+  labelEvery?: number
 }
 
 export interface B14Entry {

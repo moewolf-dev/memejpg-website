@@ -29,6 +29,9 @@ import { adaptiveThresholdB32Catalog } from '../../sub/adaptive-threshold/i18n'
 import { tiffSplitB33Catalog } from '../../sub/tiff-split/i18n'
 import { motionBlurB33Catalog } from '../../sub/motion-blur/i18n'
 import { sketchB33Catalog } from '../../sub/sketch/i18n'
+import { pngPaletteQuantizeB34Catalog } from '../../sub/png-palette-quantize/i18n'
+import { framesToGifB34Catalog } from '../../sub/frames-to-gif/i18n'
+import { pixelGridB34Catalog } from '../../sub/pixel-grid/i18n'
 
 /**
  * Every `$t('...')` / `t('...')` key must exist.
@@ -85,6 +88,9 @@ const dictionaries = [
   expandFitCatalog(tiffSplitB33Catalog, 'en'),
   expandFitCatalog(motionBlurB33Catalog, 'en'),
   expandFitCatalog(sketchB33Catalog, 'en'),
+  expandFitCatalog(pngPaletteQuantizeB34Catalog, 'en'),
+  expandFitCatalog(framesToGifB34Catalog, 'en'),
+  expandFitCatalog(pixelGridB34Catalog, 'en'),
   docsMessages.en as Record<string, unknown>,
 ]
 

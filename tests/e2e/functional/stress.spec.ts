@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { test, expect } from '../helpers/test'
+import { getMemoryPreconditionReason } from '../helpers/system-memory'
 
 /**
  * A-06 long run: 100 uploaded files, one 1080px output.
@@ -27,6 +28,10 @@ function hundredFiles() {
 
 test.describe('100-file long run', () => {
   test('uploads, generates and reports memory', async ({ page, browserName }) => {
+    // 100-file run + heap reading is memory-sensitive; skip with an explicit
+    // environment reason rather than misreporting a low-memory machine as a bug.
+    const memoryReason = getMemoryPreconditionReason({ maxAgeMs: 0 })
+    test.skip(memoryReason !== null, memoryReason ?? '')
     test.setTimeout(180_000)
 
     // `load` waits for every asset including fonts/analytics; under a full-suite

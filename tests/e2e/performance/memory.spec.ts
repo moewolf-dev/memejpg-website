@@ -2,6 +2,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { expect, test } from '../helpers/test'
+import { getMemoryPreconditionReason } from '../helpers/system-memory'
 
 /**
  * K-27: long-session memory curve.
@@ -14,6 +15,9 @@ import { expect, test } from '../helpers/test'
  * collection rather than measuring the collector's mood.
  */
 
+// This override only adds the Chromium GC flag; it MUST NOT add capture options.
+// Keep trace/screenshot/video/headless inherited from playwright.config.ts
+// (macOS WindowServer/IOSurface capture-safety guard).
 test.use({ launchOptions: { args: ['--js-flags=--expose-gc'] } })
 
 const FIXTURES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../fixtures/images/standard')
@@ -32,6 +36,9 @@ async function heapAfterGc(page: import('@playwright/test').Page): Promise<numbe
 test.describe('memory across repeated generations', () => {
   test('the heap does not grow without bound', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'performance.memory is Chromium-only')
+    // Low system memory can force GC/swap noise into the heap-growth assertion.
+    const memoryReason = getMemoryPreconditionReason({ maxAgeMs: 0 })
+    test.skip(memoryReason !== null, memoryReason ?? '')
     test.setTimeout(180_000)
 
     await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })

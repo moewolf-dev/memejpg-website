@@ -110,6 +110,9 @@ const ROWS: Array<[number, string, string, string?]> = [
   [99, 'tiffSplit', 'mdi-folder-zip-outline'],
   [100, 'motionBlur', 'mdi-orbit'],
   [101, 'sketch', 'mdi-brush'],
+  [102, 'pngPaletteQuantize', 'mdi-palette'],
+  [103, 'framesToGif', 'mdi-image-multiple-outline'],
+  [104, 'pixelGrid', 'mdi-view-grid-plus'],
 ]
 
 export const tools: Tool[] = ROWS.map(([id, key, icon, target]) => ({

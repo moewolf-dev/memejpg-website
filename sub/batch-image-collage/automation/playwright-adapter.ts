@@ -12,6 +12,13 @@
  * Two things stay browser-owned (J-13): the directory picker and the download event.
  * `download()` therefore requires a Playwright context configured with
  * `acceptDownloads` and a download directory — the adapter cannot invent one.
+ *
+ * Capture safety (macOS WindowServer/IOSurface): the adapter intentionally exposes
+ * no screenshot/trace/video methods. Do not add automatic capture to this or future
+ * adapters; test automation must call Chromium with
+ * `PLAYWRIGHT_LEGACY_SCREENSHOT=1` and headless mode, and only the explicit
+ * `npm run test:visual` opt-in may use static visual baselines. See
+ * `tests/e2e/helpers/capture-safety.ts` and `playwright.config.ts`.
  */
 
 export interface PageLike {

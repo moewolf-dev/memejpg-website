@@ -219,7 +219,7 @@ function compactVuetifyLoader(): Plugin {
   }
 }
 
-const SITE_PUBLIC_VIEW = /\/src\/views\/(?:AboutView|DownloadView|PricingView|ToolsView|HistoryView|PrivacyView|TermsView|NotFound|DocsView)\.vue/
+const SITE_PUBLIC_VIEW = /\/src\/views\/ToolsView\.vue/
 const SITE_AUTH_VIEW = /\/src\/views\/(?:LoginView|RegisterView|ProfileView|ForgotPasswordView|ClientAuthView)\.vue/
 const SHARED_APP = /\/src\/(?:router\/runtime\.ts|stores\/user\.ts|data\/tools\.ts|i18n\/runtime\.ts|locales\/catalog\.ts|lib\/zip-store\.ts|plugins\/(?:i18n|vuetify)\.ts|config\/(?:features|locale)\.ts)$|\/sub\/image-fit-tools\/i18n\/base\.ts$/
 

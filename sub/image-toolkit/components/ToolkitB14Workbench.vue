@@ -116,7 +116,7 @@ const { results, failures, selectedResult, status, percent, isRunning, lastError
 
 const controlSlot = computed(() => ({ config: config.value, setNumber, setText, setBool, setSelect, applyConfig, isRunning: isRunning.value, entries: entries.value }))
 const exactFiles = props.spec.exactFiles ?? (props.spec.exactTwo ? 2 : undefined)
-const processDisabled = computed(() => !entries.value.length || isRunning.value || (exactFiles !== undefined && entries.value.length !== exactFiles))
+const processDisabled = computed(() => !entries.value.length || isRunning.value || (exactFiles !== undefined && entries.value.length !== exactFiles) || (props.spec.minFiles !== undefined && entries.value.length < props.spec.minFiles))
 const resultDimensions = computed(() => props.spec.result?.dimensions !== false)
 const resultContext = (result: B14ProcessedResult) => ({ result, results: results.value, failures: failures.value, config: config.value, prefix, t })
 const summaryText = computed(() => {

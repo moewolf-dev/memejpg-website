@@ -41,8 +41,8 @@ i18n/         messages.ts（完整 8 语言校验源）、keys.ts、locales/（�
 ```bash
 npm run dev:site                      # 本地开发（/tools/batch-image-collage）
 npx vitest run sub/batch-image-collage # 该工具的单测
-npx playwright test --project=chromium # 端到端（含视觉基线）
-npm run test:visual                    # 三端视觉基线
+npx playwright test --project=chromium # 端到端（视觉基线默认跳过，零自动截图）
+npm run test:visual                    # 显式视觉基线（PLAYWRIGHT_ALLOW_SCREENSHOTS=1；谨慎短暂运行）
 npm run check                          # 类型 + lint + i18n + 单测 + 体积预算
 ```
 

@@ -52,10 +52,17 @@ const caps = window.memejpgBatchCollage.v1.capabilities()
 
 ## 4. Playwright 示例
 
+> **macOS 捕获安全提示**：以下示例固定 headless 并在启动前设置
+> `PLAYWRIGHT_LEGACY_SCREENSHOT=1`，关闭 Chromium 的 `CDPScreenshotNewSurface`
+> 路径。不要在自动化脚本中开启 `trace`（尤其带截图）、视频录制或高频截图，
+> 否则可能在 WindowServer 累积大量 IOSurface 并触发图形会话崩溃。详见
+> `playwright.config.ts` 与 `tests/e2e/helpers/capture-safety.ts`。
+
 ```js
 import { chromium } from 'playwright'
 
-const browser = await chromium.launch()
+process.env.PLAYWRIGHT_LEGACY_SCREENSHOT = '1'
+const browser = await chromium.launch({ headless: true })
 const page = await browser.newPage()
 await page.goto('https://memejpg.com/tools/batch-image-collage')
 
@@ -124,7 +131,9 @@ console.log(job.value.status, job.value.files)
 import { chromium } from '@playwright/test'
 import { PlaywrightAdapter } from './sub/batch-image-collage/automation/playwright-adapter'
 
-const browser = await chromium.launch()
+// 保持 headless 与 legacy screenshot 路径，禁止 trace/视频/截图（见上方 macOS 捕获安全提示）。
+process.env.PLAYWRIGHT_LEGACY_SCREENSHOT = '1'
+const browser = await chromium.launch({ headless: true })
 // 下载必须显式交给 Playwright：适配器不会自己创建下载目录（J-13）
 const context = await browser.newContext({ acceptDownloads: true })
 const page = await context.newPage()

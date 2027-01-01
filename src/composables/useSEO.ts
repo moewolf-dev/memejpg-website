@@ -96,6 +96,9 @@ const TOOL_SEO: Record<string, string> = {
   'tiff-split': 'TIFF split, multi-page TIFF, PNG ZIP, strip decode, 多页TIFF 拆分 PNG ZIP 条带',
   'motion-blur': 'motion blur, directional blur, linear kernel, premultiplied alpha, 定向运动模糊 线性核 预乘透明',
   sketch: 'pencil sketch, color dodge, grayscale inversion, Gaussian blur, 铅笔素描 颜色减淡 灰度反相',
+  'png-palette-quantize': 'indexed PNG, palette quantization, color type 3, tRNS, 索引色PNG 调色板量化 PLTE tRNS',
+  'frames-to-gif': 'animated GIF, image sequence, GIF89a, frame delay, loop, 序列图合成 GIF 动画 帧延时 循环',
+  'pixel-grid': 'pixel grid, coordinate ruler, RGBA inspector, grid PNG export, 像素网格 坐标标尺 RGBA 检查',
 }
 
 export function useSEO() {

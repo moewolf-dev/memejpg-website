@@ -64,6 +64,9 @@ const INPUTS: Partial<Record<ToolkitApiTool, string>> = {
   'tiff-split': 'tiffsplit-file-input:multi-page.tiff',
   'motion-blur': 'motion-file-input:photo.png',
   sketch: 'sketch-file-input:photo.png',
+  'png-palette-quantize': 'quant-file-input:photo.png',
+  'frames-to-gif': 'gifseq-file-input:a.png,b.png',
+  'pixel-grid': 'pgrid-file-input:photo.png',
 }
 const CLICKS: Partial<Record<ToolkitApiTool, string>> = {
   'image-size-report': 'size-export-json',

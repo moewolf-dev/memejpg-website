@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { expect, test, type BrowserContext } from '@playwright/test'
+import { expect, test, type BrowserContext } from '../helpers/base-test'
 
 import { FIT_LOCALES, expandFitCatalog, type FitLocale } from '../../../sub/image-fit-tools/i18n/base'
 import { SITE_CATALOG } from '../../../src/locales/catalog'

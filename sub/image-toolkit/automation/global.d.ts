@@ -80,6 +80,9 @@ declare global {
     memejpgTiffSplit?: { apiVersion: string; v1: ToolkitApi }
     memejpgMotionBlur?: { apiVersion: string; v1: ToolkitApi }
     memejpgSketch?: { apiVersion: string; v1: ToolkitApi }
+    memejpgPngPaletteQuantize?: { apiVersion: string; v1: ToolkitApi }
+    memejpgFramesToGif?: { apiVersion: string; v1: ToolkitApi }
+    memejpgPixelGrid?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

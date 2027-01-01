@@ -78,6 +78,9 @@ import { configureSchema as schema74 } from './schemas/adaptive-threshold'
 import { configureSchema as schema75 } from './schemas/tiff-split'
 import { configureSchema as schema76 } from './schemas/motion-blur'
 import { configureSchema as schema77 } from './schemas/sketch'
+import { configureSchema as schema78 } from './schemas/png-palette-quantize'
+import { configureSchema as schema79 } from './schemas/frames-to-gif'
+import { configureSchema as schema80 } from './schemas/pixel-grid'
 
 export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
   'exif-cleaner': schema0,
@@ -158,6 +161,9 @@ export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = 
   'tiff-split': schema75,
   'motion-blur': schema76,
   sketch: schema77,
+  'png-palette-quantize': schema78,
+  'frames-to-gif': schema79,
+  'pixel-grid': schema80,
 }
 
 export function toolkitMethods(tool: ToolkitApiTool): ToolkitMethodDescriptor[] {

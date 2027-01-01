@@ -28,6 +28,9 @@ import { adaptiveThresholdB32Catalog } from '../../sub/adaptive-threshold/i18n'
 import { tiffSplitB33Catalog } from '../../sub/tiff-split/i18n'
 import { motionBlurB33Catalog } from '../../sub/motion-blur/i18n'
 import { sketchB33Catalog } from '../../sub/sketch/i18n'
+import { pngPaletteQuantizeB34Catalog } from '../../sub/png-palette-quantize/i18n'
+import { framesToGifB34Catalog } from '../../sub/frames-to-gif/i18n'
+import { pixelGridB34Catalog } from '../../sub/pixel-grid/i18n'
 
 describe('packed catalogs', () => {
   it('keeps all shipped catalogs free of delimiter conflicts and balanced across eight locales', () => {
@@ -56,6 +59,9 @@ describe('packed catalogs', () => {
       tiffSplitB33Catalog,
       motionBlurB33Catalog,
       sketchB33Catalog,
+      pngPaletteQuantizeB34Catalog,
+      framesToGifB34Catalog,
+      pixelGridB34Catalog,
       DOCS_CATALOG,
     ]) {
       expect(validatePackedCatalog(catalog)).toEqual([])

@@ -9,6 +9,7 @@ import type { Browser, Page } from '@playwright/test'
 import { FIT_LOCALES, expandFitCatalog, type FitLocale } from '../../../sub/image-fit-tools/i18n/base'
 import { SITE_CATALOG } from '../../../src/locales/catalog'
 import { expect, test } from '../helpers/test'
+import { getMemoryPreconditionReason } from '../helpers/system-memory'
 
 /**
  * Cold-cache route bundle audit (capacity architecture).
@@ -350,9 +351,16 @@ function startRolloverServer() {
 }
 
 test.describe('route bundle cold-cache architecture', () => {
+/** Memory precondition for cold-context route measurements (avoids false bundle/perf failures). */
+function skipLowMemory(): void {
+  const reason = getMemoryPreconditionReason({ maxAgeMs: 0 })
+  test.skip(reason !== null, reason ?? '')
+}
+
   test('every tool route cold-loads its own closure, preloads and no other route chunk', async ({ browser }, testInfo) => {
     const baseURL = testInfo.project.use.baseURL as string
     test.skip(previewOnly(baseURL), 'route bundle measurement requires the built preview')
+    skipLowMemory()
     test.setTimeout(420_000)
 
     const origin = new URL(baseURL).origin
@@ -411,6 +419,7 @@ test.describe('route bundle cold-cache architecture', () => {
   test('collage dynamic imports load only on demand and stay inside the collage lifecycle', async ({ browser }, testInfo) => {
     const baseURL = testInfo.project.use.baseURL as string
     test.skip(previewOnly(baseURL), 'route bundle measurement requires the built preview')
+    skipLowMemory()
     test.setTimeout(120_000)
     const origin = new URL(baseURL).origin
     const collage = routes.find((route) => route.path === '/tools/batch-image-collage')!
@@ -447,6 +456,7 @@ test.describe('route bundle cold-cache architecture', () => {
     test(`${routePath} dynamic automation dialog loads only on demand and stays in image-fit`, async ({ browser }, testInfo) => {
       const baseURL = testInfo.project.use.baseURL as string
       test.skip(previewOnly(baseURL), 'route bundle measurement requires the built preview')
+      skipLowMemory()
       test.setTimeout(120_000)
       const origin = new URL(baseURL).origin
       const route = routes.find((item) => item.path === routePath)!
@@ -486,6 +496,7 @@ test.describe('route bundle cold-cache architecture', () => {
       test(`${label} ${routePath} stays tool-free with a pinned header and no horizontal overflow`, async ({ browser }, testInfo) => {
         const baseURL = testInfo.project.use.baseURL as string
         test.skip(previewOnly(baseURL), 'route bundle measurement requires the built preview')
+        skipLowMemory()
         test.setTimeout(120_000)
         const origin = new URL(baseURL).origin
         const sitePublic = Object.entries(MANIFEST).find(
@@ -557,6 +568,7 @@ test.describe('route bundle cold-cache architecture', () => {
   test('stale deployment hash recovers with exactly one reload to the new build (real HTTP)', async ({ browser }, testInfo) => {
     const baseURL = testInfo.project.use.baseURL as string
     test.skip(previewOnly(baseURL), 'chunk version replay is verified against the built preview')
+    skipLowMemory()
     test.setTimeout(120_000)
     const route = routes.find((item) => item.path === '/tools/add-border')!
     const server = startRolloverServer()
@@ -612,6 +624,7 @@ test.describe('route bundle cold-cache architecture', () => {
   }, testInfo) => {
     const baseURL = testInfo.project.use.baseURL as string
     test.skip(previewOnly(baseURL), 'chunk version replay is verified against the built preview')
+    skipLowMemory()
     test.setTimeout(120_000)
     const server = startRolloverServer()
     const origin = await server.start()
@@ -671,6 +684,7 @@ test.describe('route bundle cold-cache architecture', () => {
   }, testInfo) => {
     const baseURL = testInfo.project.use.baseURL as string
     test.skip(previewOnly(baseURL), 'chunk version replay is verified against the built preview')
+    skipLowMemory()
     test.setTimeout(180_000)
     const server = startRolloverServer()
     const origin = await server.start()

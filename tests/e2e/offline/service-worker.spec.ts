@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { expect, test } from '@playwright/test'
+import { expect, test } from '../helpers/base-test'
 import { readFileSync } from 'node:fs'
 import { cachedAssetPaths, waitForCachedAssets, waitForSwPrecache } from '../helpers/sw-precache'
 

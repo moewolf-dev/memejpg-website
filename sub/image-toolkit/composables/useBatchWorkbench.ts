@@ -229,6 +229,9 @@ export function useBatchWorkbench<TEntry extends BatchEntry, TResult extends Bat
   async function startJob(): Promise<{ jobId: string }> {
     if (status.value === 'running') throw new ToolkitError(`${options.prefix}-429`, 'a job is already running')
     if (entries.value.length === 0) throw new ToolkitError(`${options.prefix}-1006`, 'no files selected')
+    if (options.minFiles !== undefined && entries.value.length < options.minFiles) {
+      throw new ToolkitError(`${options.prefix}-1006`, `this tool needs ${options.minFiles} files`)
+    }
     clearResults()
     cancelRequested = false
     jobSequence += 1

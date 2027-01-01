@@ -3,7 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
-import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { expect, test, type BrowserContext, type Page } from '../helpers/base-test'
 
 import { readCaches, waitForCachedAssets, waitForSwPrecache } from '../helpers/sw-precache'
 

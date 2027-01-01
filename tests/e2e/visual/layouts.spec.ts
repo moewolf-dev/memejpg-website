@@ -2,6 +2,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { test, expect } from '../helpers/test'
+import { SCREENSHOT_CAPTURE_DISABLED_REASON, screenshotCaptureEnabled } from '../helpers/capture-safety'
 import { listLayouts } from '../../../sub/batch-image-collage/core/layouts'
 
 /**
@@ -26,6 +27,13 @@ const RATIOS = [
 ]
 
 test.describe('layout visuals', () => {
+
+  // Only explicit `npm run test:visual` / `test:visual:update` sets
+  // PLAYWRIGHT_ALLOW_SCREENSHOTS=1. Default `npm run test:e2e` must never take
+  // screenshots or record trace/video (macOS WindowServer/IOSurface crash guard;
+  // see tests/e2e/helpers/capture-safety.ts and playwright.config.ts).
+  // Skip at describe level so unauthorized runs do not even create pages/fixtures.
+  test.skip(!screenshotCaptureEnabled(), SCREENSHOT_CAPTURE_DISABLED_REASON)
 
   for (const layoutId of LAYOUTS) {
     for (const ratio of RATIOS) {

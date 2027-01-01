@@ -2,6 +2,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { test, expect } from '../helpers/test'
+import { getMemoryPreconditionReason } from '../helpers/system-memory'
 
 /**
  * K-27 response-time budgets, measured against the built preview (not the dev
@@ -23,6 +24,8 @@ const BUDGETS = {
 
 test.describe('first paint and preview response', () => {
   test('the tool page becomes interactive quickly', async ({ page }) => {
+    const memoryReason = getMemoryPreconditionReason({ maxAgeMs: 0 })
+    test.skip(memoryReason !== null, memoryReason ?? '')
     const started = Date.now()
     await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
     await expect(page.getByTestId('collage-file-input')).toBeAttached()
@@ -33,6 +36,8 @@ test.describe('first paint and preview response', () => {
   })
 
   test('the live preview appears quickly after upload', async ({ page }) => {
+    const memoryReason = getMemoryPreconditionReason({ maxAgeMs: 0 })
+    test.skip(memoryReason !== null, memoryReason ?? '')
     await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
     await expect(page.getByTestId('collage-file-input')).toBeAttached()
 
@@ -51,6 +56,8 @@ test.describe('first paint and preview response', () => {
   })
 
   test('the first generated file arrives inside the budget', async ({ page }) => {
+    const memoryReason = getMemoryPreconditionReason({ maxAgeMs: 0 })
+    test.skip(memoryReason !== null, memoryReason ?? '')
     await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })
     await page.getByTestId('collage-file-input').setInputFiles([
       fixture('solid-red-64x48.png'),

@@ -43,6 +43,7 @@ export interface FeatureEnvironment {
   VITE_IMAGE_TOOLKIT_B31_ENABLED?: string
   VITE_IMAGE_TOOLKIT_B32_ENABLED?: string
   VITE_IMAGE_TOOLKIT_B33_ENABLED?: string
+  VITE_IMAGE_TOOLKIT_B34_ENABLED?: string
 }
 
 const flagEnabled = (value?: string): boolean => !value || !/^(?:false|0|off)$/i.test(String(value).trim())
@@ -86,3 +87,4 @@ export const isImageToolkitB30Enabled = flag('VITE_IMAGE_TOOLKIT_B30_ENABLED')
 export const isImageToolkitB31Enabled = flag('VITE_IMAGE_TOOLKIT_B31_ENABLED')
 export const isImageToolkitB32Enabled = flag('VITE_IMAGE_TOOLKIT_B32_ENABLED')
 export const isImageToolkitB33Enabled = flag('VITE_IMAGE_TOOLKIT_B33_ENABLED')
+export const isImageToolkitB34Enabled = flag('VITE_IMAGE_TOOLKIT_B34_ENABLED')

@@ -1,13 +1,15 @@
 import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
-import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { expect, test, type BrowserContext, type Page } from '../helpers/base-test'
+import { getMemoryPreconditionReason } from '../helpers/system-memory'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25/B26/B27/B28/B29/B30/B31/B32/B33 privacy acceptance: phase-separated request audit for the in-site image
- * toolkit tools. Uses the plain Playwright test object (no third-party route blocking) so
+ * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25/B26/B27/B28/B29/B30/B31/B32/B33/B34 privacy acceptance: phase-separated request audit for the in-site image
+ * toolkit tools. Uses the shared base fixture without third-party route blocking so
  * the audit observes the real site requests, including analytics/fonts and the
- * Cloudflare Web Analytics beacon injected into HTML by Pages.
+ * Cloudflare Web Analytics beacon injected into HTML by Pages (capture-safety and
+ * memory preflight remain active).
  *
  * Navigation-phase third-party hosts are compared against a control visit to the
  * home page and the existing collage tool; they are never hard-coded as allowed.
@@ -355,15 +357,16 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
 
 
 /**
- * The 78-tool audit is split into two 39-tool tests so each Chromium/Firefox/WebKit
- * test stays inside the 600 s ceiling. Each test owns one browser context/page and
- * runs its tools serially with its own control-page baseline, wait windows, process/
- * download assertions and full-segment leak scan. Segment 2 additionally performs
- * the combined cross-segment leak scan and enforces exact 39 + 39 = 78 coverage.
- * The built-in page/context fixtures preserve each Playwright project's baseURL,
- * browser settings and retain-on-failure tracing.
+ * The 81-tool audit is split into two tests (39 + 42 tools) so each Chromium/Firefox/
+ * WebKit test stays inside the 600 s ceiling. Each test owns one browser context/page
+ * and runs its tools serially with its own control-page baseline, wait windows,
+ * process/download assertions and full-segment leak scan. Segment 2 additionally
+ * performs the combined cross-segment leak scan and enforces exact 39 + 42 = 81
+ * coverage.
+ * The built-in page/context fixtures preserve each Playwright project's baseURL and
+ * headless browser settings. Automatic tracing/screenshots/video are disabled globally
+ * (@see playwright.config.ts) so this long serial audit creates no capture artifacts.
  */
-test.use({ trace: 'retain-on-failure' })
 
 const SEGMENT_ONE_TOOLS = [
   'exif-cleaner',
@@ -447,6 +450,9 @@ const SEGMENT_TWO_TOOLS = [
   'tiff-split',
   'motion-blur',
   'sketch',
+  'png-palette-quantize',
+  'frames-to-gif',
+  'pixel-grid',
 ] as const
 
 const ALL_TOOLS = [...SEGMENT_ONE_TOOLS, ...SEGMENT_TWO_TOOLS] as const
@@ -529,7 +535,7 @@ async function runPrivacySegment(
   // Coverage must reach every tool in this segment (no early-return false pass).
   expect(processedTools, `${segmentLabel}: processed tools must match the expected segment coverage`).toEqual([...expectedTools])
   expect(processedTools, `${segmentLabel}: exact segment tool count`).toHaveLength(expectedTools.length)
-  expect(expectedTools, `${segmentLabel}: segment size`).toHaveLength(39)
+  expect(expectedTools, `${segmentLabel}: segment size`).toHaveLength(segmentLabel === 'segment-1' ? 39 : 42)
   expect(new Set(processedTools).size, `${segmentLabel}: no duplicate tools`).toBe(expectedTools.length)
   expect(processingSummary, `${segmentLabel}: every tool has a processing summary`).toHaveLength(expectedTools.length)
 
@@ -554,9 +560,9 @@ function verifyCrossSegmentAudit(): void {
   if (!segmentOne || !segmentTwo) throw new Error('cross-segment privacy audit is incomplete')
   expect(completedSegments.size, 'exactly two privacy segments').toBe(2)
   const tools = [...segmentOne.tools, ...segmentTwo.tools]
-  expect(tools, 'cross-segment tools must cover all 78 in order').toEqual([...ALL_TOOLS])
-  expect(tools, 'cross-segment total tool count').toHaveLength(78)
-  expect(new Set(tools).size, 'cross-segment unique tools').toBe(78)
+  expect(tools, 'cross-segment tools must cover all 81 in order').toEqual([...ALL_TOOLS])
+  expect(tools, 'cross-segment total tool count').toHaveLength(81)
+  expect(new Set(tools).size, 'cross-segment unique tools').toBe(81)
   const requests = [...segmentOne.requests, ...segmentTwo.requests]
   const frames = [...segmentOne.frames, ...segmentTwo.frames]
   const markers = [...segmentOne.markers, ...segmentTwo.markers]
@@ -2670,15 +2676,93 @@ async function runSegmentTwoTools(ctx: PrivacySegmentContext): Promise<void> {
   await clickDownload(page, 'sketch-download')
   await page.waitForTimeout(AFTER_DOWNLOAD_MS)
   await verifyToolPhase('sketch', 'sketch:nav', 'sketch:process')
+
+  // 79. B34 png-palette-quantize (real indexed-color PNG)
+  audit.setPhase('quant:nav')
+  await page.goto('/tools/png-palette-quantize?lang=en', { waitUntil: 'domcontentloaded' })
+  await waitForToolApi(page, 'memejpgPngPaletteQuantize')
+  await page.waitForTimeout(SETTLE_MS)
+  await settlePageInteractions(page)
+  const quantFile = `secret-quant-${nonce}.png`
+  const quantPng = await canvasPng(page, 20, 16, 'transparent-border')
+  allMarkers.push(quantFile, nonce)
+  allSources.push(quantPng)
+  audit.setPhase('quant:process')
+  await page.getByTestId('quant-file-input').setInputFiles({ name: quantFile, mimeType: 'image/png', buffer: quantPng })
+  const quantStarted = await page.evaluate(() =>
+    (window as unknown as { memejpgPngPaletteQuantize: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgPngPaletteQuantize.v1.process(),
+  )
+  expect(quantStarted.ok).toBe(true)
+  expect(quantStarted.ok, 'quantStarted process started').toBe(true)
+  if (!quantStarted.ok || !quantStarted.value) throw new Error('quantStarted process did not return a job')
+  await waitForJob(page, 'memejpgPngPaletteQuantize', quantStarted.value.jobId)
+  await clickDownload(page, 'quant-download')
+  await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+  await verifyToolPhase('png-palette-quantize', 'quant:nav', 'quant:process')
+
+  // 80. B34 frames-to-gif (ordered equal-size frames into animated GIF89a)
+  audit.setPhase('gifseq:nav')
+  await page.goto('/tools/frames-to-gif?lang=en', { waitUntil: 'domcontentloaded' })
+  await waitForToolApi(page, 'memejpgFramesToGif')
+  await page.waitForTimeout(SETTLE_MS)
+  await settlePageInteractions(page)
+  const gifseqFileA = `secret-gifseq-a-${nonce}.png`
+  const gifseqFileB = `secret-gifseq-b-${nonce}.png`
+  const gifseqA = await canvasPng(page, 20, 16, 'changed')
+  const gifseqB = await canvasPng(page, 20, 16, 'black')
+  allMarkers.push(gifseqFileA, gifseqFileB, nonce)
+  allSources.push(gifseqA, gifseqB)
+  audit.setPhase('gifseq:process')
+  await page.getByTestId('gifseq-file-input').setInputFiles([
+    { name: gifseqFileA, mimeType: 'image/png', buffer: gifseqA },
+    { name: gifseqFileB, mimeType: 'image/png', buffer: gifseqB },
+  ])
+  const gifseqStarted = await page.evaluate(() =>
+    (window as unknown as { memejpgFramesToGif: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgFramesToGif.v1.process(),
+  )
+  expect(gifseqStarted.ok).toBe(true)
+  expect(gifseqStarted.ok, 'gifseqStarted process started').toBe(true)
+  if (!gifseqStarted.ok || !gifseqStarted.value) throw new Error('gifseqStarted process did not return a job')
+  await waitForJob(page, 'memejpgFramesToGif', gifseqStarted.value.jobId)
+  await clickDownload(page, 'gifseq-download')
+  await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+  await verifyToolPhase('frames-to-gif', 'gifseq:nav', 'gifseq:process')
+
+  // 81. B34 pixel-grid (ruler-aligned pixel grid PNG)
+  audit.setPhase('pgrid:nav')
+  await page.goto('/tools/pixel-grid?lang=en', { waitUntil: 'domcontentloaded' })
+  await waitForToolApi(page, 'memejpgPixelGrid')
+  await page.waitForTimeout(SETTLE_MS)
+  await settlePageInteractions(page)
+  const pgridFile = `secret-pgrid-${nonce}.png`
+  const pgridPng = await canvasPng(page, 20, 16, 'changed')
+  allMarkers.push(pgridFile, nonce)
+  allSources.push(pgridPng)
+  audit.setPhase('pgrid:process')
+  await page.getByTestId('pgrid-file-input').setInputFiles({ name: pgridFile, mimeType: 'image/png', buffer: pgridPng })
+  const pgridStarted = await page.evaluate(() =>
+    (window as unknown as { memejpgPixelGrid: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgPixelGrid.v1.process(),
+  )
+  expect(pgridStarted.ok).toBe(true)
+  expect(pgridStarted.ok, 'pgridStarted process started').toBe(true)
+  if (!pgridStarted.ok || !pgridStarted.value) throw new Error('pgridStarted process did not return a job')
+  await waitForJob(page, 'memejpgPixelGrid', pgridStarted.value.jobId)
+  await clickDownload(page, 'pgrid-download')
+  await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+  await verifyToolPhase('pixel-grid', 'pgrid:nav', 'pgrid:process')
 }
 
-test.describe('image toolkit privacy audit (B1–B33, 78 tools, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1–B34, 81 tools, unblocked requests)', () => {
   test('segment 1/2 (tools 1–39): navigation stays within control-page baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
+    const memoryReason = getMemoryPreconditionReason({ maxAgeMs: 0 })
+    test.skip(memoryReason !== null, memoryReason ?? '')
     test.setTimeout(600_000)
     await runPrivacySegment(page, context, 'segment-1', SEGMENT_ONE_TOOLS, runSegmentOneTools)
   })
 
-  test('segment 2/2 (tools 40–78): navigation stays within control-page baseline; import→process→download sends no image data, metadata, file name or new telemetry; cross-segment leak scan', async ({ page, context }) => {
+  test('segment 2/2 (tools 40–81): navigation stays within control-page baseline; import→process→download sends no image data, metadata, file name or new telemetry; cross-segment leak scan', async ({ page, context }) => {
+    const memoryReason = getMemoryPreconditionReason({ maxAgeMs: 0 })
+    test.skip(memoryReason !== null, memoryReason ?? '')
     test.setTimeout(600_000)
     await runPrivacySegment(page, context, 'segment-2', SEGMENT_TWO_TOOLS, runSegmentTwoTools)
     verifyCrossSegmentAudit()

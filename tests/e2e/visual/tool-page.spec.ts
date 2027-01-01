@@ -2,6 +2,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { test, expect } from '../helpers/test'
+import { SCREENSHOT_CAPTURE_DISABLED_REASON, screenshotCaptureEnabled } from '../helpers/capture-safety'
 
 import { CORRUPT_PNG } from '../../fixtures/formats'
 
@@ -21,6 +22,13 @@ const FIXTURES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const fixture = (name: string) => path.join(FIXTURES, name)
 
 test.describe('tool page visuals', () => {
+
+  // Only explicit `npm run test:visual` / `test:visual:update` sets
+  // PLAYWRIGHT_ALLOW_SCREENSHOTS=1. Default `npm run test:e2e` must never take
+  // screenshots or record trace/video (macOS WindowServer/IOSurface crash guard;
+  // see tests/e2e/helpers/capture-safety.ts and playwright.config.ts).
+  // Skip at describe level so unauthorized runs do not even create pages/fixtures.
+  test.skip(!screenshotCaptureEnabled(), SCREENSHOT_CAPTURE_DISABLED_REASON)
 
   test.beforeEach(async ({ page }) => {
     // Keep motion and font loading stable across runs.

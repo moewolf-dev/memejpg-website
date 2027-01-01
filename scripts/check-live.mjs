@@ -95,9 +95,14 @@ async function renderedChecks() {
     return
   }
 
+  // Defensive macOS WindowServer/IOSurface guard: even though this script never
+  // calls page.screenshot()/tracing, force Chromium's legacy path so a future edit
+  // cannot accidentally enable CDPScreenshotNewSurface and accumulate IOSurfaces.
+  // See playwright.config.ts and tests/e2e/helpers/capture-safety.ts for details.
+  process.env.PLAYWRIGHT_LEGACY_SCREENSHOT = '1'
   let browser
   try {
-    browser = await chromium.launch()
+    browser = await chromium.launch({ headless: true })
   } catch {
     notes.push('--rendered skipped: Chromium is not installed (npx playwright install chromium)')
     return

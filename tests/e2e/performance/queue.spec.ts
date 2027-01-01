@@ -2,6 +2,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { expect, test } from '../helpers/test'
+import { getMemoryPreconditionReason } from '../helpers/system-memory'
 
 /**
  * K-27 queue wait: a batch must not delay the *first* result.
@@ -25,6 +26,8 @@ async function timeToFirstOutput(page: import('@playwright/test').Page): Promise
 }
 
 test('the first batch result is not delayed by the rest of the batch', async ({ page }) => {
+  const memoryReason = getMemoryPreconditionReason({ maxAgeMs: 0 })
+  test.skip(memoryReason !== null, memoryReason ?? '')
   test.setTimeout(240_000)
 
   await page.goto('/tools/batch-image-collage', { waitUntil: 'domcontentloaded' })

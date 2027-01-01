@@ -194,6 +194,9 @@ requireFile(
     text.includes('/tools/tiff-split') &&
     text.includes('/tools/motion-blur') &&
     text.includes('/tools/sketch') &&
+    text.includes('/tools/png-palette-quantize') &&
+    text.includes('/tools/frames-to-gif') &&
+    text.includes('/tools/pixel-grid') &&
     text.includes('/tools/channel-merge') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',
