@@ -320,7 +320,10 @@ export default defineConfig({
   },
   plugins: [
     vue(),
-    vueDevTools(),
+    // Playwright's dev:site webServer sets MEMEJPGB_DISABLE_VUE_DEVTOOLS=1 so the
+    // local-only vueDevTools inspector (and its RPC WebSocket) stays off in tests.
+    // Normal dev, build, HMR and product requests keep vueDevTools() enabled.
+    ...(process.env.MEMEJPGB_DISABLE_VUE_DEVTOOLS === '1' ? [] : [vueDevTools()]),
     vuetify({ autoImport: true }),
     b28HotfixChunkSalt,
     compactVuetifyDateAdapter(),

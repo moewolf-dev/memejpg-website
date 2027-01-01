@@ -157,6 +157,9 @@ const config = defineConfig({
   webServer: [
     {
       command: 'npm run dev:site',
+      // Disable only the local inspection devtools plugin for this test dev server;
+      // its RPC WebSocket frames otherwise pollute privacy/WS audits. Merged with process.env.
+      env: { MEMEJPGB_DISABLE_VUE_DEVTOOLS: '1' },
       url: 'http://localhost:5179',
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

@@ -167,6 +167,7 @@ function decodeRgbaPng(bytes: Buffer): RgbaPng {
 }
 
 function pngPixelAt(image: RgbaPng, x: number, y: number): number[] {
+  if (x < 0 || x >= image.width || y < 0 || y >= image.height) throw new RangeError('Pixel outside PNG')
   const at = (y * image.width + x) * 4
   return Array.from(image.pixels.subarray(at, at + 4))
 }
@@ -494,10 +495,10 @@ test.describe('B34 image toolkit', () => {
     await waitForApi(page, PGRID_API)
     await expect(page.locator('.toolkit-head h1')).toContainText('Pixel grid preview')
     await expect(page.locator('.tk-note')).toContainText('ruler-aligned pixel grid PNG')
-    await expect(page.locator('.tk-note')).toContainText('not a plain upscale and not nine-grid slicing')
+    await expect(page.locator('.tk-note')).toContainText('Not a plain upscale and not nine-grid slicing.')
     await expect(page.getByTestId('pgrid-scale')).toHaveValue('16')
     await expect(page.getByTestId('pgrid-label-every')).toHaveValue('1')
-    await expect(page.getByTestId('pgrid-inspect')).toContainText('Process an image to show the ruler-aligned grid preview.')
+    await expect(page.getByText('Process an image to show the ruler-aligned grid preview.', { exact: true })).toBeVisible()
 
     const sourcePng = pngFromPixels(2, 2, [
       [255, 0, 0, 255], [0, 255, 0, 128],
@@ -541,9 +542,11 @@ test.describe('B34 image toolkit', () => {
     await clearFiles(page, 'pgrid')
     await setControl(page, 'pgrid-scale', '4')
     await setControl(page, 'pgrid-label-every', '2')
-    await page.getByTestId('pgrid-file-input').setInputFiles({ name: 'pixels.png', mimeType: 'image/png', buffer: sourcePng })
+    // Three cells put both the minor (x=32) and major (x=36) lines inside the PNG.
+    const widerPng = solidPng(3, 2, [255, 0, 0, 255])
+    await page.getByTestId('pgrid-file-input').setInputFiles({ name: 'pixels.png', mimeType: 'image/png', buffer: widerPng })
     await page.getByTestId('pgrid-process').click()
-    await expect(page.getByTestId('pgrid-summary')).toHaveText('4px cell · labels every 2px · 36×36', { timeout: 30_000 })
+    await expect(page.getByTestId('pgrid-summary')).toHaveText('4px cell · labels every 2px · 40×36', { timeout: 30_000 })
     const gridPng2 = decodeRgbaPng((await downloadBytes(page, 'pgrid-download', /^pixels-pixel-grid\.png$/)).bytes)
     expect(pngPixelAt(gridPng2, 32, 30)).toEqual([190, 198, 212, 255])
     expect(pngPixelAt(gridPng2, 36, 30)).toEqual([59, 91, 219, 255])

@@ -144,7 +144,8 @@ function u16le(value: number): [number, number] {
   return [value & 0xff, (value >> 8) & 0xff]
 }
 
-function lzwCodeBits(indices: Uint8Array, minCodeSize: number): Uint8Array {
+/** Encode palette indices into raw GIF LZW code bytes (LSB-first, packed into bytes). Exported for bit-level unit tests. */
+export function encodeGifLzwCodeBits(indices: Uint8Array, minCodeSize: number): Uint8Array {
   const clear = 1 << minCodeSize
   const eoi = clear + 1
   const bytes: number[] = []
@@ -189,6 +190,13 @@ function lzwCodeBits(indices: Uint8Array, minCodeSize: number): Uint8Array {
       prefix = suffix
     }
     writeCode(prefix, codeSize)
+    // The decoder still adds one dictionary entry after reading the final
+    // data prefix (oldCode >= 0, nextCode < 4096). If that entry lands exactly
+    // on the current width boundary, the decoder widens its code size before
+    // reading the next code, so EOI must be written at the widened width too
+    // (maximum 12 bits). Without this, the bitstream can be one bit short
+    // at EOI for sequences like 4 colors / 11 symbols.
+    if (nextCode < 4096 && nextCode === 1 << codeSize && codeSize < 12) codeSize += 1
     writeCode(eoi, codeSize)
   }
   if (bitCount > 0) bytes.push(bitBuffer & 0xff)
@@ -196,7 +204,7 @@ function lzwCodeBits(indices: Uint8Array, minCodeSize: number): Uint8Array {
 }
 
 function lzwSubBlocks(indices: Uint8Array, minCodeSize: number): Uint8Array {
-  const data = lzwCodeBits(indices, minCodeSize)
+  const data = encodeGifLzwCodeBits(indices, minCodeSize)
   const parts: Uint8Array[] = []
   let total = 0
   for (let offset = 0; offset < data.length; offset += 255) {
