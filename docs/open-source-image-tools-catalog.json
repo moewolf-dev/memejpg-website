@@ -3588,7 +3588,7 @@
       "upstreams": [
         {
           "source": "upng",
-          "entry": "UPNG.encode([rgba.buffer], width, height, colors, 0) palette quantization PNG output (concept only; buffers array, width/height, colors=0 lossless truecolor or 2..256 palette, optional delays; upstream depends on pako/NeuQuant, this tool uses independent deterministic median-cut quantization and indexed PNG writing)",
+          "entry": "UPNG.encode([rgba.buffer], width, height, colors) palette quantization PNG output (concept only; buffers array, width/height, colors=0 no quantization, lossless palette possible or 2..256 palette, optional delays; upstream uses pako and built-in UPNG.quantize, this tool uses independent deterministic median-cut quantization and indexed PNG writing)",
           "repo": "photopea/UPNG.js",
           "repo_url": "https://github.com/photopea/UPNG.js",
           "license": "MIT",
@@ -3609,7 +3609,7 @@
       "browser": "浏览器/Worker：是（纯 JS）；WASM：否",
       "existing": "现有压缩器不支持调色板/颜色数控制。",
       "complexity": "中",
-      "risk": "中：大图 NeuQuant 量化耗 CPU；需限制颜色数/像素数并放到 Worker；有损需预览对比。",
+      "risk": "中：大图调色板量化耗 CPU；需限制颜色数/像素数并放到 Worker；有损需预览对比。",
       "priority": "P2",
       "batch": "B4",
       "delivery_status": "delivered",
@@ -3617,7 +3617,7 @@
       "delivered_tool": "png-palette-quantize",
       "delivered_at": "2027-01-02",
       "delivered_commit": "8a0530fae58b1075d1fb171183e790805cefa60d",
-      "delivered_implementation": "independent pure-TypeScript indexed-color PNG quantizer and encoder; colors integer 2..256 default 64, transparency keep/binary/flatten default keep; deterministic 4-bit RGBA histogram weighted median-cut palette <= requested colors, nearest palette mapping without dithering; real PNG IHDR color type 3 bit depth 8, PLTE, optional tRNS, IDAT zlib via existing fflate with filter 0, IEND, no metadata/text chunks; keep = RGBA palette + tRNS alpha per entry with alpha=0 normalized transparent black; binary = alpha<128 maps to reserved transparent index 0 (tRNS[0]=0) while alpha>=128 keeps straight RGB opaque; flatten = straight RGBA composited over opaque white with opaque palette/no tRNS; lossy preview report paletteEntries, meanAbsError, maxAbsError, transparent/opaque/partial counts, outputBytes and operations; limits 64 MiB file / 4096 px edge / 4,000,000 pixels / 128,000,000 operations / 64 MiB output; restricted cancellable module Worker terminated on success/error/cancel/timeout; errors QUANT-*; output <base>-palette.png; not color levels or palette extraction; upstream photopea/UPNG.js MIT commit 5e5af183a3dda1e320b90a1830b3f64bc92010d4 (upng-js@2.1.0) UPNG.encode([rgba.buffer], width, height, colors, 0) concept only; no UPNG/pako/CDN/runtime dependency"
+      "delivered_implementation": "independent pure-TypeScript indexed-color PNG quantizer and encoder; colors integer 2..256 default 64, transparency keep/binary/flatten default keep; deterministic 4-bit RGBA histogram weighted median-cut palette <= requested colors, nearest palette mapping without dithering; real PNG IHDR color type 3 bit depth 8, PLTE, optional tRNS, IDAT zlib via existing fflate with filter 0, IEND, no metadata/text chunks; keep = RGBA palette + tRNS alpha per entry with alpha=0 normalized transparent black; binary = alpha<128 maps to reserved transparent index 0 (tRNS[0]=0) while alpha>=128 keeps straight RGB opaque; flatten = straight RGBA composited over opaque white with opaque palette/no tRNS; lossy preview report paletteEntries, meanAbsError, maxAbsError, transparent/opaque/partial counts, outputBytes and operations; limits 64 MiB file / 4096 px edge / 4,000,000 pixels / 128,000,000 operations / 64 MiB output; restricted cancellable module Worker terminated on success/error/cancel/timeout; errors QUANT-*; output <base>-palette.png; not color levels or palette extraction; upstream photopea/UPNG.js MIT commit 5e5af183a3dda1e320b90a1830b3f64bc92010d4 (upng-js@2.1.0) UPNG.encode([rgba.buffer], width, height, colors) concept only; no UPNG/pako/CDN/runtime dependency"
     },
     {
       "id": 23,

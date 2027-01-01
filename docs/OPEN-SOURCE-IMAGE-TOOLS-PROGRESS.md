@@ -2857,12 +2857,12 @@ Playwright headless/capture guards plus platform-aware memory preflight.
 
 Upstream pins and corrections (semantic references only; independent implementations with no upstream code, WASM, CDN or runtime dependency):
 - #22 `photopea/UPNG.js` **MIT** commit `5e5af183a3dda1e320b90a1830b3f64bc92010d4`
-  (package `upng-js@2.1.0`); actual API `UPNG.encode([rgba.buffer], width, height, colors, 0)`
-  takes an array of RGBA buffers, width, height and palette color count (0 = lossless
-  truecolor, 2–256 = palette quantization) plus optional delays; upstream depends on
-  pako/NeuQuant. This tool is an independent pure-TypeScript deterministic 4-bit RGBA
+  (package `upng-js@2.1.0`); actual API `UPNG.encode([rgba.buffer], width, height, colors)`
+  takes an array of RGBA buffers, width, height and palette color count (0 = no quantization,
+  lossless palette possible, 2–256 = palette quantization) plus optional delays; upstream uses
+  pako and its own UPNG.quantize. This tool is an independent pure-TypeScript deterministic 4-bit RGBA
   median-cut quantizer plus indexed PNG writer (IHDR colorType=3, bitDepth=8, PLTE,
-  optional tRNS, zlib IDAT via existing fflate), not NeuQuant and with no UPNG/pako/CDN
+  optional tRNS, zlib IDAT via existing fflate), with no UPNG/pako/CDN
   dependency.
 - #73 `mattdesl/gifenc` **MIT** `v1.0.3` / `15e2c3e65ed03c977b42fec48de59b05ee9b9f54`
   (package `gifenc@1.0.3`); actual concept APIs `quantize(rgba, maxColors)`,

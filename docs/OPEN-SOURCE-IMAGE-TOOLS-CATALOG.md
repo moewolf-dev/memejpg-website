@@ -311,12 +311,12 @@
 
 - **来源/去重**：seed 15
 - **开源上游与入口**：
-  - [photopea/UPNG.js](https://github.com/photopea/UPNG.js) — MIT — 无匹配 tag / commit `5e5af183a3dda1e320b90a1830b3f64bc92010d4`；包：upng-js@2.1.0；入口：`UPNG.encode([rgba.buffer], width, height, colors, 0)`（RGBA buffer 数组、宽高、颜色数、可选帧延时；colors=0 为无损真彩、2–256 为调色板；上游依赖 pako/NeuQuant，仅概念参考；本工具为独立中位切分与索引色 PNG 写入器）
+  - [photopea/UPNG.js](https://github.com/photopea/UPNG.js) — MIT — 无匹配 tag / commit `5e5af183a3dda1e320b90a1830b3f64bc92010d4`；包：upng-js@2.1.0；入口：`UPNG.encode([rgba.buffer], width, height, colors)`（RGBA buffer 数组、宽高、颜色数、可选帧延时；colors=0 不量化（仍可能无损使用调色板）、2–256 为调色板量化；上游使用 pako 和内置 UPNG.quantize，仅概念参考；本工具为独立中位切分与索引色 PNG 写入器）
 - **浏览器 / Worker / WASM**：浏览器/Worker：是（纯 JS）；WASM：否
 - **与现有站点差异**：现有压缩器不支持调色板/颜色数控制。
-- **复杂度**：中　**隐私/资源风险**：中：大图 NeuQuant 量化耗 CPU；需限制颜色数/像素数并放到 Worker；有损需预览对比。
+- **复杂度**：中　**隐私/资源风险**：中：大图调色板量化耗 CPU；需限制颜色数/像素数并放到 Worker；有损需预览对比。
 - **优先级**：P2　**建议批次**：B4
-- **交付状态**：**已交付（B34，2027-01-02）** — `/tools/png-palette-quantize`，`window.memejpgPngPaletteQuantize.v1`；固定上游参考 `photopea/UPNG.js` **MIT** commit `5e5af183a3dda1e320b90a1830b3f64bc92010d4`（`upng-js@2.1.0`）实际 API `UPNG.encode([rgba.buffer], width, height, colors, 0)`（RGBA buffer 数组、宽高、颜色数、可选帧延时；colors=0 为无损真彩、2–256 为调色板；上游依赖 pako/NeuQuant，仅概念参考）；独立纯 TS 实现：`colors` 整数 2–256（默认 64）、`transparency` `keep`/`binary`/`flatten`（默认 `keep`）；确定性 4-bit RGBA 直方图加权中位切分调色板（≤请求色数）、最近调色板映射无误抖动；输出真实索引色 PNG（IHDR colorType=3、bitDepth=8、PLTE、可选 tRNS、IDAT filter 0 经既有 fflate zlib、IEND、无元数据/文本块）；`keep` 为 RGBA 调色板 + 逐项 tRNS Alpha（`alpha=0` 归一透明黑），`binary` 将 `alpha<128` 映射到保留透明索引 0（`tRNS[0]=0`）、`alpha≥128` 直通 RGB 不透明，`flatten` 直通 RGBA 在白底上合成并输出不透明调色板/无 tRNS；有损预览报告 `paletteEntries`、`meanAbsError`、`maxAbsError`、透明/不透明/半透明计数、输出字节/运算量；限制文件 64 MiB / 4096 px 边 / 4,000,000 px / 128,000,000 运算 / 输出 64 MiB；受限可取消 module Worker 在成功/错误/取消/超时后终止；错误 `QUANT-*`，输出 `<base>-palette.png`；不是色阶调整或调色板 CSS 提取；无 UPNG/pako/CDN/运行时依赖；只计这一款工具/一项功能（累计 81/100 新增工具、83/100 清单目录项）。
+- **交付状态**：**已交付（B34，2027-01-02）** — `/tools/png-palette-quantize`，`window.memejpgPngPaletteQuantize.v1`；固定上游参考 `photopea/UPNG.js` **MIT** commit `5e5af183a3dda1e320b90a1830b3f64bc92010d4`（`upng-js@2.1.0`）实际 API `UPNG.encode([rgba.buffer], width, height, colors)`（RGBA buffer 数组、宽高、颜色数、可选帧延时；colors=0 不量化（仍可能无损使用调色板）、2–256 为调色板量化；上游使用 pako 和内置 UPNG.quantize，仅概念参考）；独立纯 TS 实现：`colors` 整数 2–256（默认 64）、`transparency` `keep`/`binary`/`flatten`（默认 `keep`）；确定性 4-bit RGBA 直方图加权中位切分调色板（≤请求色数）、最近调色板映射无误抖动；输出真实索引色 PNG（IHDR colorType=3、bitDepth=8、PLTE、可选 tRNS、IDAT filter 0 经既有 fflate zlib、IEND、无元数据/文本块）；`keep` 为 RGBA 调色板 + 逐项 tRNS Alpha（`alpha=0` 归一透明黑），`binary` 将 `alpha<128` 映射到保留透明索引 0（`tRNS[0]=0`）、`alpha≥128` 直通 RGB 不透明，`flatten` 直通 RGBA 在白底上合成并输出不透明调色板/无 tRNS；有损预览报告 `paletteEntries`、`meanAbsError`、`maxAbsError`、透明/不透明/半透明计数、输出字节/运算量；限制文件 64 MiB / 4096 px 边 / 4,000,000 px / 128,000,000 运算 / 输出 64 MiB；受限可取消 module Worker 在成功/错误/取消/超时后终止；错误 `QUANT-*`，输出 `<base>-palette.png`；不是色阶调整或调色板 CSS 提取；无 UPNG/pako/CDN/运行时依赖；只计这一款工具/一项功能（累计 81/100 新增工具、83/100 清单目录项）。
 
 #### 23. 图片编码调优实验台（渐进式/色度采样/位深/AVIF 对比）（`encoding-lab`）
 
