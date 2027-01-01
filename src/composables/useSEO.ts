@@ -93,6 +93,9 @@ const TOOL_SEO: Record<string, string> = {
   'images-to-pdf': 'images to PDF, print layout, A4 Letter, effective DPI, 图片合并 PDF 打印排版 有效DPI',
   'alpha-feather': 'alpha feather, feathered edge, transparent contour, 透明边缘 羽化 颜色传播',
   'adaptive-threshold': 'adaptive threshold, local binarization, uneven lighting, Gaussian threshold, 局部自适应二值化 光照不均 高斯阈值',
+  'tiff-split': 'TIFF split, multi-page TIFF, PNG ZIP, strip decode, 多页TIFF 拆分 PNG ZIP 条带',
+  'motion-blur': 'motion blur, directional blur, linear kernel, premultiplied alpha, 定向运动模糊 线性核 预乘透明',
+  sketch: 'pencil sketch, color dodge, grayscale inversion, Gaussian blur, 铅笔素描 颜色减淡 灰度反相',
 }
 
 export function useSEO() {

@@ -34,6 +34,7 @@ import {
   isImageToolkitB30Enabled,
   isImageToolkitB31Enabled,
   isImageToolkitB32Enabled,
+  isImageToolkitB33Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -619,6 +620,14 @@ const router = createRouter({
           { path: '/tools/images-to-pdf', name: 'images-to-pdf', component: () => import('../../sub/images-to-pdf/views/ImagesToPdfView.vue') },
           { path: '/tools/alpha-feather', name: 'alpha-feather', component: () => import('../../sub/alpha-feather/views/AlphaFeatherView.vue') },
           { path: '/tools/adaptive-threshold', name: 'adaptive-threshold', component: () => import('../../sub/adaptive-threshold/views/AdaptiveThresholdView.vue') },
+        ]
+      : []),
+    // B33 image toolkit pages (source: sub/tiff-split, sub/motion-blur, sub/sketch).
+    ...(isImageToolkitB33Enabled()
+      ? [
+          { path: '/tools/tiff-split', name: 'tiff-split', component: () => import('../../sub/tiff-split/views/TiffSplitView.vue') },
+          { path: '/tools/motion-blur', name: 'motion-blur', component: () => import('../../sub/motion-blur/views/MotionBlurView.vue') },
+          { path: '/tools/sketch', name: 'sketch', component: () => import('../../sub/sketch/views/SketchView.vue') },
         ]
       : []),
     {

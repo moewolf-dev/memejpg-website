@@ -269,6 +269,9 @@ export default defineConfig({
             return 'vendor'
           }
           if (/\/sub\/(?:document-photo-resizer\/views\/DocumentPhotoView|social-avatar-maker\/views\/SocialAvatarView)\.vue/.test(id)) return undefined
+          // Keep each fit route's own eight-language catalog out of the shared workbench
+          // chunk so Document Photo does not download Social Avatar copy (and vice versa).
+          if (/\/sub\/(?:document-photo-resizer|social-avatar-maker)\/i18n\//.test(id)) return undefined
           if (/\/sub\/(?:image-fit-tools|document-photo-resizer|social-avatar-maker)\//.test(id)) return 'ImageFitWorkbench'
           if (SITE_PUBLIC_VIEW.test(id) || SITE_AUTH_VIEW.test(id)) return 'site-public'
           if (id.includes('/node_modules/vuetify/') || id.includes('/node_modules/@vue/') || id.includes('/node_modules/vue/')) return 'vendor'

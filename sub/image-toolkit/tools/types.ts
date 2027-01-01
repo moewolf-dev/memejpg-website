@@ -45,6 +45,9 @@ export type B14Tool =
   | 'images-to-pdf'
   | 'alpha-feather'
   | 'adaptive-threshold'
+  | 'tiff-split'
+  | 'motion-blur'
+  | 'sketch'
 
 export interface B14Config {
   centerX?: number
@@ -110,6 +113,7 @@ export interface B14Config {
   marginMm?: number
   blockSize?: number
   offset?: number
+  length?: number
 }
 
 export interface B14Entry {

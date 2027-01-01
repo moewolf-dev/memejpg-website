@@ -25,6 +25,9 @@ import { reflectionB31Catalog } from '../../sub/reflection/i18n'
 import { imagesToPdfB32Catalog } from '../../sub/images-to-pdf/i18n'
 import { alphaFeatherB32Catalog } from '../../sub/alpha-feather/i18n'
 import { adaptiveThresholdB32Catalog } from '../../sub/adaptive-threshold/i18n'
+import { tiffSplitB33Catalog } from '../../sub/tiff-split/i18n'
+import { motionBlurB33Catalog } from '../../sub/motion-blur/i18n'
+import { sketchB33Catalog } from '../../sub/sketch/i18n'
 
 describe('packed catalogs', () => {
   it('keeps all shipped catalogs free of delimiter conflicts and balanced across eight locales', () => {
@@ -50,6 +53,9 @@ describe('packed catalogs', () => {
       imagesToPdfB32Catalog,
       alphaFeatherB32Catalog,
       adaptiveThresholdB32Catalog,
+      tiffSplitB33Catalog,
+      motionBlurB33Catalog,
+      sketchB33Catalog,
       DOCS_CATALOG,
     ]) {
       expect(validatePackedCatalog(catalog)).toEqual([])

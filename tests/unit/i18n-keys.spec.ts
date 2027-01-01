@@ -26,6 +26,9 @@ import { reflectionB31Catalog } from '../../sub/reflection/i18n'
 import { imagesToPdfB32Catalog } from '../../sub/images-to-pdf/i18n'
 import { alphaFeatherB32Catalog } from '../../sub/alpha-feather/i18n'
 import { adaptiveThresholdB32Catalog } from '../../sub/adaptive-threshold/i18n'
+import { tiffSplitB33Catalog } from '../../sub/tiff-split/i18n'
+import { motionBlurB33Catalog } from '../../sub/motion-blur/i18n'
+import { sketchB33Catalog } from '../../sub/sketch/i18n'
 
 /**
  * Every `$t('...')` / `t('...')` key must exist.
@@ -79,6 +82,9 @@ const dictionaries = [
   expandFitCatalog(imagesToPdfB32Catalog, 'en'),
   expandFitCatalog(alphaFeatherB32Catalog, 'en'),
   expandFitCatalog(adaptiveThresholdB32Catalog, 'en'),
+  expandFitCatalog(tiffSplitB33Catalog, 'en'),
+  expandFitCatalog(motionBlurB33Catalog, 'en'),
+  expandFitCatalog(sketchB33Catalog, 'en'),
   docsMessages.en as Record<string, unknown>,
 ]
 

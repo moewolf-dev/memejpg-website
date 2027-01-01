@@ -123,7 +123,10 @@ sub/<slug>/
 | `sub/images-to-pdf/` | `/tools/images-to-pdf` | 图片打印排版 PDF：A4/Letter 横竖、边距、等比居中、有效 DPI、页序、透明合成白底、净化 JPEG、正确 xref、无元数据/脚本/外链，`window.memejpgImagesToPdf.v1` |
 | `sub/alpha-feather/` | `/tools/alpha-feather` | 透明轮廓羽化：只平滑 Alpha 的可分离高斯、可见 RGB 保留、新显色最近可见色传播、无隐色泄漏/黑边、边界复制，`window.memejpgAlphaFeather.v1` |
 | `sub/adaptive-threshold/` | `/tools/adaptive-threshold` | 扫描件局部自适应二值化：高斯加权局部阈值、奇数块/偏移校验、白底透明语义、不透明黑白输出、全局 Otsu 对比，`window.memejpgAdaptiveThreshold.v1` |
-| `sub/image-toolkit/` | （共享模块） | B1–B32 七十五个图片工具共享的纯逻辑、浏览器管线、批量队列、按工具懒加载 i18n 与 MCP 页面 API |
+| `sub/tiff-split/` | `/tools/tiff-split` | 多页 TIFF 拆 PNG ZIP：支持 B31 未压缩经典 TIFF 与标准 8 位 RGB/RGBA 条带、IFD 循环/偏移/条带严格校验、逐页错误不假成功，`window.memejpgTiffSplit.v1` |
+| `sub/motion-blur/` | `/tools/motion-blur` | 定向运动模糊：显式角度/长度线性核、双线性预乘 Alpha、复制边界、非区域模糊且不宣传安全脱敏，`window.memejpgMotionBlur.v1` |
+| `sub/sketch/` | `/tools/sketch` | 铅笔素描：灰度反相、高斯平滑、颜色减淡合成、保留明暗层次与 Alpha、非边缘检测，`window.memejpgSketch.v1` |
+| `sub/image-toolkit/` | （共享模块） | B1–B33 七十八个图片工具共享的纯逻辑、浏览器管线、批量队列、按工具懒加载 i18n 与 MCP 页面 API |
 
 ## 上线前检查
 

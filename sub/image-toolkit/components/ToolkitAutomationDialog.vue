@@ -61,6 +61,9 @@ const INPUTS: Partial<Record<ToolkitApiTool, string>> = {
   'images-to-pdf': 'pdf-file-input:page1.png,page2.png',
   'alpha-feather': 'feather-file-input:photo.png',
   'adaptive-threshold': 'adaptive-file-input:scan.png',
+  'tiff-split': 'tiffsplit-file-input:multi-page.tiff',
+  'motion-blur': 'motion-file-input:photo.png',
+  sketch: 'sketch-file-input:photo.png',
 }
 const CLICKS: Partial<Record<ToolkitApiTool, string>> = {
   'image-size-report': 'size-export-json',
@@ -81,6 +84,7 @@ const CLICKS: Partial<Record<ToolkitApiTool, string>> = {
   'responsive-pack': 'resp-download-zip',
   'multipage-tiff': 'tiff-download',
   'images-to-pdf': 'pdf-download',
+  'tiff-split': 'tiffsplit-download',
 }
 
 const example = computed(() => {

@@ -78,7 +78,10 @@ export type ToolkitApiTool =
   | 'images-to-pdf'
   | 'alpha-feather'
   | 'adaptive-threshold'
-export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA' | 'CORRECT' | 'PWA' | 'BLANK' | 'BLEND' | 'SPRITE' | 'FOCUS' | 'PACK' | 'EXPOSE' | 'SCALE' | 'MERGE' | 'ROTATE' | 'MASK' | 'MEDIAN' | 'ALPHAMASK' | 'HISTEQ' | 'EMBOSS' | 'CC' | 'DITHER' | 'CLAHE' | 'SHA256' | 'POLAR' | 'CMYK' | 'DAMAGE' | 'LEVELS' | 'DEFRINGE' | 'MATCH' | 'EDGE' | 'SHADOW' | 'SSIM' | 'STRAIGHTEN' | 'MASKCOMP' | 'PHASH' | 'RESP' | 'DESKEW' | 'POSTERIZE' | 'TIFF' | 'OIL' | 'REFLECT' | 'PDF' | 'FEATHER' | 'ADAPTIVE'
+  | 'tiff-split'
+  | 'motion-blur'
+  | 'sketch'
+export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA' | 'CORRECT' | 'PWA' | 'BLANK' | 'BLEND' | 'SPRITE' | 'FOCUS' | 'PACK' | 'EXPOSE' | 'SCALE' | 'MERGE' | 'ROTATE' | 'MASK' | 'MEDIAN' | 'ALPHAMASK' | 'HISTEQ' | 'EMBOSS' | 'CC' | 'DITHER' | 'CLAHE' | 'SHA256' | 'POLAR' | 'CMYK' | 'DAMAGE' | 'LEVELS' | 'DEFRINGE' | 'MATCH' | 'EDGE' | 'SHADOW' | 'SSIM' | 'STRAIGHTEN' | 'MASKCOMP' | 'PHASH' | 'RESP' | 'DESKEW' | 'POSTERIZE' | 'TIFF' | 'OIL' | 'REFLECT' | 'PDF' | 'FEATHER' | 'ADAPTIVE' | 'TIFFSPLIT' | 'MOTION' | 'SKETCH'
 
 export interface ToolkitMethodDescriptor {
   name: string

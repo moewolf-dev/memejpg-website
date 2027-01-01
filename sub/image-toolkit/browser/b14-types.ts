@@ -18,6 +18,9 @@ import type { ReflectionReport } from '../core/reflection'
 import type { PdfReport } from '../core/images-to-pdf'
 import type { FeatherReport } from '../core/alpha-feather'
 import type { AdaptiveThresholdReport } from '../core/adaptive-threshold'
+import type { TiffSplitReport } from '../core/tiff-split'
+import type { MotionReport } from '../core/motion-blur'
+import type { SketchReport } from '../core/sketch'
 import type { MatchReport } from '../core/template-match'
 import type { DedupeReport } from '../core/sha256-dedupe'
 import type { ScaleMeasureResult, ScaleMeasurement } from '../core/scale-measure'
@@ -146,4 +149,7 @@ export interface B14ProcessedResult {
   pdf?: PdfReport
   feather?: FeatherReport
   adaptive?: AdaptiveThresholdReport
+  tiffSplit?: TiffSplitReport
+  motion?: MotionReport
+  sketch?: SketchReport
 }

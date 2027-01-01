@@ -191,6 +191,9 @@ requireFile(
     text.includes('/tools/images-to-pdf') &&
     text.includes('/tools/alpha-feather') &&
     text.includes('/tools/adaptive-threshold') &&
+    text.includes('/tools/tiff-split') &&
+    text.includes('/tools/motion-blur') &&
+    text.includes('/tools/sketch') &&
     text.includes('/tools/channel-merge') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',

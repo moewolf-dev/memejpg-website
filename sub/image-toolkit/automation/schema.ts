@@ -75,6 +75,9 @@ import { configureSchema as schema71 } from './schemas/reflection'
 import { configureSchema as schema72 } from './schemas/images-to-pdf'
 import { configureSchema as schema73 } from './schemas/alpha-feather'
 import { configureSchema as schema74 } from './schemas/adaptive-threshold'
+import { configureSchema as schema75 } from './schemas/tiff-split'
+import { configureSchema as schema76 } from './schemas/motion-blur'
+import { configureSchema as schema77 } from './schemas/sketch'
 
 export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
   'exif-cleaner': schema0,
@@ -152,6 +155,9 @@ export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = 
   'images-to-pdf': schema72,
   'alpha-feather': schema73,
   'adaptive-threshold': schema74,
+  'tiff-split': schema75,
+  'motion-blur': schema76,
+  sketch: schema77,
 }
 
 export function toolkitMethods(tool: ToolkitApiTool): ToolkitMethodDescriptor[] {
