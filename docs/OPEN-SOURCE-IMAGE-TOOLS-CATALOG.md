@@ -4,11 +4,11 @@
 
 本清单是 `docs/OPEN-SOURCE-IMAGE-TOOLS-KICKOFF-2026-12-26.md` 第 2 步的存档，先于首批开发完成。机器可读版本见 [`open-source-image-tools-catalog.json`](./open-source-image-tools-catalog.json)（含每项完整上游、tag/commit、许可证、依赖许可、入口与验证字段）。
 
-## 交付状态（2027-01-01，B32 验收回填）
+## 交付状态（2027-01-01，B33 验收回填）
 
-- 正式计数：**独立新增 75 / 100 工具、清单功能 77 / 100**。
-- 最新批次 **B32** 交付 **#19 多张图片合并为 PDF（`images-to-pdf`）**、**#65 透明边缘羽化（`alpha-feather`）**、**#90 扫描件局部自适应二值化（`adaptive-threshold`）**，按用户口径计 **3 款新增工具 / 3 项清单功能**；分包/容量架构、SW/恢复、B28 生产缓存热修、B29 拼图拆分/SW 补齐/诊断同步/Firefox 断言、B30/B31/B32 集成/测试/文档更新、测试夹具/断言修正（含 B32 PDF 页引用解析/DOM 排序、JPEG 色块、羽化预乘样本修正）及 Pillow/CoreGraphics 独立解码/渲染验证均**不**计为额外工具。
-- B32 产品提交 `78690ade5615c4cdfae358bd58e34cf4f4b38a08`；生产验收版本同此提交。生产验收、测试修正、CoreGraphics 独立渲染双页 Letter 横版、回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B32 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §16。
+- 正式计数：**独立新增 78 / 100 工具、清单功能 80 / 100**。
+- 最新批次 **B33** 交付 **#14 多页 TIFF 拆分为 PNG ZIP（`tiff-split`）**、**#53 运动模糊（`motion-blur`）**、**#85 照片转铅笔素描线稿（`sketch`）**，按用户口径计 **3 款新增工具 / 3 项清单功能**；分包/容量架构、SW/恢复、B28 生产缓存热修、B29 拼图拆分/SW 补齐/诊断同步/Firefox 断言、B30/B31/B32/B33 集成/测试/文档更新、fit 路由文案目录拆分、测试夹具/断言修正（含 B31/B32 夹具修正、B33 privacy 2×39 拆分及标签 count 资源限制夹具）及 Pillow/CoreGraphics 独立解码/渲染验证均**不**计为额外工具。
+- B33 产品提交 `872f2e0494d7a67caac6e90c825927ba9323c1a1`；生产验收版本同此提交。生产验收、隐私 2×39 跨段零泄漏、回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B33 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §17。
 - 本清单其余条目的候选上游/差异/复杂度为 2026-12-26 预开发存档；实际已交付范围以进度台账为准。
 
 ## 约束与边界
@@ -223,11 +223,12 @@
 
 - **来源/去重**：seed 7
 - **开源上游与入口**：
-  - [photopea/UTIF.js](https://github.com/photopea/UTIF.js) — MIT — 无匹配 tag / commit `27f1098a67c3cfd4348c9b8fd887fcd8cd171095`；包：utif@3.1.0；入口：`UTIF.decode(buffer) -> 遍历 IFD -> UTIF.decodeImage + UTIF.toRGBA8 -> PNG + ZIP`
+  - [photopea/UTIF.js](https://github.com/photopea/UTIF.js) — MIT — 无匹配 tag / commit `27f1098a67c3cfd4348c9b8fd887fcd8cd171095`；包：utif@3.1.0；入口：`UTIF.decode(buffer) -> IFD array; UTIF.decodeImage(buffer, ifd) + UTIF.toRGBA8(ifd) -> RGBA -> PNG + ZIP`（仅概念参考；UTIF 支持多种压缩，本工具实现严格经典未压缩 8 位 RGB/RGBA 子集）
 - **浏览器 / Worker / WASM**：浏览器/Worker：是；WASM：否
 - **与现有站点差异**：无 TIFF 支持。
 - **复杂度**：中　**隐私/资源风险**：中：TIFF 压缩编码（LZW/CCITT/JPEG）覆盖有限，需逐页失败报告与页数上限。
 - **优先级**：P2　**建议批次**：B3
+- **交付状态**：**已交付（B33，2027-01-01）** — `/tools/tiff-split`，`window.memejpgTiffSplit.v1`；固定上游参考 `photopea/UTIF.js` **MIT** commit `27f1098a67c3cfd4348c9b8fd887fcd8cd171095`（`utif@3.1.0`）实际 `UTIF.decode(buffer)` 返回 IFD 数组，`UTIF.decodeImage(buffer, ifd)` 解码条带，`UTIF.toRGBA8(ifd)` 转 RGBA；本工具独立纯 TS 严格子集：`II`/`MM` 小端/大端经典 TIFF magic 42、`Compression=1` 未压缩、`PhotometricInterpretation=2` RGB、`SamplesPerPixel=3/4`、8 位、`PlanarConfiguration=1` chunky、单条带或多条带且每带字节长度精确等于 `rows×width×samples`、条带不重叠且偏移/范围在文件内、完整覆盖全部行；`ExtraSamples` 缺失/0/2 按非预乘直通（`alpha=0` 清零隐藏 RGB），1 按预乘反解；拒绝 BigTIFF、压缩（LZW/CCITT/JPEG/Deflate 等）、分离平面、CMYK/调色板/灰度、16 位；读取标签值前按语义限制 count（标量标签 count 1、`BitsPerSample` 1..4、`StripOffsets`/`StripByteCounts` 1..4096），每页重复标签拒绝且不覆盖；校验 IFD 链边界/对齐/循环/重复偏移；硬性限制输入 64 MiB / 16 页 / 4096 px 边 / 单页 4,000,000 px / 总计 16,000,000 px / 128,000,000 运算 / ZIP 输出 80 MiB；逐页错误写入结果报告和 `tiff-split-errors.json`，全部失败则任务失败，部分成功明确报告失败页数，绝不假成功；ZIP 确定性输出 `page-01.png`、`page-02.png` 等；让出/取消 `TIFFSPLIT-9001`，错误 `TIFFSPLIT-*`；无 UTIF.js/pako/CDN/运行时依赖；只计这一款工具/一项功能（累计 78/100 新增工具、80/100 清单功能）。
 
 #### 15. 多张图片合并为多页 TIFF（`tiff-merge`）
 
@@ -638,11 +639,12 @@
 
 - **来源/去重**：seed 42
 - **开源上游与入口**：
-  - [TechStark/opencv-js](https://github.com/TechStark/opencv-js) — Apache-2.0 — tag `v5.0.0-release.1` / commit `d6c1aa6ee58eba06a43514abe440aa3e736434ab`；包：@techstark/opencv-js@5.0.0-release.1；入口：`cv.filter2D(src, dst, -1, kernel) 使用线性运动 PSF 核`
+  - [TechStark/opencv-js](https://github.com/TechStark/opencv-js) — Apache-2.0 — tag `v5.0.0-release.1` / commit `d6c1aa6ee58eba06a43514abe440aa3e736434ab`；包：@techstark/opencv-js@5.0.0-release.1；入口：`cv.filter2D(src, dst, -1, kernel)` 使用线性运动 PSF 核（仅概念参考；本工具使用显式角度/长度线性 tap PSF）
 - **浏览器 / Worker / WASM**：浏览器/Worker：是；WASM：是
 - **与现有站点差异**：无。
 - **复杂度**：中　**隐私/资源风险**：低：核长度上限与边界复制策略；大图限制。
 - **优先级**：P2　**建议批次**：B5
+- **交付状态**：**已交付（B33，2027-01-01）** — `/tools/motion-blur`，`window.memejpgMotionBlur.v1`；固定上游参考 `TechStark/opencv-js` **Apache-2.0** `v5.0.0-release.1` / `d6c1aa6ee58eba06a43514abe440aa3e736434ab`（`@techstark/opencv-js@5.0.0-release.1`，OpenCV `5.1.0` / `e4f78fbcf1a773fbed69e14500e8b734963eb585`）的 `cv.filter2D(src, dst, -1, kernel)` 线性运动 PSF 仅语义参考；独立纯 TS 实现：`angle` 数字 0–180°（默认 0；0° 水平、90° 垂直；图像 y 向下坐标中正角顺时针），`length` 整数 1–64（默认 9）；线性核为 `length` 个等权 tap，沿 `(cos angle, sin angle)` 从 `-(length-1)/2` 到 `+(length-1)/2` 等距分布；每个 tap 双线性采样并 clamp/复制边界；预乘 RGBA 采样（`alpha=0` 不读取隐藏 RGB），等权平均后反预乘输出且 `alpha=0` 清零 RGB；`length=1` 保留可见 RGBA 字节并清除 `alpha=0` 隐藏 RGB；复杂度 `width×height×length×4 ≤128,000,000`，每 16 行让出/取消 `MOTION-9001`，错误 `MOTION-*`，输出净化 PNG `<base>-motion-blur.png`；明确不是区域/盒式模糊，也不宣传为安全隐私脱敏工具；无 OpenCV/WASM/CDN/运行时依赖；只计这一款工具/一项功能（累计 78/100 新增工具、80/100 清单功能）。
 
 #### 54. 中值降噪（`median-denoise`）
 
@@ -976,11 +978,12 @@
 
 - **来源/去重**：new
 - **开源上游与入口**：
-  - [image-js/image-js](https://github.com/image-js/image-js) — MIT — tag `v1.7.1` / commit `21d5baabc4f967f947948329a00983f16cf8a05d`；包：image-js@1.7.1；入口：`grey(image) + gaussianBlur + invert + 混合（dodge）生成线稿`
+  - [image-js/image-js](https://github.com/image-js/image-js) — MIT — tag `v1.7.1` / commit `21d5baabc4f967f947948329a00983f16cf8a05d`；包：image-js@1.7.1；入口：`grey(image) + gaussianBlur + invert + color-dodge blend`（仅概念参考；本工具明确 Rec.709 舍入灰度、复制边界的可分离高斯、blend 钳制与透明纸 Alpha 规则）
 - **浏览器 / Worker / WASM**：浏览器/Worker：是；WASM：否
 - **与现有站点差异**：Image Beautifier 是美颜增强，不输出素描线稿。
 - **复杂度**：中　**隐私/资源风险**：低：纯滤镜本地处理；限制像素数/Worker。
 - **优先级**：P2　**建议批次**：B5
+- **交付状态**：**已交付（B33，2027-01-01）** — `/tools/sketch`，`window.memejpgSketch.v1`；固定上游参考 `image-js/image-js` **MIT** `v1.7.1` / `21d5baabc4f967f947948329a00983f16cf8a05d`（`image-js@1.7.1`）的 `grey(image) + gaussianBlur + invert + dodge` 仅语义参考；独立纯 TS 实现：`radius` 整数 1–16（默认 4）；可见像素 `gray=round(0.2126R+0.7152G+0.0722B)`，`alpha=0` 按白纸 255 处理且不读取隐藏 RGB；`inverted=255−gray`；对反相灰度做可分离高斯（核长 `2r+1`、`sigma=r/2`、归一化、先横后纵、复制边界）；颜色减淡 `out=min(255, round(gray×255/(255−blurredInverted)))`，`blurredInverted` 四舍五入并钳制 0–254 使分母 ≥1，`gray=0 → 0`；输出灰度 RGB 且可见 Alpha 字节逐字节保留，输出 `alpha=0` 清零 RGB；报告 `visiblePixels`、`transparentPixels`、`minGray`、`maxGray`、`distinctGrayLevels`；复杂度 `width×height×(2(2r+1)+4) ≤128,000,000`，每 16 行让出/取消 `SKETCH-9001`，错误 `SKETCH-*`，输出净化 PNG `<base>-sketch.png`；明确是保留明暗层次的铅笔素描，不是边缘检测或二值阈值；无 image-js/CDN/运行时依赖；只计这一款工具/一项功能（累计 78/100 新增工具、80/100 清单功能）。
 
 #### 86. 图片倒影效果（`reflection`）
 

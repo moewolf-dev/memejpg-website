@@ -3,17 +3,17 @@
   "generated_at": "2026-12-26T04:29:21.974Z",
   "delivery_status": {
     "as_of": "2027-01-01",
-    "latest_batch": "B32",
+    "latest_batch": "B33",
     "latest_items": [
-      19,
-      65,
-      90
+      14,
+      53,
+      85
     ],
-    "independent_new_tools": 75,
-    "catalog_items_delivered": 77,
-    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, collage locale/executor split, active-SW offline graph fill, B28 production cache hotfix, B29 diagnostics-copy/Firefox-test visibility fixes, B30 integration/test/doc updates, B31 integration/test/doc updates, B32 integration/test/doc updates, test fixture/assertion corrections (including B31 TIFF order DOM/alpha index/reflection premultiplied sample fixes and B32 PDF page-reference parsing/DOM order, JPEG color block and feather premultiplied sample fixes), Pillow and CoreGraphics independent-decode/render validations and compatibility fixes are not additional tools.",
-    "product_commit": "78690ade5615c4cdfae358bd58e34cf4f4b38a08",
-    "feature_commit": "78690ade5615c4cdfae358bd58e34cf4f4b38a08"
+    "independent_new_tools": 78,
+    "catalog_items_delivered": 80,
+    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, collage locale/executor split, active-SW offline graph fill, B28 production cache hotfix, B29 diagnostics-copy/Firefox-test visibility fixes, B30 integration/test/doc updates, B31 integration/test/doc updates, B32 integration/test/doc updates, B33 integration/test/doc updates, fit-route catalog splitting, test fixture/assertion corrections (including B31 TIFF order DOM/alpha index/reflection premultiplied sample fixes, B32 PDF page-reference parsing/DOM order/JPEG color blocks/feather premultiplied sample fixes and B33 privacy 2×39 split/resource-count fixture fixes), Pillow/CoreGraphics independent-decode/render validations and compatibility fixes are not additional tools.",
+    "product_commit": "872f2e0494d7a67caac6e90c825927ba9323c1a1",
+    "feature_commit": "872f2e0494d7a67caac6e90c825927ba9323c1a1"
   },
   "method": "Upstream repos, tags, commits and licenses verified through GitHub REST API and npm registry; entries inspected in pinned package tarballs (2026-12-26).",
   "constraints": {
@@ -3085,7 +3085,7 @@
       "upstreams": [
         {
           "source": "utif",
-          "entry": "UTIF.decode(buffer) -> 遍历 IFD -> UTIF.decodeImage + UTIF.toRGBA8 -> PNG + ZIP",
+          "entry": "UTIF.decode(buffer) -> IFD array; UTIF.decodeImage(buffer, ifd) + UTIF.toRGBA8(ifd) -> RGBA bytes -> PNG + ZIP (concept only; UTIF supports many compression variants while this tool implements a strict classic uncompressed 8-bit RGB/RGBA subset)",
           "repo": "photopea/UTIF.js",
           "repo_url": "https://github.com/photopea/UTIF.js",
           "license": "MIT",
@@ -3108,7 +3108,13 @@
       "complexity": "中",
       "risk": "中：TIFF 压缩编码（LZW/CCITT/JPEG）覆盖有限，需逐页失败报告与页数上限。",
       "priority": "P2",
-      "batch": "B3"
+      "batch": "B3",
+      "delivery_status": "delivered",
+      "delivered_batch": "B33",
+      "delivered_tool": "tiff-split",
+      "delivered_at": "2027-01-01",
+      "delivered_commit": "872f2e0494d7a67caac6e90c825927ba9323c1a1",
+      "delivered_implementation": "independent pure-TypeScript strict classic TIFF splitter; supports II little-endian and MM big-endian magic 42, Compression=1, PhotometricInterpretation=2 RGB, SamplesPerPixel=3 (opaque RGB) or 4 (RGBA), BitsPerSample all 8, PlanarConfiguration=1 chunky, one or more strips with exact row-byte lengths, non-overlap, in-bounds offsets and full coverage, RowsPerStrip; ExtraSamples absent/0/2 unassociated alpha copied straight with alpha=0 clearing hidden RGB, ExtraSamples=1 associated alpha un-premultiplied; rejects BigTIFF, compression (LZW/CCITT/JPEG/Deflate/etc.), planar-separated, CMYK/palette/grayscale, 16-bit; before reading tag values enforces semantic counts (scalar tags count 1, BitsPerSample count 1..4, StripOffsets/StripByteCounts count 1..4096) and rejects duplicate needed tags without overwriting; IFD chain bounds/alignment/cycle/repeated-offset validation; hard limits input 64 MiB / 16 pages / 4096 px edge / 4,000,000 px per page / 16,000,000 total pixels / 128,000,000 operations / 80 MiB ZIP output; per-page errors collected in report and tiff-split-errors.json without fake success, all pages failed throws, partial success reports failed count; deterministic page-01.png, page-02.png ZIP names; yields/cancellation TIFFSPLIT-9001; upstream photopea/UTIF.js MIT commit 27f1098a67c3cfd4348c9b8fd887fcd8cd171095 (utif@3.1.0) decode/decodeImage/toRGBA8 concept only; no UTIF.js/pako/CDN/runtime dependency"
     },
     {
       "id": 15,
@@ -4915,7 +4921,7 @@
       "upstreams": [
         {
           "source": "opencv-js",
-          "entry": "cv.filter2D(src, dst, -1, kernel) 使用线性运动 PSF 核",
+          "entry": "cv.filter2D(src, dst, -1, kernel) with a linear motion PSF kernel (concept only; OpenCV builds/ships WASM kernels, this tool uses an explicit angle/length linear tap PSF)",
           "repo": "TechStark/opencv-js",
           "repo_url": "https://github.com/TechStark/opencv-js",
           "license": "Apache-2.0",
@@ -4948,7 +4954,13 @@
       "complexity": "中",
       "risk": "低：核长度上限与边界复制策略；大图限制。",
       "priority": "P2",
-      "batch": "B5"
+      "batch": "B5",
+      "delivery_status": "delivered",
+      "delivered_batch": "B33",
+      "delivered_tool": "motion-blur",
+      "delivered_at": "2027-01-01",
+      "delivered_commit": "872f2e0494d7a67caac6e90c825927ba9323c1a1",
+      "delivered_implementation": "independent pure-TypeScript directional linear motion blur; angle number 0..180 degrees default 0 (0 horizontal, 90 vertical, positive clockwise in y-down image coordinates), length integer 1..64 default 9; linear PSF with length equal-weight taps evenly spaced from -(length-1)/2 to +(length-1)/2 along (cos angle, sin angle), bilinear interpolation with clamp/replicate border coordinates; premultiplied RGBA sampling (alpha=0 hidden RGB never read), equal tap average and unpremultiplied output (alpha=0 clears RGB); length=1 preserves visible RGBA bytes and clears hidden RGB at alpha=0; complexity width*height*length*4 <=128,000,000; yields every 16 rows and cancellation MOTION-9001; output sanitized PNG <base>-motion-blur.png; explicitly not a region/box blur and not advertised as a secure privacy redaction tool; upstream TechStark/opencv-js Apache-2.0 v5.0.0-release.1 d6c1aa6ee58eba06a43514abe440aa3e736434ab (@techstark/opencv-js@5.0.0-release.1; OpenCV 5.1.0 e4f78fbcf1a773fbed69e14500e8b734963eb585) cv.filter2D(src,dst,-1,kernel) linear PSF concept only; no OpenCV/WASM/CDN/runtime dependency"
     },
     {
       "id": 54,
@@ -6333,7 +6345,7 @@
       "upstreams": [
         {
           "source": "image-js",
-          "entry": "grey(image) + gaussianBlur + invert + 混合（dodge）生成线稿",
+          "entry": "grey(image) + gaussianBlur + invert + color-dodge blend (concept only; the tool specifies rounded Rec.709 grayscale, separable Gaussian with replicate border, blend clamp and transparent-paper alpha rules)",
           "repo": "image-js/image-js",
           "repo_url": "https://github.com/image-js/image-js",
           "license": "MIT",
@@ -6356,7 +6368,13 @@
       "complexity": "中",
       "risk": "低：纯滤镜本地处理；限制像素数/Worker。",
       "priority": "P2",
-      "batch": "B5"
+      "batch": "B5",
+      "delivery_status": "delivered",
+      "delivered_batch": "B33",
+      "delivered_tool": "sketch",
+      "delivered_at": "2027-01-01",
+      "delivered_commit": "872f2e0494d7a67caac6e90c825927ba9323c1a1",
+      "delivered_implementation": "independent pure-TypeScript pencil sketch; radius integer 1..16 default 4; visible grayscale=round(Rec.709 R,G,B), alpha=0 treated as white paper 255 without reading hidden RGB; inverted=255-gray; normalized separable Gaussian blur of inverted grayscale (kernel 2r+1, sigma=r/2, horizontal then vertical, replicate-border clamping); color-dodge composite out=min(255,round(gray*255/(255-blurredInverted))) with rounded blend clamped 0..254 so denominator>=1 and gray=0 => 0; output grayscale RGB with source alpha byte preserved byte-for-byte on visible pixels, output alpha=0 clears RGB; report visiblePixels/transparentPixels/minGray/maxGray/distinctGrayLevels; complexity width*height*(2*(2r+1)+4) <=128,000,000; yields every 16 rows and cancellation SKETCH-9001; output sanitized PNG <base>-sketch.png; explicitly tonal pencil sketch, not edge detection or binary threshold; upstream image-js/image-js MIT v1.7.1 21d5baabc4f967f947948329a00983f16cf8a05d (image-js@1.7.1) grey+gaussianBlur+invert+color-dodge concept only; no image-js/CDN/runtime dependency"
     },
     {
       "id": 86,
