@@ -4,11 +4,11 @@
 
 本清单是 `docs/OPEN-SOURCE-IMAGE-TOOLS-KICKOFF-2026-12-26.md` 第 2 步的存档，先于首批开发完成。机器可读版本见 [`open-source-image-tools-catalog.json`](./open-source-image-tools-catalog.json)（含每项完整上游、tag/commit、许可证、依赖许可、入口与验证字段）。
 
-## 交付状态（2027-01-01，B33 验收回填）
+## 交付状态（2027-01-02，B34 验收回填）
 
-- 正式计数：**独立新增 78 / 100 工具、清单功能 80 / 100**。
-- 最新批次 **B33** 交付 **#14 多页 TIFF 拆分为 PNG ZIP（`tiff-split`）**、**#53 运动模糊（`motion-blur`）**、**#85 照片转铅笔素描线稿（`sketch`）**，按用户口径计 **3 款新增工具 / 3 项清单功能**；分包/容量架构、SW/恢复、B28 生产缓存热修、B29 拼图拆分/SW 补齐/诊断同步/Firefox 断言、B30/B31/B32/B33 集成/测试/文档更新、fit 路由文案目录拆分、测试夹具/断言修正（含 B31/B32 夹具修正、B33 privacy 2×39 拆分及标签 count 资源限制夹具）及 Pillow/CoreGraphics 独立解码/渲染验证均**不**计为额外工具。
-- B33 产品提交 `872f2e0494d7a67caac6e90c825927ba9323c1a1`；生产验收版本同此提交。生产验收、隐私 2×39 跨段零泄漏、回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B33 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §17。
+- 正式计数：**独立新增 81 / 100 工具、清单目录项 83 / 100**。
+- 最新批次 **B34** 交付 **#22 PNG 调色板量化（`png-palette-quantize`）**、**#73 序列图合成 GIF（`frames-to-gif`）**、**#82 像素网格预览（`pixel-grid`）**，按用户口径计 **3 款新增工具 / 3 项清单目录项**；B34 集成/测试/文档更新、测试开发服 Vue devtools 插件隔离、内存预检/捕获安全测试加固、非 `/tools` 公共视图拆分、GIF LZW 结束码边界修复及回归测试均**不**计为额外工具。
+- B34 产品提交 `8a0530fae58b1075d1fb171183e790805cefa60d`（父 `b3b092bdf059d0ec0556bb9c9c913e2eb7e854c6`）；生产验收版本同此提交。生产验收、三引擎 81 工具隐私（处理阶段无泄漏/无第三方请求/无写入；三款工具加载同源 Worker 的 GET 请求明确记录，不宣称零请求）、单 worker 禁截图/视频/trace 冷回归 970 通过/236 跳过（跳过不计通过）、GIF LZW 结束码修复与回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B34 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §18。
 - 本清单其余条目的候选上游/差异/复杂度为 2026-12-26 预开发存档；实际已交付范围以进度台账为准。
 
 ## 约束与边界
@@ -311,11 +311,12 @@
 
 - **来源/去重**：seed 15
 - **开源上游与入口**：
-  - [photopea/UPNG.js](https://github.com/photopea/UPNG.js) — MIT — 无匹配 tag / commit `5e5af183a3dda1e320b90a1830b3f64bc92010d4`；包：upng-js@2.1.0；入口：`UPNG.encode([rgba.buffer], width, height, colors, 0) 调色板量化输出 PNG`
+  - [photopea/UPNG.js](https://github.com/photopea/UPNG.js) — MIT — 无匹配 tag / commit `5e5af183a3dda1e320b90a1830b3f64bc92010d4`；包：upng-js@2.1.0；入口：`UPNG.encode([rgba.buffer], width, height, colors, 0)`（RGBA buffer 数组、宽高、颜色数、可选帧延时；colors=0 为无损真彩、2–256 为调色板；上游依赖 pako/NeuQuant，仅概念参考；本工具为独立中位切分与索引色 PNG 写入器）
 - **浏览器 / Worker / WASM**：浏览器/Worker：是（纯 JS）；WASM：否
 - **与现有站点差异**：现有压缩器不支持调色板/颜色数控制。
 - **复杂度**：中　**隐私/资源风险**：中：大图 NeuQuant 量化耗 CPU；需限制颜色数/像素数并放到 Worker；有损需预览对比。
 - **优先级**：P2　**建议批次**：B4
+- **交付状态**：**已交付（B34，2027-01-02）** — `/tools/png-palette-quantize`，`window.memejpgPngPaletteQuantize.v1`；固定上游参考 `photopea/UPNG.js` **MIT** commit `5e5af183a3dda1e320b90a1830b3f64bc92010d4`（`upng-js@2.1.0`）实际 API `UPNG.encode([rgba.buffer], width, height, colors, 0)`（RGBA buffer 数组、宽高、颜色数、可选帧延时；colors=0 为无损真彩、2–256 为调色板；上游依赖 pako/NeuQuant，仅概念参考）；独立纯 TS 实现：`colors` 整数 2–256（默认 64）、`transparency` `keep`/`binary`/`flatten`（默认 `keep`）；确定性 4-bit RGBA 直方图加权中位切分调色板（≤请求色数）、最近调色板映射无误抖动；输出真实索引色 PNG（IHDR colorType=3、bitDepth=8、PLTE、可选 tRNS、IDAT filter 0 经既有 fflate zlib、IEND、无元数据/文本块）；`keep` 为 RGBA 调色板 + 逐项 tRNS Alpha（`alpha=0` 归一透明黑），`binary` 将 `alpha<128` 映射到保留透明索引 0（`tRNS[0]=0`）、`alpha≥128` 直通 RGB 不透明，`flatten` 直通 RGBA 在白底上合成并输出不透明调色板/无 tRNS；有损预览报告 `paletteEntries`、`meanAbsError`、`maxAbsError`、透明/不透明/半透明计数、输出字节/运算量；限制文件 64 MiB / 4096 px 边 / 4,000,000 px / 128,000,000 运算 / 输出 64 MiB；受限可取消 module Worker 在成功/错误/取消/超时后终止；错误 `QUANT-*`，输出 `<base>-palette.png`；不是色阶调整或调色板 CSS 提取；无 UPNG/pako/CDN/运行时依赖；只计这一款工具/一项功能（累计 81/100 新增工具、83/100 清单目录项）。
 
 #### 23. 图片编码调优实验台（渐进式/色度采样/位深/AVIF 对比）（`encoding-lab`）
 
@@ -854,11 +855,12 @@
 
 - **来源/去重**：seed 62
 - **开源上游与入口**：
-  - [mattdesl/gifenc](https://github.com/mattdesl/gifenc) — MIT — tag `v1.0.3` / commit `15e2c3e65ed03c977b42fec48de59b05ee9b9f54`；包：gifenc@1.0.3；入口：`quantize(rgba, maxColors) + applyPalette(rgba, palette) + GIFEncoder().writeFrame(...) + finish()`
+  - [mattdesl/gifenc](https://github.com/mattdesl/gifenc) — MIT — tag `v1.0.3` / commit `15e2c3e65ed03c977b42fec48de59b05ee9b9f54`；包：gifenc@1.0.3；入口：`quantize(rgba, maxColors) + applyPalette(rgba, palette) + GIFEncoder().writeFrame({palette, delay, repeat, transparent, transparentIndex, dispose}) + finish()`（仅概念参考；本工具使用独立纯 TS GIF89a/LZW 编码器与逐帧本地调色板）
 - **浏览器 / Worker / WASM**：浏览器/Worker：是；WASM：否
 - **与现有站点差异**：无 GIF 编码；现有工具不会输出 GIF。
 - **复杂度**：中　**隐私/资源风险**：中：帧数/尺寸/调色板限制；编码在 Worker；透明与帧间残影需支持或明确限制。
 - **优先级**：P2　**建议批次**：B4
+- **交付状态**：**已交付（B34，2027-01-02）** — `/tools/frames-to-gif`，`window.memejpgFramesToGif.v1`；固定上游参考 `mattdesl/gifenc` **MIT** `v1.0.3` / `15e2c3e65ed03c977b42fec48de59b05ee9b9f54`（`gifenc@1.0.3`）实际概念 API `quantize(rgba, maxColors)`、`applyPalette(rgba, palette)`、`GIFEncoder().writeFrame({palette, delay, repeat, transparent, transparentIndex, dispose})`、`finish()`（仅概念参考；本工具独立实现 GIF89a/LZW，不依赖 gifenc）；独立纯 TS 实现：2–60 张等尺寸本地光栅按选择顺序（每张 ≤64 MiB；单帧 ≤2048 px 边 / 1,000,000 px；总计 ≤8,000,000 px；≤128,000,000 运算；输出 ≤64 MiB）；`delayMs` 整数 10–10000（默认 100；GIF 厘秒 `max(1,round(delayMs/10))`，报告实际 `delayMs=delayCs×10`）、`loop` 整数 0–65535（默认 0，NETSCAPE2.0，0=无限）、`transparent` 布尔（默认 false）与 `background` `#rrggbb`（默认 `#ffffff`）；`transparent=true` 时将 `alpha<128` 映射为保留透明索引、`alpha≥128` 直通 RGB 不透明，否则每帧合成到明确底色；全画布帧 + disposal method 2（恢复背景）+ 逐帧本地色表（≤256 独立中位切分调色板）避免残影；独立 LZW 编码器含 clear/EOI、码宽增长、字典重置、子块 ≤255，最后一个 prefix 触发位宽增长时 EOI 按增长后位宽写出（上限 12 位）；受限可取消 module Worker 在成功/错误/取消/超时后终止；错误 `GIFSEQ-*`（尺寸不一致 `GIFSEQ-1005`、少于 2 帧 `GIFSEQ-1006`）；输出 `<first-base>-animation.gif`；不是 GIF 拆帧/逐帧导出；无 gifenc/WASM/CDN/运行时依赖；只计这一款工具/一项功能（累计 81/100 新增工具、83/100 清单目录项）。
 
 #### 74. GIF 动画编辑（调速/倒放/循环/截取/降帧）（`gif-edit`）
 
@@ -948,11 +950,12 @@
 
 - **来源/去重**：seed 85
 - **开源上游与入口**：
-  - [image-js/image-js](https://github.com/image-js/image-js) — MIT — tag `v1.7.1` / commit `21d5baabc4f967f947948329a00983f16cf8a05d`；包：image-js@1.7.1；入口：`drawLineOnImage 逐格绘制网格 + 最近邻放大`
+  - [image-js/image-js](https://github.com/image-js/image-js) — MIT — tag `v1.7.1` / commit `21d5baabc4f967f947948329a00983f16cf8a05d`；包：image-js@1.7.1；入口：`drawLineOnImage 逐格绘制网格 + 最近邻放大`（仅概念参考；本工具增加 28 px 标尺、对齐网格单元、5×7 位图坐标标签、棋盘格 Alpha 合成与原始坐标/RGBA 交互检查）
 - **浏览器 / Worker / WASM**：浏览器/Worker：是；WASM：否
 - **与现有站点差异**：无。
 - **复杂度**：低　**隐私/资源风险**：低：网格数/放大倍数上限，Canvas 尺寸限制。
 - **优先级**：P2　**建议批次**：B4
+- **交付状态**：**已交付（B34，2027-01-02）** — `/tools/pixel-grid`，`window.memejpgPixelGrid.v1`；固定上游参考 `image-js/image-js` **MIT** `v1.7.1` / `21d5baabc4f967f947948329a00983f16cf8a05d`（`image-js@1.7.1`）的 `drawLineOnImage` 逐格网格 + 最近邻放大仅概念参考；独立纯 TS 实现：单张光栅（≤64 MiB；源 ≤4096 px 边 / ≤4,000,000 px）；`scale` 整数 4–64 px/源像素格（默认 16）、`labelEvery` 整数 1–16（默认 1）；输出 `(28+sourceWidth×scale) × (28+sourceHeight×scale)`，含 28 px 上/左标尺，每个源像素对齐于 `(28+x×scale, 28+y×scale)`；透明/半透明像素合成到确定浅色棋盘格（`alpha=0` 隐藏 RGB 忽略）；每格边界线与每 `labelEvery` 主网格线、5×7 位图数字坐标标签；输出不透明 RGBA PNG（colorType 6、bitDepth 8）无元数据；限制输出边 ≤4096 px / 输出像素 ≤4,000,000 / 运算 ≤128,000,000 / 输出字节 ≤64 MiB；交互预览报告原始源坐标 `x,y` 与 `RGBA`；渲染/PNG 编码在受限可取消 module Worker 中执行并在成功/错误/取消/超时后终止；错误 `PGRID-*`，输出 `<base>-pixel-grid.png`；不是简单最近邻放大或九宫格切片；无 image-js/CDN/运行时依赖；只计这一款工具/一项功能（累计 81/100 新增工具、83/100 清单目录项）。
 
 #### 83. 像素画最近邻放大（`pixel-nearest`）
 

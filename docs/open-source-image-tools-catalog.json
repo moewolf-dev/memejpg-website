@@ -2,18 +2,18 @@
   "title": "MemeJPG 在线图片处理工具：已验证开源上游功能清单",
   "generated_at": "2026-12-26T04:29:21.974Z",
   "delivery_status": {
-    "as_of": "2027-01-01",
-    "latest_batch": "B33",
+    "as_of": "2027-01-02",
+    "latest_batch": "B34",
     "latest_items": [
-      14,
-      53,
-      85
+      22,
+      73,
+      82
     ],
-    "independent_new_tools": 78,
-    "catalog_items_delivered": 80,
-    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, collage locale/executor split, active-SW offline graph fill, B28 production cache hotfix, B29 diagnostics-copy/Firefox-test visibility fixes, B30 integration/test/doc updates, B31 integration/test/doc updates, B32 integration/test/doc updates, B33 integration/test/doc updates, fit-route catalog splitting, test fixture/assertion corrections (including B31 TIFF order DOM/alpha index/reflection premultiplied sample fixes, B32 PDF page-reference parsing/DOM order/JPEG color blocks/feather premultiplied sample fixes and B33 privacy 2×39 split/resource-count fixture fixes), Pillow/CoreGraphics independent-decode/render validations and compatibility fixes are not additional tools.",
-    "product_commit": "872f2e0494d7a67caac6e90c825927ba9323c1a1",
-    "feature_commit": "872f2e0494d7a67caac6e90c825927ba9323c1a1"
+    "independent_new_tools": 81,
+    "catalog_items_delivered": 83,
+    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, collage locale/executor split, active-SW offline graph fill, B28 production cache hotfix, B29 diagnostics-copy/Firefox-test visibility fixes, B30 integration/test/doc updates, B31 integration/test/doc updates, B32 integration/test/doc updates, B33 integration/test/doc updates, B34 integration/test/doc updates, test dev-server Vue devtools isolation, memory-preflight/capture-safety test hardening, non-/tools public-view chunk split, GIF LZW end-code boundary fix and regressions, fit-route catalog splitting, test fixture/assertion corrections (including B31 TIFF order DOM/alpha index/reflection premultiplied sample fixes, B32 PDF page-reference parsing/DOM order/JPEG color blocks/feather premultiplied sample fixes, B33 privacy 2×39 split/resource-count fixture fixes and B34 capture/memory preflight test guards), Pillow/CoreGraphics independent-decode/render validations and compatibility fixes are not additional tools.",
+    "product_commit": "8a0530fae58b1075d1fb171183e790805cefa60d",
+    "feature_commit": "8a0530fae58b1075d1fb171183e790805cefa60d"
   },
   "method": "Upstream repos, tags, commits and licenses verified through GitHub REST API and npm registry; entries inspected in pinned package tarballs (2026-12-26).",
   "constraints": {
@@ -3588,7 +3588,7 @@
       "upstreams": [
         {
           "source": "upng",
-          "entry": "UPNG.encode([rgba.buffer], width, height, colors, 0) 调色板量化输出 PNG",
+          "entry": "UPNG.encode([rgba.buffer], width, height, colors, 0) palette quantization PNG output (concept only; buffers array, width/height, colors=0 lossless truecolor or 2..256 palette, optional delays; upstream depends on pako/NeuQuant, this tool uses independent deterministic median-cut quantization and indexed PNG writing)",
           "repo": "photopea/UPNG.js",
           "repo_url": "https://github.com/photopea/UPNG.js",
           "license": "MIT",
@@ -3611,7 +3611,13 @@
       "complexity": "中",
       "risk": "中：大图 NeuQuant 量化耗 CPU；需限制颜色数/像素数并放到 Worker；有损需预览对比。",
       "priority": "P2",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B34",
+      "delivered_tool": "png-palette-quantize",
+      "delivered_at": "2027-01-02",
+      "delivered_commit": "8a0530fae58b1075d1fb171183e790805cefa60d",
+      "delivered_implementation": "independent pure-TypeScript indexed-color PNG quantizer and encoder; colors integer 2..256 default 64, transparency keep/binary/flatten default keep; deterministic 4-bit RGBA histogram weighted median-cut palette <= requested colors, nearest palette mapping without dithering; real PNG IHDR color type 3 bit depth 8, PLTE, optional tRNS, IDAT zlib via existing fflate with filter 0, IEND, no metadata/text chunks; keep = RGBA palette + tRNS alpha per entry with alpha=0 normalized transparent black; binary = alpha<128 maps to reserved transparent index 0 (tRNS[0]=0) while alpha>=128 keeps straight RGB opaque; flatten = straight RGBA composited over opaque white with opaque palette/no tRNS; lossy preview report paletteEntries, meanAbsError, maxAbsError, transparent/opaque/partial counts, outputBytes and operations; limits 64 MiB file / 4096 px edge / 4,000,000 pixels / 128,000,000 operations / 64 MiB output; restricted cancellable module Worker terminated on success/error/cancel/timeout; errors QUANT-*; output <base>-palette.png; not color levels or palette extraction; upstream photopea/UPNG.js MIT commit 5e5af183a3dda1e320b90a1830b3f64bc92010d4 (upng-js@2.1.0) UPNG.encode([rgba.buffer], width, height, colors, 0) concept only; no UPNG/pako/CDN/runtime dependency"
     },
     {
       "id": 23,
@@ -5811,7 +5817,7 @@
       "upstreams": [
         {
           "source": "gifenc",
-          "entry": "quantize(rgba, maxColors) + applyPalette(rgba, palette) + GIFEncoder().writeFrame(...) + finish()",
+          "entry": "quantize(rgba, maxColors) + applyPalette(rgba, palette) + GIFEncoder().writeFrame(...) + finish() (concept only; writeFrame accepts frame options palette/delay/repeat/transparent/transparentIndex/dispose; this tool uses an independent pure-TypeScript GIF89a/LZW encoder with per-frame local palettes)",
           "repo": "mattdesl/gifenc",
           "repo_url": "https://github.com/mattdesl/gifenc",
           "license": "MIT",
@@ -5834,7 +5840,13 @@
       "complexity": "中",
       "risk": "中：帧数/尺寸/调色板限制；编码在 Worker；透明与帧间残影需支持或明确限制。",
       "priority": "P2",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B34",
+      "delivered_tool": "frames-to-gif",
+      "delivered_at": "2027-01-02",
+      "delivered_commit": "8a0530fae58b1075d1fb171183e790805cefa60d",
+      "delivered_implementation": "independent pure-TypeScript animated GIF89a encoder and LZW encoder; 2..60 equal-dimension local rasters in picker selection order (<=64 MiB each; <=2048 px edge / 1,000,000 px per frame / 8,000,000 total pixels / 128,000,000 operations / 64 MiB output); delayMs integer 10..10000 default 100 stored as centiseconds max(1,round(delayMs/10)) with reported actual delayMs; loop integer 0..65535 default 0 (0=forever) via NETSCAPE2.0; transparent boolean default false and background #rrggbb default #ffffff; transparent=true maps alpha<128 to reserved transparent index while alpha>=128 keeps straight RGB opaque, otherwise composites every frame over explicit background; full-canvas frames in selection order with disposal method 2 (restore to background) and per-frame local color tables (<=256 independent median-cut palette) prevent ghosting; own LZW clear/EOI, code-size growth, dictionary reset, sub-blocks <=255 and EOI width follows final-prefix width growth capped at 12 bits; restricted cancellable module Worker terminated on success/error/cancel/timeout; errors GIFSEQ-* (mismatch GIFSEQ-1005, <2 frames GIFSEQ-1006); output <first-base>-animation.gif; not frame extraction or splitting; upstream mattdesl/gifenc MIT v1.0.3 commit 15e2c3e65ed03c977b42fec48de59b05ee9b9f54 (gifenc@1.0.3) quantize/applyPalette/GIFEncoder.writeFrame/finish concept only; no gifenc/WASM/CDN/runtime dependency"
     },
     {
       "id": 74,
@@ -6155,7 +6167,7 @@
       "upstreams": [
         {
           "source": "image-js",
-          "entry": "drawLineOnImage 逐格绘制网格 + 最近邻放大",
+          "entry": "drawLineOnImage per-cell grid drawing + nearest-neighbor upscale (concept only; this tool adds 28 px rulers, aligned scale×scale cells, 5x7 bitmap coordinate labels, checkerboard alpha compositing and interactive source x,y/RGBA inspection via independent pure-TypeScript rasterizer)",
           "repo": "image-js/image-js",
           "repo_url": "https://github.com/image-js/image-js",
           "license": "MIT",
@@ -6178,7 +6190,13 @@
       "complexity": "低",
       "risk": "低：网格数/放大倍数上限，Canvas 尺寸限制。",
       "priority": "P2",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B34",
+      "delivered_tool": "pixel-grid",
+      "delivered_at": "2027-01-02",
+      "delivered_commit": "8a0530fae58b1075d1fb171183e790805cefa60d",
+      "delivered_implementation": "independent pure-TypeScript rasterizer and RGBA PNG encoder; one raster (<=64 MiB; source <=4096 px edge / <=4,000,000 pixels); scale integer 4..64 px per source cell default 16 and labelEvery integer 1..16 default 1; output (28+sourceWidth*scale) x (28+sourceHeight*scale) with 28 px top/left rulers, each source pixel aligned at (28+x*scale,28+y*scale); transparent/semi-transparent pixels composited over deterministic light checkerboard (alpha=0 hidden RGB ignored); grid boundary lines every cell and stronger major lines every labelEvery, 5x7 bitmap digit coordinate labels; opaque RGBA PNG colorType 6 bitDepth 8 with no metadata; limits output edge <=4096 px / output pixels <=4,000,000 / operations <=128,000,000 / output bytes <=64 MiB; interactive preview reports original source x,y and RGBA; render/PNG encode in restricted cancellable module Worker terminated on success/error/cancel/timeout; errors PGRID-*; output <base>-pixel-grid.png; not plain upscale or nine-grid slicing; upstream image-js/image-js MIT v1.7.1 commit 21d5baabc4f967f947948329a00983f16cf8a05d (image-js@1.7.1) drawLineOnImage grid + nearest-neighbor upscale concept only; no image-js/CDN/runtime dependency"
     },
     {
       "id": 83,
