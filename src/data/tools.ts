@@ -119,6 +119,9 @@ const ROWS: Array<[number, string, string, string?]> = [
   [108, 'gifEdit', 'mdi-image-multiple-outline'],
   [109, 'vectorTrace', 'mdi-image-edit'],
   [110, 'thumbhash', 'mdi-image-outline'],
+  [111, 'svgRasterize', 'mdi-image-outline'],
+  [112, 'svgOptimize', 'mdi-auto-fix'],
+  [113, 'dateStamp', 'mdi-image-edit'],
 ]
 
 export const tools: Tool[] = ROWS.map(([id, key, icon, target]) => ({

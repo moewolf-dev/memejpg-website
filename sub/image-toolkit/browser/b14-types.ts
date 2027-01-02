@@ -30,6 +30,9 @@ import type { GaussianReport } from '../core/gaussian-blur'
 import type { GifEditReport } from '../core/gif-edit'
 import type { VectorTraceReport } from '../core/vector-trace'
 import type { ThumbHashReport } from '../core/thumbhash'
+import type { SvgRasterizeReport } from '../core/svg-rasterize'
+import type { SvgOptimizeReport } from '../core/svg-optimize'
+import type { DateStampReport } from '../core/date-stamp'
 import type { MatchReport } from '../core/template-match'
 import type { DedupeReport } from '../core/sha256-dedupe'
 import type { ScaleMeasureResult, ScaleMeasurement } from '../core/scale-measure'
@@ -172,4 +175,7 @@ export interface B14ProcessedResult {
   gifEdit?: GifEditReport
   trace?: VectorTraceReport
   thumbHash?: ThumbHashReport
+  svgRaster?: SvgRasterizeReport
+  svgOptimize?: SvgOptimizeReport
+  dateStamp?: DateStampReport
 }

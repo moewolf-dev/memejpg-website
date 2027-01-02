@@ -118,6 +118,9 @@ function dynamicClosure(key: string): string[] {
     if (depth > 8 || visited.has(current)) return
     visited.add(current)
     const entry = MANIFEST[current]
+    // A route entry can delegate its async imports to a shared manual chunk
+    // (for example ImageFitWorkbench owns the image-fit AutomationDialog import).
+    for (const imported of entry?.imports ?? []) visit(imported, depth + 1)
     for (const dynamicKey of entry?.dynamicImports ?? []) {
       const resolved = resolveDynamic(dynamicKey)
       if (!resolved) continue
@@ -479,8 +482,8 @@ function skipLowMemory(): void {
             `${route.path} loaded unexpected JS ${file}`,
           ).toBe(true)
         }
-        // The shared image-fit family chunk carries the dialog in this build, so
-        // opening it must not fetch another tool's chunk (and normally adds none).
+        // The dialog is an on-demand chunk owned by the image-fit family; opening
+        // it may fetch only that dynamic closure chunk, never another tool's chunk.
         expect([...requests].filter((file) => !beforeClick.has(file)).every((file) => dynamicFiles.includes(file))).toBe(true)
       } finally {
         await context.close()

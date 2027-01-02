@@ -51,6 +51,9 @@ import { gaussianBlurB35Catalog } from '../sub/gaussian-blur/i18n.ts'
 import { gifEditB36Catalog } from '../sub/gif-edit/i18n.ts'
 import { vectorTraceB36Catalog } from '../sub/vector-trace/i18n.ts'
 import { thumbhashB36Catalog } from '../sub/thumbhash/i18n.ts'
+import { svgRasterizeB37Catalog } from '../sub/svg-rasterize/i18n.ts'
+import { svgOptimizeB37Catalog } from '../sub/svg-optimize/i18n.ts'
+import { dateStampB37Catalog } from '../sub/date-stamp/i18n.ts'
 import { validatePackedCatalog } from '../sub/image-fit-tools/i18n/packed.ts'
 
 import { expandFitCatalog, FIT_LOCALES } from '../sub/image-fit-tools/i18n/base.ts'
@@ -84,6 +87,9 @@ const gaussianBlurB35Messages = expandB28(gaussianBlurB35Catalog)
 const gifEditB36Messages = expandB28(gifEditB36Catalog)
 const vectorTraceB36Messages = expandB28(vectorTraceB36Catalog)
 const thumbhashB36Messages = expandB28(thumbhashB36Catalog)
+const svgRasterizeB37Messages = expandB28(svgRasterizeB37Catalog)
+const svgOptimizeB37Messages = expandB28(svgOptimizeB37Catalog)
+const dateStampB37Messages = expandB28(dateStampB37Catalog)
 
 /** Brand and format names legitimately stay as-is in every locale. */
 const LEFT_OVER_ALLOWLIST = new Set([
@@ -256,6 +262,9 @@ const toolDictionaries = [
   ['gifEditB36', FIT_LOCALES, gifEditB36Messages],
   ['vectorTraceB36', FIT_LOCALES, vectorTraceB36Messages],
   ['thumbhashB36', FIT_LOCALES, thumbhashB36Messages],
+  ['svgRasterizeB37', FIT_LOCALES, svgRasterizeB37Messages],
+  ['svgOptimizeB37', FIT_LOCALES, svgOptimizeB37Messages],
+  ['dateStampB37', FIT_LOCALES, dateStampB37Messages],
   ['docs', DOCS_LOCALES, docsMessages],
 ]
 
@@ -306,6 +315,9 @@ for (const [label, catalog] of [
   ['gifEditB36', gifEditB36Catalog],
   ['vectorTraceB36', vectorTraceB36Catalog],
   ['thumbhashB36', thumbhashB36Catalog],
+  ['svgRasterizeB37', svgRasterizeB37Catalog],
+  ['svgOptimizeB37', svgOptimizeB37Catalog],
+  ['dateStampB37', dateStampB37Catalog],
   ['docs', DOCS_CATALOG],
 ]) for (const problem of validatePackedCatalog(catalog, SITE_LOCALES.length)) problems.push(`${label}: ${problem}`)
 const lazyDocs = JSON.parse(readFileSync(new URL('../public/docs-i18n.json', import.meta.url), 'utf8'))

@@ -37,6 +37,9 @@ import { gaussianBlurB35Catalog } from '../../sub/gaussian-blur/i18n'
 import { gifEditB36Catalog } from '../../sub/gif-edit/i18n'
 import { vectorTraceB36Catalog } from '../../sub/vector-trace/i18n'
 import { thumbhashB36Catalog } from '../../sub/thumbhash/i18n'
+import { svgRasterizeB37Catalog } from '../../sub/svg-rasterize/i18n'
+import { svgOptimizeB37Catalog } from '../../sub/svg-optimize/i18n'
+import { dateStampB37Catalog } from '../../sub/date-stamp/i18n'
 
 describe('packed catalogs', () => {
   it('keeps all shipped catalogs free of delimiter conflicts and balanced across eight locales', () => {
@@ -74,6 +77,9 @@ describe('packed catalogs', () => {
       gifEditB36Catalog,
       vectorTraceB36Catalog,
       thumbhashB36Catalog,
+      svgRasterizeB37Catalog,
+      svgOptimizeB37Catalog,
+      dateStampB37Catalog,
       DOCS_CATALOG,
     ]) {
       expect(validatePackedCatalog(catalog)).toEqual([])

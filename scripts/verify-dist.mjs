@@ -203,6 +203,9 @@ requireFile(
     text.includes('/tools/gif-edit') &&
     text.includes('/tools/vector-trace') &&
     text.includes('/tools/thumbhash') &&
+    text.includes('/tools/svg-rasterize') &&
+    text.includes('/tools/svg-optimize') &&
+    text.includes('/tools/date-stamp') &&
     text.includes('/tools/channel-merge') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',

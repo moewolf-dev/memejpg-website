@@ -57,6 +57,9 @@ export type B14Tool =
   | 'gif-edit'
   | 'vector-trace'
   | 'thumbhash'
+  | 'svg-rasterize'
+  | 'svg-optimize'
+  | 'date-stamp'
 
 export interface B14Config {
   centerX?: number
@@ -138,6 +141,11 @@ export interface B14Config {
   frameStep?: number
   simplify?: number
   minArea?: number
+  precision?: number
+  position?: string
+  fontSize?: number
+  manualDate?: string
+  confirmManualDate?: boolean
 }
 
 export interface B14Entry {

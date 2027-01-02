@@ -90,7 +90,10 @@ export type ToolkitApiTool =
   | 'gif-edit'
   | 'vector-trace'
   | 'thumbhash'
-export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA' | 'CORRECT' | 'PWA' | 'BLANK' | 'BLEND' | 'SPRITE' | 'FOCUS' | 'PACK' | 'EXPOSE' | 'SCALE' | 'MERGE' | 'ROTATE' | 'MASK' | 'MEDIAN' | 'ALPHAMASK' | 'HISTEQ' | 'EMBOSS' | 'CC' | 'DITHER' | 'CLAHE' | 'SHA256' | 'POLAR' | 'CMYK' | 'DAMAGE' | 'LEVELS' | 'DEFRINGE' | 'MATCH' | 'EDGE' | 'SHADOW' | 'SSIM' | 'STRAIGHTEN' | 'MASKCOMP' | 'PHASH' | 'RESP' | 'DESKEW' | 'POSTERIZE' | 'TIFF' | 'OIL' | 'REFLECT' | 'PDF' | 'FEATHER' | 'ADAPTIVE' | 'TIFFSPLIT' | 'MOTION' | 'SKETCH' | 'QUANT' | 'GIFSEQ' | 'PGRID' | 'PNGOPT' | 'BLURBG' | 'GAUSS' | 'GIFEDIT' | 'TRACE' | 'THASH'
+  | 'svg-rasterize'
+  | 'svg-optimize'
+  | 'date-stamp'
+export type ToolkitApiPrefix = 'EXIF' | 'TRIM' | 'DIFF' | 'SIZE' | 'SLICE' | 'COLOR' | 'MOSAIC' | 'PALETTE' | 'BLUR' | 'ICC' | 'REPLACE' | 'FRAMES' | 'THUMB' | 'HIST' | 'WATERMARK' | 'META' | 'USM' | 'CHROMA' | 'RENAME' | 'LONGSLICE' | 'RGB' | 'MAGIC' | 'FLATTEN' | 'PIXEL' | 'CROP' | 'THRESH' | 'CONTRAST' | 'COPYRIGHT' | 'FLIP' | 'NORMAL' | 'BORDER' | 'DUOTONE' | 'ALPHA' | 'CORRECT' | 'PWA' | 'BLANK' | 'BLEND' | 'SPRITE' | 'FOCUS' | 'PACK' | 'EXPOSE' | 'SCALE' | 'MERGE' | 'ROTATE' | 'MASK' | 'MEDIAN' | 'ALPHAMASK' | 'HISTEQ' | 'EMBOSS' | 'CC' | 'DITHER' | 'CLAHE' | 'SHA256' | 'POLAR' | 'CMYK' | 'DAMAGE' | 'LEVELS' | 'DEFRINGE' | 'MATCH' | 'EDGE' | 'SHADOW' | 'SSIM' | 'STRAIGHTEN' | 'MASKCOMP' | 'PHASH' | 'RESP' | 'DESKEW' | 'POSTERIZE' | 'TIFF' | 'OIL' | 'REFLECT' | 'PDF' | 'FEATHER' | 'ADAPTIVE' | 'TIFFSPLIT' | 'MOTION' | 'SKETCH' | 'QUANT' | 'GIFSEQ' | 'PGRID' | 'PNGOPT' | 'BLURBG' | 'GAUSS' | 'GIFEDIT' | 'TRACE' | 'THASH' | 'SVGRASTER' | 'SVGOPT' | 'DATESTAMP'
 
 export interface ToolkitMethodDescriptor {
   name: string

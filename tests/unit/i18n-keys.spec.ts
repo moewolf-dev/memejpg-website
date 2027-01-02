@@ -38,6 +38,9 @@ import { gaussianBlurB35Catalog } from '../../sub/gaussian-blur/i18n'
 import { gifEditB36Catalog } from '../../sub/gif-edit/i18n'
 import { vectorTraceB36Catalog } from '../../sub/vector-trace/i18n'
 import { thumbhashB36Catalog } from '../../sub/thumbhash/i18n'
+import { svgRasterizeB37Catalog } from '../../sub/svg-rasterize/i18n'
+import { svgOptimizeB37Catalog } from '../../sub/svg-optimize/i18n'
+import { dateStampB37Catalog } from '../../sub/date-stamp/i18n'
 
 /**
  * Every `$t('...')` / `t('...')` key must exist.
@@ -103,6 +106,9 @@ const dictionaries = [
   expandFitCatalog(gifEditB36Catalog, 'en'),
   expandFitCatalog(vectorTraceB36Catalog, 'en'),
   expandFitCatalog(thumbhashB36Catalog, 'en'),
+  expandFitCatalog(svgRasterizeB37Catalog, 'en'),
+  expandFitCatalog(svgOptimizeB37Catalog, 'en'),
+  expandFitCatalog(dateStampB37Catalog, 'en'),
   docsMessages.en as Record<string, unknown>,
 ]
 

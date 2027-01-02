@@ -105,6 +105,9 @@ const TOOL_SEO: Record<string, string> = {
   'gif-edit': 'GIF editor, animated GIF, trim reverse speed loop frame decimation, GIF 动画编辑 调速 倒放 循环 截取 降帧',
   'vector-trace': 'raster to SVG, vector trace, contour tracing, holes simplification, 图片转SVG 矢量轮廓 孔洞 简化',
   thumbhash: 'ThumbHash, placeholder, blurhash alternative, base64 preview PNG, ThumbHash 占位符 编解码 预览PNG',
+  'svg-rasterize': 'SVG',
+  'svg-optimize': 'SVG',
+  'date-stamp': 'EXIF',
 }
 
 export function useSEO() {

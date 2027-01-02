@@ -89,6 +89,9 @@ declare global {
     memejpgGifEdit?: { apiVersion: string; v1: ToolkitApi }
     memejpgVectorTrace?: { apiVersion: string; v1: ToolkitApi }
     memejpgThumbhash?: { apiVersion: string; v1: ToolkitApi }
+    memejpgSvgRasterize?: { apiVersion: string; v1: ToolkitApi }
+    memejpgSvgOptimize?: { apiVersion: string; v1: ToolkitApi }
+    memejpgDateStamp?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

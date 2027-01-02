@@ -265,6 +265,9 @@ export default defineConfig({
           // Table/virtual-scroll/selection-control-group shims are only imported by
           // non-fit lazy routes; let Rollup bundle them with those route chunks.
           if (/\/src\/shims\/vuetify-(?:virtual-scroll|selection-control-group)\.ts$/.test(id)) return undefined
+          // The progress spinner is used only by lazy history/client-auth views (not the
+          // initial shell, fit routes or collage offline graph); give it its own lazy chunk.
+          if (/\/src\/shims\/vuetify-progress-circular\.ts$/.test(id)) return 'lazy-progress'
           if (
             id === '\0vite/preload-helper.js' ||
             id === '\0plugin-vue:export-helper' ||
@@ -278,6 +281,9 @@ export default defineConfig({
           // Keep each fit route's own eight-language catalog out of the shared workbench
           // chunk so Document Photo does not download Social Avatar copy (and vice versa).
           if (/\/sub\/(?:document-photo-resizer|social-avatar-maker)\/i18n\//.test(id)) return undefined
+          // The API dialog is a real async interaction component (defineAsyncComponent);
+          // exclude all of its SFC sub-modules so it stays its own on-demand chunk.
+          if (/\/sub\/image-fit-tools\/components\/AutomationDialog\.vue(?:\?|$)/.test(id)) return undefined
           if (/\/sub\/(?:image-fit-tools|document-photo-resizer|social-avatar-maker)\//.test(id)) return 'ImageFitWorkbench'
           if (SITE_PUBLIC_VIEW.test(id) || SITE_AUTH_VIEW.test(id)) return 'site-public'
           // VSelect, VForm and VSwitch are only used by lazy non-fit routes; keep them

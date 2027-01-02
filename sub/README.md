@@ -135,7 +135,10 @@ sub/<slug>/
 | `sub/gif-edit/` | `/tools/gif-edit` | 真实动画 GIF 时间线编辑：完整合成局部/全局调色板、局部帧、透明、交错与 disposal 0–3；截取/倒放/倍速/降帧/循环，GIF89a 输出与受限 Worker，`window.memejpgGifEdit.v1` |
 | `sub/vector-trace/` | `/tools/vector-trace` | 位图转 SVG 矢量轮廓：不透明颜色层、4 连通整数格线外轮廓与孔洞、共线与垂直距离简化、最小面积过滤、自生成整数白名单 SVG 与复杂度上限，`window.memejpgVectorTrace.v1` |
 | `sub/thumbhash/` | `/tools/thumbhash` | 官方兼容 ThumbHash 编解码（含 Alpha）：≤100 px 面积平均缩样、5/6 字节头与 4 位 AC 系数、32 px 预览 PNG、Base64/JSON/PNG 下载与独立向量验证，`window.memejpgThumbhash.v1` |
-| `sub/image-toolkit/` | （共享模块） | B1–B36 八十七个图片工具共享的纯逻辑、浏览器管线、批量队列、按工具懒加载 i18n 与 MCP 页面 API |
+| `sub/svg-rasterize/` | `/tools/svg-rasterize` | 严格静态 SVG 子集转透明 PNG：仅白名单几何元素、拒绝脚本/外链/CSS/嵌图/动画/DTD/translate，viewBox 比例与宽×缩放、4×4 超采样、无元数据 RGBA PNG 与受限 Worker，`window.memejpgSvgRasterize.v1` |
+| `sub/svg-optimize/` | `/tools/svg-optimize` | 严格静态 SVG 结构优化与安全清理：去元数据/注释/默认属性/空组、展开不透明度 1 组、绝对路径与数值精度、幂等与光栅渲染等价校验，`window.memejpgSvgOptimize.v1` |
+| `sub/date-stamp/` | `/tools/date-stamp` | 照片日期戳：真实 EXIF DateTimeOriginal 严格校验、EXIF 方向、显式手动回退确认、真实像素日期与描边、去全部元数据重编码、批量同名防冲突与 ZIP，`window.memejpgDateStamp.v1` |
+| `sub/image-toolkit/` | （共享模块） | B1–B37 九十个图片工具共享的纯逻辑、浏览器管线、批量队列、按工具懒加载 i18n 与 MCP 页面 API |
 
 ## 上线前检查
 
@@ -163,9 +166,9 @@ npx playwright test --project=chromium --project=chromium-preview
 
 - **macOS** 使用 `memory_pressure -Q` 的 free percentage（回退 `vm_stat` 的 free+inactive+speculative+purgeable），**不直接用 `os.freemem()` 作为主判断**（macOS 文件缓存会让 `os.freemem()` 仅显示几十 MB，但实际可用 70%）；**Linux** 读取 `/proc/meminfo` 的 `MemAvailable`；其他平台回退 `os.freemem()`。
 - 默认最低可用内存 **1536 MiB**；可用 `TEST_MIN_AVAILABLE_MEMORY_MIB=<MiB>` 调整（`0` 仅用于显式关闭检查，不推荐）。`npm run check:memory` 可单独查看当前快照；`npm run check` 首先执行该项。
-- **Playwright**：`tests/e2e/global-setup.ts` 在任何浏览器启动前检查，不足时直接以明确的 `Memory precondition failed` 环境错误退出（不启动浏览器、不产生误判失败）；`tests/e2e/performance/route-bundles.spec.ts`、`tests/e2e/performance/first-paint.spec.ts`、`queue.spec.ts`、`memory.spec.ts`、`tests/e2e/functional/stress.spec.ts` 和 87 工具隐私长测在用例开头再次检查，运行中内存下降时用 `test.skip` 带原因跳过。
+- **Playwright**：`tests/e2e/global-setup.ts` 在任何浏览器启动前检查，不足时直接以明确的 `Memory precondition failed` 环境错误退出（不启动浏览器、不产生误判失败）；`tests/e2e/performance/route-bundles.spec.ts`、`tests/e2e/performance/first-paint.spec.ts`、`queue.spec.ts`、`memory.spec.ts`、`tests/e2e/functional/stress.spec.ts` 和 90 工具隐私长测在用例开头再次检查，运行中内存下降时用 `test.skip` 带原因跳过。
 - **Vitest**：`tests/helpers/vitest-memory-setup.ts` 在单测前执行同样预检。
-- **共享 fixture**：所有 78 个 E2E spec 要么导入 `tests/e2e/helpers/test.ts`，要么（离线/隐私）导入 `tests/e2e/helpers/base-test.ts`；`scripts/check-test-hygiene.mjs` 禁止新 spec 直接导入 `@playwright/test`，保证未开发功能自动继承捕获安全和内存/环境约束。
+- **共享 fixture**：所有 80 个 E2E spec 要么导入 `tests/e2e/helpers/test.ts`，要么（离线/隐私）导入 `tests/e2e/helpers/base-test.ts`；`scripts/check-test-hygiene.mjs` 禁止新 spec 直接导入 `@playwright/test`，保证未开发功能自动继承捕获安全和内存/环境约束。
 - 单元回归：`tests/unit/system-memory.spec.ts` 覆盖 `memory_pressure`/`vm_stat`/`/proc/meminfo` 解析、阈值覆盖与预检失败信息。
 
 发布与回滚流程见仓库根目录的 [RELEASE.md](../../RELEASE.md)。

@@ -73,6 +73,9 @@ const INPUTS: Partial<Record<ToolkitApiTool, string>> = {
   'gif-edit': 'gifedit-file-input:animation.gif',
   'vector-trace': 'vtrace-file-input:photo.png',
   thumbhash: 'thumbhash-file-input:photo.png',
+  'svg-rasterize': 'svgraster-file-input:diagram.svg',
+  'svg-optimize': 'svgopt-file-input:diagram.svg',
+  'date-stamp': 'datestamp-file-input:photo.jpg',
 }
 const CLICKS: Partial<Record<ToolkitApiTool, string>> = {
   'image-size-report': 'size-export-json',
@@ -94,6 +97,7 @@ const CLICKS: Partial<Record<ToolkitApiTool, string>> = {
   'multipage-tiff': 'tiff-download',
   'images-to-pdf': 'pdf-download',
   'tiff-split': 'tiffsplit-download',
+  'date-stamp': 'datestamp-download',
 }
 
 const example = computed(() => {

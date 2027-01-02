@@ -87,6 +87,9 @@ import { configureSchema as schema83 } from './schemas/gaussian-blur'
 import { configureSchema as schema84 } from './schemas/gif-edit'
 import { configureSchema as schema85 } from './schemas/vector-trace'
 import { configureSchema as schema86 } from './schemas/thumbhash'
+import { configureSchema as schema87 } from './schemas/svg-rasterize'
+import { configureSchema as schema88 } from './schemas/svg-optimize'
+import { configureSchema as schema89 } from './schemas/date-stamp'
 
 export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
   'exif-cleaner': schema0,
@@ -176,6 +179,9 @@ export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = 
   'gif-edit': schema84,
   'vector-trace': schema85,
   thumbhash: schema86,
+  'svg-rasterize': schema87,
+  'svg-optimize': schema88,
+  'date-stamp': schema89,
 }
 
 export function toolkitMethods(tool: ToolkitApiTool): ToolkitMethodDescriptor[] {

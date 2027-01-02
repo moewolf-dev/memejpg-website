@@ -38,6 +38,7 @@ import {
   isImageToolkitB34Enabled,
   isImageToolkitB35Enabled,
   isImageToolkitB36Enabled,
+  isImageToolkitB37Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -655,6 +656,13 @@ const router = createRouter({
           { path: '/tools/gif-edit', name: 'gif-edit', component: () => import('../../sub/gif-edit/views/GifEditView.vue') },
           { path: '/tools/vector-trace', name: 'vector-trace', component: () => import('../../sub/vector-trace/views/VectorTraceView.vue') },
           { path: '/tools/thumbhash', name: 'thumbhash', component: () => import('../../sub/thumbhash/views/ThumbhashView.vue') },
+        ]
+      : []),
+    ...(isImageToolkitB37Enabled()
+      ? [
+          { path: '/tools/svg-rasterize', name: 'svg-rasterize', component: () => import('../../sub/svg-rasterize/views/SvgRasterizeView.vue') },
+          { path: '/tools/svg-optimize', name: 'svg-optimize', component: () => import('../../sub/svg-optimize/views/SvgOptimizeView.vue') },
+          { path: '/tools/date-stamp', name: 'date-stamp', component: () => import('../../sub/date-stamp/views/DateStampView.vue') },
         ]
       : []),
     {

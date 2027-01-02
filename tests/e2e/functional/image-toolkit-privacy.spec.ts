@@ -5,7 +5,7 @@ import { expect, test, type BrowserContext, type Page } from '../helpers/base-te
 import { getMemoryPreconditionReason } from '../helpers/system-memory'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25/B26/B27/B28/B29/B30/B31/B32/B33/B34/B35/B36 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25/B26/B27/B28/B29/B30/B31/B32/B33/B34/B35/B36/B37 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the shared base fixture without third-party route blocking so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages (capture-safety and
@@ -346,6 +346,59 @@ async function settlePageInteractions(page: Page): Promise<void> {
   await page.waitForTimeout(500)
 }
 
+/** EXIF DateTimeOriginal + orientation 1 for the date-stamp privacy fixture. */
+function buildDateExifTiff(): Buffer {
+  const bytes: number[] = [0x49, 0x49, 42, 0, 8, 0, 0, 0]
+  const setU32 = (at: number, value: number) => {
+    bytes[at] = value & 0xff
+    bytes[at + 1] = (value >>> 8) & 0xff
+    bytes[at + 2] = (value >>> 16) & 0xff
+    bytes[at + 3] = (value >>> 24) & 0xff
+  }
+  const pad = () => {
+    if (bytes.length % 2) bytes.push(0)
+  }
+  bytes.push(...u16le(2))
+  bytes.push(...u16le(0x0112), ...u16le(3), ...u32le(1), ...u16le(1), ...u16le(0))
+  bytes.push(...u16le(0x8769), ...u16le(4), ...u32le(1))
+  const exifPatch = bytes.length
+  bytes.push(...u32le(0))
+  bytes.push(...u32le(0))
+  pad()
+  setU32(exifPatch, bytes.length)
+  bytes.push(...u16le(1))
+  bytes.push(...u16le(0x9003), ...u16le(2), ...u32le(20))
+  const datePatch = bytes.length
+  bytes.push(...u32le(0))
+  bytes.push(...u32le(0))
+  pad()
+  setU32(datePatch, bytes.length)
+  bytes.push(...asciiZ('2026:12:26 10:00:00'))
+  pad()
+  return Buffer.from(bytes)
+}
+
+async function canvasDateJpeg(page: Page): Promise<Buffer> {
+  const base64 = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 160
+    canvas.height = 100
+    const ctx = canvas.getContext('2d')!
+    ctx.fillStyle = '#336699'
+    ctx.fillRect(0, 0, 160, 100)
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(10, 10, 40, 30)
+    const blob = await new Promise<Blob>((resolve) => canvas.toBlob((value) => resolve(value!), 'image/jpeg', 0.92))
+    const bytes = new Uint8Array(await blob.arrayBuffer())
+    let text = ''
+    for (const byte of bytes) text += String.fromCharCode(byte)
+    return btoa(text)
+  })
+  const jpeg = Buffer.from(base64, 'base64')
+  const exif = jpegSegment(0xe1, Buffer.concat([Buffer.from('Exif\0\0', 'binary'), buildDateExifTiff()]))
+  return Buffer.concat([jpeg.subarray(0, 2), exif, jpeg.subarray(2)])
+}
+
 async function clickDownload(page: Page, testId: string): Promise<string> {
   const downloadPromise = page.waitForEvent('download')
   await page.getByTestId(testId).click()
@@ -357,11 +410,11 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
 
 
 /**
- * The 87-tool audit is split into two tests (39 + 48 tools) so each Chromium/Firefox/
+ * The 90-tool audit is split into two tests (39 + 51 tools) so each Chromium/Firefox/
  * WebKit test stays inside the 600 s ceiling. Each test owns one browser context/page
  * and runs its tools serially with its own control-page baseline, wait windows,
  * process/download assertions and full-segment leak scan. Segment 2 additionally
- * performs the combined cross-segment leak scan and enforces exact 39 + 48 = 87
+ * performs the combined cross-segment leak scan and enforces exact 39 + 51 = 90
  * coverage.
  * The built-in page/context fixtures preserve each Playwright project's baseURL and
  * headless browser settings. Automatic tracing/screenshots/video are disabled globally
@@ -459,6 +512,9 @@ const SEGMENT_TWO_TOOLS = [
   'gif-edit',
   'vector-trace',
   'thumbhash',
+  'svg-rasterize',
+  'svg-optimize',
+  'date-stamp',
 ] as const
 
 const ALL_TOOLS = [...SEGMENT_ONE_TOOLS, ...SEGMENT_TWO_TOOLS] as const
@@ -552,7 +608,7 @@ async function runPrivacySegment(
   // Coverage must reach every tool in this segment (no early-return false pass).
   expect(processedTools, `${segmentLabel}: processed tools must match the expected segment coverage`).toEqual([...expectedTools])
   expect(processedTools, `${segmentLabel}: exact segment tool count`).toHaveLength(expectedTools.length)
-  expect(expectedTools, `${segmentLabel}: segment size`).toHaveLength(segmentLabel === 'segment-1' ? 39 : 48)
+  expect(expectedTools, `${segmentLabel}: segment size`).toHaveLength(segmentLabel === 'segment-1' ? 39 : 51)
   expect(new Set(processedTools).size, `${segmentLabel}: no duplicate tools`).toBe(expectedTools.length)
   expect(processingSummary, `${segmentLabel}: every tool has a processing summary`).toHaveLength(expectedTools.length)
 
@@ -577,9 +633,9 @@ function verifyCrossSegmentAudit(): void {
   if (!segmentOne || !segmentTwo) throw new Error('cross-segment privacy audit is incomplete')
   expect(completedSegments.size, 'exactly two privacy segments').toBe(2)
   const tools = [...segmentOne.tools, ...segmentTwo.tools]
-  expect(tools, 'cross-segment tools must cover all 87 in order').toEqual([...ALL_TOOLS])
-  expect(tools, 'cross-segment total tool count').toHaveLength(87)
-  expect(new Set(tools).size, 'cross-segment unique tools').toBe(87)
+  expect(tools, 'cross-segment tools must cover all 90 in order').toEqual([...ALL_TOOLS])
+  expect(tools, 'cross-segment total tool count').toHaveLength(90)
+  expect(new Set(tools).size, 'cross-segment unique tools').toBe(90)
   const requests = [...segmentOne.requests, ...segmentTwo.requests]
   const frames = [...segmentOne.frames, ...segmentTwo.frames]
   const markers = [...segmentOne.markers, ...segmentTwo.markers]
@@ -2920,9 +2976,78 @@ async function runSegmentTwoTools(ctx: PrivacySegmentContext): Promise<void> {
   await clickDownload(page, 'thumbhash-download')
   await page.waitForTimeout(AFTER_DOWNLOAD_MS)
   await verifyToolPhase('thumbhash', 'thash:nav', 'thash:process')
+
+  // 88. B37 svg-rasterize (strict static SVG subset to transparent PNG)
+  audit.setPhase('svgraster:nav')
+  await page.goto('/tools/svg-rasterize?lang=en', { waitUntil: 'domcontentloaded' })
+  await waitForToolApi(page, 'memejpgSvgRasterize')
+  await page.waitForTimeout(SETTLE_MS)
+  await settlePageInteractions(page)
+  const svgrasterFile = `secret-svgraster-${nonce}.svg`
+  const svgrasterSvg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 12"><rect width="8" height="12" fill="#ff0000"/><rect x="8" width="8" height="12" fill="#0000ff" fill-opacity="0.5"/></svg>`)
+  allMarkers.push(svgrasterFile, nonce)
+  allSources.push(svgrasterSvg)
+  audit.setPhase('svgraster:process')
+  await page.getByTestId('svgraster-file-input').setInputFiles({ name: svgrasterFile, mimeType: 'image/svg+xml', buffer: svgrasterSvg })
+  const svgrasterStarted = await page.evaluate(() =>
+    (window as unknown as { memejpgSvgRasterize: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgSvgRasterize.v1.process(),
+  )
+  expect(svgrasterStarted.ok).toBe(true)
+  expect(svgrasterStarted.ok, 'svgrasterStarted process started').toBe(true)
+  if (!svgrasterStarted.ok || !svgrasterStarted.value) throw new Error('svgrasterStarted process did not return a job')
+  await waitForJob(page, 'memejpgSvgRasterize', svgrasterStarted.value.jobId)
+  await clickDownload(page, 'svgraster-download')
+  await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+  await verifyToolPhase('svg-rasterize', 'svgraster:nav', 'svgraster:process')
+
+  // 89. B37 svg-optimize (strict static SVG cleanup, idempotence and render equivalence)
+  audit.setPhase('svgopt:nav')
+  await page.goto('/tools/svg-optimize?lang=en', { waitUntil: 'domcontentloaded' })
+  await waitForToolApi(page, 'memejpgSvgOptimize')
+  await page.waitForTimeout(SETTLE_MS)
+  await settlePageInteractions(page)
+  const svgoptFile = `secret-svgopt-${nonce}.svg`
+  const svgoptSvg = Buffer.from(`<?xml version="1.0"?><!-- ${nonce} --><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 12"><g fill="#000000" fill-opacity="1"><rect width="16" height="12" fill="black"/><rect x="2" y="2" width="12" height="8" fill="#ff0000"/></g></svg>`)
+  allMarkers.push(svgoptFile, nonce)
+  allSources.push(svgoptSvg)
+  audit.setPhase('svgopt:process')
+  await page.getByTestId('svgopt-file-input').setInputFiles({ name: svgoptFile, mimeType: 'image/svg+xml', buffer: svgoptSvg })
+  const svgoptStarted = await page.evaluate(() =>
+    (window as unknown as { memejpgSvgOptimize: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgSvgOptimize.v1.process(),
+  )
+  expect(svgoptStarted.ok).toBe(true)
+  expect(svgoptStarted.ok, 'svgoptStarted process started').toBe(true)
+  if (!svgoptStarted.ok || !svgoptStarted.value) throw new Error('svgoptStarted process did not return a job')
+  await waitForJob(page, 'memejpgSvgOptimize', svgoptStarted.value.jobId)
+  await clickDownload(page, 'svgopt-download')
+  await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+  await verifyToolPhase('svg-optimize', 'svgopt:nav', 'svgopt:process')
+
+  // 90. B37 date-stamp (real EXIF DateTimeOriginal, orientation, pixel stamp and metadata strip)
+  audit.setPhase('datestamp:nav')
+  await page.goto('/tools/date-stamp?lang=en', { waitUntil: 'domcontentloaded' })
+  await waitForToolApi(page, 'memejpgDateStamp')
+  await page.waitForTimeout(SETTLE_MS)
+  await settlePageInteractions(page)
+  const datestampFile = `secret-datestamp-${nonce}.jpg`
+  const datestampJpeg = await canvasDateJpeg(page)
+  allMarkers.push(datestampFile, nonce)
+  allSources.push(datestampJpeg)
+  audit.setPhase('datestamp:process')
+  await page.getByTestId('datestamp-file-input').setInputFiles({ name: datestampFile, mimeType: 'image/jpeg', buffer: datestampJpeg })
+  const datestampStarted = await page.evaluate(() =>
+    (window as unknown as { memejpgDateStamp: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgDateStamp.v1.process(),
+  )
+  expect(datestampStarted.ok).toBe(true)
+  expect(datestampStarted.ok, 'datestampStarted process started').toBe(true)
+  if (!datestampStarted.ok || !datestampStarted.value) throw new Error('datestampStarted process did not return a job')
+  await waitForJob(page, 'memejpgDateStamp', datestampStarted.value.jobId)
+  await clickDownload(page, 'datestamp-download')
+  await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+  await verifyToolPhase('date-stamp', 'datestamp:nav', 'datestamp:process')
 }
 
-test.describe('image toolkit privacy audit (B1–B36, 87 tools, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1–B37, 90 tools, unblocked requests)', () => {
   test('segment 1/2 (tools 1–39): navigation stays within control-page baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
     const memoryReason = getMemoryPreconditionReason({ maxAgeMs: 0 })
     test.skip(memoryReason !== null, memoryReason ?? '')
@@ -2930,7 +3055,7 @@ test.describe('image toolkit privacy audit (B1–B36, 87 tools, unblocked reques
     await runPrivacySegment(page, context, 'segment-1', SEGMENT_ONE_TOOLS, runSegmentOneTools)
   })
 
-  test('segment 2/2 (tools 40–87): navigation stays within control-page baseline; import→process→download sends no image data, metadata, file name or new telemetry; cross-segment leak scan', async ({ page, context }) => {
+  test('segment 2/2 (tools 40–90): navigation stays within control-page baseline; import→process→download sends no image data, metadata, file name or new telemetry; cross-segment leak scan', async ({ page, context }) => {
     const memoryReason = getMemoryPreconditionReason({ maxAgeMs: 0 })
     test.skip(memoryReason !== null, memoryReason ?? '')
     test.setTimeout(600_000)
