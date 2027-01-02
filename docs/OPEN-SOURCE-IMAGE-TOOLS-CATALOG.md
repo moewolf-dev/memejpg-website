@@ -4,11 +4,12 @@
 
 本清单是 `docs/OPEN-SOURCE-IMAGE-TOOLS-KICKOFF-2026-12-26.md` 第 2 步的存档，先于首批开发完成。机器可读版本见 [`open-source-image-tools-catalog.json`](./open-source-image-tools-catalog.json)（含每项完整上游、tag/commit、许可证、依赖许可、入口与验证字段）。
 
-## 交付状态（2027-01-02，B36 验收回填）
+## 交付状态（2027-01-02，B37 验收回填）
 
-- 正式计数：**独立新增 87 / 100 工具、清单目录项 89 / 100**。
-- 最新批次 **B36** 交付 **#74 GIF 动画编辑（`gif-edit`）**、**#79 图片转 SVG 矢量轮廓（`vector-trace`）**、**#81 生成 ThumbHash 占位符（`thumbhash`）**，按用户口径计 **3 款新增工具 / 3 项清单目录项**；B36 集成/测试/文档更新、保留 2976 项旧八语条目、`test.describe` 与三款状态/详情重复标识修复为 `-details`（保留断言）、VForm/VSwitch 与 virtual-scroll/selection-control-group 等 vendor 容量拆分、最小 Vuetify date shim 及 B36 新增站点文案均**不**计为额外工具。
-- B36 产品提交 `390850d8d030e83ddc5fcea6a7c777923f590c57`（父 `79bf86025cf6933bfb5b5ba446e54dc9616d0763`）；生产验收版本同此提交。CI **53245998349** / Pages **3d793cf4-3270-4e8e-80a2-4da352293928** 成功，官网入口 `index-CsOmU_XK.js` 两轮一致且 `sitemap.xml` 完全匹配；三引擎 **87 工具**隐私（处理阶段无泄漏/无第三方请求/无写入；9 款工具加载同源 Worker 的 GET 请求明确记录，不宣称零请求；跨段泄漏 0）、单 worker 禁截图/视频/trace 冷回归 994 通过/236 跳过（219 视觉保护 + 17 既有，跳过不计通过）、保留 2976 旧八语条目（新增 48 项，共 378 键 / 3024 值）与容量结构优化、回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B36 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §20。
+- 正式计数：**独立新增 90 / 100 工具、清单目录项 92 / 100**。
+- 最新批次 **B37** 交付 **#16 SVG 转高清透明 PNG（`svg-rasterize`）**、**#17 SVG 压缩与安全清理（`svg-optimize`）**、**#71 照片日期戳水印（`date-stamp`）**，按用户口径计 **3 款新增工具 / 3 项清单目录项**；B37 集成/测试/文档更新、保留 3024 项旧八语条目（新增 48 项，共 384 键 / 3072 值）、将 `src/shims/vuetify-{color-utils,divider,progress-circular,table}.ts` 恢复为与 HEAD 逐字一致（保留 APCA 前景色选择、主题类、命名尺寸、线宽与进度状态）、真正延迟加载非 fit 专用 `vuetify-progress-circular` 与 image-fit `AutomationDialog`、route-bundles 嵌套动态导入闭包测试辅助修正（未放宽断言/门禁）及 B37 站点/工具文案均**不**计为额外工具。
+- B37 产品提交 `f450794b7cc34444c5335d8ce8eb62a879c2c45e`（父 `3e9f9d6ace403b0156429c2cd87d11d335c24152`）；生产验收版本同此提交。CI **53279286206** / Pages **53ffb27f-6891-4fa4-9427-1a3f8c3d1e4d** 成功，生产入口 `index-QZM0LULf.js` 两轮一致；生产实测 **13/13** 覆盖三款真实导入→处理→下载与 SW 隔离；三款冷加载 JS gzip：`svg-rasterize` **171,552 B**、`svg-optimize` **172,890 B**、`date-stamp` **181,148 B**；93 路由，总 JS gzip **960,050 / 972,800 B**；1804 单测，228 三引擎专项，23 离线路由，6 恢复。修复分组数后全量回归 **1,004 通过 / 236 跳过（219 截图保护 + 17 既有）/ 2 失败**，失败的 WebKit 两组以同快照原断言重测 **2/2 通过**（不得写成一次全绿）。三引擎隐私审计保留复核记录：首轮 WebKit `frames-to-gif` 两次 GA POST 未命中标记；后续锐化（`unsharp-mask`）导航出现 `www.google.com` 偏离对照，均经复核，根因未定；最终三引擎各 **90** 款工具处理阶段无第三方请求或写入、跨组泄漏 **0**，未放宽门禁。回滚参考 B36 台账 `3e9f9d6ace403b0156429c2cd87d11d335c24152` / Pages `c398e8a2-8a25-4ce1-a64d-daed80319403`。
+- B36 历史验收记录保留：产品提交 `390850d8d030e83ddc5fcea6a7c777923f590c57`（父 `79bf86025cf6933bfb5b5ba446e54dc9616d0763`）；CI **53245998349** / Pages **3d793cf4-3270-4e8e-80a2-4da352293928**，详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B36/B37 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §20/§21。
 - 本清单其余条目的候选上游/差异/复杂度为 2026-12-26 预开发存档；实际已交付范围以进度台账为准。
 
 ## 约束与边界
@@ -250,6 +251,7 @@
 - **与现有站点差异**：现有证件照/头像工具仅把 SVG 当普通图片解码到固定画布；无矢量源高分辨率导出。
 - **复杂度**：中　**隐私/资源风险**：高：SVG 不可执行脚本但可能含外部引用；resvg 默认不加载远程资源；需限制 SVG 大小/嵌套/字体并禁用外部资源。
 - **优先级**：P1　**建议批次**：B3
+- **交付状态**：**已交付（B37，2027-01-02）** — `/tools/svg-rasterize`，`window.memejpgSvgRasterize.v1`；固定上游参考 `yisibl/resvg-js` **MPL-2.0** `@resvg/resvg-wasm@2.6.2` / tag `v2.6.2` / commit `9ca058462ac529120c8cc84ddcd6fef644cc5406`（附带 `linebender/resvg` **Apache-2.0** `v0.51.0` / commit `b923c756ac3fbbbac9d456a1485bdd8158438b7f`）实际概念入口 `await initWasm(wasmUrl); new Resvg(svgText, { fitTo: { mode: "width", value: width }, background }).render().asPng()`（仅概念参考，不复制代码）；独立纯 TS 严格静态 SVG 子集解析/重建/光栅化：仅接受 `svg/g/path/rect/circle/ellipse/line/polyline/polygon`（`title`/`desc`/`metadata` 与注释忽略/丢弃），拒绝脚本、事件、外链/href/use/image/foreignObject、CSS/style/class、渐变/滤镜/裁剪/蒙版、动画/SMIL、文本、DTD/实体/CDATA、未知命名空间、transform 与不支持颜色语法；保持 viewBox 比例，`width` 1–4096（默认 512）、`scale` 0.1–8（默认 1，输出宽度 `round(width×scale)`）、`background` 透明或 `#rgb/#rrggbb`；支持 nonzero/evenodd 填充（含孔洞）、描边（距离场，显著角点 miter/bevel 连接多边形近似）、填充/描边/组透明度与完整 `M/L/H/V/C/S/Q/T/A/Z` 路径规范化；4×4 超采样 straight-alpha source-over 合成，经 `encodeRgbaPng` 输出无元数据 RGBA PNG（透明像素 `rgba(0,0,0,0)`）；限制 2 MiB 输入、深度 16、5000 节点、每节点 32 属性、100,000 路径指令、500,000 坐标、100,000 多边形点、200,000,000 采样运算、4096 px 边、8,000,000 像素、20 MiB 输出；受限可取消 module Worker 在成功/错误/取消/超时后终止，错误 `SVGRASTER-*`，输出 `<base>-raster.png`；不是完整 SVG 渲染器（不插 DOM、不用 innerHTML、不加载外部资源、无 resvg/WASM/CDN/运行时依赖）；只计这一款工具/一项清单目录项（累计 90/100 新增工具、92/100 清单目录项）。
 
 #### 17. SVG 压缩与安全清理（`svg-optimize`）
 
@@ -260,6 +262,7 @@
 - **与现有站点差异**：无；现有工具不处理 SVG 文本/属性优化。
 - **复杂度**：中　**隐私/资源风险**：高：SVG 不可执行脚本；解析/输出文本需 DOMPurify 或 SVGO 安全插件，禁止外链与事件属性。
 - **优先级**：P1　**建议批次**：B4
+- **交付状态**：**已交付（B37，2027-01-02）** — `/tools/svg-optimize`，`window.memejpgSvgOptimize.v1`；固定上游参考 `svg/svgo` **MIT** `svgo@4.1.0` / tag `v4.1.0` / commit `5765cbe4e0a930dca648c6b81d335b1522cd7375` 实际概念入口 `svgo/browser optimize(svg, { multipass: true, plugins: [...] })`（仅概念参考，不复制代码）；独立纯 TS 严格静态 SVG 子集结构优化/清理/重建：仅接受同款静态子集并移除 `title`/`desc`/`metadata` 与注释，拒绝脚本、事件、外链/href、CSS/嵌图、动画、DTD/实体、未知命名空间、transform 与不支持元素/属性（`SVGOPT-1003`）；去除元数据/标题/描述/注释、默认绘制属性（黑色填充、nonzero、透明度 1、无描边、线宽 1、butt/miter）、空组与无效图形，展开不透明度 1 组并保留不透明度 <1 组，路径规范化为绝对 `M/L/C/Q/A/Z`，按 `precision` 0–4（默认 3）四舍五入并输出紧凑 ASCII 白名单 XML；解析/重优化自身输出验证字节级幂等，通过共享光栅器比较原图/优化图（有界通道容差）验证渲染等价，失败闭锁 `SVGOPT-1002`；限制 2 MiB 输入、4 MiB 输出、深度 16、5000 节点、32 属性/节点、100,000 路径指令、500,000 坐标；受限可取消 module Worker 成功/错误/取消/超时后终止，错误 `SVGOPT-*`，输出 `<base>-optimized.svg`；不是完整 SVGO 插件移植（拒绝 transform/渐变/CSS/文本/滤镜/蒙版/外部引用而非近似；极低精度可能因渲染差异被拒绝）；无 svgo/CDN/运行时依赖；只计这一款工具/一项清单目录项（累计 90/100 新增工具、92/100 清单目录项）。
 
 #### 18. 响应式图片套图与 srcset 代码（`responsive-pack`）
 
@@ -839,6 +842,7 @@
 - **与现有站点差异**：无；与通用水印相比自动读取 EXIF 拍摄日期并可批量输出。
 - **复杂度**：中　**隐私/资源风险**：低：缺 EXIF 时用用户指定/当前日期需明确确认；本地处理。
 - **优先级**：P2　**建议批次**：B4
+- **交付状态**：**已交付（B37，2027-01-02）** — `/tools/date-stamp`，`window.memejpgDateStamp.v1`；固定上游参考 `MikeKovarik/exifr` **MIT** `exifr@7.1.3` / tag `v7.1.3` / commit `6cbf6e921688faf7723e1f2e0b9e672d1f0aa21c`（实际概念 `exifr.parse(file, ["DateTimeOriginal", "CreateDate"])`；本工具仅读取 `DateTimeOriginal`，不回退 `CreateDate`/`DateTime`/文件 mtime/当前日期）与 `TechStark/opencv-js` **Apache-2.0** `@techstark/opencv-js@5.0.0-release.1` / tag `v5.0.0-release.1` / commit `d6c1aa6ee58eba06a43514abe440aa3e736434ab`（对应 OpenCV `5.1.0` / commit `e4f78fbcf1a773fbed69e14500e8b734963eb585`，实际概念 `cv.putText + cv.addWeighted`；本工具用独立 3×5 位图字体与像素合成，不移植 OpenCV）；独立纯 TS 本地 JPEG 日期戳管线：1–20 张 JPEG（每张 ≤64 MiB；≤4096 px 边 / ≤4,000,000 px；非 JPEG `DATESTAMP-1003`）；严格校验真实 EXIF `DateTimeOriginal` 的 `YYYY:MM:DD HH:MM:SS` 格式与日历/闰年，不做时区换算、不推测时间；缺失或无效日期抛 `DATESTAMP-1008`，除非提供有效 `manualDate`（`YYYY-MM-DD`，兼容 `YYYY:MM:DD` 规范化）并显式 `confirmManualDate=true`，报告 `dateSource` 为 `exif` 或 `manual-confirmed`；先按 EXIF Orientation 1–8 应用方向（5–8 含浏览器自动旋转检测）；以仅支持数字与连字符的内置 3×5 位图字体绘制 `YYYY-MM-DD`，黑色描边 + 配置填充色写入真实像素；配置 `position` 四角（默认 bottom-right）、`fontSize` 8–128（默认 24，自动缩小）、`color` `#rgb/#rrggbb`（默认 `#ffffff`）、`opacity` 10–100（默认 85）、`quality` 50–100（默认 92）；Canvas 重编码 JPEG 后经 `stripJpegMetadata` 移除全部 EXIF/XMP/IPTC/ICC/注释；输出同名防冲突（`<base>-datestamp.jpg`、`-datestamp (1).jpg`…）、逐图下载与 store-only ZIP；过小无法容纳 1× 字形的图片 `DATESTAMP-1004`；受限可取消 module Worker 执行盖戳并在成功/错误/取消/超时后终止；错误 `DATESTAMP-*`；区别于通用文字水印与 `exif-rename`；无 exifr/OpenCV/WASM/CDN/运行时依赖；只计这一款工具/一项清单目录项（累计 90/100 新增工具、92/100 清单目录项）。
 
 
 ### 动画（3 项）

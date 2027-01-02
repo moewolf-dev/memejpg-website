@@ -3,17 +3,17 @@
   "generated_at": "2026-12-26T04:29:21.974Z",
   "delivery_status": {
     "as_of": "2027-01-02",
-    "latest_batch": "B36",
+    "latest_batch": "B37",
     "latest_items": [
-      74,
-      79,
-      81
+      16,
+      17,
+      71
     ],
-    "independent_new_tools": 87,
-    "catalog_items_delivered": 89,
-    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, collage locale/executor split, active-SW offline graph fill, B28 production cache hotfix, B29 diagnostics-copy/Firefox-test visibility fixes, B30 integration/test/doc updates, B31 integration/test/doc updates, B32 integration/test/doc updates, B33 integration/test/doc updates, B34 integration/test/doc updates, B35 integration/test/doc updates, value-for-value restoration of pre-existing eight-language site copy, VSelect lazy-loading split with the collage route, WebKit frames-to-gif GA diagnostics rerun (without claiming root-cause fix), test dev-server Vue devtools isolation, memory-preflight/capture-safety test hardening, non-/tools public-view chunk split, GIF LZW end-code boundary fix and regressions, fit-route catalog splitting, test fixture/assertion corrections (including B31 TIFF order DOM/alpha index/reflection premultiplied sample fixes, B32 PDF page-reference parsing/DOM order/JPEG color blocks/feather premultiplied sample fixes, B33 privacy 2×39 split/resource-count fixture fixes and B34 capture/memory preflight test guards), Pillow/CoreGraphics independent-decode/render validations and compatibility fixes, B36 integration/test/doc updates, preservation of the pre-existing 2976 eight-language site-catalog entries (with 48 new B36 values added for 378 keys / 3024 values), the test.describe and B36 status/details duplicate identifier fix to -details with assertions preserved, VForm/VSwitch vendor-reduction split, lazy virtual-scroll/selection-control-group shims, the minimal Vuetify date shim, and concise B36 site copy are not additional tools.",
-    "product_commit": "390850d8d030e83ddc5fcea6a7c777923f590c57",
-    "feature_commit": "390850d8d030e83ddc5fcea6a7c777923f590c57"
+    "independent_new_tools": 90,
+    "catalog_items_delivered": 92,
+    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, collage locale/executor split, active-SW offline graph fill, B28 production cache hotfix, B29 diagnostics-copy/Firefox-test visibility fixes, B30 integration/test/doc updates, B31 integration/test/doc updates, B32 integration/test/doc updates, B33 integration/test/doc updates, B34 integration/test/doc updates, B35 integration/test/doc updates, value-for-value restoration of pre-existing eight-language site copy, VSelect lazy-loading split with the collage route, WebKit frames-to-gif GA diagnostics rerun (without claiming root-cause fix), test dev-server Vue devtools isolation, memory-preflight/capture-safety test hardening, non-/tools public-view chunk split, GIF LZW end-code boundary fix and regressions, fit-route catalog splitting, test fixture/assertion corrections (including B31 TIFF order DOM/alpha index/reflection premultiplied sample fixes, B32 PDF page-reference parsing/DOM order/JPEG color blocks/feather premultiplied sample fixes, B33 privacy 2×39 split/resource-count fixture fixes and B34 capture/memory preflight test guards), Pillow/CoreGraphics independent-decode/render validations and compatibility fixes, B36 integration/test/doc updates, preservation of the pre-existing 2976 eight-language site-catalog entries (with 48 new B36 values added for 378 keys / 3024 values), the test.describe and B36 status/details duplicate identifier fix to -details with assertions preserved, VForm/VSwitch vendor-reduction split, lazy virtual-scroll/selection-control-group shims, the minimal Vuetify date shim, and concise B36 site copy are not additional tools. B37 integration/test/doc updates, preservation of the pre-existing 3024 eight-language site-catalog entries (with 48 new B37 values added for 384 keys / 3072 values), restoration of the Vuetify shims to exact HEAD (preserving APCA foreground selection, theme classes, named sizes, line widths and progress state), truly lazy-loaded non-fit vuetify-progress-circular and image-fit AutomationDialog chunks, the route-bundles nested dynamic-import closure test correction without weakening assertions, and concise B37 site/tool copy are not additional tools.",
+    "product_commit": "f450794b7cc34444c5335d8ce8eb62a879c2c45e",
+    "feature_commit": "f450794b7cc34444c5335d8ce8eb62a879c2c45e"
   },
   "method": "Upstream repos, tags, commits and licenses verified through GitHub REST API and npm registry; entries inspected in pinned package tarballs (2026-12-26).",
   "constraints": {
@@ -3200,7 +3200,13 @@
       "complexity": "中",
       "risk": "高：SVG 不可执行脚本但可能含外部引用；resvg 默认不加载远程资源；需限制 SVG 大小/嵌套/字体并禁用外部资源。",
       "priority": "P1",
-      "batch": "B3"
+      "batch": "B3",
+      "delivery_status": "delivered",
+      "delivered_batch": "B37",
+      "delivered_tool": "svg-rasterize",
+      "delivered_at": "2027-01-02",
+      "delivered_commit": "f450794b7cc34444c5335d8ce8eb62a879c2c45e",
+      "delivered_implementation": "independent pure-TypeScript strict static SVG subset rasterizer; accepts only svg/g/path/rect/circle/ellipse/line/polyline/polygon (title/desc/metadata and comments dropped/ignored); rejects scripts, events, href/xlink/use/image/foreignObject, CSS/style/class, gradients/filters/clips/masks, animation/SMIL, text, DTD/entities/CDATA, unknown namespaces, transform and unsupported colour syntax; viewBox aspect preserved with uniform mapping; config width integer 1..4096 (default 512), scale 0.1..8 (default 1, output width round(width*scale)), background transparent or #rgb/#rrggbb (default transparent); fills nonzero/evenodd including holes, strokes (distance-field with miter/bevel join polygons at significant corners), fill/stroke/group opacity; full path commands M/L/H/V/C/S/Q/T/A/Z normalized to absolute M/L/C/Q/A/Z; 4x4 supersampled coverage composited straight-alpha source-over and encoded as metadata-free RGBA PNG via encodeRgbaPng; limits 2 MiB input / depth 16 / 5000 nodes / 32 attributes per node / 100,000 path commands / 500,000 coordinates / 100,000 polygon points / 200,000,000 sample operations / 4096 px edge / 8,000,000 pixels / 20 MiB output; restricted cancellable module Worker terminated on success/error/cancel/timeout; errors SVGRASTER-*; output <base>-raster.png; not a full SVG renderer (no DOM insertion, innerHTML, external resources, WASM, resvg code, CDN or runtime dependency); upstream yisibl/resvg-js @resvg/resvg-wasm@2.6.2 MPL-2.0 tag v2.6.2 commit 9ca058462ac529120c8cc84ddcd6fef644cc5406 actual initWasm(wasmUrl) + new Resvg(svgText,{fitTo:{mode:'width',value:width},background}).render().asPng(); bundled linebender/resvg Apache-2.0 v0.51.0 commit b923c756ac3fbbbac9d456a1485bdd8158438b7f; independent implementation"
     },
     {
       "id": 17,
@@ -3235,7 +3241,13 @@
       "complexity": "中",
       "risk": "高：SVG 不可执行脚本；解析/输出文本需 DOMPurify 或 SVGO 安全插件，禁止外链与事件属性。",
       "priority": "P1",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B37",
+      "delivered_tool": "svg-optimize",
+      "delivered_at": "2027-01-02",
+      "delivered_commit": "f450794b7cc34444c5335d8ce8eb62a879c2c45e",
+      "delivered_implementation": "independent pure-TypeScript strict static SVG subset structural optimizer and cleaner; accepts same validated static subset svg/g/path/rect/circle/ellipse/line/polyline/polygon (title/desc/metadata/comments removed); rejects scripts/events/links/href/CSS/images/animation/DTD/entities/unknown namespaces/transform/unsupported elements and attributes with SVGOPT-1003; removes metadata/title/desc/comments, default paint attributes (black fill, nonzero fill-rule, opacity 1, no stroke, stroke-width 1, butt/miter), empty groups and no-op shapes, flattens opacity-1 groups while retaining opacity<1 groups, canonicalizes path commands to absolute M/L/C/Q/A/Z, rounds numbers with precision integer 0..4 (default 3), emits compact ASCII whitelist XML; verifies byte-identical idempotence by re-parsing/re-optimizing own output and render equivalence by rasterizing original/optimized through shared strict rasterizer with bounded channel tolerance, failing closed SVGOPT-1002; limits 2 MiB input / 4 MiB output / depth 16 / 5000 nodes / 32 attributes per node / 100,000 path commands / 500,000 coordinates; restricted cancellable module Worker terminated on success/error/cancel/timeout; errors SVGOPT-*; output <base>-optimized.svg; not a full SVGO plugin port (rejects transforms/gradients/CSS/text/filters/masks/external refs rather than approximating; low precision can reject render divergence); upstream svg/svgo svgo@4.1.0 MIT tag v4.1.0 commit 5765cbe4e0a930dca648c6b81d335b1522cd7375 actual svgo/browser optimize(svg,{multipass:true,plugins:[...]}) concept only; no svgo/CDN/runtime dependency"
     },
     {
       "id": 18,
@@ -5769,7 +5781,13 @@
       "complexity": "中",
       "risk": "低：缺 EXIF 时用用户指定/当前日期需明确确认；本地处理。",
       "priority": "P2",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B37",
+      "delivered_tool": "date-stamp",
+      "delivered_at": "2027-01-02",
+      "delivered_commit": "f450794b7cc34444c5335d8ce8eb62a879c2c45e",
+      "delivered_implementation": "independent pure-TypeScript local JPEG photo date-stamp pipeline; accepts 1..20 JPEG files <=64 MiB each <=4096 px edge <=4,000,000 pixels (non-JPEG DATESTAMP-1003); reads only real JPEG EXIF DateTimeOriginal with strict YYYY:MM:DD HH:MM:SS format and calendar/leap-year validation, no CreateDate/DateTime/file-mtime/current-date fallback and no timezone conversion; missing or invalid dates throw DATESTAMP-1008 unless valid manualDate YYYY-MM-DD (or YYYY:MM:DD normalized) and explicit confirmManualDate=true, reporting dateSource exif or manual-confirmed; applies EXIF Orientation 1..8 before stamping with browser auto-orientation detection for 5..8; renders YYYY-MM-DD with a built-in 3x5 bitmap font (digits/hyphen only) plus black outline and configured fill into real pixels; config position top-left/top-right/bottom-left/bottom-right (default bottom-right), fontSize 8..128 (default 24, auto-shrinks), color #rgb/#rrggbb (default #ffffff), opacity 10..100 (default 85), quality 50..100 (default 92); canvas JPEG re-encode then stripJpegMetadata removes all EXIF/XMP/IPTC/ICC/comments; unique output names (<base>-datestamp.jpg, -datestamp (1).jpg ...), per-file download and store-only ZIP; small images that cannot fit 1x glyphs fail DATESTAMP-1004; restricted cancellable module Worker for stamping terminated on success/error/cancel/timeout; errors DATESTAMP-*; not a generic text watermark or rename tool; upstream MikeKovarik/exifr exifr@7.1.3 MIT tag v7.1.3 commit 6cbf6e921688faf7723e1f2e0b9e672d1f0aa21c (exifr.parse(file,['DateTimeOriginal','CreateDate']) concept; this tool reads only DateTimeOriginal) and TechStark/opencv-js @techstark/opencv-js@5.0.0-release.1 Apache-2.0 tag v5.0.0-release.1 commit d6c1aa6ee58eba06a43514abe440aa3e736434ab / OpenCV 5.1.0 commit e4f78fbcf1a773fbed69e14500e8b734963eb585 (cv.putText + cv.addWeighted concept; bitmap font/compositor is independent); no exifr/OpenCV/WASM/CDN/runtime dependency"
     },
     {
       "id": 72,
