@@ -274,6 +274,10 @@ export default defineConfig({
           if (/\/sub\/(?:document-photo-resizer|social-avatar-maker)\/i18n\//.test(id)) return undefined
           if (/\/sub\/(?:image-fit-tools|document-photo-resizer|social-avatar-maker)\//.test(id)) return 'ImageFitWorkbench'
           if (SITE_PUBLIC_VIEW.test(id) || SITE_AUTH_VIEW.test(id)) return 'site-public'
+          // VSelect is only used by the lazy collage route; keep it (and its exclusive
+          // dependency tree) out of the initial vendor chunk so every route/first-paint
+          // does not download it. Shared Vuetify primitives stay in vendor.
+          if (/\/node_modules\/vuetify\/lib\/components\/VSelect\//.test(id)) return undefined
           if (id.includes('/node_modules/vuetify/') || id.includes('/node_modules/@vue/') || id.includes('/node_modules/vue/')) return 'vendor'
           return undefined
         },

@@ -129,7 +129,10 @@ sub/<slug>/
 | `sub/png-palette-quantize/` | `/tools/png-palette-quantize` | 真实索引色 PNG（色型 3/PLTE/tRNS）：2–256 色、保留/二值/白底策略、有损预览与受限可取消 Worker，`window.memejpgPngPaletteQuantize.v1` |
 | `sub/frames-to-gif/` | `/tools/frames-to-gif` | 等尺寸序列图合成动画 GIF：顺序/帧延时/循环/透明或底色、无残影本地调色板、受限 Worker，`window.memejpgFramesToGif.v1` |
 | `sub/pixel-grid/` | `/tools/pixel-grid` | 像素网格预览与标尺 PNG：原始坐标/RGBA 检查、对齐网格刻度与位图标签、棋盘格透明、非简单放大或九宫格，`window.memejpgPixelGrid.v1` |
-| `sub/image-toolkit/` | （共享模块） | B1–B34 八十一个图片工具共享的纯逻辑、浏览器管线、批量队列、按工具懒加载 i18n 与 MCP 页面 API |
+| `sub/png-lossless-optimize/` | `/tools/png-lossless-optimize` | 真无损 PNG 优化（静态 8 位 RGB/RGBA）：严格块/CRC/zlib/Adler-32 校验、五种滤镜反滤波重选与重压缩、保留全部非 IDAT 元数据并提示隐私、未缩小时返回原件，`window.memejpgPngLosslessOptimize.v1` |
+| `sub/blur-background/` | `/tools/blur-background` | 模糊背景画布：清晰完整 contain 前景 + cover 裁切可分离高斯模糊背景、显式底色与 Alpha 合成、非纯色/透明补边，`window.memejpgBlurBackground.v1` |
+| `sub/gaussian-blur/` | `/tools/gaussian-blur` | 全图可分离高斯模糊：sigma/radius/clamp-reflect-wrap 边界、预乘 Alpha 防渗色、非运动模糊/锐化/中值，`window.memejpgGaussianBlur.v1` |
+| `sub/image-toolkit/` | （共享模块） | B1–B35 八十四个图片工具共享的纯逻辑、浏览器管线、批量队列、按工具懒加载 i18n 与 MCP 页面 API |
 
 ## 上线前检查
 
@@ -157,7 +160,7 @@ npx playwright test --project=chromium --project=chromium-preview
 
 - **macOS** 使用 `memory_pressure -Q` 的 free percentage（回退 `vm_stat` 的 free+inactive+speculative+purgeable），**不直接用 `os.freemem()` 作为主判断**（macOS 文件缓存会让 `os.freemem()` 仅显示几十 MB，但实际可用 70%）；**Linux** 读取 `/proc/meminfo` 的 `MemAvailable`；其他平台回退 `os.freemem()`。
 - 默认最低可用内存 **1536 MiB**；可用 `TEST_MIN_AVAILABLE_MEMORY_MIB=<MiB>` 调整（`0` 仅用于显式关闭检查，不推荐）。`npm run check:memory` 可单独查看当前快照；`npm run check` 首先执行该项。
-- **Playwright**：`tests/e2e/global-setup.ts` 在任何浏览器启动前检查，不足时直接以明确的 `Memory precondition failed` 环境错误退出（不启动浏览器、不产生误判失败）；`tests/e2e/performance/route-bundles.spec.ts`、`tests/e2e/performance/first-paint.spec.ts`、`queue.spec.ts`、`memory.spec.ts`、`tests/e2e/functional/stress.spec.ts` 和 81 工具隐私长测在用例开头再次检查，运行中内存下降时用 `test.skip` 带原因跳过。
+- **Playwright**：`tests/e2e/global-setup.ts` 在任何浏览器启动前检查，不足时直接以明确的 `Memory precondition failed` 环境错误退出（不启动浏览器、不产生误判失败）；`tests/e2e/performance/route-bundles.spec.ts`、`tests/e2e/performance/first-paint.spec.ts`、`queue.spec.ts`、`memory.spec.ts`、`tests/e2e/functional/stress.spec.ts` 和 84 工具隐私长测在用例开头再次检查，运行中内存下降时用 `test.skip` 带原因跳过。
 - **Vitest**：`tests/helpers/vitest-memory-setup.ts` 在单测前执行同样预检。
 - **共享 fixture**：所有 78 个 E2E spec 要么导入 `tests/e2e/helpers/test.ts`，要么（离线/隐私）导入 `tests/e2e/helpers/base-test.ts`；`scripts/check-test-hygiene.mjs` 禁止新 spec 直接导入 `@playwright/test`，保证未开发功能自动继承捕获安全和内存/环境约束。
 - 单元回归：`tests/unit/system-memory.spec.ts` 覆盖 `memory_pressure`/`vm_stat`/`/proc/meminfo` 解析、阈值覆盖与预检失败信息。

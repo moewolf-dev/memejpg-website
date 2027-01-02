@@ -81,6 +81,9 @@ import { configureSchema as schema77 } from './schemas/sketch'
 import { configureSchema as schema78 } from './schemas/png-palette-quantize'
 import { configureSchema as schema79 } from './schemas/frames-to-gif'
 import { configureSchema as schema80 } from './schemas/pixel-grid'
+import { configureSchema as schema81 } from './schemas/png-lossless-optimize'
+import { configureSchema as schema82 } from './schemas/blur-background'
+import { configureSchema as schema83 } from './schemas/gaussian-blur'
 
 export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = {
   'exif-cleaner': schema0,
@@ -164,6 +167,9 @@ export const configureSchema: Record<ToolkitApiTool, Record<string, unknown>> = 
   'png-palette-quantize': schema78,
   'frames-to-gif': schema79,
   'pixel-grid': schema80,
+  'png-lossless-optimize': schema81,
+  'blur-background': schema82,
+  'gaussian-blur': schema83,
 }
 
 export function toolkitMethods(tool: ToolkitApiTool): ToolkitMethodDescriptor[] {

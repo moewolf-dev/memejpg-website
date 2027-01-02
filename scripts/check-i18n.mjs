@@ -45,6 +45,9 @@ import { sketchB33Catalog } from '../sub/sketch/i18n.ts'
 import { pngPaletteQuantizeB34Catalog } from '../sub/png-palette-quantize/i18n.ts'
 import { framesToGifB34Catalog } from '../sub/frames-to-gif/i18n.ts'
 import { pixelGridB34Catalog } from '../sub/pixel-grid/i18n.ts'
+import { pngLosslessOptimizeB35Catalog } from '../sub/png-lossless-optimize/i18n.ts'
+import { blurBackgroundB35Catalog } from '../sub/blur-background/i18n.ts'
+import { gaussianBlurB35Catalog } from '../sub/gaussian-blur/i18n.ts'
 import { validatePackedCatalog } from '../sub/image-fit-tools/i18n/packed.ts'
 
 import { expandFitCatalog, FIT_LOCALES } from '../sub/image-fit-tools/i18n/base.ts'
@@ -72,6 +75,9 @@ const sketchB33Messages = expandB28(sketchB33Catalog)
 const pngPaletteQuantizeB34Messages = expandB28(pngPaletteQuantizeB34Catalog)
 const framesToGifB34Messages = expandB28(framesToGifB34Catalog)
 const pixelGridB34Messages = expandB28(pixelGridB34Catalog)
+const pngLosslessOptimizeB35Messages = expandB28(pngLosslessOptimizeB35Catalog)
+const blurBackgroundB35Messages = expandB28(blurBackgroundB35Catalog)
+const gaussianBlurB35Messages = expandB28(gaussianBlurB35Catalog)
 
 /** Brand and format names legitimately stay as-is in every locale. */
 const LEFT_OVER_ALLOWLIST = new Set([
@@ -238,6 +244,9 @@ const toolDictionaries = [
   ['pngPaletteQuantizeB34', FIT_LOCALES, pngPaletteQuantizeB34Messages],
   ['framesToGifB34', FIT_LOCALES, framesToGifB34Messages],
   ['pixelGridB34', FIT_LOCALES, pixelGridB34Messages],
+  ['pngLosslessOptimizeB35', FIT_LOCALES, pngLosslessOptimizeB35Messages],
+  ['blurBackgroundB35', FIT_LOCALES, blurBackgroundB35Messages],
+  ['gaussianBlurB35', FIT_LOCALES, gaussianBlurB35Messages],
   ['docs', DOCS_LOCALES, docsMessages],
 ]
 
@@ -282,6 +291,9 @@ for (const [label, catalog] of [
   ['pngPaletteQuantizeB34', pngPaletteQuantizeB34Catalog],
   ['framesToGifB34', framesToGifB34Catalog],
   ['pixelGridB34', pixelGridB34Catalog],
+  ['pngLosslessOptimizeB35', pngLosslessOptimizeB35Catalog],
+  ['blurBackgroundB35', blurBackgroundB35Catalog],
+  ['gaussianBlurB35', gaussianBlurB35Catalog],
   ['docs', DOCS_CATALOG],
 ]) for (const problem of validatePackedCatalog(catalog, SITE_LOCALES.length)) problems.push(`${label}: ${problem}`)
 const lazyDocs = JSON.parse(readFileSync(new URL('../public/docs-i18n.json', import.meta.url), 'utf8'))

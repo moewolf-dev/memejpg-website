@@ -31,6 +31,9 @@ import { sketchB33Catalog } from '../../sub/sketch/i18n'
 import { pngPaletteQuantizeB34Catalog } from '../../sub/png-palette-quantize/i18n'
 import { framesToGifB34Catalog } from '../../sub/frames-to-gif/i18n'
 import { pixelGridB34Catalog } from '../../sub/pixel-grid/i18n'
+import { pngLosslessOptimizeB35Catalog } from '../../sub/png-lossless-optimize/i18n'
+import { blurBackgroundB35Catalog } from '../../sub/blur-background/i18n'
+import { gaussianBlurB35Catalog } from '../../sub/gaussian-blur/i18n'
 
 describe('packed catalogs', () => {
   it('keeps all shipped catalogs free of delimiter conflicts and balanced across eight locales', () => {
@@ -62,6 +65,9 @@ describe('packed catalogs', () => {
       pngPaletteQuantizeB34Catalog,
       framesToGifB34Catalog,
       pixelGridB34Catalog,
+      pngLosslessOptimizeB35Catalog,
+      blurBackgroundB35Catalog,
+      gaussianBlurB35Catalog,
       DOCS_CATALOG,
     ]) {
       expect(validatePackedCatalog(catalog)).toEqual([])

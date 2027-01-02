@@ -113,6 +113,9 @@ const ROWS: Array<[number, string, string, string?]> = [
   [102, 'pngPaletteQuantize', 'mdi-palette'],
   [103, 'framesToGif', 'mdi-image-multiple-outline'],
   [104, 'pixelGrid', 'mdi-view-grid-plus'],
+  [105, 'pngLosslessOptimize', 'mdi-file-image'],
+  [106, 'blurBackground', 'mdi-image-filter-hdr'],
+  [107, 'gaussianBlur', 'mdi-image-filter-hdr'],
 ]
 
 export const tools: Tool[] = ROWS.map(([id, key, icon, target]) => ({

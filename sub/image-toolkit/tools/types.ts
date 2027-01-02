@@ -51,6 +51,9 @@ export type B14Tool =
   | 'png-palette-quantize'
   | 'frames-to-gif'
   | 'pixel-grid'
+  | 'png-lossless-optimize'
+  | 'blur-background'
+  | 'gaussian-blur'
 
 export interface B14Config {
   centerX?: number
@@ -123,6 +126,8 @@ export interface B14Config {
   loop?: number
   scale?: number
   labelEvery?: number
+  sigma?: number
+  boundary?: string
 }
 
 export interface B14Entry {

@@ -5,7 +5,7 @@ import { expect, test, type BrowserContext, type Page } from '../helpers/base-te
 import { getMemoryPreconditionReason } from '../helpers/system-memory'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25/B26/B27/B28/B29/B30/B31/B32/B33/B34 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25/B26/B27/B28/B29/B30/B31/B32/B33/B34/B35 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the shared base fixture without third-party route blocking so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages (capture-safety and
@@ -357,11 +357,11 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
 
 
 /**
- * The 81-tool audit is split into two tests (39 + 42 tools) so each Chromium/Firefox/
+ * The 84-tool audit is split into two tests (39 + 45 tools) so each Chromium/Firefox/
  * WebKit test stays inside the 600 s ceiling. Each test owns one browser context/page
  * and runs its tools serially with its own control-page baseline, wait windows,
  * process/download assertions and full-segment leak scan. Segment 2 additionally
- * performs the combined cross-segment leak scan and enforces exact 39 + 42 = 81
+ * performs the combined cross-segment leak scan and enforces exact 39 + 45 = 84
  * coverage.
  * The built-in page/context fixtures preserve each Playwright project's baseURL and
  * headless browser settings. Automatic tracing/screenshots/video are disabled globally
@@ -453,6 +453,9 @@ const SEGMENT_TWO_TOOLS = [
   'png-palette-quantize',
   'frames-to-gif',
   'pixel-grid',
+  'png-lossless-optimize',
+  'blur-background',
+  'gaussian-blur',
 ] as const
 
 const ALL_TOOLS = [...SEGMENT_ONE_TOOLS, ...SEGMENT_TWO_TOOLS] as const
@@ -518,6 +521,17 @@ async function runPrivacySegment(
     const processNetwork = processRequests.filter(isNetworkRequest)
     const thirdParty = thirdPartyHosts(processRequests, originHost)
     const writes = processNetwork.filter((entry) => entry.method !== 'GET')
+    // Diagnose unexpected network activity before the hard failure. Never log payloads.
+    if (thirdParty.length || writes.length) {
+      const suspicious = processNetwork.filter((entry) => entry.method !== 'GET' || hostOf(entry.url) !== originHost)
+      const markerHits = leakHits(suspicious, audit.framesInPhase(processPhase), allMarkers, allSources).length
+      const observed = suspicious.map(({ url, method, resourceType, body }) => {
+        const parsed = new URL(url)
+        const event = parsed.searchParams.get('en') ?? new URLSearchParams(body.toString('utf8', 0, 2048)).get('en')
+        return { method, resourceType, pageView: event === 'page_view', collect: parsed.pathname === '/g/collect' }
+      })
+      console.log('[privacy] unexpected network activity', JSON.stringify({ tool, markerHits, observed }))
+    }
     expect(thirdParty, `${tool}: third-party requests during import→process→download`).toEqual([])
     expect(writes, `${tool}: non-GET requests during import→process→download`).toEqual([])
     expect(audit.framesInPhase(processPhase), `${tool}: websocket frames during import→process→download`).toEqual([])
@@ -535,7 +549,7 @@ async function runPrivacySegment(
   // Coverage must reach every tool in this segment (no early-return false pass).
   expect(processedTools, `${segmentLabel}: processed tools must match the expected segment coverage`).toEqual([...expectedTools])
   expect(processedTools, `${segmentLabel}: exact segment tool count`).toHaveLength(expectedTools.length)
-  expect(expectedTools, `${segmentLabel}: segment size`).toHaveLength(segmentLabel === 'segment-1' ? 39 : 42)
+  expect(expectedTools, `${segmentLabel}: segment size`).toHaveLength(segmentLabel === 'segment-1' ? 39 : 45)
   expect(new Set(processedTools).size, `${segmentLabel}: no duplicate tools`).toBe(expectedTools.length)
   expect(processingSummary, `${segmentLabel}: every tool has a processing summary`).toHaveLength(expectedTools.length)
 
@@ -560,9 +574,9 @@ function verifyCrossSegmentAudit(): void {
   if (!segmentOne || !segmentTwo) throw new Error('cross-segment privacy audit is incomplete')
   expect(completedSegments.size, 'exactly two privacy segments').toBe(2)
   const tools = [...segmentOne.tools, ...segmentTwo.tools]
-  expect(tools, 'cross-segment tools must cover all 81 in order').toEqual([...ALL_TOOLS])
-  expect(tools, 'cross-segment total tool count').toHaveLength(81)
-  expect(new Set(tools).size, 'cross-segment unique tools').toBe(81)
+  expect(tools, 'cross-segment tools must cover all 84 in order').toEqual([...ALL_TOOLS])
+  expect(tools, 'cross-segment total tool count').toHaveLength(84)
+  expect(new Set(tools).size, 'cross-segment unique tools').toBe(84)
   const requests = [...segmentOne.requests, ...segmentTwo.requests]
   const frames = [...segmentOne.frames, ...segmentTwo.frames]
   const markers = [...segmentOne.markers, ...segmentTwo.markers]
@@ -2750,9 +2764,93 @@ async function runSegmentTwoTools(ctx: PrivacySegmentContext): Promise<void> {
   await clickDownload(page, 'pgrid-download')
   await page.waitForTimeout(AFTER_DOWNLOAD_MS)
   await verifyToolPhase('pixel-grid', 'pgrid:nav', 'pgrid:process')
+
+  // 82. B35 png-lossless-optimize (true lossless PNG chunk/filter recompression)
+  audit.setPhase('pngopt:nav')
+  await page.goto('/tools/png-lossless-optimize?lang=en', { waitUntil: 'domcontentloaded' })
+  await waitForToolApi(page, 'memejpgPngLosslessOptimize')
+  await page.waitForTimeout(SETTLE_MS)
+  await settlePageInteractions(page)
+  const pngoptFile = `secret-pngopt-${nonce}.png`
+  const pngoptPng = await canvasPng(page, 20, 16, 'changed')
+  allMarkers.push(pngoptFile, nonce)
+  allSources.push(pngoptPng)
+  audit.setPhase('pngopt:process')
+  await page.getByTestId('pngopt-file-input').setInputFiles({ name: pngoptFile, mimeType: 'image/png', buffer: pngoptPng })
+  const pngoptStarted = await page.evaluate(() =>
+    (window as unknown as { memejpgPngLosslessOptimize: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgPngLosslessOptimize.v1.process(),
+  )
+  expect(pngoptStarted.ok).toBe(true)
+  expect(pngoptStarted.ok, 'pngoptStarted process started').toBe(true)
+  if (!pngoptStarted.ok || !pngoptStarted.value) throw new Error('pngoptStarted process did not return a job')
+  await waitForJob(page, 'memejpgPngLosslessOptimize', pngoptStarted.value.jobId)
+  await clickDownload(page, 'pngopt-download')
+  await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+  await verifyToolPhase('png-lossless-optimize', 'pngopt:nav', 'pngopt:process')
+
+  // 83. B35 blur-background (sharp contain foreground over blurred cover background)
+  audit.setPhase('blurbg:nav')
+  await page.goto('/tools/blur-background?lang=en', { waitUntil: 'domcontentloaded' })
+  await waitForToolApi(page, 'memejpgBlurBackground')
+  await page.waitForTimeout(SETTLE_MS)
+  await settlePageInteractions(page)
+  const blurbgFile = `secret-blurbg-${nonce}.png`
+  const blurbgPng = await canvasPng(page, 20, 16, 'changed')
+  allMarkers.push(blurbgFile, nonce)
+  allSources.push(blurbgPng)
+  audit.setPhase('blurbg:process')
+  await page.getByTestId('blurbg-file-input').setInputFiles({ name: blurbgFile, mimeType: 'image/png', buffer: blurbgPng })
+  await page.evaluate(() =>
+    (window as unknown as { memejpgBlurBackground: { v1: { configure(input: unknown): unknown } } }).memejpgBlurBackground.v1.configure({
+      width: 64,
+      height: 48,
+      blurRadius: 4,
+      background: '#ffffff',
+    }),
+  )
+  const blurbgStarted = await page.evaluate(() =>
+    (window as unknown as { memejpgBlurBackground: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgBlurBackground.v1.process(),
+  )
+  expect(blurbgStarted.ok).toBe(true)
+  expect(blurbgStarted.ok, 'blurbgStarted process started').toBe(true)
+  if (!blurbgStarted.ok || !blurbgStarted.value) throw new Error('blurbgStarted process did not return a job')
+  await waitForJob(page, 'memejpgBlurBackground', blurbgStarted.value.jobId)
+  await clickDownload(page, 'blurbg-download')
+  await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+  await verifyToolPhase('blur-background', 'blurbg:nav', 'blurbg:process')
+
+  // 84. B35 gaussian-blur (separable Gaussian convolution with premultiplied alpha)
+  audit.setPhase('gauss:nav')
+  await page.goto('/tools/gaussian-blur?lang=en', { waitUntil: 'domcontentloaded' })
+  await waitForToolApi(page, 'memejpgGaussianBlur')
+  await page.waitForTimeout(SETTLE_MS)
+  await settlePageInteractions(page)
+  const gaussFile = `secret-gauss-${nonce}.png`
+  const gaussPng = await canvasPng(page, 20, 16, 'changed')
+  allMarkers.push(gaussFile, nonce)
+  allSources.push(gaussPng)
+  audit.setPhase('gauss:process')
+  await page.getByTestId('gauss-file-input').setInputFiles({ name: gaussFile, mimeType: 'image/png', buffer: gaussPng })
+  await page.evaluate(() =>
+    (window as unknown as { memejpgGaussianBlur: { v1: { configure(input: unknown): unknown } } }).memejpgGaussianBlur.v1.configure({
+      sigma: 1,
+      radius: 2,
+      boundary: 'clamp',
+    }),
+  )
+  const gaussStarted = await page.evaluate(() =>
+    (window as unknown as { memejpgGaussianBlur: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgGaussianBlur.v1.process(),
+  )
+  expect(gaussStarted.ok).toBe(true)
+  expect(gaussStarted.ok, 'gaussStarted process started').toBe(true)
+  if (!gaussStarted.ok || !gaussStarted.value) throw new Error('gaussStarted process did not return a job')
+  await waitForJob(page, 'memejpgGaussianBlur', gaussStarted.value.jobId)
+  await clickDownload(page, 'gauss-download')
+  await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+  await verifyToolPhase('gaussian-blur', 'gauss:nav', 'gauss:process')
 }
 
-test.describe('image toolkit privacy audit (B1–B34, 81 tools, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1–B35, 84 tools, unblocked requests)', () => {
   test('segment 1/2 (tools 1–39): navigation stays within control-page baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
     const memoryReason = getMemoryPreconditionReason({ maxAgeMs: 0 })
     test.skip(memoryReason !== null, memoryReason ?? '')
@@ -2760,7 +2858,7 @@ test.describe('image toolkit privacy audit (B1–B34, 81 tools, unblocked reques
     await runPrivacySegment(page, context, 'segment-1', SEGMENT_ONE_TOOLS, runSegmentOneTools)
   })
 
-  test('segment 2/2 (tools 40–81): navigation stays within control-page baseline; import→process→download sends no image data, metadata, file name or new telemetry; cross-segment leak scan', async ({ page, context }) => {
+  test('segment 2/2 (tools 40–84): navigation stays within control-page baseline; import→process→download sends no image data, metadata, file name or new telemetry; cross-segment leak scan', async ({ page, context }) => {
     const memoryReason = getMemoryPreconditionReason({ maxAgeMs: 0 })
     test.skip(memoryReason !== null, memoryReason ?? '')
     test.setTimeout(600_000)

@@ -36,6 +36,7 @@ import {
   isImageToolkitB32Enabled,
   isImageToolkitB33Enabled,
   isImageToolkitB34Enabled,
+  isImageToolkitB35Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -637,6 +638,14 @@ const router = createRouter({
           { path: '/tools/png-palette-quantize', name: 'png-palette-quantize', component: () => import('../../sub/png-palette-quantize/views/PngPaletteQuantizeView.vue') },
           { path: '/tools/frames-to-gif', name: 'frames-to-gif', component: () => import('../../sub/frames-to-gif/views/FramesToGifView.vue') },
           { path: '/tools/pixel-grid', name: 'pixel-grid', component: () => import('../../sub/pixel-grid/views/PixelGridView.vue') },
+        ]
+      : []),
+    // B35 image toolkit pages (source: sub/png-lossless-optimize, sub/blur-background, sub/gaussian-blur).
+    ...(isImageToolkitB35Enabled()
+      ? [
+          { path: '/tools/png-lossless-optimize', name: 'png-lossless-optimize', component: () => import('../../sub/png-lossless-optimize/views/PngLosslessOptimizeView.vue') },
+          { path: '/tools/blur-background', name: 'blur-background', component: () => import('../../sub/blur-background/views/BlurBackgroundView.vue') },
+          { path: '/tools/gaussian-blur', name: 'gaussian-blur', component: () => import('../../sub/gaussian-blur/views/GaussianBlurView.vue') },
         ]
       : []),
     {

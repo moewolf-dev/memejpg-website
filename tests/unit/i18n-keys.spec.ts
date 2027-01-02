@@ -32,6 +32,9 @@ import { sketchB33Catalog } from '../../sub/sketch/i18n'
 import { pngPaletteQuantizeB34Catalog } from '../../sub/png-palette-quantize/i18n'
 import { framesToGifB34Catalog } from '../../sub/frames-to-gif/i18n'
 import { pixelGridB34Catalog } from '../../sub/pixel-grid/i18n'
+import { pngLosslessOptimizeB35Catalog } from '../../sub/png-lossless-optimize/i18n'
+import { blurBackgroundB35Catalog } from '../../sub/blur-background/i18n'
+import { gaussianBlurB35Catalog } from '../../sub/gaussian-blur/i18n'
 
 /**
  * Every `$t('...')` / `t('...')` key must exist.
@@ -91,6 +94,9 @@ const dictionaries = [
   expandFitCatalog(pngPaletteQuantizeB34Catalog, 'en'),
   expandFitCatalog(framesToGifB34Catalog, 'en'),
   expandFitCatalog(pixelGridB34Catalog, 'en'),
+  expandFitCatalog(pngLosslessOptimizeB35Catalog, 'en'),
+  expandFitCatalog(blurBackgroundB35Catalog, 'en'),
+  expandFitCatalog(gaussianBlurB35Catalog, 'en'),
   docsMessages.en as Record<string, unknown>,
 ]
 

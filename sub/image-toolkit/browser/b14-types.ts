@@ -24,6 +24,9 @@ import type { SketchReport } from '../core/sketch'
 import type { PaletteQuantizeReport } from '../core/png-palette-quantize'
 import type { FramesToGifReport } from '../core/frames-to-gif'
 import type { PixelGridReport } from '../core/pixel-grid'
+import type { PngLosslessOptimizeReport } from '../core/png-lossless-optimize'
+import type { BlurBackgroundReport } from '../core/blur-background'
+import type { GaussianReport } from '../core/gaussian-blur'
 import type { MatchReport } from '../core/template-match'
 import type { DedupeReport } from '../core/sha256-dedupe'
 import type { ScaleMeasureResult, ScaleMeasurement } from '../core/scale-measure'
@@ -158,4 +161,7 @@ export interface B14ProcessedResult {
   quant?: PaletteQuantizeReport
   gifSeq?: FramesToGifReport
   pixelGrid?: PixelGridReport
+  pngOptimize?: PngLosslessOptimizeReport
+  blurBg?: BlurBackgroundReport
+  gaussian?: GaussianReport
 }

@@ -67,6 +67,9 @@ const INPUTS: Partial<Record<ToolkitApiTool, string>> = {
   'png-palette-quantize': 'quant-file-input:photo.png',
   'frames-to-gif': 'gifseq-file-input:a.png,b.png',
   'pixel-grid': 'pgrid-file-input:photo.png',
+  'png-lossless-optimize': 'pngopt-file-input:photo.png',
+  'blur-background': 'blurbg-file-input:photo.png',
+  'gaussian-blur': 'gauss-file-input:photo.png',
 }
 const CLICKS: Partial<Record<ToolkitApiTool, string>> = {
   'image-size-report': 'size-export-json',

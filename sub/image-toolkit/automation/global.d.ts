@@ -83,6 +83,9 @@ declare global {
     memejpgPngPaletteQuantize?: { apiVersion: string; v1: ToolkitApi }
     memejpgFramesToGif?: { apiVersion: string; v1: ToolkitApi }
     memejpgPixelGrid?: { apiVersion: string; v1: ToolkitApi }
+    memejpgPngLosslessOptimize?: { apiVersion: string; v1: ToolkitApi }
+    memejpgBlurBackground?: { apiVersion: string; v1: ToolkitApi }
+    memejpgGaussianBlur?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

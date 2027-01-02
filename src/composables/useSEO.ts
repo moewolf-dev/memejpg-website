@@ -99,6 +99,9 @@ const TOOL_SEO: Record<string, string> = {
   'png-palette-quantize': 'indexed PNG, palette quantization, color type 3, tRNS, 索引色PNG 调色板量化 PLTE tRNS',
   'frames-to-gif': 'animated GIF, image sequence, GIF89a, frame delay, loop, 序列图合成 GIF 动画 帧延时 循环',
   'pixel-grid': 'pixel grid, coordinate ruler, RGBA inspector, grid PNG export, 像素网格 坐标标尺 RGBA 检查',
+  'png-lossless-optimize': 'lossless PNG optimizer, PNG compression, metadata preserved, true lossless, PNG 无损优化 元数据保留',
+  'blur-background': 'blur background, blurred background canvas, portrait background blur, 模糊背景 虚化背景画布',
+  'gaussian-blur': 'Gaussian blur, separable blur, sigma radius boundary, premultiplied alpha, 高斯模糊 可分离卷积 预乘透明',
 }
 
 export function useSEO() {

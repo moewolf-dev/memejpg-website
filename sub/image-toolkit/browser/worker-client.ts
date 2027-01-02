@@ -1,4 +1,4 @@
-import { ToolkitError } from '../core/errors'
+import { ToolkitError, type ToolkitErrorCode } from '../core/errors'
 
 export interface WorkerJobOptions<TRequest> {
   createWorker: () => Worker
@@ -6,7 +6,7 @@ export interface WorkerJobOptions<TRequest> {
   transfer?: Transferable[]
   isCancelled?: () => boolean
   timeoutMs?: number
-  prefix: 'QUANT' | 'GIFSEQ' | 'PGRID'
+  prefix: 'QUANT' | 'GIFSEQ' | 'PGRID' | 'PNGOPT' | 'BLURBG' | 'GAUSS'
 }
 
 /** Runs one restricted worker job; always terminates the worker on success, error, cancel or timeout. */
@@ -29,7 +29,7 @@ export function runWorkerJob<TRequest, TResult>(options: WorkerJobOptions<TReque
     const fail = (suffix: string, message: string) => {
       if (settled) return
       cleanup()
-      reject(new ToolkitError(`${prefix}-${suffix}` as 'QUANT-9001', message))
+      reject(new ToolkitError(`${prefix}-${suffix}` as ToolkitErrorCode, message))
     }
     const succeed = (value: TResult) => {
       if (settled) return
