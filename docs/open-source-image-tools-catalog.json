@@ -3,17 +3,17 @@
   "generated_at": "2026-12-26T04:29:21.974Z",
   "delivery_status": {
     "as_of": "2027-01-02",
-    "latest_batch": "B35",
+    "latest_batch": "B36",
     "latest_items": [
-      21,
-      35,
-      52
+      74,
+      79,
+      81
     ],
-    "independent_new_tools": 84,
-    "catalog_items_delivered": 86,
-    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, collage locale/executor split, active-SW offline graph fill, B28 production cache hotfix, B29 diagnostics-copy/Firefox-test visibility fixes, B30 integration/test/doc updates, B31 integration/test/doc updates, B32 integration/test/doc updates, B33 integration/test/doc updates, B34 integration/test/doc updates, B35 integration/test/doc updates, value-for-value restoration of pre-existing eight-language site copy, VSelect lazy-loading split with the collage route, WebKit frames-to-gif GA diagnostics rerun (without claiming root-cause fix), test dev-server Vue devtools isolation, memory-preflight/capture-safety test hardening, non-/tools public-view chunk split, GIF LZW end-code boundary fix and regressions, fit-route catalog splitting, test fixture/assertion corrections (including B31 TIFF order DOM/alpha index/reflection premultiplied sample fixes, B32 PDF page-reference parsing/DOM order/JPEG color blocks/feather premultiplied sample fixes, B33 privacy 2×39 split/resource-count fixture fixes and B34 capture/memory preflight test guards), Pillow/CoreGraphics independent-decode/render validations and compatibility fixes are not additional tools.",
-    "product_commit": "2ceb2ceb64e93734f4f88a6c0f15c3d30125a96a",
-    "feature_commit": "2ceb2ceb64e93734f4f88a6c0f15c3d30125a96a"
+    "independent_new_tools": 87,
+    "catalog_items_delivered": 89,
+    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, collage locale/executor split, active-SW offline graph fill, B28 production cache hotfix, B29 diagnostics-copy/Firefox-test visibility fixes, B30 integration/test/doc updates, B31 integration/test/doc updates, B32 integration/test/doc updates, B33 integration/test/doc updates, B34 integration/test/doc updates, B35 integration/test/doc updates, value-for-value restoration of pre-existing eight-language site copy, VSelect lazy-loading split with the collage route, WebKit frames-to-gif GA diagnostics rerun (without claiming root-cause fix), test dev-server Vue devtools isolation, memory-preflight/capture-safety test hardening, non-/tools public-view chunk split, GIF LZW end-code boundary fix and regressions, fit-route catalog splitting, test fixture/assertion corrections (including B31 TIFF order DOM/alpha index/reflection premultiplied sample fixes, B32 PDF page-reference parsing/DOM order/JPEG color blocks/feather premultiplied sample fixes, B33 privacy 2×39 split/resource-count fixture fixes and B34 capture/memory preflight test guards), Pillow/CoreGraphics independent-decode/render validations and compatibility fixes, B36 integration/test/doc updates, preservation of the pre-existing 2976 eight-language site-catalog entries (with 48 new B36 values added for 378 keys / 3024 values), the test.describe and B36 status/details duplicate identifier fix to -details with assertions preserved, VForm/VSwitch vendor-reduction split, lazy virtual-scroll/selection-control-group shims, the minimal Vuetify date shim, and concise B36 site copy are not additional tools.",
+    "product_commit": "390850d8d030e83ddc5fcea6a7c777923f590c57",
+    "feature_commit": "390850d8d030e83ddc5fcea6a7c777923f590c57"
   },
   "method": "Upstream repos, tags, commits and licenses verified through GitHub REST API and npm registry; entries inspected in pinned package tarballs (2026-12-26).",
   "constraints": {
@@ -5918,7 +5918,13 @@
       "complexity": "中",
       "risk": "中：重新编码会量化颜色；保留原尺寸/帧率说明；帧数与内存上限。",
       "priority": "P2",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B36",
+      "delivered_tool": "gif-edit",
+      "delivered_at": "2027-01-02",
+      "delivered_commit": "390850d8d030e83ddc5fcea6a7c777923f590c57",
+      "delivered_implementation": "independent pure-TypeScript animated GIF timeline editor; accepts one GIF87a/GIF89a with 2..100 frames, <=32 MiB input, <=2048 px edge, <=1,000,000 pixels per frame, <=8,000,000 total frame pixels and <=128,000,000 operations; composites local/global color tables, partial frame rectangles, transparency, interlacing and disposal methods 0..3 into full-canvas RGBA frames; config startFrame 1..100 (1-based, default 1), endFrame 0..100 (0 means last, default 0), reverse boolean default false, speed number 0.25..4 default 1, frameStep integer 1..10 default 1, loop integer 0..65535 default 0; deterministic order slice startFrame..endFrame inclusive, optional reverse, then keep every frameStep-th frame; at least 2 output frames required; delayCs=clamp(round(originalDelayMs/speed/10),1,65535); output GIF89a with full-canvas local-palette frames, disposal method 2, reserved transparent index 0 when any composited pixel has alpha<128 (otherwise opaque), deterministic independent median-cut quantization <=256 entries, pure-TypeScript LZW encoder, NETSCAPE2.0 loop extension and <=64 MiB output; restricted cancellable module Worker terminated on success/error/cancel/timeout; errors GIFEDIT-*; output <base>-edited.gif; not frame extraction/splitting and not static image sequence composition; upstream matt-way/gifuct-js gifuct-js@2.1.2 MIT commit c497192922d79acc537ec9f4796dfa2d89aaa13a parseGIF + decompressFrames (returns frame patches, not timeline editing or re-encoding) and mattdesl/gifenc gifenc@1.0.3 MIT v1.0.3 commit 15e2c3e65ed03c977b42fec48de59b05ee9b9f54 GIFEncoder({ auto: true }) + writeFrame({ delay, repeat }) + finish() concept only; no gifuct-js/gifenc/CDN/runtime dependency or WASM"
     },
     {
       "id": 75,
@@ -6103,7 +6109,13 @@
       "complexity": "中",
       "risk": "中：输出 SVG 仅由生成器产生，不嵌入原图元数据；下载前按文本处理不做 innerHTML；限制像素数与颜色层数。",
       "priority": "P2",
-      "batch": "B5"
+      "batch": "B5",
+      "delivery_status": "delivered",
+      "delivered_batch": "B36",
+      "delivered_tool": "vector-trace",
+      "delivered_at": "2027-01-02",
+      "delivered_commit": "390850d8d030e83ddc5fcea6a7c777923f590c57",
+      "delivered_implementation": "independent pure-TypeScript raster-to-SVG contour tracer; one raster <=64 MiB, <=2048 px edge, <=1,000,000 pixels; config colors integer 2..32 default 8 opaque color layers with alpha<128 transparent (hidden RGB never read) and transparency not counted in colors, simplify number 0..8 default 0.5 px, minArea integer 0..1024 default 1 px^2; deterministic median-cut opaque color quantization; every color layer traces the union of pixel cells on the integer lattice in 4-connectivity with right-turn saddle resolution into closed polygon loops including outer contours and holes; collinear vertices removed, closed loops simplified by perpendicular distance never below 3 vertices, loops below minArea dropped; each color becomes one <path fill=\"#rrggbb\" fill-rule=\"evenodd\" d=\"M...L...Z ...\"/> with only a self-generated integer coordinate whitelist; no scripts, external links/hrefs, embedded images, per-pixel rectangles, edge maps or metadata; limits 4096 loops, 500,000 boundary edges, 200,000 nodes, 64,000,000 operations and 4 MiB SVG output; restricted cancellable module Worker terminated on success/error/cancel/timeout; errors TRACE-*; output <base>-vector.svg; not upstream imagetracer color layering/curves/roundcoords and no innerHTML; upstream jankovicsandras/imagetracerjs imagetracerjs@1.2.6 Unlicense tag 1.2.6 commit f66099fe02592378013d434922bf9b162ed0eb75 imagedataToSVG(imageData, options) / imagedataToTracedata + svgstring concept only; no imagetracerjs/CDN/runtime dependency or WASM"
     },
     {
       "id": 80,
@@ -6173,7 +6185,13 @@
       "complexity": "低",
       "risk": "低：库限制输入 ≤100×100，先缩采样；本地处理。",
       "priority": "P2",
-      "batch": "B3"
+      "batch": "B3",
+      "delivery_status": "delivered",
+      "delivered_batch": "B36",
+      "delivered_tool": "thumbhash",
+      "delivered_at": "2027-01-02",
+      "delivered_commit": "390850d8d030e83ddc5fcea6a7c777923f590c57",
+      "delivered_implementation": "independent pure-TypeScript ThumbHash encoder/decoder compatible with evanw/thumbhash 0.1.1 binary format and DCT math; one raster <=64 MiB, <=4096 px edge, <=4,000,000 pixels; straight-alpha RGBA area-averaged with alpha weights down to <=100 px longest edge without upscaling (official encoder rejects >100x100); average alpha<1 enables the alpha flag and 5x5 alpha DCT channel; encodes 5/6-byte header plus 4-bit packed AC nibbles in 5..35 bytes; decodes to 32px-longest-edge placeholder RGBA preview with P/Q saturation boost plus average RGBA and approximate aspect ratio; strict Base64 encode/decode and exact expected ThumbHash byte-length validation; outputs preview PNG <base>-thumbhash.png via core RGBA PNG encoder, Base64 text <base>-thumbhash.txt and JSON report <base>-thumbhash.json; limits 128,000,000 operations; restricted cancellable module Worker terminated on success/error/cancel/timeout; errors THASH-*; independent unit vectors verify official bytes/Base64/average/preview pixels including alpha; not a renamed BlurHash; upstream evanw/thumbhash thumbhash@0.1.1 MIT commit d2e50a74ac26d1e2539c8b6160ea8828b5307de3 rgbaToThumbHash(w, h, rgba) + thumbHashToDataURL(hash) concept only; no thumbhash/CDN/runtime dependency or WASM"
     },
     {
       "id": 82,

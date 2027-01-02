@@ -4,11 +4,11 @@
 
 本清单是 `docs/OPEN-SOURCE-IMAGE-TOOLS-KICKOFF-2026-12-26.md` 第 2 步的存档，先于首批开发完成。机器可读版本见 [`open-source-image-tools-catalog.json`](./open-source-image-tools-catalog.json)（含每项完整上游、tag/commit、许可证、依赖许可、入口与验证字段）。
 
-## 交付状态（2027-01-02，B35 验收回填）
+## 交付状态（2027-01-02，B36 验收回填）
 
-- 正式计数：**独立新增 84 / 100 工具、清单目录项 86 / 100**。
-- 最新批次 **B35** 交付 **#21 PNG 无损优化（`png-lossless-optimize`）**、**#35 模糊背景填充画布（`blur-background`）**、**#52 高斯模糊（`gaussian-blur`）**，按用户口径计 **3 款新增工具 / 3 项清单目录项**；B35 集成/测试/文档更新、旧八语文案逐键恢复、VSelect 随 collage 路由懒加载拆分、WebKit 首次 `frames-to-gif` GA 请求失败诊断与完整冷复测均**不**计为额外工具。
-- B35 产品提交 `2ceb2ceb64e93734f4f88a6c0f15c3d30125a96a`（父 `73dec64d8770249ff4fb45c803779c7df00faee7`）；生产验收版本同此提交。CI **53220704945** / Pages **ea44f9ea-d980-4252-a69c-d327cfd3ff81** 成功，官网入口 `index-DDgkCzn2.js` 两轮一致且 `sitemap.xml` 完全匹配；三引擎 **84 工具**隐私（处理阶段无泄漏/无第三方请求/无写入；6 款工具加载同源 Worker 的 GET 请求明确记录，不宣称零请求；首次 WebKit `frames-to-gif` 出现 GA 请求失败，补充诊断并保留断言后完整冷复测通过，不宣称修复 GA 根因）、单 worker 禁截图/视频/trace 冷回归 982 通过/236 跳过（219 视觉保护 + 17 既有，跳过不计通过）、旧八语内容保持与 VSelect 懒加载优化、回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B35 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §19。
+- 正式计数：**独立新增 87 / 100 工具、清单目录项 89 / 100**。
+- 最新批次 **B36** 交付 **#74 GIF 动画编辑（`gif-edit`）**、**#79 图片转 SVG 矢量轮廓（`vector-trace`）**、**#81 生成 ThumbHash 占位符（`thumbhash`）**，按用户口径计 **3 款新增工具 / 3 项清单目录项**；B36 集成/测试/文档更新、保留 2976 项旧八语条目、`test.describe` 与三款状态/详情重复标识修复为 `-details`（保留断言）、VForm/VSwitch 与 virtual-scroll/selection-control-group 等 vendor 容量拆分、最小 Vuetify date shim 及 B36 新增站点文案均**不**计为额外工具。
+- B36 产品提交 `390850d8d030e83ddc5fcea6a7c777923f590c57`（父 `79bf86025cf6933bfb5b5ba446e54dc9616d0763`）；生产验收版本同此提交。CI **53245998349** / Pages **3d793cf4-3270-4e8e-80a2-4da352293928** 成功，官网入口 `index-CsOmU_XK.js` 两轮一致且 `sitemap.xml` 完全匹配；三引擎 **87 工具**隐私（处理阶段无泄漏/无第三方请求/无写入；9 款工具加载同源 Worker 的 GET 请求明确记录，不宣称零请求；跨段泄漏 0）、单 worker 禁截图/视频/trace 冷回归 994 通过/236 跳过（219 视觉保护 + 17 既有，跳过不计通过）、保留 2976 旧八语条目（新增 48 项，共 378 键 / 3024 值）与容量结构优化、回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B36 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §20。
 - 本清单其余条目的候选上游/差异/复杂度为 2026-12-26 预开发存档；实际已交付范围以进度台账为准。
 
 ## 约束与边界
@@ -875,6 +875,7 @@
 - **与现有站点差异**：无 GIF 编辑工具。
 - **复杂度**：中　**隐私/资源风险**：中：重新编码会量化颜色；保留原尺寸/帧率说明；帧数与内存上限。
 - **优先级**：P2　**建议批次**：B4
+- **交付状态**：**已交付（B36，2027-01-02）** — `/tools/gif-edit`，`window.memejpgGifEdit.v1`；固定上游参考 `matt-way/gifuct-js` **MIT** `gifuct-js@2.1.2` / commit `c497192922d79acc537ec9f4796dfa2d89aaa13a` 实际 API `parseGIF + decompressFrames`（返回帧补丁与尺寸/延迟/disposal/透明元数据，不做时间线编辑或重编码）与 `mattdesl/gifenc` **MIT** `v1.0.3` / `15e2c3e65ed03c977b42fec48de59b05ee9b9f54`（`gifenc@1.0.3`）实际概念 API `GIFEncoder({ auto: true }) + writeFrame({ delay, repeat }) + finish()`（仅概念参考，不复制代码）；独立纯 TS 实现：真实 GIF87a/GIF89a 动画（2–100 帧；输入 ≤32 MiB；≤2048 px 边 / 单帧 ≤1,000,000 px / 总像素 ≤8,000,000 / 运算 ≤128,000,000 / 输出 ≤64 MiB），完整合成局部/全局调色板、局部帧矩形、透明、交错与 disposal 0–3；config `startFrame` 1–100（默认 1）、`endFrame` 0–100（0=末帧，默认 0）、`reverse` 布尔（默认 false）、`speed` 0.25–4（默认 1）、`frameStep` 1–10（默认 1）、`loop` 0–65535（默认 0）；顺序为截取 1 起算闭区间 → 可选倒放 → 每 `frameStep` 保留一帧，至少保留 2 帧；延迟 `delayCs=clamp(round(originalDelayMs/speed/10),1,65535)`，NETSCAPE2.0 写入循环；输出全画布局部调色板 GIF89a（disposal 2、存在 alpha<128 时透明索引 0、独立中位切分 ≤256 色、纯 TS LZW）；受限可取消 module Worker 成功/错误/取消/超时后终止；错误 `GIFEDIT-*`，输出 `<base>-edited.gif`；不是拆帧或静图序列合成；无 gifuct-js/gifenc/WASM/CDN/运行时依赖；只计这一款工具/一项功能（累计 87/100 新增工具、89/100 清单目录项）。
 
 
 ### 设计与资源导出（12 项）
@@ -928,6 +929,7 @@
 - **与现有站点差异**：无；SVG 输出工具空缺。
 - **复杂度**：中　**隐私/资源风险**：中：输出 SVG 仅由生成器产生，不嵌入原图元数据；下载前按文本处理不做 innerHTML；限制像素数与颜色层数。
 - **优先级**：P2　**建议批次**：B5
+- **交付状态**：**已交付（B36，2027-01-02）** — `/tools/vector-trace`，`window.memejpgVectorTrace.v1`；固定上游参考 `jankovicsandras/imagetracerjs` **Unlicense** `1.2.6` / commit `f66099fe02592378013d434922bf9b162ed0eb75`（`imagetracerjs@1.2.6`）实际概念 API `imagedataToSVG(imageData, options) / imagedataToTracedata + svgstring`（仅概念参考，不复制代码）；独立纯 TS 实现：单张光栅（JPEG/PNG/GIF/WebP/AVIF/BMP；≤64 MiB；≤2048 px 边 / ≤1,000,000 px），`colors` 整数 2–32（默认 8，不透明中位切分颜色层，透明不计入且 alpha<128 不读隐藏 RGB）、`simplify` 数字 0–8 px（默认 0.5）、`minArea` 整数 0–1024 px²（默认 1）；整数格线 4 连通边界追踪（对角鞍点右转消歧）生成含外轮廓与孔洞的闭合多边形环；去除共线顶点，闭合环按垂直距离简化且最少保留 3 个顶点，按 `minArea` 丢弃过小环；每色合并为 `fill-rule="evenodd"` 路径，坐标全为自生成整数白名单；无脚本、外链、嵌入图片、逐像素矩形、边缘图或元数据；限制 4096 环 / 500,000 边 / 200,000 节点 / 64,000,000 运算 / 4 MiB SVG；受限可取消 module Worker 成功/错误/取消/超时后终止；错误 `TRACE-*`，输出 `<base>-vector.svg`；区别于上游颜色层叠/曲线/roundcoords 选项，无 imagetracerjs/CDN/WASM/运行时依赖；只计这一款工具/一项功能（累计 87/100 新增工具、89/100 清单目录项）。
 
 #### 80. 生成 BlurHash 占位符（`blurhash`）
 
@@ -948,6 +950,7 @@
 - **与现有站点差异**：无。
 - **复杂度**：低　**隐私/资源风险**：低：库限制输入 ≤100×100，先缩采样；本地处理。
 - **优先级**：P2　**建议批次**：B3
+- **交付状态**：**已交付（B36，2027-01-02）** — `/tools/thumbhash`，`window.memejpgThumbhash.v1`；固定上游参考 `evanw/thumbhash` **MIT** commit `d2e50a74ac26d1e2539c8b6160ea8828b5307de3`（`thumbhash@0.1.1`）实际概念 API `rgbaToThumbHash(w, h, rgba) + thumbHashToDataURL(hash)`（运行时编码器仅接受 ≤100×100，仅概念参考，不复制代码）；独立纯 TS 实现：官方 0.1.1 二进制格式与 DCT 数学兼容；单张光栅（≤64 MiB；≤4096 px 边 / ≤4,000,000 px），直通 Alpha RGBA 以 Alpha 加权面积平均缩样至长边 ≤100 px（不放大），平均 Alpha<1 时启用 Alpha 标记与 5×5 Alpha 系数；编码 5/6 字节头 + 4 位打包 AC 系数（5–35 字节）；解码 32 px 长边占位预览 RGBA 并报告平均 RGBA/近似宽高比；严格 Base64 与期望字节长度校验；输出预览 PNG（核心 PNG 编码器，`<base>-thumbhash.png`）、Base64 文本（`.txt`）与 JSON 报告（`.json`）；限制输入 64 MiB / 4096 px 边 / 4,000,000 px / 128,000,000 运算；受限可取消 module Worker 成功/错误/取消/超时后终止；错误 `THASH-*`；独立单测覆盖官方字节/Base64/平均色/预览像素向量（含 Alpha）；不是 BlurHash 换名，无 thumbhash/CDN/WASM/运行时依赖；只计这一款工具/一项功能（累计 87/100 新增工具、89/100 清单目录项）。
 
 #### 82. 像素网格预览（`pixel-grid`）
 
