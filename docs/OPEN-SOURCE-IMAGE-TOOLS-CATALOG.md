@@ -4,11 +4,11 @@
 
 本清单是 `docs/OPEN-SOURCE-IMAGE-TOOLS-KICKOFF-2026-12-26.md` 第 2 步的存档，先于首批开发完成。机器可读版本见 [`open-source-image-tools-catalog.json`](./open-source-image-tools-catalog.json)（含每项完整上游、tag/commit、许可证、依赖许可、入口与验证字段）。
 
-## 交付状态（2027-01-02，B34 验收回填）
+## 交付状态（2027-01-02，B35 验收回填）
 
-- 正式计数：**独立新增 81 / 100 工具、清单目录项 83 / 100**。
-- 最新批次 **B34** 交付 **#22 PNG 调色板量化（`png-palette-quantize`）**、**#73 序列图合成 GIF（`frames-to-gif`）**、**#82 像素网格预览（`pixel-grid`）**，按用户口径计 **3 款新增工具 / 3 项清单目录项**；B34 集成/测试/文档更新、测试开发服 Vue devtools 插件隔离、内存预检/捕获安全测试加固、非 `/tools` 公共视图拆分、GIF LZW 结束码边界修复及回归测试均**不**计为额外工具。
-- B34 产品提交 `8a0530fae58b1075d1fb171183e790805cefa60d`（父 `b3b092bdf059d0ec0556bb9c9c913e2eb7e854c6`）；生产验收版本同此提交。生产验收、三引擎 81 工具隐私（处理阶段无泄漏/无第三方请求/无写入；三款工具加载同源 Worker 的 GET 请求明确记录，不宣称零请求）、单 worker 禁截图/视频/trace 冷回归 970 通过/236 跳过（跳过不计通过）、GIF LZW 结束码修复与回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B34 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §18。
+- 正式计数：**独立新增 84 / 100 工具、清单目录项 86 / 100**。
+- 最新批次 **B35** 交付 **#21 PNG 无损优化（`png-lossless-optimize`）**、**#35 模糊背景填充画布（`blur-background`）**、**#52 高斯模糊（`gaussian-blur`）**，按用户口径计 **3 款新增工具 / 3 项清单目录项**；B35 集成/测试/文档更新、旧八语文案逐键恢复、VSelect 随 collage 路由懒加载拆分、WebKit 首次 `frames-to-gif` GA 请求失败诊断与完整冷复测均**不**计为额外工具。
+- B35 产品提交 `2ceb2ceb64e93734f4f88a6c0f15c3d30125a96a`（父 `73dec64d8770249ff4fb45c803779c7df00faee7`）；生产验收版本同此提交。CI **53220704945** / Pages **ea44f9ea-d980-4252-a69c-d327cfd3ff81** 成功，官网入口 `index-DDgkCzn2.js` 两轮一致且 `sitemap.xml` 完全匹配；三引擎 **84 工具**隐私（处理阶段无泄漏/无第三方请求/无写入；6 款工具加载同源 Worker 的 GET 请求明确记录，不宣称零请求；首次 WebKit `frames-to-gif` 出现 GA 请求失败，补充诊断并保留断言后完整冷复测通过，不宣称修复 GA 根因）、单 worker 禁截图/视频/trace 冷回归 982 通过/236 跳过（219 视觉保护 + 17 既有，跳过不计通过）、旧八语内容保持与 VSelect 懒加载优化、回滚证据详见 [`OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md`](./OPEN-SOURCE-IMAGE-TOOLS-PROGRESS.md) 的 Batch B35 与 Gate log，以及 [`RELEASE.md`](../RELEASE.md) §19。
 - 本清单其余条目的候选上游/差异/复杂度为 2026-12-26 预开发存档；实际已交付范围以进度台账为准。
 
 ## 约束与边界
@@ -306,6 +306,7 @@
 - **与现有站点差异**：现有 Image Compressor 对 PNG 走 Canvas 重编码，可能变大且不是真无损优化。
 - **复杂度**：中　**隐私/资源风险**：中：WASM 体积/内存；超大 PNG 在 Worker 中处理；输出不保留元数据（需提示）。
 - **优先级**：P1　**建议批次**：B3
+- **交付状态**：**已交付（B35，2027-01-02）** — `/tools/png-lossless-optimize`，`window.memejpgPngLosslessOptimize.v1`；固定上游参考 `jamsinclair/jSquash` **Apache-2.0** `@jsquash/oxipng@2.3.0` / commit `68a7201e5b4d9703bf65670fb0284d16536dd145` 实际封装 API `optimise(pngBuffer, { level, optimiseAlpha, interlace })`（WASM oxipng 优化器，支持更广 PNG 输入，仅概念参考；本工具不复制其代码/不使用 WASM）；独立纯 TS 严格无损实现：仅支持静态非交错 8 位 RGB（colorType 2）或 RGBA（colorType 6）PNG，严格校验签名、块类型/顺序/长度/边界/每块 CRC32、IHDR 尺寸与 4096 块上限（含 IHDR/IEND），拒绝 IEND 尾随字节、重复 IHDR/PLTE、非连续 IDAT、APNG（`acTL`/`fcTL`/`fdAT`）、索引色/灰度/其他位深/交错、未知关键块与非法 tRNS；IDAT 拼接为单一 zlib 流，校验头、有界解压（硬上限与预期扫描行大小再 +1 检测溢出）与 Adler-32；对全部五种 PNG 行滤波（0–4）精确反滤波，逐字节保留所有原始样本（含 `alpha=0` 隐藏 RGB）；尝试自适应及固定 0–4 滤波并用既有 `fflate` zlib level 9 重压 IDAT；按原顺序逐字节保留所有非 IDAT 块（色彩、文本、EXIF、XMP、时间等），输出隐私提醒（不静默清元数据）；若未变小则返回精确原始字节并标记 `optimized:false`、`filterStrategy:'original'`；限制输入/输出 64 MiB / 20 MiB 解压扫描行 / 4096 块 / 4096 px 边 / 4,000,000 px / 128,000,000 运算；受限可取消 module Worker 在成功/错误/取消/超时后终止，错误 `PNGOPT-*`，输出 `<base>-optimized.png`；不是 Canvas 重编码、元数据清理或调色板量化；无 oxipng/WASM/CDN/运行时依赖；只计这一款工具/一项功能（累计 84/100 新增工具、86/100 清单目录项）。
 
 #### 22. PNG 调色板量化（`png-palette-quantize`）
 
@@ -455,6 +456,7 @@
 - **与现有站点差异**：现有 Resize 的 contain 模式用纯色/透明补边，不做模糊背景填充。
 - **复杂度**：中　**隐私/资源风险**：低：目标尺寸与模糊半径上限；大图先缩放再模糊以省 CPU。
 - **优先级**：P2　**建议批次**：B4
+- **交付状态**：**已交付（B35，2027-01-02）** — `/tools/blur-background`，`window.memejpgBlurBackground.v1`；固定上游参考 `jimp-dev/jimp` **MIT** `v2.3.0` / commit `d0749e04bf9b4ea2f4739105d59b4576f8e2cfbc`（`jimp@2.3.0`）实际概念 API `image.blur(radius: number): this`、`image.contain({ w, h, align?, background? }): this`、`image.composite(src, x?, y?, options?): this`（清单 `image.blur(radius) + image.contain({ w, h, background }) + composite 前景` 为组合简写，Jimp 本身不提供合成式模糊背景画布，仅概念参考）；独立纯 TS 实现：单张光栅（JPEG/PNG/GIF/WebP/AVIF/BMP；≤64 MiB；源 ≤4096 px 边 / ≤4,000,000 px），配置 `width`/`height` 整数 1–4096（默认 1080×1080，目标 ≤4,000,000 px）、`blurRadius` 整数 0–64（默认 16）、`background` 显式 `#rrggbb`（默认 `#ffffff`）；背景层先将源直通 RGBA 在指定不透明底色上 flatten（`alpha=0` 仅用底色、不读隐藏 RGB），再以 `cover=max(outW/srcW,outH/srcH)` 居中裁切、确定双线性采样，再以可分离高斯核（`sigma=max(0.5,blurRadius/2)`、半径 `blurRadius`、复制边界）模糊；前景层完整保留清晰源图，以 `contain=min(outW/srcW,outH/srcH)` 等比缩放、四舍五入前景尺寸、`floor` 居中偏移、预乘 Alpha 双线性采样，永不裁切或模糊；前景以直通 Alpha source-over 合成到不透明模糊背景，输出不透明 RGBA PNG（Alpha 恒 255）；透明语义显式（前景 Alpha 透出模糊背景，背景层自身已按底色 flatten），不是纯色/透明 contain 补边；运算 `targetPixels×(2×(2×blurRadius+1)+16)+sourcePixels×2 ≤128,000,000`；受限可取消 module Worker 在成功/错误/取消/超时后终止，错误 `BLURBG-*`，输出 `<base>-blur-background.png`；无 Jimp/CDN/运行时依赖；只计这一款工具/一项功能（累计 84/100 新增工具、86/100 清单目录项）。
 
 #### 36. 百分比/选区裁剪（`percent-crop`）
 
@@ -635,6 +637,7 @@
 - **与现有站点差异**：Color Tone 无空间滤镜；现有工具只做尺寸/调色。
 - **复杂度**：低　**隐私/资源风险**：低：大半径 O(n·r) 较慢，建议可分离实现/Worker；限制 sigma。
 - **优先级**：P2　**建议批次**：B4
+- **交付状态**：**已交付（B35，2027-01-02）** — `/tools/gaussian-blur`，`window.memejpgGaussianBlur.v1`；固定上游参考 `image-js/image-js` **MIT** `v1.7.1` / commit `21d5baabc4f967f947948329a00983f16cf8a05d`（`image-js@1.7.1`）实际概念 `gaussianBlur(image, { sigma, size })`（仅概念参考，不复制代码/无运行时依赖）；独立纯 TS 实现：单张光栅（JPEG/PNG/GIF/WebP/AVIF/BMP；≤64 MiB；源 ≤4096 px 边 / ≤4,000,000 px），配置 `sigma` 数字 0.1–16（默认 2）、`radius` 整数 1–32（默认 6，核长 `2×radius+1`）、`boundary` `clamp`（默认，复制边缘）/`reflect`（reflect-101 镜像）/`wrap`（周期环绕）；全画布可分离高斯卷积，归一化对称核 `exp(-k²/(2σ²))` 覆盖 `-radius..radius`，先水平后垂直；直通 RGBA 先转预乘通道后卷积（`alpha=0` 隐藏 RGB 永不读取），垂直后反预乘并四舍五入/钳制 0–255，输出 `alpha=0` 清零 RGB；明确不是定向运动模糊、锐化或中值降噪；运算 `width×height×(4×radius+4) ≤128,000,000`；受限可取消 module Worker 在成功/错误/取消/超时后终止，错误 `GAUSS-*`，输出 `<base>-gaussian-blur.png`；无 image-js/CDN/运行时依赖；只计这一款工具/一项功能（累计 84/100 新增工具、86/100 清单目录项）。
 
 #### 53. 运动模糊（`motion-blur`）
 

@@ -3,17 +3,17 @@
   "generated_at": "2026-12-26T04:29:21.974Z",
   "delivery_status": {
     "as_of": "2027-01-02",
-    "latest_batch": "B34",
+    "latest_batch": "B35",
     "latest_items": [
-      22,
-      73,
-      82
+      21,
+      35,
+      52
     ],
-    "independent_new_tools": 81,
-    "catalog_items_delivered": 83,
-    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, collage locale/executor split, active-SW offline graph fill, B28 production cache hotfix, B29 diagnostics-copy/Firefox-test visibility fixes, B30 integration/test/doc updates, B31 integration/test/doc updates, B32 integration/test/doc updates, B33 integration/test/doc updates, B34 integration/test/doc updates, test dev-server Vue devtools isolation, memory-preflight/capture-safety test hardening, non-/tools public-view chunk split, GIF LZW end-code boundary fix and regressions, fit-route catalog splitting, test fixture/assertion corrections (including B31 TIFF order DOM/alpha index/reflection premultiplied sample fixes, B32 PDF page-reference parsing/DOM order/JPEG color blocks/feather premultiplied sample fixes, B33 privacy 2×39 split/resource-count fixture fixes and B34 capture/memory preflight test guards), Pillow/CoreGraphics independent-decode/render validations and compatibility fixes are not additional tools.",
-    "product_commit": "8a0530fae58b1075d1fb171183e790805cefa60d",
-    "feature_commit": "8a0530fae58b1075d1fb171183e790805cefa60d"
+    "independent_new_tools": 84,
+    "catalog_items_delivered": 86,
+    "count_rule": "Only actual new in-site tools are counted; route splitting/capacity architecture, SW/preload recovery, collage locale/executor split, active-SW offline graph fill, B28 production cache hotfix, B29 diagnostics-copy/Firefox-test visibility fixes, B30 integration/test/doc updates, B31 integration/test/doc updates, B32 integration/test/doc updates, B33 integration/test/doc updates, B34 integration/test/doc updates, B35 integration/test/doc updates, value-for-value restoration of pre-existing eight-language site copy, VSelect lazy-loading split with the collage route, WebKit frames-to-gif GA diagnostics rerun (without claiming root-cause fix), test dev-server Vue devtools isolation, memory-preflight/capture-safety test hardening, non-/tools public-view chunk split, GIF LZW end-code boundary fix and regressions, fit-route catalog splitting, test fixture/assertion corrections (including B31 TIFF order DOM/alpha index/reflection premultiplied sample fixes, B32 PDF page-reference parsing/DOM order/JPEG color blocks/feather premultiplied sample fixes, B33 privacy 2×39 split/resource-count fixture fixes and B34 capture/memory preflight test guards), Pillow/CoreGraphics independent-decode/render validations and compatibility fixes are not additional tools.",
+    "product_commit": "2ceb2ceb64e93734f4f88a6c0f15c3d30125a96a",
+    "feature_commit": "2ceb2ceb64e93734f4f88a6c0f15c3d30125a96a"
   },
   "method": "Upstream repos, tags, commits and licenses verified through GitHub REST API and npm registry; entries inspected in pinned package tarballs (2026-12-26).",
   "constraints": {
@@ -3576,7 +3576,13 @@
       "complexity": "中",
       "risk": "中：WASM 体积/内存；超大 PNG 在 Worker 中处理；输出不保留元数据（需提示）。",
       "priority": "P1",
-      "batch": "B3"
+      "batch": "B3",
+      "delivery_status": "delivered",
+      "delivered_batch": "B35",
+      "delivered_tool": "png-lossless-optimize",
+      "delivered_at": "2027-01-02",
+      "delivered_commit": "2ceb2ceb64e93734f4f88a6c0f15c3d30125a96a",
+      "delivered_implementation": "independent pure-TypeScript lossless PNG optimizer for static non-interlaced 8-bit RGB colorType 2 and RGBA colorType 6 only; strict PNG signature/chunk type/order/length/bounds/CRC32 and IHDR dimensions validation including 4096-chunk limit counting IHDR and IEND; rejects trailing bytes after IEND, duplicate IHDR/PLTE, non-consecutive IDAT, APNG acTL/fcTL/fdAT, indexed/grayscale/other bit depths/interlaced/unknown critical chunks and invalid tRNS; concatenated IDAT is one zlib stream with header/Adler-32 checks, hard decompressed scanline limit and expected-size verification; unfilters all five PNG filters 0..4 preserving every sample byte including hidden RGB at alpha=0; chooses adaptive or fixed filter 0..4 and recompresses IDAT with existing fflate zlib level 9; preserves every non-IDAT chunk byte-for-byte in original order (colour/text/EXIF/XMP/time and other ancillary chunks) with privacy reminder; returns exact original bytes with optimized=false and filterStrategy original when not smaller; limits 64 MiB input/output / 4096 chunks / 4096 px edge / 4,000,000 pixels / 20 MiB decompressed / 128,000,000 operations; restricted cancellable module Worker terminated on success/error/cancel/timeout; errors PNGOPT-*; output <base>-optimized.png; not Canvas re-encoding or palette quantization; upstream jamsinclair/jSquash @jsquash/oxipng@2.3.0 Apache-2.0 commit 68a7201e5b4d9703bf65670fb0284d16536dd145 optimise(pngBuffer, { level, optimiseAlpha, interlace }) concept only; no oxipng/WASM/CDN/runtime dependency"
     },
     {
       "id": 22,
@@ -4253,7 +4259,13 @@
       "complexity": "中",
       "risk": "低：目标尺寸与模糊半径上限；大图先缩放再模糊以省 CPU。",
       "priority": "P2",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B35",
+      "delivered_tool": "blur-background",
+      "delivered_at": "2027-01-02",
+      "delivered_commit": "2ceb2ceb64e93734f4f88a6c0f15c3d30125a96a",
+      "delivered_implementation": "independent pure-TypeScript blurred-background canvas compositor; one raster (<=64 MiB; source <=4096 px edge / <=4,000,000 pixels); config width/height integer 1..4096 default 1080x1080 with target pixels <=4,000,000, blurRadius integer 0..64 default 16, background #rrggbb default #ffffff; background layer flattens source over explicit opaque colour (alpha=0 uses colour and never reads hidden RGB), cover scale max(outW/srcW,outH/srcH) center-cropped with deterministic bilinear sampling, then separable Gaussian blur sigma=max(0.5,radius/2) with replicate borders; foreground layer keeps complete sharp source with contain scale min(outW/srcW,outH/srcH), rounded foreground dimensions, floor centering and premultiplied-alpha bilinear sampling, never cropped or blurred; foreground composited over opaque blurred background with straight-alpha source-over, output opaque RGBA alpha 255; operations targetPixels*(2*(2*radius+1)+16)+sourcePixels*2 <=128,000,000; restricted cancellable module Worker terminated on success/error/cancel/timeout; errors BLURBG-*; output <base>-blur-background.png; not a plain solid-colour or transparent contain pad; upstream jimp-dev/jimp MIT v2.3.0 commit d0749e04bf9b4ea2f4739105d59b4576f8e2cfbc (jimp@2.3.0) image.blur(radius) + image.contain({ w, h, background }) + composite foreground concept only; no Jimp/CDN/runtime dependency"
     },
     {
       "id": 36,
@@ -4915,7 +4927,13 @@
       "complexity": "低",
       "risk": "低：大半径 O(n·r) 较慢，建议可分离实现/Worker；限制 sigma。",
       "priority": "P2",
-      "batch": "B4"
+      "batch": "B4",
+      "delivery_status": "delivered",
+      "delivered_batch": "B35",
+      "delivered_tool": "gaussian-blur",
+      "delivered_at": "2027-01-02",
+      "delivered_commit": "2ceb2ceb64e93734f4f88a6c0f15c3d30125a96a",
+      "delivered_implementation": "independent pure-TypeScript full-canvas separable Gaussian blur; one raster (<=64 MiB; source <=4096 px edge / <=4,000,000 pixels); config sigma number 0.1..16 default 2, radius integer 1..32 default 6 (kernel length 2*radius+1), boundary clamp default / reflect (reflect-101 mirror) / wrap (periodic); normalized symmetric kernel weights exp(-k^2/(2*sigma^2)) over integer offsets -radius..radius, horizontal then vertical pass; premultiplied RGBA convolution (alpha=0 hidden RGB never read), unpremultiplied rounded/clamped output and output alpha=0 clears RGB; operations width*height*(4*radius+4) <=128,000,000; restricted cancellable module Worker terminated on success/error/cancel/timeout; errors GAUSS-*; output <base>-gaussian-blur.png; not directional motion blur, sharpening or median denoise; upstream image-js/image-js MIT v1.7.1 commit 21d5baabc4f967f947948329a00983f16cf8a05d (image-js@1.7.1) gaussianBlur(image, { sigma, size }) concept only; no image-js/CDN/runtime dependency"
     },
     {
       "id": 53,
