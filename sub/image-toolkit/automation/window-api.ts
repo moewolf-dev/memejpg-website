@@ -254,7 +254,10 @@ export function installToolkitApi(
     | 'memejpgPixelGrid'
     | 'memejpgPngLosslessOptimize'
     | 'memejpgBlurBackground'
-    | 'memejpgGaussianBlur',
+    | 'memejpgGaussianBlur'
+    | 'memejpgGifEdit'
+    | 'memejpgVectorTrace'
+    | 'memejpgThumbhash',
 ): InstalledToolkitApi {
   const api = createToolkitApi(host)
   const holder = { apiVersion: TOOLKIT_API_VERSION, v1: api }

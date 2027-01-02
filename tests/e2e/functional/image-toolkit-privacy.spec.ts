@@ -5,7 +5,7 @@ import { expect, test, type BrowserContext, type Page } from '../helpers/base-te
 import { getMemoryPreconditionReason } from '../helpers/system-memory'
 
 /**
- * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25/B26/B27/B28/B29/B30/B31/B32/B33/B34/B35 privacy acceptance: phase-separated request audit for the in-site image
+ * B1/B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20/B21/B22/B23/B24/B25/B26/B27/B28/B29/B30/B31/B32/B33/B34/B35/B36 privacy acceptance: phase-separated request audit for the in-site image
  * toolkit tools. Uses the shared base fixture without third-party route blocking so
  * the audit observes the real site requests, including analytics/fonts and the
  * Cloudflare Web Analytics beacon injected into HTML by Pages (capture-safety and
@@ -357,11 +357,11 @@ async function clickDownload(page: Page, testId: string): Promise<string> {
 
 
 /**
- * The 84-tool audit is split into two tests (39 + 45 tools) so each Chromium/Firefox/
+ * The 87-tool audit is split into two tests (39 + 48 tools) so each Chromium/Firefox/
  * WebKit test stays inside the 600 s ceiling. Each test owns one browser context/page
  * and runs its tools serially with its own control-page baseline, wait windows,
  * process/download assertions and full-segment leak scan. Segment 2 additionally
- * performs the combined cross-segment leak scan and enforces exact 39 + 45 = 84
+ * performs the combined cross-segment leak scan and enforces exact 39 + 48 = 87
  * coverage.
  * The built-in page/context fixtures preserve each Playwright project's baseURL and
  * headless browser settings. Automatic tracing/screenshots/video are disabled globally
@@ -456,6 +456,9 @@ const SEGMENT_TWO_TOOLS = [
   'png-lossless-optimize',
   'blur-background',
   'gaussian-blur',
+  'gif-edit',
+  'vector-trace',
+  'thumbhash',
 ] as const
 
 const ALL_TOOLS = [...SEGMENT_ONE_TOOLS, ...SEGMENT_TWO_TOOLS] as const
@@ -549,7 +552,7 @@ async function runPrivacySegment(
   // Coverage must reach every tool in this segment (no early-return false pass).
   expect(processedTools, `${segmentLabel}: processed tools must match the expected segment coverage`).toEqual([...expectedTools])
   expect(processedTools, `${segmentLabel}: exact segment tool count`).toHaveLength(expectedTools.length)
-  expect(expectedTools, `${segmentLabel}: segment size`).toHaveLength(segmentLabel === 'segment-1' ? 39 : 45)
+  expect(expectedTools, `${segmentLabel}: segment size`).toHaveLength(segmentLabel === 'segment-1' ? 39 : 48)
   expect(new Set(processedTools).size, `${segmentLabel}: no duplicate tools`).toBe(expectedTools.length)
   expect(processingSummary, `${segmentLabel}: every tool has a processing summary`).toHaveLength(expectedTools.length)
 
@@ -574,9 +577,9 @@ function verifyCrossSegmentAudit(): void {
   if (!segmentOne || !segmentTwo) throw new Error('cross-segment privacy audit is incomplete')
   expect(completedSegments.size, 'exactly two privacy segments').toBe(2)
   const tools = [...segmentOne.tools, ...segmentTwo.tools]
-  expect(tools, 'cross-segment tools must cover all 84 in order').toEqual([...ALL_TOOLS])
-  expect(tools, 'cross-segment total tool count').toHaveLength(84)
-  expect(new Set(tools).size, 'cross-segment unique tools').toBe(84)
+  expect(tools, 'cross-segment tools must cover all 87 in order').toEqual([...ALL_TOOLS])
+  expect(tools, 'cross-segment total tool count').toHaveLength(87)
+  expect(new Set(tools).size, 'cross-segment unique tools').toBe(87)
   const requests = [...segmentOne.requests, ...segmentTwo.requests]
   const frames = [...segmentOne.frames, ...segmentTwo.frames]
   const markers = [...segmentOne.markers, ...segmentTwo.markers]
@@ -2848,9 +2851,78 @@ async function runSegmentTwoTools(ctx: PrivacySegmentContext): Promise<void> {
   await clickDownload(page, 'gauss-download')
   await page.waitForTimeout(AFTER_DOWNLOAD_MS)
   await verifyToolPhase('gaussian-blur', 'gauss:nav', 'gauss:process')
+
+  // 85. B36 gif-edit (real animated GIF timeline editor)
+  audit.setPhase('gifedit:nav')
+  await page.goto('/tools/gif-edit?lang=en', { waitUntil: 'domcontentloaded' })
+  await waitForToolApi(page, 'memejpgGifEdit')
+  await page.waitForTimeout(SETTLE_MS)
+  await settlePageInteractions(page)
+  const gifeditFile = `secret-gifedit-${nonce}.gif`
+  const gifeditBytes = Buffer.from('R0lGODlhAgACAIEAAAAAAP8AAAD/AAAA/yH/C05FVFNDQVBFMi4wAwEAAAAh+QQIBQAAACwAAAAAAgACAAACBAzDMCwAIfkECAcAAAAsAAAAAAIAAgAAAgQURVEsADs=', 'base64')
+  allMarkers.push(gifeditFile, nonce)
+  allSources.push(gifeditBytes)
+  audit.setPhase('gifedit:process')
+  await page.getByTestId('gifedit-file-input').setInputFiles({ name: gifeditFile, mimeType: 'image/gif', buffer: gifeditBytes })
+  const gifeditStarted = await page.evaluate(() =>
+    (window as unknown as { memejpgGifEdit: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgGifEdit.v1.process(),
+  )
+  expect(gifeditStarted.ok).toBe(true)
+  expect(gifeditStarted.ok, 'gifeditStarted process started').toBe(true)
+  if (!gifeditStarted.ok || !gifeditStarted.value) throw new Error('gifeditStarted process did not return a job')
+  await waitForJob(page, 'memejpgGifEdit', gifeditStarted.value.jobId)
+  await clickDownload(page, 'gifedit-download')
+  await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+  await verifyToolPhase('gif-edit', 'gifedit:nav', 'gifedit:process')
+
+  // 86. B36 vector-trace (connected colour contours and holes into safe SVG paths)
+  audit.setPhase('vtrace:nav')
+  await page.goto('/tools/vector-trace?lang=en', { waitUntil: 'domcontentloaded' })
+  await waitForToolApi(page, 'memejpgVectorTrace')
+  await page.waitForTimeout(SETTLE_MS)
+  await settlePageInteractions(page)
+  const vtraceFile = `secret-vtrace-${nonce}.png`
+  const vtracePng = await canvasPng(page, 20, 16, 'changed')
+  allMarkers.push(vtraceFile, nonce)
+  allSources.push(vtracePng)
+  audit.setPhase('vtrace:process')
+  await page.getByTestId('vtrace-file-input').setInputFiles({ name: vtraceFile, mimeType: 'image/png', buffer: vtracePng })
+  const vtraceStarted = await page.evaluate(() =>
+    (window as unknown as { memejpgVectorTrace: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgVectorTrace.v1.process(),
+  )
+  expect(vtraceStarted.ok).toBe(true)
+  expect(vtraceStarted.ok, 'vtraceStarted process started').toBe(true)
+  if (!vtraceStarted.ok || !vtraceStarted.value) throw new Error('vtraceStarted process did not return a job')
+  await waitForJob(page, 'memejpgVectorTrace', vtraceStarted.value.jobId)
+  await clickDownload(page, 'vtrace-download')
+  await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+  await verifyToolPhase('vector-trace', 'vtrace:nav', 'vtrace:process')
+
+  // 87. B36 thumbhash (official-compatible alpha ThumbHash codec and preview PNG)
+  audit.setPhase('thash:nav')
+  await page.goto('/tools/thumbhash?lang=en', { waitUntil: 'domcontentloaded' })
+  await waitForToolApi(page, 'memejpgThumbhash')
+  await page.waitForTimeout(SETTLE_MS)
+  await settlePageInteractions(page)
+  const thashFile = `secret-thash-${nonce}.png`
+  const thashPng = await canvasPng(page, 20, 16, 'changed')
+  allMarkers.push(thashFile, nonce)
+  allSources.push(thashPng)
+  audit.setPhase('thash:process')
+  await page.getByTestId('thumbhash-file-input').setInputFiles({ name: thashFile, mimeType: 'image/png', buffer: thashPng })
+  const thashStarted = await page.evaluate(() =>
+    (window as unknown as { memejpgThumbhash: { v1: { process(): { ok: boolean; value?: { jobId: string } } } } }).memejpgThumbhash.v1.process(),
+  )
+  expect(thashStarted.ok).toBe(true)
+  expect(thashStarted.ok, 'thashStarted process started').toBe(true)
+  if (!thashStarted.ok || !thashStarted.value) throw new Error('thashStarted process did not return a job')
+  await waitForJob(page, 'memejpgThumbhash', thashStarted.value.jobId)
+  await clickDownload(page, 'thumbhash-download')
+  await page.waitForTimeout(AFTER_DOWNLOAD_MS)
+  await verifyToolPhase('thumbhash', 'thash:nav', 'thash:process')
 }
 
-test.describe('image toolkit privacy audit (B1–B35, 84 tools, unblocked requests)', () => {
+test.describe('image toolkit privacy audit (B1–B36, 87 tools, unblocked requests)', () => {
   test('segment 1/2 (tools 1–39): navigation stays within control-page baseline; import→process→download sends no image data, metadata, file name or new telemetry', async ({ page, context }) => {
     const memoryReason = getMemoryPreconditionReason({ maxAgeMs: 0 })
     test.skip(memoryReason !== null, memoryReason ?? '')
@@ -2858,7 +2930,7 @@ test.describe('image toolkit privacy audit (B1–B35, 84 tools, unblocked reques
     await runPrivacySegment(page, context, 'segment-1', SEGMENT_ONE_TOOLS, runSegmentOneTools)
   })
 
-  test('segment 2/2 (tools 40–84): navigation stays within control-page baseline; import→process→download sends no image data, metadata, file name or new telemetry; cross-segment leak scan', async ({ page, context }) => {
+  test('segment 2/2 (tools 40–87): navigation stays within control-page baseline; import→process→download sends no image data, metadata, file name or new telemetry; cross-segment leak scan', async ({ page, context }) => {
     const memoryReason = getMemoryPreconditionReason({ maxAgeMs: 0 })
     test.skip(memoryReason !== null, memoryReason ?? '')
     test.setTimeout(600_000)

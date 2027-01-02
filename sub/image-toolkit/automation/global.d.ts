@@ -86,6 +86,9 @@ declare global {
     memejpgPngLosslessOptimize?: { apiVersion: string; v1: ToolkitApi }
     memejpgBlurBackground?: { apiVersion: string; v1: ToolkitApi }
     memejpgGaussianBlur?: { apiVersion: string; v1: ToolkitApi }
+    memejpgGifEdit?: { apiVersion: string; v1: ToolkitApi }
+    memejpgVectorTrace?: { apiVersion: string; v1: ToolkitApi }
+    memejpgThumbhash?: { apiVersion: string; v1: ToolkitApi }
   }
 }
 

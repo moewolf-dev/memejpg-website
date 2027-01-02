@@ -102,6 +102,9 @@ const TOOL_SEO: Record<string, string> = {
   'png-lossless-optimize': 'lossless PNG optimizer, PNG compression, metadata preserved, true lossless, PNG 无损优化 元数据保留',
   'blur-background': 'blur background, blurred background canvas, portrait background blur, 模糊背景 虚化背景画布',
   'gaussian-blur': 'Gaussian blur, separable blur, sigma radius boundary, premultiplied alpha, 高斯模糊 可分离卷积 预乘透明',
+  'gif-edit': 'GIF editor, animated GIF, trim reverse speed loop frame decimation, GIF 动画编辑 调速 倒放 循环 截取 降帧',
+  'vector-trace': 'raster to SVG, vector trace, contour tracing, holes simplification, 图片转SVG 矢量轮廓 孔洞 简化',
+  thumbhash: 'ThumbHash, placeholder, blurhash alternative, base64 preview PNG, ThumbHash 占位符 编解码 预览PNG',
 }
 
 export function useSEO() {

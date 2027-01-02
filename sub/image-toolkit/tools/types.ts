@@ -54,6 +54,9 @@ export type B14Tool =
   | 'png-lossless-optimize'
   | 'blur-background'
   | 'gaussian-blur'
+  | 'gif-edit'
+  | 'vector-trace'
+  | 'thumbhash'
 
 export interface B14Config {
   centerX?: number
@@ -128,6 +131,13 @@ export interface B14Config {
   labelEvery?: number
   sigma?: number
   boundary?: string
+  startFrame?: number
+  endFrame?: number
+  reverse?: boolean
+  speed?: number
+  frameStep?: number
+  simplify?: number
+  minArea?: number
 }
 
 export interface B14Entry {

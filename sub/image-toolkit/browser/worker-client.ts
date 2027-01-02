@@ -6,7 +6,7 @@ export interface WorkerJobOptions<TRequest> {
   transfer?: Transferable[]
   isCancelled?: () => boolean
   timeoutMs?: number
-  prefix: 'QUANT' | 'GIFSEQ' | 'PGRID' | 'PNGOPT' | 'BLURBG' | 'GAUSS'
+  prefix: 'QUANT' | 'GIFSEQ' | 'PGRID' | 'PNGOPT' | 'BLURBG' | 'GAUSS' | 'GIFEDIT' | 'TRACE' | 'THASH'
 }
 
 /** Runs one restricted worker job; always terminates the worker on success, error, cancel or timeout. */

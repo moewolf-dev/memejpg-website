@@ -70,6 +70,9 @@ const INPUTS: Partial<Record<ToolkitApiTool, string>> = {
   'png-lossless-optimize': 'pngopt-file-input:photo.png',
   'blur-background': 'blurbg-file-input:photo.png',
   'gaussian-blur': 'gauss-file-input:photo.png',
+  'gif-edit': 'gifedit-file-input:animation.gif',
+  'vector-trace': 'vtrace-file-input:photo.png',
+  thumbhash: 'thumbhash-file-input:photo.png',
 }
 const CLICKS: Partial<Record<ToolkitApiTool, string>> = {
   'image-size-report': 'size-export-json',

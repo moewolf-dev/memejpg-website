@@ -35,6 +35,9 @@ import { pixelGridB34Catalog } from '../../sub/pixel-grid/i18n'
 import { pngLosslessOptimizeB35Catalog } from '../../sub/png-lossless-optimize/i18n'
 import { blurBackgroundB35Catalog } from '../../sub/blur-background/i18n'
 import { gaussianBlurB35Catalog } from '../../sub/gaussian-blur/i18n'
+import { gifEditB36Catalog } from '../../sub/gif-edit/i18n'
+import { vectorTraceB36Catalog } from '../../sub/vector-trace/i18n'
+import { thumbhashB36Catalog } from '../../sub/thumbhash/i18n'
 
 /**
  * Every `$t('...')` / `t('...')` key must exist.
@@ -97,6 +100,9 @@ const dictionaries = [
   expandFitCatalog(pngLosslessOptimizeB35Catalog, 'en'),
   expandFitCatalog(blurBackgroundB35Catalog, 'en'),
   expandFitCatalog(gaussianBlurB35Catalog, 'en'),
+  expandFitCatalog(gifEditB36Catalog, 'en'),
+  expandFitCatalog(vectorTraceB36Catalog, 'en'),
+  expandFitCatalog(thumbhashB36Catalog, 'en'),
   docsMessages.en as Record<string, unknown>,
 ]
 

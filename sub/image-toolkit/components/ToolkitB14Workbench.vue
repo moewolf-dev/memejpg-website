@@ -89,8 +89,8 @@ function processEntries(batchEntries: B14Entry[], jobConfig: B14Config, usedName
   return props.spec.processEntries!(batchEntries, jobConfig, usedNames, context)
 }
 function resultMeta(result: B14ProcessedResult): Record<string, unknown> {
-  const { blob: _blob, reportBlob: _reportBlob, csvBlob: _csvBlob, components: _components, cmykFiles: _cmykFiles, cmykZip: _cmykZip, ...rest } = result
-  void [_blob, _reportBlob, _csvBlob, _components, _cmykFiles, _cmykZip]
+  const { blob: _blob, reportBlob: _reportBlob, csvBlob: _csvBlob, textBlob: _textBlob, components: _components, cmykFiles: _cmykFiles, cmykZip: _cmykZip, ...rest } = result
+  void [_blob, _reportBlob, _csvBlob, _textBlob, _components, _cmykFiles, _cmykZip]
   return rest
 }
 function capabilities(): Record<string, unknown> {

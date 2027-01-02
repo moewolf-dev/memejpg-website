@@ -200,6 +200,9 @@ requireFile(
     text.includes('/tools/png-lossless-optimize') &&
     text.includes('/tools/blur-background') &&
     text.includes('/tools/gaussian-blur') &&
+    text.includes('/tools/gif-edit') &&
+    text.includes('/tools/vector-trace') &&
+    text.includes('/tools/thumbhash') &&
     text.includes('/tools/channel-merge') &&
     text.includes('/docs'),
   'dist/sitemap.xml is missing an in-site image tool or docs entry',

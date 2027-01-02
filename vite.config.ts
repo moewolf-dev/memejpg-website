@@ -114,12 +114,15 @@ function serviceWorkerManifest(): Plugin {
 
 /** Avoid shipping Vuetify's unused date adapter (no date/calendar components are used). */
 function compactVuetifyDateAdapter(): Plugin {
-  const shim = fileURLToPath(new URL('./src/shims/vuetify-date-adapter.ts', import.meta.url))
+  const adapterShim = fileURLToPath(new URL('./src/shims/vuetify-date-adapter.ts', import.meta.url))
+  const dateShim = fileURLToPath(new URL('./src/shims/vuetify-date.ts', import.meta.url))
   return {
     name: 'compact-vuetify-date-adapter',
     enforce: 'pre',
     resolveId(source, importer) {
-      if (source === './adapters/vuetify.js' && importer?.endsWith('/vuetify/lib/composables/date/date.js')) return shim
+      if (!importer?.includes('/vuetify/')) return null
+      if (source.endsWith('/composables/date/date.js') || (source === './date.js' && importer.includes('/vuetify/lib/composables/date/'))) return dateShim
+      if (source === './adapters/vuetify.js' && importer.endsWith('/vuetify/lib/composables/date/date.js')) return adapterShim
       return null
     },
   }
@@ -259,6 +262,9 @@ export default defineConfig({
         manualChunks(id) {
           // Keep route/component boundaries lazy while grouping small shared families
           // into single gzip streams to avoid paying per-chunk dictionary overhead.
+          // Table/virtual-scroll/selection-control-group shims are only imported by
+          // non-fit lazy routes; let Rollup bundle them with those route chunks.
+          if (/\/src\/shims\/vuetify-(?:virtual-scroll|selection-control-group)\.ts$/.test(id)) return undefined
           if (
             id === '\0vite/preload-helper.js' ||
             id === '\0plugin-vue:export-helper' ||
@@ -274,10 +280,10 @@ export default defineConfig({
           if (/\/sub\/(?:document-photo-resizer|social-avatar-maker)\/i18n\//.test(id)) return undefined
           if (/\/sub\/(?:image-fit-tools|document-photo-resizer|social-avatar-maker)\//.test(id)) return 'ImageFitWorkbench'
           if (SITE_PUBLIC_VIEW.test(id) || SITE_AUTH_VIEW.test(id)) return 'site-public'
-          // VSelect is only used by the lazy collage route; keep it (and its exclusive
-          // dependency tree) out of the initial vendor chunk so every route/first-paint
-          // does not download it. Shared Vuetify primitives stay in vendor.
-          if (/\/node_modules\/vuetify\/lib\/components\/VSelect\//.test(id)) return undefined
+          // VSelect, VForm and VSwitch are only used by lazy non-fit routes; keep them
+          // (and their exclusive dependency trees) out of the initial vendor chunk so
+          // every route/first-paint does not download them. Shared Vuetify primitives stay in vendor.
+          if (/\/node_modules\/vuetify\/lib\/components\/(?:VSelect|VForm|VSwitch)\//.test(id)) return undefined
           if (id.includes('/node_modules/vuetify/') || id.includes('/node_modules/@vue/') || id.includes('/node_modules/vue/')) return 'vendor'
           return undefined
         },

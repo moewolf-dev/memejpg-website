@@ -37,6 +37,7 @@ import {
   isImageToolkitB33Enabled,
   isImageToolkitB34Enabled,
   isImageToolkitB35Enabled,
+  isImageToolkitB36Enabled,
   isImageToolkitEnabled,
   isSocialAvatarEnabled,
 } from '../config/features'
@@ -646,6 +647,14 @@ const router = createRouter({
           { path: '/tools/png-lossless-optimize', name: 'png-lossless-optimize', component: () => import('../../sub/png-lossless-optimize/views/PngLosslessOptimizeView.vue') },
           { path: '/tools/blur-background', name: 'blur-background', component: () => import('../../sub/blur-background/views/BlurBackgroundView.vue') },
           { path: '/tools/gaussian-blur', name: 'gaussian-blur', component: () => import('../../sub/gaussian-blur/views/GaussianBlurView.vue') },
+        ]
+      : []),
+    // B36 image toolkit pages (source: sub/gif-edit, sub/vector-trace, sub/thumbhash).
+    ...(isImageToolkitB36Enabled()
+      ? [
+          { path: '/tools/gif-edit', name: 'gif-edit', component: () => import('../../sub/gif-edit/views/GifEditView.vue') },
+          { path: '/tools/vector-trace', name: 'vector-trace', component: () => import('../../sub/vector-trace/views/VectorTraceView.vue') },
+          { path: '/tools/thumbhash', name: 'thumbhash', component: () => import('../../sub/thumbhash/views/ThumbhashView.vue') },
         ]
       : []),
     {

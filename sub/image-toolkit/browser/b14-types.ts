@@ -27,6 +27,9 @@ import type { PixelGridReport } from '../core/pixel-grid'
 import type { PngLosslessOptimizeReport } from '../core/png-lossless-optimize'
 import type { BlurBackgroundReport } from '../core/blur-background'
 import type { GaussianReport } from '../core/gaussian-blur'
+import type { GifEditReport } from '../core/gif-edit'
+import type { VectorTraceReport } from '../core/vector-trace'
+import type { ThumbHashReport } from '../core/thumbhash'
 import type { MatchReport } from '../core/template-match'
 import type { DedupeReport } from '../core/sha256-dedupe'
 import type { ScaleMeasureResult, ScaleMeasurement } from '../core/scale-measure'
@@ -124,6 +127,8 @@ export interface B14ProcessedResult {
   components?: ConnectedComponentStat[]
   reportBlob?: Blob
   reportName?: string
+  textBlob?: Blob
+  textName?: string
   levels?: number
   clipLimit?: number
   tiles?: number
@@ -164,4 +169,7 @@ export interface B14ProcessedResult {
   pngOptimize?: PngLosslessOptimizeReport
   blurBg?: BlurBackgroundReport
   gaussian?: GaussianReport
+  gifEdit?: GifEditReport
+  trace?: VectorTraceReport
+  thumbHash?: ThumbHashReport
 }
